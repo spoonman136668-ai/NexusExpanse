@@ -61,3 +61,29 @@ def atomic_bytes(path, payload):
         out.flush()
         os.fsync(out.fileno())
     _publish(partial, path)
+
+
+def publish_bundle(directory, payloads, manifest_name, manifest):
+    """Publish a locked bundle with its manifest as the final commit marker."""
+    directory.mkdir(parents=True, exist_ok=True)
+    lock = directory / f".{manifest_name}.lock"
+    with lock.open("xb"):
+        pass
+    paths = [directory / name for name in (*payloads, manifest_name)]
+    partials = [path.with_suffix(path.suffix + ".partial") for path in paths]
+    created = []
+    try:
+        for path in (*paths, *partials):
+            if os.path.lexists(path):
+                raise FileExistsError(path)
+        try:
+            for path, payload in zip(paths[:-1], payloads.values(), strict=True):
+                atomic_bytes(path, payload)
+                created.append(path)
+            atomic(paths[-1], manifest)
+        except BaseException:
+            for path in (*created, *partials):
+                path.unlink(missing_ok=True)
+            raise
+    finally:
+        lock.unlink()

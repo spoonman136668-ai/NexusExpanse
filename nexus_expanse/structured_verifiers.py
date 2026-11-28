@@ -185,9 +185,11 @@ def _markdown_row(line):
 
 
 def parse_table(text, target):
-    """Read headers and typed rows for the four supported table formats."""
-    if target == "json":
-        data = strict_json(text)
+    """Read headers and typed rows for supported table formats."""
+    if target in ("json", "jsonl"):
+        data = strict_json(text) if target == "json" else [strict_json(line) for line in text.splitlines()]
+        if type(data) is dict and data and all(key.isdecimal() for key in data):
+            data = list(data.values())
         if type(data) is list and data and all(type(row) is dict for row in data):
             columns = list(data[0])
             if any(list(row) != columns for row in data):
@@ -225,16 +227,16 @@ def table_format(spec):
     if type(spec) is not dict or set(spec) != {"format", "columns", "rows"}:
         raise ValueError("table requires format, columns, and rows")
     target = spec["format"]
-    if type(target) is not str or target not in ("json", "csv", "tsv", "markdown"):
+    if type(target) is not str or target not in ("json", "jsonl", "csv", "tsv", "markdown"):
         raise ValueError("unknown table format")
     headers, expected = _shape(spec["columns"], spec["rows"])
-    convert = _typed if target == "json" else _plain
+    convert = _typed if target in ("json", "jsonl") else _plain
     expected = tuple(tuple(map(convert, row)) for row in expected)
 
     def verify(raw):
         try:
             columns, rows = _shape(*parse_table(_text(raw), target))
-            if target == "json":
+            if target in ("json", "jsonl"):
                 rows = tuple(tuple(map(_typed, row)) for row in rows)
         except (ValueError, csv.Error, RecursionError) as exc:
             return False, 0, len(expected) + 2, str(exc)
@@ -286,3 +288,81 @@ def instruction_constraints(spec):
 
 
 STRUCTURED = {"logic_csp": logic_csp, "table_format": table_format, "instruction_constraints": instruction_constraints}
+
+
+def ifeval_instructions(ids, arguments):
+    """Bind the deterministic subset of legacy IFEval instruction IDs."""
+    if type(ids) is not list or not 1 <= len(ids) <= 32 or type(arguments) is not list or len(ids) != len(arguments):
+        raise ValueError("expected parallel instruction_id_list and kwargs")
+    checks = tuple(_ifeval_check(name, args) for name, args in zip(ids, arguments, strict=True))
+
+    def verify(raw):
+        try:
+            text = _text(raw)
+        except ValueError as exc:
+            return False, 0, len(checks), str(exc)
+        return _check_report([check(text) for check in checks])
+
+    return verify
+
+
+def _ifeval_check(name, args):
+    if type(name) is not str or type(args) is not dict:
+        raise ValueError("invalid instruction ID or arguments")
+    # Hub struct columns include null fields belonging to other instruction IDs.
+    args = {key: value for key, value in args.items() if value is not None}
+
+    def count(key):
+        value = args.get(key)
+        if type(value) is not int or not 0 <= value <= MAX_TEXT:
+            raise ValueError(f"invalid {key} for {name}")
+        return value
+
+    def compare(actual, expected):
+        if args["relation"] == "at least":
+            return actual >= expected
+        if args["relation"] == "less than":
+            return actual < expected
+        return actual == expected
+
+    def keywords(values):
+        if (type(values) is not list or not 1 <= len(values) <= 32
+                or any(type(v) is not str or not 1 <= len(v) <= 128
+                       or not re.fullmatch(r"[\w '-]+", v) or not v.strip() for v in values)):
+            raise ValueError(f"invalid literal keywords for {name}")
+        return [re.escape(value) for value in values]
+
+    if name == "length_constraints:number_words" and args.keys() == {"num_words", "relation"}:
+        bound = count("num_words")
+        if args["relation"] not in ("at least", "less than", "exactly"):
+            raise ValueError("uncovered word count relation")
+        return lambda text: compare(len(re.findall(r"\w+", text)), bound)
+    if name == "detectable_format:number_bullet_lists" and args.keys() == {"num_bullets"}:
+        bound = count("num_bullets")
+        return lambda text: len(re.findall(r"^\s*\*[^*].*$|^\s*-.*$", text, flags=re.M)) == bound
+    if name == "length_constraints:number_paragraphs" and args.keys() == {"num_paragraphs"}:
+        bound = count("num_paragraphs")
+
+        def paragraphs(text):
+            parts = text.strip().removeprefix("***").removesuffix("***").split("***")
+            return len(parts) == bound and all(part.strip() for part in parts)
+
+        return paragraphs
+    if name == "keywords:existence" and args.keys() == {"keywords"}:
+        patterns = keywords(args["keywords"])
+        return lambda text: all(re.search(word, text, flags=re.I) for word in patterns)
+    if name == "keywords:forbidden_words" and args.keys() == {"forbidden_words"}:
+        patterns = keywords(args["forbidden_words"])
+        return lambda text: not any(re.search(rf"\b{word}\b", text, flags=re.I) for word in patterns)
+    if name == "keywords:frequency" and args.keys() == {"keyword", "frequency", "relation"}:
+        pattern, = keywords([args["keyword"]])
+        bound = count("frequency")
+        if args["relation"] not in ("at least", "less than", "exactly"):
+            raise ValueError("uncovered keyword frequency relation")
+        return lambda text: compare(len(re.findall(pattern, text, flags=re.I)), bound)
+    if name == "startend:end_checker" and args.keys() == {"end_phrase"}:
+        phrase = args["end_phrase"]
+        if type(phrase) is not str or not 1 <= len(phrase.strip()) <= MAX_TEXT:
+            raise ValueError("invalid end phrase")
+        return lambda text: text.strip().strip('"').rstrip().casefold().endswith(phrase.strip().casefold())
+    raise ValueError(f"uncovered instruction ID or arguments: {name}")

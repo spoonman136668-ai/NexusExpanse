@@ -11,13 +11,13 @@ from statistics import mean
 import time
 from typing import Callable
 
-from nexus_expanse.structured_verifiers import parse_table, strict_json
+from nexus_expanse.structured_verifiers import THINK_OPEN, ifeval_instructions, parse_table, strict_json
 from nexus_expanse.verified_search import MAX_OUTPUT, MAX_PROMPT, SearchResult, Verification, make_verifier, scratchpad_verifier
 
 VERIFIERS = {"math": "arithmetic", "coding": "python_fn", "reasoning": "logic_csp",
              "data_analysis": "table_format", "instruction_following": "instruction_constraints"}
 CATEGORIES = tuple(VERIFIERS)
-MAX_JSONL_LINE = 65_536
+MAX_JSONL_LINE = 4 * 1024 * 1024
 BUILTIN_SEED = 3501
 SCRATCHPAD_MIN_BYTES = 160
 
@@ -43,16 +43,41 @@ class UnsupportedTask(ValueError):
     pass
 
 
-def _reference(answer):
+def _last_answer(text):
+    line = text.strip().rsplit("\n", 1)[-1].strip()
+    line = re.sub(r"^(?:final answer|answer):\s*", "", line, flags=re.I)
+    boxed = re.fullmatch(r"\$?\\(?:boxed|fbox)\{(?:\\text\{([^{}]*)\}|([^{}]*))\}\$?", line)
+    return next((part for part in boxed.groups() if part is not None), "").strip() if boxed else line
+
+
+def _reference(answer, *, formatted=False, normalize=lambda text: text):
     if type(answer) not in (int, str):
         raise UnsupportedTask("no scalar exact reference")
     text = str(answer).rstrip("\r\n")
     if not text or "\n" in text or "\r" in text or len(text.encode("utf-8")) > MAX_OUTPUT:
         raise UnsupportedTask("reference is not a bounded single line")
-    expected = text.encode("utf-8")
+    if not formatted:
+        expected = text.encode("utf-8")
+
+        def exact(raw):
+            passed = raw.rstrip(b"\r\n") == expected
+            return Verification(passed, int(passed), 1, None)
+
+        return exact
+    expected = normalize(_last_answer(text))
+    if not expected:
+        raise UnsupportedTask("empty normalized reference")
 
     def verify(raw):
-        passed = raw.rstrip(b"\r\n") == expected
+        if not 1 <= len(raw) <= MAX_OUTPUT:
+            return Verification(False, 0, 1, "expected a bounded byte continuation")
+        if raw.startswith(THINK_OPEN):
+            return Verification(False, 0, 1, "enable scratchpad extraction for a leading think block")
+        try:
+            candidate = raw.decode("utf-8")
+        except UnicodeError:
+            return Verification(False, 0, 1, "expected UTF-8 answer")
+        passed = normalize(_last_answer(candidate)) == expected
         return Verification(passed, int(passed), 1, None)
 
     return verify
@@ -61,13 +86,13 @@ def _reference(answer):
 def _table_reference(row, prompt, answer):
     if type(answer) is dict and set(answer) == {"format", "columns", "rows"}:
         return answer
-    if row.get("subtask", row.get("task")) != "tablereformat" or type(answer) is not str:
+    if (row.get("subtask") or row.get("task")) != "tablereformat" or type(answer) is not str:
         raise UnsupportedTask("no exact table reference")
     target = row.get("target_format")
     if target is None:
-        match = re.search(r"(?:^Target Format: *|format to +)(csv|tsv|json|markdown)\b", prompt, re.M | re.I)
+        match = re.search(r"(?:^Target Format: *|format to +)(csv|tsv|jsonl?|markdown)\b", prompt, re.M | re.I)
         target = match[1].lower() if match else None
-    if target not in ("csv", "tsv", "json", "markdown"):
+    if target not in ("csv", "tsv", "json", "jsonl", "markdown"):
         raise UnsupportedTask("uncovered tablereformat target")
     try:
         columns, rows = parse_table(answer.rstrip("\r\n"), target)
@@ -76,39 +101,30 @@ def _table_reference(row, prompt, answer):
     return dict(format=target, columns=columns, rows=rows)
 
 
-def _instruction_reference(row, answer):
-    if type(answer) is dict and answer:
-        return answer
-    ids, kwargs = row.get("instruction_id_list"), row.get("kwargs")
-    if type(ids) is not list or not ids or type(kwargs) is not list or len(ids) != len(kwargs):
-        raise UnsupportedTask("no structured instruction constraints")
-    spec = {}
-    for name, arg in zip(ids, kwargs, strict=True):
-        if type(arg) is not dict:
-            raise UnsupportedTask("invalid instruction arguments")
-        if name == "length_constraints:number_words" and type(arg.get("num_words")) is int:
-            if arg.get("relation") == "at least":
-                key, value = "min_words", arg["num_words"]
-            elif arg.get("relation") == "less than" and arg["num_words"] > 0:
-                key, value = "max_words", arg["num_words"] - 1
-            else:
-                raise UnsupportedTask("uncovered word count relation")
-        elif name == "detectable_format:number_bullet_lists":
-            key, value = "bullet_count", arg.get("num_bullets")
-        elif name == "startend:end_checker":
-            key, value = "must_end_with", arg.get("end_phrase")
-        else:
-            raise UnsupportedTask("uncovered instruction ID")
-        if key in spec:
-            raise UnsupportedTask("multiple clauses require explicit local constraints")
-        spec[key] = value
-    return spec
+def _formatted_table(verify, raw):
+    raw = re.sub(rb"^\s*(?:final answer|answer):\s*", b"", raw, flags=re.I)
+    fence = re.fullmatch(rb"\s*```(?:csv|tsv|jsonl?|markdown)?[ \t]*\r?\n(.*?)\r?\n```\s*", raw, flags=re.S | re.I)
+    return verify(fence[1] if fence else raw)
 
 
 def _official(row, category, prompt, raw):
     kind = VERIFIERS[category]
     answer = row.get("ground_truth")
-    if category == "math" and type(answer) in (int, str):
+    task = row.get("subtask") or row.get("task") or ""
+    official = row.get("livebench_release_date") is not None
+    if category == "math":
+        if task == "aime" or (type(task) is str and task.startswith("aime_")):
+            if type(answer) not in (str, int) or not re.fullmatch(r"[0-9]{1,3}", str(answer).strip()):
+                raise UnsupportedTask("AIME requires an integer reference from 0 to 999")
+            def integer(text):
+                if not re.fullmatch(r"[0-9]{1,3}", text):
+                    return ""
+                return str(int(text))
+            return _reference(answer, formatted=True, normalize=integer), "final_reference"
+        if official:
+            raise UnsupportedTask(f"uncovered math grading rule: {task or 'missing task'}")
+        if type(answer) not in (str, int):
+            return make_verifier(kind, raw), kind
         if raw.rstrip().endswith(b"="):
             try:
                 check = make_verifier(kind, raw)
@@ -118,26 +134,44 @@ def _official(row, category, prompt, raw):
                 pass
         return _reference(answer), "exact_reference"
     if category == "coding":
+        # Public examples and opaque private test payloads cannot certify a solution.
         cases = row.get("tests", answer)
         if type(cases) is str and cases.lstrip().startswith("["):
             cases = strict_json(cases)
         if type(cases) is not list or not cases:
-            raise UnsupportedTask("coding requires pure JSON argument/expected cases")
+            raise UnsupportedTask("coding requires complete bounded JSON argument/expected tests")
         return make_verifier(kind, raw, cases), kind
     if category == "reasoning":
+        if task == "spatial":
+            return _reference(answer, formatted=True), "final_reference"
+        if task == "web_of_lies_v2":
+            def verdicts(text):
+                return ",".join(part.strip().lower() for part in text.split(","))
+            expected = verdicts(str(answer)).split(",")
+            if len(expected) != 3 or set(expected) - {"yes", "no", "unknown"}:
+                raise UnsupportedTask("expected three yes/no/unknown reference values")
+            return _reference(answer, formatted=True, normalize=verdicts), "final_reference"
         if type(answer) is dict and set(answer) == {"variables", "constraints"}:
             spec = answer
-        elif type(answer) is dict and answer:
+        elif type(answer) is dict and answer and not official:
             spec = dict(variables={k: [v] for k, v in answer.items()},
                         constraints=[dict(type="equals", left=k, value=v) for k, v in answer.items()])
-        else:
+        elif not official:
             return _reference(answer), "exact_reference"
+        else:
+            raise UnsupportedTask(f"uncovered reasoning grading rule: {task or 'missing task'}")
     elif category == "data_analysis":
-        spec = _table_reference(row, prompt, answer)
-    elif category == "instruction_following":
-        spec = _instruction_reference(row, answer)
+        if task == "cta":
+            def label(text):
+                return re.sub(r"[^\w]", "", text.casefold())
+            return _reference(answer, formatted=True, normalize=label), "final_reference"
+        table = make_verifier(kind, raw, spec=_table_reference(row, prompt, answer))
+        return lambda candidate: _formatted_table(table, candidate), kind
     else:
-        return make_verifier(kind, raw), kind
+        if "instruction_id_list" in row or "kwargs" in row:
+            check = ifeval_instructions(row.get("instruction_id_list"), row.get("kwargs"))
+            return lambda candidate: Verification(*check(candidate)), "ifeval_constraints"
+        spec = answer
     return make_verifier(kind, raw, spec=spec), kind
 
 
@@ -196,7 +230,9 @@ def suite_from_rows(rows, *, allow_think=False):
         try:
             tasks.append(_task(row, key, category, allow_think=allow_think))
         except UnsupportedTask as exc:
-            unsupported.append(dict(question_id=key, category=category, reason=str(exc)))
+            task_meta = {field: row[field] for field in ("task", "subtask", "livebench_release_date")
+                         if type(row.get(field)) is str}
+            unsupported.append(dict(question_id=key, category=category, reason=str(exc), **task_meta))
         except (ValueError, RecursionError) as exc:
             raise ValueError(f"row {n} ({key}): {exc}") from exc
     if not seen:
@@ -204,20 +240,25 @@ def suite_from_rows(rows, *, allow_think=False):
     return Suite(tuple(tasks), tuple(unsupported))
 
 
+def iter_jsonl(path):
+    with Path(path).open("rb") as source:
+        line_number = 0
+        while raw := source.readline(MAX_JSONL_LINE + 1):
+            line_number += 1
+            if len(raw) > MAX_JSONL_LINE:
+                raise ValueError(f"JSONL line {line_number} exceeds its byte limit")
+            if raw.strip():
+                try:
+                    row = strict_json(raw)
+                except (ValueError, RecursionError) as exc:
+                    raise ValueError(f"invalid JSONL line {line_number}: {exc}") from exc
+                if type(row) is not dict:
+                    raise ValueError(f"JSONL line {line_number} must be an object")
+                yield row
+
+
 def load_tasks_jsonl(path, *, allow_think=False):
-    def read_rows():
-        with Path(path).open("rb") as source:
-            line_number = 0
-            while raw := source.readline(MAX_JSONL_LINE + 1):
-                line_number += 1
-                if len(raw) > MAX_JSONL_LINE:
-                    raise ValueError(f"JSONL line {line_number} exceeds its byte limit")
-                if raw.strip():
-                    try:
-                        yield strict_json(raw)
-                    except (ValueError, RecursionError) as exc:
-                        raise ValueError(f"invalid JSONL line {line_number}: {exc}") from exc
-    return suite_from_rows(read_rows(), allow_think=allow_think)
+    return suite_from_rows(iter_jsonl(path), allow_think=allow_think)
 
 
 def evaluate_budgets(engine, suite, budgets, *, seed=42, max_bytes=MAX_OUTPUT, temperature=0.7, top_p=0.9, allow_think=False):
