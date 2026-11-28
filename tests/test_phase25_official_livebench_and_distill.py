@@ -1,5 +1,6 @@
 """Offline qualification for the LiveBench-shaped adapter and distillation firewall."""
 
+from datetime import date, datetime
 import errno
 import json
 import os
@@ -34,7 +35,7 @@ def cpu_settings():
 def test_normalized_export_preserves_identity_dates_and_counts(tmp_path):
     sources, _, _ = fixtures()
     sources["coding"][1]["release_date"] = "2024-08-31T17:00:41Z"
-    sources["math"][0]["livebench_release_date"] = "2025-04-25T00:00:00"
+    sources["math"][0]["livebench_release_date"] = "2025-04-25 00:00:00"
     path = tmp_path / "questions.jsonl"
     receipt = fetcher.write_export(path, sources, release=RELEASE, revisions={"math":"a"*40})
     assert receipt["sha256"] == digest(path)
@@ -49,6 +50,38 @@ def test_normalized_export_preserves_identity_dates_and_counts(tmp_path):
         fetcher.write_export(path, sources, release=RELEASE)
     assert digest(path) == receipt["sha256"]
     assert json.loads(path.with_suffix(".jsonl.manifest.json").read_bytes()) == receipt
+
+
+class TimestampLike:
+    def isoformat(self):
+        return "2024-06-24T23:30:00.123456789-05:00"
+
+
+@pytest.mark.parametrize("value", [
+    "2024-06-24", "2024-06-24T00:00:00", "2024-06-24 00:00:00", "2024-06-24T00:00:00Z",
+    "2024-06-24T23:30:00-05:00", date(2024, 6, 24), datetime(2024, 6, 24), TimestampLike(),
+])
+def test_iso_date_accepts_live_timestamp_forms(value):
+    assert fetcher.iso_date(value) == "2024-06-24"
+
+
+@pytest.mark.parametrize("value", [None, "", " \t\r\n"])
+def test_normalize_row_omits_blank_optional_dates(value):
+    row = dict(question_id="dates", turns=["Question"], livebench_release_date="2024-06-24T00:00:00Z",
+               livebench_removal_date=value, release_date=value)
+    normalized = fetcher.normalize_row("math", row)
+    assert normalized["livebench_release_date"] == "2024-06-24"
+    assert "livebench_removal_date" not in normalized and "release_date" not in normalized
+    with pytest.raises(ValueError):
+        fetcher.normalize_row("math", {**row, "livebench_release_date": value})
+
+
+@pytest.mark.parametrize("value", ["not-a-date", "2024-13-45", "2024-06-24T25:00:00", "2024-06-24garbage"])
+def test_normalize_row_rejects_malformed_dates(value):
+    row = dict(question_id="dates", turns=["Question"], livebench_release_date="2024-06-24",
+               livebench_removal_date=value)
+    with pytest.raises(ValueError):
+        fetcher.normalize_row("math", row)
 
 
 def test_export_filters_release_and_refuses_duplicate_ids(tmp_path):

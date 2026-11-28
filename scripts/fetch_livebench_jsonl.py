@@ -23,11 +23,22 @@ DATE_FIELDS = ("livebench_release_date", "livebench_removal_date", "release_date
 
 
 def iso_date(value):
-    if isinstance(value, date):
-        value = value.isoformat()[:10]
-    if type(value) is not str or len(value) != 10 or date.fromisoformat(value).isoformat() != value:
-        raise ValueError("expected a LiveBench date in YYYY-MM-DD form")
-    return value
+    if not isinstance(value, str):
+        formatter = getattr(value, "isoformat", None)
+        value = formatter() if callable(formatter) else None
+    error = "expected a LiveBench date or ISO timestamp"
+    if not isinstance(value, str):
+        raise ValueError(error)
+    value = value.strip()
+    try:
+        if value[10:11] in ("T", " "):
+            value = datetime.fromisoformat(value).date().isoformat()
+        normalized = date.fromisoformat(value).isoformat()
+    except ValueError as exc:
+        raise ValueError(error) from exc
+    if value != normalized:
+        raise ValueError(error)
+    return normalized
 
 
 def normalize_row(category, row):
@@ -42,10 +53,8 @@ def normalize_row(category, row):
     normalized["category"] = category
     for field in DATE_FIELDS:
         value = normalized.pop(field, None)
-        if field != "livebench_release_date" and value in (None, ""):
+        if field != "livebench_release_date" and (value is None or (isinstance(value, str) and not value.strip())):
             continue
-        if type(value) is str and "T" in value:
-            value = datetime.fromisoformat(value).date()
         normalized[field] = iso_date(value)
     return normalized
 
