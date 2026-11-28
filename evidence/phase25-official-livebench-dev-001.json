@@ -1,0 +1,649 @@
+{
+  "schema": "nexus.phase25-livebench-adapter.v1",
+  "base": "beba8ba07ae27692c228b70e877e529c3ad2ec9b",
+  "source_commit": "15a8d3a19ff2ed1b381b4fd8f60293013c52c053",
+  "source_tree": "06accd3585178364da1dce1ad6256d38129f2ce5",
+  "prereg_sha256": "1182f9f8d91cf0f2fbce2e2a3ec659e94db5021af669c3316d10658c72d37692",
+  "offline": true,
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "torch": "2.10.0+cpu",
+  "wall_seconds": 16.96258818800561,
+  "peak_rss_bytes": 301051904,
+  "engineering": "PASS",
+  "scientific": "N/A",
+  "export_manifest": {
+    "schema": "nexus-livebench-jsonl-v1",
+    "file": "livebench.jsonl",
+    "bytes": 2746,
+    "sha256": "16f1d18288675bac59df5a6eb457dff1ba24687d94d6b6a2e92cce8987658dfb",
+    "rows": 12,
+    "rows_by_category": {
+      "math": 2,
+      "coding": 2,
+      "reasoning": 3,
+      "data_analysis": 3,
+      "instruction_following": 2
+    },
+    "release_date": "2025-04-25",
+    "rows_by_release": {
+      "2025-04-25": 12
+    },
+    "sources": {
+      "math": {
+        "repo": "livebench/math",
+        "split": "test",
+        "revision": null
+      },
+      "coding": {
+        "repo": "livebench/coding",
+        "split": "test",
+        "revision": null
+      },
+      "reasoning": {
+        "repo": "livebench/reasoning",
+        "split": "test",
+        "revision": null
+      },
+      "data_analysis": {
+        "repo": "livebench/data_analysis",
+        "split": "test",
+        "revision": null
+      },
+      "instruction_following": {
+        "repo": "livebench/instruction_following",
+        "split": "test",
+        "revision": null
+      }
+    }
+  },
+  "verification": {
+    "1": {
+      "category": "math",
+      "positive": {
+        "passed": true,
+        "passed_tests": 1,
+        "total_tests": 1,
+        "error": null
+      },
+      "negative": {
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 1,
+        "error": null
+      },
+      "unclosed": {
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 1,
+        "error": "unterminated think block"
+      }
+    },
+    "safe-code": {
+      "category": "coding",
+      "positive": {
+        "passed": true,
+        "passed_tests": 2,
+        "total_tests": 2,
+        "error": null
+      },
+      "negative": {
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 2,
+        "error": null
+      },
+      "unclosed": {
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 2,
+        "error": "unterminated think block"
+      }
+    },
+    "spatial": {
+      "category": "reasoning",
+      "positive": {
+        "passed": true,
+        "passed_tests": 1,
+        "total_tests": 1,
+        "error": null
+      },
+      "negative": {
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 1,
+        "error": null
+      },
+      "unclosed": {
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 1,
+        "error": "unterminated think block"
+      }
+    },
+    "lies": {
+      "category": "reasoning",
+      "positive": {
+        "passed": true,
+        "passed_tests": 1,
+        "total_tests": 1,
+        "error": null
+      },
+      "negative": {
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 1,
+        "error": null
+      },
+      "unclosed": {
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 1,
+        "error": "unterminated think block"
+      }
+    },
+    "cta": {
+      "category": "data_analysis",
+      "positive": {
+        "passed": true,
+        "passed_tests": 1,
+        "total_tests": 1,
+        "error": null
+      },
+      "negative": {
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 1,
+        "error": null
+      },
+      "unclosed": {
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 1,
+        "error": "unterminated think block"
+      }
+    },
+    "table": {
+      "category": "data_analysis",
+      "positive": {
+        "passed": true,
+        "passed_tests": 4,
+        "total_tests": 4,
+        "error": null
+      },
+      "negative": {
+        "passed": false,
+        "passed_tests": 3,
+        "total_tests": 4,
+        "error": null
+      },
+      "unclosed": {
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 4,
+        "error": "unterminated think block"
+      }
+    },
+    "constraints": {
+      "category": "instruction_following",
+      "positive": {
+        "passed": true,
+        "passed_tests": 6,
+        "total_tests": 6,
+        "error": null
+      },
+      "negative": {
+        "passed": false,
+        "passed_tests": 5,
+        "total_tests": 6,
+        "error": null
+      },
+      "unclosed": {
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 6,
+        "error": "unterminated think block"
+      }
+    }
+  },
+  "unsupported": [
+    {
+      "question_id": "proof",
+      "category": "math",
+      "reason": "uncovered math grading rule: imo",
+      "task": "olympiad",
+      "subtask": "imo",
+      "livebench_release_date": "2025-04-25"
+    },
+    {
+      "question_id": "opaque-code",
+      "category": "coding",
+      "reason": "coding requires complete bounded JSON argument/expected tests",
+      "task": "LCB_generation",
+      "livebench_release_date": "2025-04-25"
+    },
+    {
+      "question_id": "zebra",
+      "category": "reasoning",
+      "reason": "uncovered reasoning grading rule: zebra_puzzle",
+      "task": "zebra_puzzle",
+      "livebench_release_date": "2025-04-25"
+    },
+    {
+      "question_id": "join",
+      "category": "data_analysis",
+      "reason": "no exact table reference",
+      "task": "tablejoin",
+      "livebench_release_date": "2025-04-25"
+    },
+    {
+      "question_id": "future-instruction",
+      "category": "instruction_following",
+      "reason": "uncovered instruction ID or arguments: detectable_format:json_format",
+      "task": "story_generation",
+      "livebench_release_date": "2025-04-25"
+    }
+  ],
+  "pack": {
+    "schema": "nexus-distill-corpus-v1",
+    "seed": 2501,
+    "size_cap_bytes": 12000,
+    "files": {
+      "stream-train.bin": {
+        "bytes": 888,
+        "sha256": "6fa7868048ff15d0f2b493a5d7d7174121706ff47da4637f7fb6aa6c9d055bc1",
+        "records": 6
+      },
+      "stream-eval.bin": {
+        "bytes": 926,
+        "sha256": "98e31b045b4f0d129ff44ee48b5bce8b71917b58988863fe2ea8ee34fc374961",
+        "records": 5
+      }
+    },
+    "source": {
+      "sha256": "26f5ca0dfcd2c82446c866d8ef31c1caead396a19e21dd7b8966369efae8b86d",
+      "hub": null,
+      "rows_scanned": 20
+    },
+    "exclusion": {
+      "sha256": "16f1d18288675bac59df5a6eb457dff1ba24687d94d6b6a2e92cce8987658dfb",
+      "rows": 12
+    },
+    "fields": {
+      "prompt": "prompt",
+      "think": "reasoning",
+      "answer": "answer"
+    },
+    "rejected": {
+      "contaminated": 2,
+      "oversized": 0,
+      "duplicate": 0,
+      "unselected": 7
+    },
+    "shared_32_byte_windows": {
+      "train_eval": 0,
+      "train_excluded": 0,
+      "eval_excluded": 0
+    },
+    "donor_forward_calls": 0
+  },
+  "training": {
+    "identity": {
+      "source_sha": "15a8d3a19ff2ed1b381b4fd8f60293013c52c053",
+      "tree": "06accd3585178364da1dce1ad6256d38129f2ce5",
+      "gate15_sha256": "1ccfbfd7a6e75b58451858f6963f7a9382c84a22d33384d4fc5f4029654d8628",
+      "backbone": "causal_attention_monarch",
+      "corpora": {
+        "train": {
+          "stream": {
+            "bytes": 888,
+            "sha256": "6fa7868048ff15d0f2b493a5d7d7174121706ff47da4637f7fb6aa6c9d055bc1"
+          }
+        },
+        "eval": {
+          "stream": {
+            "bytes": 926,
+            "sha256": "98e31b045b4f0d129ff44ee48b5bce8b71917b58988863fe2ea8ee34fc374961"
+          }
+        }
+      },
+      "geometry": {
+        "seed": 2501,
+        "dim": 32,
+        "context": 32,
+        "epochs": 1,
+        "steps_per_epoch": 2,
+        "batch_per_domain": 1,
+        "eval_blocks": 1,
+        "layers": 2,
+        "n_heads": 4,
+        "grad_accum": 1,
+        "grad_checkpoint": false
+      },
+      "smoke": false,
+      "dtype": "fp32",
+      "device": "cpu",
+      "cuda": null,
+      "threads": 1,
+      "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+      "torch": "2.10.0+cpu",
+      "numpy": "2.5.5",
+      "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+      "init_snapshot_sha256": "c7af341e7fddf76e4ed56879bc5e60704d90f7f72f99fa76b294d5ccb3aea82e",
+      "snapshot_architecture": {
+        "kind": "attention",
+        "config": {
+          "n_layers": 2,
+          "dim": 32,
+          "ffn_mult": 2,
+          "n_heads": 4,
+          "max_seq_len": 32
+        }
+      }
+    },
+    "name": "gate17",
+    "initial_hash": "a2dfc3cb93c22f0763d6a3c0bfd0ee810577345ebc27eb17a2f3e503aa39939b",
+    "epochs": [
+      {
+        "identity": {
+          "source_sha": "15a8d3a19ff2ed1b381b4fd8f60293013c52c053",
+          "tree": "06accd3585178364da1dce1ad6256d38129f2ce5",
+          "gate15_sha256": "1ccfbfd7a6e75b58451858f6963f7a9382c84a22d33384d4fc5f4029654d8628",
+          "backbone": "causal_attention_monarch",
+          "corpora": {
+            "train": {
+              "stream": {
+                "bytes": 888,
+                "sha256": "6fa7868048ff15d0f2b493a5d7d7174121706ff47da4637f7fb6aa6c9d055bc1"
+              }
+            },
+            "eval": {
+              "stream": {
+                "bytes": 926,
+                "sha256": "98e31b045b4f0d129ff44ee48b5bce8b71917b58988863fe2ea8ee34fc374961"
+              }
+            }
+          },
+          "geometry": {
+            "seed": 2501,
+            "dim": 32,
+            "context": 32,
+            "epochs": 1,
+            "steps_per_epoch": 2,
+            "batch_per_domain": 1,
+            "eval_blocks": 1,
+            "layers": 2,
+            "n_heads": 4,
+            "grad_accum": 1,
+            "grad_checkpoint": false
+          },
+          "smoke": false,
+          "dtype": "fp32",
+          "device": "cpu",
+          "cuda": null,
+          "threads": 1,
+          "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+          "torch": "2.10.0+cpu",
+          "numpy": "2.5.5",
+          "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+          "init_snapshot_sha256": "c7af341e7fddf76e4ed56879bc5e60704d90f7f72f99fa76b294d5ccb3aea82e",
+          "snapshot_architecture": {
+            "kind": "attention",
+            "config": {
+              "n_layers": 2,
+              "dim": 32,
+              "ffn_mult": 2,
+              "n_heads": 4,
+              "max_seq_len": 32
+            }
+          }
+        },
+        "name": "gate17",
+        "epoch": 1,
+        "parent": null,
+        "sha256": "ea41430ffa50f177e7a2da1d25fe1bb1c85927723c990f53761d769d365b696b",
+        "losses": [
+          19.21942138671875,
+          19.669017791748047
+        ],
+        "wall_seconds": 0.01676834502723068,
+        "cpu_seconds": 0.01629911000000006,
+        "peak_rss_bytes": 304640000,
+        "telemetry": {
+          "target_bytes": 64,
+          "start_model_hash": "a2dfc3cb93c22f0763d6a3c0bfd0ee810577345ebc27eb17a2f3e503aa39939b",
+          "end_model_hash": "33212c09b883b3d85098173915e5c89c13f5f5e949f4c9807eec69a4bd5c244f",
+          "optimizer_steps_at_start": 0,
+          "bytes_per_second": 3816.715358377243,
+          "worker_pid": 38670,
+          "peak_cuda_allocated_bytes": null,
+          "peak_cuda_reserved_bytes": null
+        }
+      }
+    ],
+    "steps": 2,
+    "training_seconds": 0.01676834502723068,
+    "training_cpu_seconds": 0.01629911000000006,
+    "checkpoint": "gate17-final.pt",
+    "checkpoint_sha256": "3f732bbdbfbbed76bc699bd03f1c2926f0587b9e950f94629e79dcded4f06551",
+    "final_hash": "33212c09b883b3d85098173915e5c89c13f5f5e949f4c9807eec69a4bd5c244f",
+    "cold_equal": true,
+    "cold_restore_seconds": 0.004647932975785807,
+    "cold_peak_rss_bytes": 300793856,
+    "evaluation_peak_rss_bytes": 304656384,
+    "fresh_evaluation": {
+      "state_hash": "33212c09b883b3d85098173915e5c89c13f5f5e949f4c9807eec69a4bd5c244f",
+      "restore_seconds": 0.004647932975785807,
+      "peak_rss_bytes": 300793856,
+      "worker_pid": 38677,
+      "validation": {
+        "stream": {
+          "blocks": 1,
+          "target_bytes": 32,
+          "bpb": 29.001016153188523,
+          "wall_seconds": 0.0017742810014169663,
+          "bytes_per_second": 18035.474637018793
+        }
+      },
+      "parity": {
+        "prefix_logits": 0.0,
+        "prefix_hidden": 0.0,
+        "streaming_logits": 0.0,
+        "unified_stream_probabilities": 0.0
+      },
+      "unified_initial_serialized_bytes": 169326,
+      "parity_bytes": 32,
+      "peak_cuda_allocated_bytes": null,
+      "peak_cuda_reserved_bytes": null,
+      "donor_forward_calls": 0
+    },
+    "donor_forward_calls": 0
+  },
+  "snapshot": {
+    "command": "train",
+    "saved_snapshot": "/tmp/phase25-livebench-29losil0/trained.pt",
+    "neural_state_sha256": "33212c09b883b3d85098173915e5c89c13f5f5e949f4c9807eec69a4bd5c244f",
+    "snapshot_sha256": "36d4fcb3b94588d63048687df54347532334dfc9b2ac535b6ffa94ab6b7c6414",
+    "donor_forward_calls": 0,
+    "snapshot_quant": "int8",
+    "parity": {
+      "prefix_logits": 0.0,
+      "prefix_hidden": 0.0,
+      "streaming_logits": 0.0,
+      "unified_stream_probabilities": 0.0
+    },
+    "round_trip_probabilities": 0.0,
+    "exact_state": true,
+    "init_snapshot_sha256": "c7af341e7fddf76e4ed56879bc5e60704d90f7f72f99fa76b294d5ccb3aea82e"
+  },
+  "evaluation": {
+    "command": "eval-livebench",
+    "scope": "local_objective",
+    "device": "cpu",
+    "source": "tasks_jsonl",
+    "no_episodic": true,
+    "allow_think": true,
+    "wall_seconds": 0.20195272599812597,
+    "math": 0.0,
+    "coding": 0.0,
+    "reasoning": 0.0,
+    "data_analysis": 0.0,
+    "instruction_following": 0.0,
+    "overall_score": 0.0,
+    "counts": {
+      "math": {
+        "passed": 0,
+        "total": 1,
+        "unsupported": 1
+      },
+      "coding": {
+        "passed": 0,
+        "total": 1,
+        "unsupported": 1
+      },
+      "reasoning": {
+        "passed": 0,
+        "total": 2,
+        "unsupported": 1
+      },
+      "data_analysis": {
+        "passed": 0,
+        "total": 2,
+        "unsupported": 1
+      },
+      "instruction_following": {
+        "passed": 0,
+        "total": 1,
+        "unsupported": 1
+      }
+    },
+    "graded_categories": 5,
+    "candidates": 1,
+    "tasks": [
+      {
+        "question_id": "1",
+        "category": "math",
+        "mode": "final_reference",
+        "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfd",
+        "logprob": -1.3259724601351897,
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 1,
+        "error": "expected UTF-8 answer"
+      },
+      {
+        "question_id": "safe-code",
+        "category": "coding",
+        "mode": "python_fn",
+        "selected_hex": "bfbfe9e9e9e9e9e9e9e9e9e9e9e9e9e9",
+        "logprob": -1.4781103675668499,
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 2,
+        "error": "'ascii' codec can't decode byte 0xbf in position 0: ordinal not in range(128)"
+      },
+      {
+        "question_id": "spatial",
+        "category": "reasoning",
+        "mode": "final_reference",
+        "selected_hex": "64646464646464646464646464646464",
+        "logprob": -0.18598510378983765,
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 1,
+        "error": null
+      },
+      {
+        "question_id": "lies",
+        "category": "reasoning",
+        "mode": "final_reference",
+        "selected_hex": "fefefefefefefefefefefefefefefefe",
+        "logprob": -2.2176343305928525,
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 1,
+        "error": "expected UTF-8 answer"
+      },
+      {
+        "question_id": "cta",
+        "category": "data_analysis",
+        "mode": "final_reference",
+        "selected_hex": "3f1e1e1e1e1e1e272727272727272727",
+        "logprob": -2.662447652303733,
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 1,
+        "error": null
+      },
+      {
+        "question_id": "table",
+        "category": "data_analysis",
+        "mode": "table_format",
+        "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfd",
+        "logprob": -0.523844305484938,
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 4,
+        "error": "'utf-8' codec can't decode byte 0xfd in position 0: invalid start byte"
+      },
+      {
+        "question_id": "constraints",
+        "category": "instruction_following",
+        "mode": "ifeval_constraints",
+        "selected_hex": "2efefefefefefefefefefefefefefefe",
+        "logprob": -2.8818383893047588,
+        "passed": false,
+        "passed_tests": 0,
+        "total_tests": 6,
+        "error": "'utf-8' codec can't decode byte 0xfe in position 1: invalid start byte"
+      }
+    ],
+    "decoded_bytes": 112,
+    "candidate_seconds": 0.1998691700573545,
+    "donor_forward_calls": 0,
+    "unsupported": [
+      {
+        "question_id": "proof",
+        "category": "math",
+        "reason": "uncovered math grading rule: imo",
+        "task": "olympiad",
+        "subtask": "imo",
+        "livebench_release_date": "2025-04-25"
+      },
+      {
+        "question_id": "opaque-code",
+        "category": "coding",
+        "reason": "coding requires complete bounded JSON argument/expected tests",
+        "task": "LCB_generation",
+        "livebench_release_date": "2025-04-25"
+      },
+      {
+        "question_id": "zebra",
+        "category": "reasoning",
+        "reason": "uncovered reasoning grading rule: zebra_puzzle",
+        "task": "zebra_puzzle",
+        "livebench_release_date": "2025-04-25"
+      },
+      {
+        "question_id": "join",
+        "category": "data_analysis",
+        "reason": "no exact table reference",
+        "task": "tablejoin",
+        "livebench_release_date": "2025-04-25"
+      },
+      {
+        "question_id": "future-instruction",
+        "category": "instruction_following",
+        "reason": "uncovered instruction ID or arguments: detectable_format:json_format",
+        "task": "story_generation",
+        "livebench_release_date": "2025-04-25"
+      }
+    ],
+    "snapshot_sha256": "36d4fcb3b94588d63048687df54347532334dfc9b2ac535b6ffa94ab6b7c6414"
+  },
+  "prefix": {
+    "seeds": 100,
+    "failures": [],
+    "max_diff": 0.0
+  },
+  "donor_forward_calls": 0
+}

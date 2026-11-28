@@ -442,3 +442,15 @@ The five-seed scientific DEV verdict was **FAIL**. The direct and scratchpad cur
 | 3805 | 16 | 0 | 0 | 0 | 0 |
 
 [Preregistration](PHASE24_COT_AND_SCALING_PREREG.md) · [Raw evidence](../evidence/phase24-cot-and-scaling-dev-001.json)
+
+## Phase 25 LiveBench JSONL and distillation
+
+The opt-in downloader reads the `test` split from each of the five LiveBench Hub repositories at pinned revisions. It normalizes timestamps and retains identifiers, categories, tasks, turns, release dates, and answer metadata. The manifest appears last and binds the JSONL bytes, repository revisions, and counts. Opaque execution payloads are outside the normalized schema.
+
+Local grading supports AIME integer references, spatial and Web of Lies v2 references, column labels, exact table reformatting, and a subset of IFEval instructions. Use `--allow-think` to strip a leading closed scratchpad before grading. Scalar references accept a final line or a boxed answer. The table grader accepts known CSV, TSV, JSON, JSONL, and Markdown forms and compares parsed values exactly. Legacy IFEval supports word counts, required keywords, keyword frequency, forbidden words, Markdown-divider paragraphs, bullet counts, and ending phrases. The native coding grader needs a plain function signature and complete argument/expected cases, as exercised by the offline fixture. Hosted code execution, unsupported proof and puzzle rules, and uncovered instruction IDs are explicitly reported. The report uses local objective accuracy and the existing prompt and decode bounds.
+
+Distillation packs whole records into two raw byte streams. The exclusion reader includes all turns, reference answers, structured answer values, and exposed code solutions regardless of grading coverage. The splitter checks windows within records and across joins. It publishes SHA-256s, record counts, rejection counts, and overlap results through a locked manifest with FUSE-safe file publication.
+
+The frozen engineering fixture produced six training and five evaluation records after excluding two injected examples and leaving seven unselected to keep the streams disjoint. All three overlap counts were zero. The INT8 export and cold evaluation had exact parity. The 100 prefix checks had maximum difference `0.0` and zero failures. Donor forward calls were zero. The seven supported fixtures passed their known-answer checks and rejected wrong answers and unclosed scratchpads. Five uncovered rows retained explicit reasons. The two-update CPU integration model scored 0/7 on its generated answers. Official LiveBench rank and distillation gains remain unmeasured. [Protocol](PHASE25_OFFICIAL_LIVEBENCH_PREREG.md) · [Raw evidence](../evidence/phase25-official-livebench-dev-001.json)
+
+The initial candidate at `8526c12ed2a14e4dee521ccf35ea61efecf8e229` regressed older arithmetic rows without a supplied reference answer. Three existing evaluation and harvest tests caught it. The corrected implementation restores native arithmetic grading for those rows and reuses the frozen fixture protocol. The evidence binds the corrected preregistration commit.

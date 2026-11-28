@@ -194,6 +194,21 @@ The largest CPU fixture had 139,134,992 parameters. It produced finite three-byt
 
 The five-seed scientific DEV verdict was **FAIL**. The direct and scratchpad curricula scored **0/60 and 0/60** at K=1 and **0/60 and 0/60** at K=16, respectively. Live 12 GB CUDA training and official LiveBench performance remain unmeasured. [Protocol](docs/PHASE24_COT_AND_SCALING_PREREG.md) · [Raw results](evidence/phase24-cot-and-scaling-dev-001.json)
 
+## Phase 25 LiveBench JSONL and distillation (DEV)
+
+The opt-in Hub export uses the five LiveBench test splits. It records the Hub revisions, row counts by category and release, and the JSONL SHA-256 in a sidecar manifest. Omit `--release-date` to export all available dates. Install the optional `datasets` and `huggingface_hub` packages for Hub inputs.
+
+```sh
+python scripts/fetch_livebench_jsonl.py --out ../livebench.jsonl
+python -m nexus_expanse.cli eval-livebench --snapshot ../unified.pt --tasks-jsonl ../livebench.jsonl --allow-think
+python scripts/prepare_distill_corpus.py --out-dir ../distill --input-jsonl ../traces.jsonl --exclude-jsonl ../livebench.jsonl --size-mb 3 --seed 42
+python -m nexus_expanse.cli train --init-snapshot ../unified.pt --train-file ../distill/stream-train.bin --eval-file ../distill/stream-eval.bin --directory ../distill-train
+```
+
+The adapter reports local exact grading for supported rows and lists uncovered rows with their task, release, and reason. Coding coverage requires complete bounded argument/expected tests for the native pure Python verifier. The packager consumes structured prompt, optional reasoning, and answer fields. Use `--hf-dataset REPO[:CONFIG]` for opt-in streaming of training records. With `--exclude-jsonl`, both output streams are checked for exact 32-byte overlaps against every prompt and answer representation in the file, including rows the evaluator cannot grade.
+
+Offline verification passed seven supported fixtures across five categories and reported five uncovered fixtures. It rejected both injected records, trained from the resulting files, and scored the same JSONL from the resulting INT8 snapshot. This qualifies the adapter and packager on local fixtures. [Protocol](docs/PHASE25_OFFICIAL_LIVEBENCH_PREREG.md) · [Raw evidence](evidence/phase25-official-livebench-dev-001.json)
+
 ## Release-candidate evidence
 
 The Phase 21 CPU DEV scoreboard and Phase 22 self-distillation experiment are linked above. The Windows RTX 5070 Ti receipts cover verified BF16 and INT8 training on the listed revisions, including **1.4363 BPB** on held-out FineWeb-Edu and **0.0%** on the local five-category DEV suite for the same uninstructed prose snapshot. Live Windows retesting of the Phase 22B Engram and clean-memory changes remains open, as do official LiveBench evaluation and independent scientific qualification. [Owner Windows receipts](docs/LIVE_COLAB_RECEIPTS.md#windows-11-rtx-5070-ti-bf16-and-int8-receipts)
