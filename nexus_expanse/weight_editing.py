@@ -10,9 +10,11 @@ from torch import nn
 from torch.nn import functional as F
 
 from nexus_expanse.checkpoint_transport import CorrectedLinear, ImportedSkill
+from nexus_expanse.snapshot_quant import SNAPSHOT_QUANTS, pack_weights, unpack_weights
 from nexus_expanse.substrate import DirectMonarchLinear
 
 SCHEMA = "nexus.standalone-skill.v1"
+SKILL_SNAPSHOT_LIMIT = 320_000_000
 FFN_NAMES = ("fc1", "fc2")
 TARGETS = ("attn.out_proj", "ffn.fc1", "ffn.fc2")
 
@@ -28,7 +30,7 @@ def _ffn_layout(module):
 
 
 def skill_payload(skill):
-    return dict(
+    payload = dict(
         schema=SCHEMA,
         width=skill.readout.in_features,
         fixed_eval_geometry=skill.core.fixed_eval_geometry,
@@ -37,12 +39,24 @@ def skill_payload(skill):
                      for layer in skill.core.layers],
         state={key: value.detach().cpu() for key, value in skill.state_dict().items()},
     )
+    n_heads = skill.core.layers[0].attn.num_heads
+    if n_heads != 4:
+        payload["n_heads"] = n_heads
+    return payload
 
 
 @torch.inference_mode()
-def skill_snapshot(skill):
+def skill_snapshot(skill, *, snapshot_quant="fp32"):
+    if snapshot_quant not in SNAPSHOT_QUANTS:
+        raise ValueError("unsupported standalone snapshot quantization")
+    payload = skill_payload(skill)
+    if snapshot_quant != "fp32":
+        payload["snapshot_quant"] = snapshot_quant
+        scales = pack_weights(skill, payload["state"], snapshot_quant)
+        if snapshot_quant == "int8":
+            payload["int8_scales"] = scales
     packed = BytesIO()
-    torch.save(skill_payload(skill), packed)
+    torch.save(payload, packed)
     return packed.getvalue()
 
 
@@ -71,19 +85,27 @@ def restore_skill_payload(payload, *, assign=False):
             layouts = [[payload["method"]] * len(FFN_NAMES) for _ in range(2)]
         else:
             raise ValueError("unknown standalone skill snapshot format")
-        skill = ImportedSkill(payload["width"], len(layouts))
+        n_heads = payload.get("n_heads", 4)
+        if type(n_heads) is not int or n_heads not in (4, 16):
+            raise ValueError("invalid standalone skill head count")
+        skill = ImportedSkill(payload["width"], len(layouts), n_heads=n_heads)
         skill.core.fixed_eval_geometry = fixed_eval_geometry
         for layer, layout in zip(skill.core.layers, layouts, strict=True):
             for name, kind in zip(FFN_NAMES, layout, strict=True):
                 base = getattr(layer.ffn, name)
                 if kind in ("dense", "dense_without_bias"):
                     replacement = nn.Linear(base.in_dim, base.out_dim, bias=kind == "dense")
+                elif kind == "spectral4":
+                    replacement = CorrectedLinear(base, None, kind)
                 elif kind != "monarch":
                     replacement = CorrectedLinear(base, torch.zeros(base.out_dim, base.in_dim), kind)
                 else:
                     continue
                 setattr(layer.ffn, name, replacement)
         state = payload["state"]
+        snapshot_quant = payload.get("snapshot_quant", "fp32")
+        if snapshot_quant not in SNAPSHOT_QUANTS:
+            raise ValueError("unsupported standalone snapshot quantization")
         alpha = payload.get("prior_alpha", 0.0)
         prior = state.get("static_byte_prior")
         if (type(alpha) not in (int, float) or not 0 <= alpha < 1
@@ -95,6 +117,9 @@ def restore_skill_payload(payload, *, assign=False):
                 raise ValueError("invalid standalone static byte prior")
             skill.static_byte_prior = torch.empty_like(prior)
         skill.prior_alpha = alpha
+        if snapshot_quant != "fp32":
+            state = dict(state)
+            unpack_weights(skill, state, snapshot_quant, payload.get("int8_scales"))
         skill.load_state_dict(state, strict=True, assign=assign)
     return skill.eval().requires_grad_(False)
 
@@ -247,12 +272,17 @@ def _max_diff(before, after):
 
 
 @torch.inference_mode()
-def verify_skill(skill):
+def verify_skill(skill, *, snapshot_quant="fp32"):
     """Use the real standalone archive and compare every state tensor plus probe forecasts."""
     if skill.training or skill.readout.weight.device.type != "cpu":
         raise ValueError("verify an evaluation skill on CPU")
-    archive = skill_snapshot(skill)
-    rebuilt = restore_skill(archive)
+    archive = skill_snapshot(skill, snapshot_quant=snapshot_quant)
+    if snapshot_quant != "fp32":
+        # Verify the dequantized representation that the archive actually delivers.
+        skill = restore_skill(archive)
+        rebuilt = restore_skill(skill_snapshot(skill, snapshot_quant=snapshot_quant))
+    else:
+        rebuilt = restore_skill(archive)
     probe = torch.arange(24, dtype=torch.long).unsqueeze(0)
     before, after = skill.state_dict(), rebuilt.state_dict()
     exact_state = (

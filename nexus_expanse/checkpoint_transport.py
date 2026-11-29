@@ -14,17 +14,27 @@ METHODS = ('monarch', 'block2', 'spectral4', 'walsh8', 'residual8')
 
 
 class CorrectedLinear(nn.Module):
-    def __init__(self, base, weight, method):
+    def __init__(self, base, weight, method, *, approximate_spectral=False):
         super().__init__()
         self.base = base
         self.method = method
+        if weight is None and method == 'spectral4':
+            self.left = nn.Parameter(base.b1.new_empty(base.out_dim, 4))
+            self.right = nn.Parameter(base.b1.new_empty(4, base.in_dim))
+            return
         fit = base(torch.eye(base.in_dim)).T.detach()
         residual = weight - fit
         if method == 'block2':
             self.correction = DirectMonarchLinear(base.in_dim, base.out_dim, base.n_blocks, bias=False)
             graft_dense_to_monarch(residual, self.correction)
         elif method == 'spectral4':
-            u, s, vh = torch.linalg.svd(residual.double(), full_matrices=False)
+            if approximate_spectral:
+                with torch.random.fork_rng(devices=[]):
+                    torch.random.default_generator.manual_seed(0)
+                    u, s, vectors = torch.svd_lowrank(residual, q=8, niter=3)
+                vh = vectors.T
+            else:
+                u, s, vh = torch.linalg.svd(residual.double(), full_matrices=False)
             self.left = nn.Parameter((u[:, :4] * s[:4]).float())
             self.right = nn.Parameter(vh[:4].float())
         elif method == 'walsh8':
@@ -61,9 +71,9 @@ class CorrectedLinear(nn.Module):
 
 
 class ImportedSkill(nn.Module):
-    def __init__(self, width=CONFIG['dim'], n_layers=CONFIG['n_layers']):
+    def __init__(self, width=CONFIG['dim'], n_layers=CONFIG['n_layers'], *, n_heads=CONFIG['n_heads']):
         super().__init__()
-        self.core=NexusExpanseByteCore(**dict(CONFIG,dim=width,n_layers=n_layers))
+        self.core=NexusExpanseByteCore(**dict(CONFIG,dim=width,n_layers=n_layers,n_heads=n_heads))
         self.readout=nn.Linear(width,256,bias=False)
         self.register_buffer("static_byte_prior", None)
         self.prior_alpha = 0.0

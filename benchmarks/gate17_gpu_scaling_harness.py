@@ -29,7 +29,8 @@ from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
 from nexus_expanse.jepa import state_hash
 from nexus_expanse.patching import CompactBigram
 from nexus_expanse.unified import NexusExpanseUnified
-from nexus_expanse.weight_editing import _affine_parameters, restore_skill
+from nexus_expanse.vicreg import VICReg, forward_with_pre_norm
+from nexus_expanse.weight_editing import SKILL_SNAPSHOT_LIMIT, _affine_parameters, restore_skill
 
 DOMAINS = ("math", "code", "prose")
 STREAM = "stream"
@@ -43,7 +44,6 @@ TRAIN_LAYERS = (2, 4, 6, 8, 12, 16)
 TRAIN_HEADS = (4, 8, 16)
 MAX_STEPS_PER_EPOCH = 1024
 MAX_BATCH_PER_DOMAIN = 32
-INIT_SKILL_LIMIT = 32_000_000
 
 
 @dataclass(frozen=True)
@@ -90,6 +90,12 @@ def add_scaling_arguments(parser):
                         help="recompute layer activations during backpropagation")
     parser.add_argument("--keep-last-checkpoint", action="store_true",
                         help="prune superseded epoch checkpoints after their successors verify")
+    parser.add_argument("--vicreg-weight", type=float, default=0.0,
+                        help="training-only VICReg weight")
+    parser.add_argument("--vicreg-var-weight", type=float, default=1.0,
+                        help="VICReg variance-floor coefficient")
+    parser.add_argument("--vicreg-cov-weight", type=float, default=0.04,
+                        help="VICReg off-diagonal covariance coefficient")
 
 
 def cosine_lr(global_step, total_steps, base_lr):
@@ -207,8 +213,8 @@ def model_for(geometry, backbone, device, *, use_sdpa=False, snapshot_architectu
 
 def read_init_skill(path):
     with path.open("rb") as source:
-        payload = source.read(INIT_SKILL_LIMIT + 1)
-    if not 0 < len(payload) <= INIT_SKILL_LIMIT:
+        payload = source.read(SKILL_SNAPSHOT_LIMIT + 1)
+    if not 0 < len(payload) <= SKILL_SNAPSHOT_LIMIT:
         raise ValueError("initial skill is empty or exceeds the snapshot size limit")
     return restore_skill(payload), hashlib.sha256(payload).hexdigest()
 
@@ -328,17 +334,27 @@ def training_rows(data, geometry, step, *, focus_domain="all"):
     return rows
 
 
-def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0):
+def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None):
+    regularize = vicreg is not None and vicreg.weight and model.training
     with torch.autocast(device.type, dtype=torch.bfloat16, enabled=dtype == "bf16"):
-        out = model.forward_neural(batch[:, :-1])[0]
+        if regularize:
+            outputs, hidden = forward_with_pre_norm(model, batch[:, :-1])
+            out = outputs[0]
+        else:
+            out = model.forward_neural(batch[:, :-1])[0]
         if alpha:
             log_native = out[keep].float().log_softmax(-1) + math.log1p(-alpha)
             log_prior = prior[batch[:, :-1][keep]] + math.log(alpha)
-            return F.nll_loss(torch.logaddexp(log_native, log_prior), batch[:, 1:][keep], reduction=reduction)
-        return F.cross_entropy(out[keep], batch[:, 1:][keep], reduction=reduction)
+            loss = F.nll_loss(torch.logaddexp(log_native, log_prior), batch[:, 1:][keep], reduction=reduction)
+        else:
+            loss = F.cross_entropy(out[keep], batch[:, 1:][keep], reduction=reduction)
+    if regularize:
+        penalty = vicreg.penalty(hidden, keep)
+        loss = loss + (penalty * keep.sum() if reduction == "sum" else penalty)
+    return loss
 
 
-def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, *, prior=None, alpha=0.0):
+def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, *, prior=None, alpha=0.0, vicreg=None):
     def target_count(rows):
         return sum(min(geometry.context, len(raw) - block*geometry.context - 1) for raw, block in rows)
 
@@ -346,7 +362,7 @@ def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, 
     summed_loss = 0.0
     for rows in microbatches:
         batch, keep, _ = make_batch(rows, geometry.context, device)
-        loss = loss_for(model, batch, keep, dtype, device, reduction="sum", prior=prior, alpha=alpha)
+        loss = loss_for(model, batch, keep, dtype, device, reduction="sum", prior=prior, alpha=alpha, vicreg=vicreg)
         if not bool(torch.isfinite(loss)):
             raise ValueError("nonfinite training loss")
         (loss / total).backward()
@@ -457,6 +473,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity["focus_domain"] = args.focus_domain
     if args.keep_last_checkpoint:
         identity["keep_last_checkpoint"] = True
+    if args.vicreg.weight:
+        identity["vicreg"] = asdict(args.vicreg)
     return identity
 
 
@@ -507,10 +525,10 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             if geometry.grad_accum == 1:
                 batch, keep, valid = make_batch(microbatches[0], geometry.context, device)
                 loss = update(model, optimizer, loss_for(model, batch, keep, args.dtype, device,
-                                                         prior=prior, alpha=alpha))
+                                                         prior=prior, alpha=alpha, vicreg=args.vicreg))
             else:
                 loss, valid = accumulated_update(model, optimizer, microbatches, geometry, args.dtype, device,
-                                                 prior=prior, alpha=alpha)
+                                                 prior=prior, alpha=alpha, vicreg=args.vicreg)
             losses.append(loss)
             epoch_bytes += valid
         epoch_trace.update(target_bytes=epoch_bytes, start_model_hash=start_hash,
@@ -609,6 +627,12 @@ def main(argv=None):
     action.add_argument("--cold", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--cold-init-snapshot-sha256", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
+    try:
+        args.vicreg = VICReg(args.vicreg_weight, args.vicreg_var_weight, args.vicreg_cov_weight)
+    except ValueError as exc:
+        p.error(str(exc))
+    if args.smoke and args.vicreg.weight:
+        p.error("the frozen smoke profile uses unregularized training")
     if args.smoke and (args.lr != DEFAULT_LR or args.lr_schedule != "constant"):
         p.error("the frozen smoke profile uses its original constant learning rate")
     if args.smoke and (args.n_heads not in (None, 4) or args.grad_accum != 1 or args.grad_checkpoint):

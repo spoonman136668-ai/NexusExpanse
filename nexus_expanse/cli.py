@@ -3,6 +3,7 @@ import argparse
 from collections import deque
 from contextlib import nullcontext
 import hashlib
+from io import BytesIO
 import itertools
 import json
 import math
@@ -39,14 +40,15 @@ from nexus_expanse.multi_skill_router import MultiSkillBank, load_bank
 from nexus_expanse.cache_assimilation import assimilate
 from nexus_expanse.shard_stream_assimilation import STUDENT_DIMS, STUDENT_LAYERS, assimilate_zero_exec
 from nexus_expanse.weight_editing import (
-    apply_surgical_edit, exact_skill_receipt, inspect_fault_direction, restore_skill, verify_skill,
+    SCHEMA as STANDALONE_SKILL_SCHEMA, SKILL_SNAPSHOT_LIMIT, apply_surgical_edit, exact_skill_receipt,
+    inspect_fault_direction, restore_skill, restore_skill_payload, verify_skill,
 )
 from nexus_expanse.verified_search import MAX_CASE_BYTES, MAX_OUTPUT, VerifiedByteSearch, make_verifier
 
 VERSION = "2.3.0-dev"
 TRAIN_OPTIONS = ("device", "dtype", "epoch_limit", "seed", "dim", "context",
                  "epochs", "steps_per_epoch", "batch_per_domain", "eval_blocks", "layers", "lr", "lr_schedule",
-                 "n_heads", "grad_accum")
+                 "n_heads", "grad_accum", "vicreg_weight", "vicreg_var_weight", "vicreg_cov_weight")
 EXPRESSION_LIBRARY = dict(zip(b"amdrvX", EXPRESSIONS, strict=True))
 MAX_STREAM_CHUNK = 4096
 MAX_REPEAT_WINDOW = 512
@@ -122,7 +124,28 @@ def verify_command(args):
     with forbid_donor_forward() as guard:
         if args.snapshot:
             raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
-            model = NexusExpanseUnified.restore(raw)
+            saved = torch.load(BytesIO(raw), weights_only=True, map_location="cpu")
+            if saved.get("schema") == STANDALONE_SKILL_SCHEMA:
+                if len(raw) > SKILL_SNAPSHOT_LIMIT:
+                    raise ValueError("standalone skill exceeds the snapshot size limit")
+                skill = restore_skill_payload(saved)
+                mode = saved.get("snapshot_quant", "fp32")
+                del saved
+                output_mode = args.snapshot_quant or mode
+                snapshot, checks = verify_skill(skill, snapshot_quant=output_mode)
+                if not exact_skill_receipt(checks):
+                    raise ValueError("standalone skill failed exact qualification")
+                if output_mode == mode:
+                    snapshot = raw
+                if args.save_snapshot:
+                    atomic_bytes(args.save_snapshot, snapshot)
+                emit(dict(command="verify", status="PASS", snapshot_kind="standalone_skill",
+                          snapshot_quant=output_mode, snapshot_bytes=len(snapshot),
+                          snapshot_sha256=hashlib.sha256(snapshot).hexdigest(),
+                          donor_forward_calls=guard.donor_forward_calls, **checks))
+                return
+            model = NexusExpanseUnified._restore_payload(saved, len(raw))
+            del saved
         else:
             raw = None
             model = default_model()
@@ -602,6 +625,7 @@ def assimilate_zero_exec_command(args):
     archive, receipt = assimilate_zero_exec(
         args.donor_dir, hf_repo=args.hf_repo, mock_pt=args.mock_pt, seed=args.seed,
         student_dim=args.student_dim, student_layers=args.student_layers, use_engram=args.use_engram,
+        snapshot_quant=args.snapshot_quant,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     atomic_bytes(args.out, archive)
@@ -843,6 +867,8 @@ def parser():
     zero_exec.add_argument("--seed", type=int, default=0)
     zero_exec.add_argument("--student-dim", type=int, choices=STUDENT_DIMS, default=32)
     zero_exec.add_argument("--student-layers", type=int, choices=STUDENT_LAYERS, default=2)
+    zero_exec.add_argument("--snapshot-quant", choices=SNAPSHOT_QUANTS, default="fp32",
+                           help="storage precision of the verified standalone skill")
     zero_exec.add_argument("--use-engram", action="store_true", default=None,
                            help="include static DeepSeek Engram lookup shards when indexed")
     zero_exec.set_defaults(handler=assimilate_zero_exec_command)

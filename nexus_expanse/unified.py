@@ -244,12 +244,16 @@ class NexusExpanseUnified:
         if len(payload) > cls.SNAPSHOT_LIMIT:
             raise ValueError("whole-system checkpoint exceeds DEV limit")
         saved = torch.load(io.BytesIO(payload), weights_only=True, map_location="cpu")
+        return cls._restore_payload(saved, len(payload), fast_decode=fast_decode, decode_device=decode_device)
+
+    @classmethod
+    def _restore_payload(cls, saved, size, *, fast_decode=False, decode_device="cpu"):
         if saved["version"] != cls.SNAPSHOT_VERSION:
             raise ValueError("unsupported unified checkpoint version")
         snapshot_quant = saved.get("snapshot_quant", "fp32")
         if snapshot_quant not in SNAPSHOT_QUANTS:
             raise ValueError("unsupported snapshot quantization")
-        if len(payload) > cls.LEGACY_SNAPSHOT_LIMIT and len(payload) > cls._snapshot_limit(saved["kind"], saved["config"]):
+        if size > cls.LEGACY_SNAPSHOT_LIMIT and size > cls._snapshot_limit(saved["kind"], saved["config"]):
             raise ValueError("whole-system checkpoint exceeds DEV limit for its geometry")
         with torch.random.fork_rng(devices=[]):
             if saved["kind"] == "attention":
