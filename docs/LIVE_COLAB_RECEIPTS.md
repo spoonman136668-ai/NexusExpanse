@@ -128,6 +128,19 @@ Monarch CUDA decode took 7.99 ms/byte. The expansive FineWeb-Edu run used a 150 
 
 Phase 22B adds a session-local bypass for that memory and corrects the NTFS Engram identity check. Offline regressions cover both changes. These receipts predate those fixes, and the corresponding live Windows retest remains open.
 
+## Windows 11 RTX 5070 Ti 139.1M snapshots and LiveBench baseline
+
+The owner ran both `1024×16` snapshots on Windows 11 with an RTX 5070 Ti. The SHA-256 prefixes below are the identifiers supplied with the runs.
+
+| Snapshot | SHA-256 prefix | Owner-reported verification and run details |
+| --- | --- | --- |
+| `v23_139m_1024x16_int8.pt` | `952232cc` | BF16 training with INT8 export. Epoch 4 resume took 53.44 s. Export reduced the snapshot from 543.0 MB to 137.67 MB. Evaluation used 609 MB of VRAM and reported `0.0` parity. |
+| `v25_139m_orca_int8.pt` | `d1aaea7c` | 12-epoch OpenOrca fine-tune with `--keep-last-checkpoint`. The 137.67 MB INT8 export reported `0.0` parity. |
+
+At v2.5.0, the owner's scan found native graders for **1,006/1,246 official rows (80.7%)**, up from 268. The counts were 368/368 Math, 200/200 Reasoning, 348/400 Instruction Following, and 90/150 Data Analysis. Those figures measure grader coverage.
+
+The owner ran the OpenOrca snapshot against 20 official tasks at `K=8` and recorded **0/20**. Serial search took 2,630 s (43.8 min) at 58 ms/byte. In eight tasks, all five Math and three Data Analysis, a leading `0a0a` sequence matched the `\n\n` delimiter at byte two and left the candidate with an empty answer. This is the pre-fix baseline. Post-fix accuracy and CUDA throughput remain unverified.
+
 ## Open qualification
 
 Independent scientific qualification, multi-GB GPU pretraining, full-scale 256×6 and 512×8 training on L4/A100 GPUs, and live DeepSeek Engram extraction from the approximately 101.5 GB Engram shards remain open. The DeepSeek BPB values above are owner-run measurements at the stated revisions. The preregistered Phase 12 comparison used a local BPE donor and a FIT-only static byte table. [Phase 12 evidence](../evidence/phase12-scaled-zero-exec-dev-001.json)

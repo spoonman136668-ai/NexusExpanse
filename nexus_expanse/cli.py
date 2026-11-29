@@ -333,7 +333,7 @@ def search_verified_command(args):
     with open_engram(args) as engram:
         engine = VerifiedByteSearch(data, expected_sha256=args.snapshot_sha256, device=device,
                                     always_wake=args.always_wake, no_episodic=args.no_episodic,
-                                    engram=engram, engram_alpha=args.engram_alpha)
+                                    engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt)
         result = engine.run(prompt, verifier, candidates=args.candidates, max_bytes=args.max_bytes,
                             temperature=args.temperature, top_p=args.top_p, seed=args.seed, stop_bytes=stop, allow_think=args.allow_think)
         selected = result.selected
@@ -343,7 +343,7 @@ def search_verified_command(args):
                       selected_logprob=selected.logprob, passed_tests=selected.verification.passed_tests,
                       total_tests=selected.verification.total_tests, error=selected.verification.error,
                       snapshot_sha256=engine.snapshot_sha256, device=device.type, always_wake=args.always_wake,
-                      no_episodic=bool(args.no_episodic), allow_think=args.allow_think,
+                      no_episodic=bool(args.no_episodic), adapt=bool(args.adapt), allow_think=args.allow_think,
                       donor_forward_calls=result.donor_forward_calls, wall_ms=(time.perf_counter() - start) * 1000)
         if engram is not None:
             report["engram_index_sha256"] = engram.index_sha256
@@ -360,7 +360,7 @@ def eval_livebench_command(args):
     with open_engram(args) as engram:
         engine = VerifiedByteSearch(data, expected_sha256=args.snapshot_sha256, device=device,
                                     always_wake=args.always_wake, no_episodic=args.no_episodic,
-                                    engram=engram, engram_alpha=args.engram_alpha)
+                                    engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt)
         boards, _ = evaluate_budgets(engine, suite, (args.candidates,), seed=args.seed, max_bytes=args.max_bytes,
                                      temperature=args.temperature, top_p=args.top_p, allow_think=args.allow_think)
         report = boards[args.candidates]
@@ -368,7 +368,7 @@ def eval_livebench_command(args):
             report["engram_index_sha256"] = engram.index_sha256
         emit(dict(command="eval-livebench", scope="local_objective", device=device.type,
                   source="builtin_dev_suite" if args.builtin_dev_suite else "tasks_jsonl",
-                  no_episodic=bool(args.no_episodic), allow_think=args.allow_think,
+                  no_episodic=bool(args.no_episodic), adapt=bool(args.adapt), allow_think=args.allow_think,
                   wall_seconds=time.perf_counter() - started, **report))
 
 
@@ -382,7 +382,7 @@ def harvest_verified_command(args):
     with open_engram(args) as engram:
         engine = VerifiedByteSearch(raw, expected_sha256=args.snapshot_sha256, device=device,
                                     always_wake=args.always_wake, no_episodic=args.no_episodic,
-                                    engram=engram, engram_alpha=args.engram_alpha)
+                                    engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt)
         harvest = harvest_verified_traces(engine, suite, candidates=args.candidates, max_bytes=args.max_bytes,
                                           temperature=args.temperature, top_p=args.top_p, seed=args.seed)
         write_harvest(harvest, args.out_bin, out_jsonl=args.out_jsonl, evaluation=evaluation)
@@ -392,7 +392,8 @@ def harvest_verified_command(args):
         if evaluation is not None:
             report.update(heldout_sha256=hashlib.sha256(evaluation).hexdigest(), shared_32_byte_windows=0)
         emit(dict(command="harvest-verified", device=device.type, candidates=args.candidates,
-                  no_episodic=bool(args.no_episodic), wall_seconds=time.perf_counter() - started, **report))
+                  no_episodic=bool(args.no_episodic), adapt=bool(args.adapt),
+                  wall_seconds=time.perf_counter() - started, **report))
 
 
 def add_search_runtime_arguments(parser, *, max_bytes):
@@ -402,6 +403,7 @@ def add_search_runtime_arguments(parser, *, max_bytes):
     add_engram_arguments(parser)
     parser.add_argument("--always-wake", action="store_true")
     parser.add_argument("--no-episodic", action="store_true", help="bypass episodic memory during decode")
+    parser.add_argument("--adapt", action="store_true", help="adapt episodic memory inside each serial candidate")
     parser.add_argument("--candidates", type=int, choices=range(1, 65), default=16, metavar="1..64")
     parser.add_argument("--max-bytes", type=int, choices=range(1, MAX_OUTPUT + 1), default=max_bytes, metavar="1..512")
     parser.add_argument("--temperature", type=float, default=0.7)

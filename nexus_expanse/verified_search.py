@@ -15,7 +15,8 @@ import torch
 from nexus_expanse.byte_decode import engram_forecast, nucleus_byte
 from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.expr_verifier import MAX_DEPTH, MAX_NODES, MAX_SOURCE, MAX_VALUE
-from nexus_expanse.structured_verifiers import MAX_TEXT, STRUCTURED, THINK_OPEN, final_answer
+from nexus_expanse.kv_cache import CausalKVCache
+from nexus_expanse.structured_verifiers import MAX_TEXT, STRUCTURED, THINK_CLOSE, THINK_OPEN, final_answer
 from nexus_expanse.unified import NexusExpanseUnified
 
 MAX_CASES = 32
@@ -24,6 +25,7 @@ MAX_PROMPT = 16_384
 MAX_OUTPUT = MAX_TEXT
 MAX_CASE_BYTES = 16_384
 MAX_STEPS = 64
+STOP_WHITESPACE = b" \t\r\n"
 IDENTIFIER = r"[A-Za-z_][A-Za-z_0-9]*"
 SIGNATURE = re.compile(rf"(?:^|\n)(def +{IDENTIFIER} *\([^\n]*\) *:)[ \t\r\n]*\Z")
 INTEGER = re.compile(rb"[ \t]*([+-]?[0-9]{1,10})[ \r\t]*\Z")
@@ -288,11 +290,61 @@ class SearchResult:
         return max(self.candidates, key=lambda c: (c.verification.passed, c.logprob))
 
 
+def _after_leading_stop(raw, stop):
+    """Drop blank preamble only when it contained an ignored delimiter."""
+    answer = raw.lstrip(STOP_WHITESPACE)
+    return answer if stop in raw[:len(raw) - len(answer)] else raw
+
+
+class _Continuation:
+    """One candidate's output and stop state, shared by both decode paths."""
+
+    def __init__(self, stop_bytes, allow_think):
+        self.stop = stop_bytes
+        self.whitespace_stop = not stop_bytes.strip(STOP_WHITESPACE)
+        self.allow_think = allow_think
+        self.output = bytearray()
+        self.logprob = 0.0
+        self.deferred_stop = None
+
+    def observe(self, byte, probability):
+        self.output.append(byte)
+        self.logprob += math.log(float(probability))
+        candidate = _after_leading_stop(self.output, self.stop) if self.whitespace_stop else self.output
+        if self.allow_think and len(candidate) < len(THINK_OPEN) and THINK_OPEN.startswith(candidate):
+            # Retain a possible stop if this prefix later proves untagged.
+            if self.deferred_stop is None and candidate.endswith(self.stop):
+                self.deferred_stop = (bytes(self.output), self.logprob)
+            return False
+        if self.deferred_stop is not None and not candidate.startswith(THINK_OPEN):
+            return True
+        self.deferred_stop = None
+        if self.allow_think and self.whitespace_stop and candidate.startswith(THINK_OPEN):
+            _, closed, tail = candidate[len(THINK_OPEN):].partition(THINK_CLOSE)
+            if not closed:
+                return False
+        else:
+            tail = final_answer(candidate) if self.allow_think else candidate
+        return (tail is not None and tail.endswith(self.stop)
+                and (not self.whitespace_stop or bool(tail.strip(STOP_WHITESPACE))))
+
+    def finish(self):
+        if self.deferred_stop is not None:
+            return self.deferred_stop
+        return bytes(self.output), self.logprob
+
+
+def _sample(probabilities, temperature, top_p, generator):
+    if generator is None:
+        return int(probabilities.argmax())
+    return nucleus_byte(probabilities.log(), temperature, top_p, generator)
+
+
 class VerifiedByteSearch:
-    """Greedy then seeded nucleus proposals from independently restored cursors."""
+    """Greedy then seeded nucleus proposals from isolated candidate cursors."""
 
     def __init__(self, snapshot, *, expected_sha256=None, device="cpu", always_wake=False,
-                 no_episodic=False, engram=None, engram_alpha=0.35):
+                 no_episodic=False, engram=None, engram_alpha=0.35, adapt=False, batch_candidates=True):
         if type(snapshot) is not bytes or not 1 <= len(snapshot) <= NexusExpanseUnified.SNAPSHOT_LIMIT:
             raise ValueError("expected a bounded unified snapshot")
         self.snapshot_sha256 = hashlib.sha256(snapshot).hexdigest()
@@ -304,15 +356,21 @@ class VerifiedByteSearch:
         self.device = device
         self.always_wake = always_wake
         self.no_episodic = no_episodic
+        self.adapt = adapt
+        self.batch_candidates = batch_candidates
         self.engram = engram
         self.engram_alpha = engram_alpha
 
-    def _forecasts(self, prompt):
+    def _restore(self):
         model = NexusExpanseUnified.restore(self.snapshot, fast_decode=True, decode_device=self.device)
         model.no_episodic = self.no_episodic
         if self.always_wake:
             model.reader.minimum_probability = 2.0
-        forecast = model.prefill(prompt, adapt=False)
+        return model
+
+    def _forecasts(self, prompt):
+        model = self._restore()
+        forecast = model.prefill(prompt, adapt=self.adapt)
         store = self.engram
         suffix = prompt[-store.max_order:] if store is not None else b""
         while True:
@@ -320,7 +378,7 @@ class VerifiedByteSearch:
             if store is not None:
                 probabilities, _ = engram_forecast(probabilities, suffix, store, self.engram_alpha)
             byte = yield probabilities
-            forecast = model.step(byte, adapt=False)
+            forecast = model.step(byte, adapt=self.adapt)
             if store is not None:
                 suffix = (suffix + bytes((byte,)))[-store.max_order:]
 
@@ -344,42 +402,78 @@ class VerifiedByteSearch:
         if (not math.isfinite(temperature) or temperature < 0 or (candidates > 1 and temperature == 0)
                 or not math.isfinite(top_p) or not 0 < top_p <= 1):
             raise ValueError("sampling requires positive temperature and top-p in (0, 1]")
-        rows = []
+        generators = [None, *(torch.Generator().manual_seed((seed + k) % 2**64)
+                              for k in range(1, candidates))]
         with forbid_donor_forward() as guard:
-            for k in range(candidates):
+            rows = None
+            if self.batch_candidates and candidates > 1 and self.always_wake and self.no_episodic and not self.adapt:
+                try:
+                    rows = self._batch(prompt, max_bytes, stop_bytes, temperature, top_p, generators, allow_think)
+                except torch.cuda.OutOfMemoryError:
+                    # The batch has no external mutations. Retry at the original serial footprint.
+                    rows = None
+            if rows is None:
+                rows = []
+                for generator in generators:
+                    start = time.perf_counter()
+                    raw, logprob = self._proposal(prompt, max_bytes, stop_bytes, temperature, top_p, generator,
+                                                  allow_think=allow_think)
+                    rows.append((raw, logprob, time.perf_counter() - start))
+            proposals = []
+            whitespace_stop = not stop_bytes.strip(STOP_WHITESPACE)
+            for raw, logprob, seconds in rows:
                 start = time.perf_counter()
-                generator = torch.Generator().manual_seed((seed + k) % 2**64) if k else None
-                options = {"allow_think": True} if allow_think else {}
-                raw, logprob = self._proposal(prompt, max_bytes, stop_bytes, temperature, top_p, generator, **options)
-                verification = verifier(raw)
-                rows.append(ByteCandidate(raw, logprob, verification, time.perf_counter() - start))
-        return SearchResult(tuple(rows), guard.donor_forward_calls)
+                answer = _after_leading_stop(raw, stop_bytes) if whitespace_stop else raw
+                verification = verifier(answer)
+                proposals.append(ByteCandidate(raw, logprob, verification, seconds + (time.perf_counter() - start)))
+        return SearchResult(tuple(proposals), guard.donor_forward_calls)
+
+    def _batch(self, prompt, length, stop_bytes, temperature, top_p, generators, allow_think):
+        start = time.perf_counter()
+        model = self._restore()
+        if not isinstance(model.stream, CausalKVCache):
+            return None
+        forecast = model.prefill(prompt, adapt=False)
+        # CPU BLAS may choose different kernels when the matrix geometry changes.
+        # Keep the scalar greedy cursor so even near-ties use generate's exact logits.
+        offset = int(model.stream.device.type == "cpu")
+        batch = (model.stream.fork_candidates(len(generators) - offset, max_appends=length - 1)
+                 if length > 1 else None)
+        drafts = [_Continuation(stop_bytes, allow_think) for _ in generators]
+        probabilities = [forecast.mixed] * len(drafts)
+        results = [None] * len(drafts)
+        store = self.engram
+        context = prompt[-store.max_order:] if store is not None else b""
+
+        for pos in range(length):
+            # Retired lanes receive a dummy byte so tensor geometry stays fixed.
+            observed = [0] * len(drafts)
+            for k, draft in enumerate(drafts):
+                if results[k] is not None:
+                    continue
+                probs = probabilities[k]
+                if store is not None:
+                    suffix = context + bytes(draft.output[-store.max_order:])
+                    probs, _ = engram_forecast(probs, suffix, store, self.engram_alpha)
+                byte = _sample(probs, temperature, top_p, generators[k])
+                observed[k] = byte
+                if draft.observe(byte, probs[byte]) or pos + 1 == length:
+                    results[k] = (*draft.finish(), time.perf_counter() - start)
+            if all(row is not None for row in results):
+                return results
+            if offset and results[0] is None:
+                probabilities[0] = model.step(observed[0], adapt=False).mixed
+            if any(row is None for row in results[offset:]):
+                probabilities[offset:] = batch.append(observed[offset:]).double().softmax(-1).cpu().unbind()
+        raise AssertionError("candidate batch exceeded the byte budget")
 
     def _proposal(self, prompt, length, stop_bytes, temperature, top_p, generator, *, allow_think=False):
-        output = bytearray()
-        logprob = 0.0
-        deferred_stop = None
+        draft = _Continuation(stop_bytes, allow_think)
         with closing(self._forecasts(prompt)) as trace:
             probs = next(trace)
             for pos in range(length):
-                byte = (int(probs.argmax()) if generator is None
-                        else nucleus_byte(probs.log(), temperature, top_p, generator))
-                logprob += math.log(float(probs[byte]))
-                output.append(byte)
-                if allow_think and len(output) < len(THINK_OPEN) and THINK_OPEN.startswith(output):
-                    # Preserve the first stop in case these bytes never form a complete opening tag.
-                    if deferred_stop is None and output.endswith(stop_bytes):
-                        deferred_stop = (bytes(output), logprob)
-                else:
-                    if deferred_stop is not None and not output.startswith(THINK_OPEN):
-                        return deferred_stop
-                    deferred_stop = None
-                    tail = final_answer(output) if allow_think else output
-                    if tail is not None and tail.endswith(stop_bytes):
-                        break
-                if pos + 1 == length:
+                byte = _sample(probs, temperature, top_p, generator)
+                if draft.observe(byte, probs[byte]) or pos + 1 == length:
                     break
                 probs = trace.send(byte)
-        if deferred_stop is not None:
-            return deferred_stop
-        return bytes(output), logprob
+        return draft.finish()

@@ -1,4 +1,4 @@
-"""Single-stream inference cache for the fixed-geometry gated backbone."""
+"""Single-stream and batched inference caches for the attention backbone."""
 from collections import deque
 
 import torch
@@ -88,6 +88,19 @@ class CausalKVCache:
             x = x + layer.ffn_drop(delta)
         return F.linear(m.out_norm(x), m.readout_weight)[0, length - 1].clone()
 
+    @torch.inference_mode()
+    def fork_candidates(self, count, *, max_appends=None):
+        """Fork a prefilled, fully open cache into independent, fixed-size lanes."""
+        if type(count) is not int or count < 1 or not self.history:
+            raise ValueError("expected a positive candidate count and prefilled cache")
+        if max_appends is not None and (type(max_appends) is not int or max_appends < 1):
+            raise ValueError("expected a positive append budget")
+        if any(not bool(torch.isneginf(layer.ffn.tau_eval)) for layer in self.model.layers):
+            raise ValueError("candidate batches require fully open FFN gates")
+        room = self.limit - len(self.history)
+        capacity = room if max_appends is None else min(room, max_appends)
+        return CandidateKVCache(self, count, capacity)
+
     def _step(self, byte):
         pos = len(self.history)
         self.history.append(byte)
@@ -126,3 +139,64 @@ class CausalKVCache:
         scratch.zero_()
         scratch[pos] = m.out_norm(x)
         return F.linear(scratch,m.readout_weight)[pos].clone()
+
+
+class CandidateKVCache:
+    """Always-on attention for a fixed batch of independent candidate streams."""
+
+    def __init__(self, source, count, capacity):
+        self.model, self.device, self.limit = source.model, source.device, source.limit
+        prompt = torch.tensor(list(source.history), device=self.device)
+        self.tokens = prompt.expand(count, -1).clone()
+        self.prompt_length = len(source.history)
+        self.count = count
+        self.capacity = capacity
+        self.kv = []
+        if capacity:
+            # The immutable prompt KV is shared. Only continuation slots need per-lane storage.
+            for keys, values in source.kv:
+                heads, _, width = keys.shape
+                shape = (count, heads, capacity, width)
+                self.kv.append((keys[:, :self.prompt_length].clone(), values[:, :self.prompt_length].clone(),
+                                keys.new_empty(shape), values.new_empty(shape)))
+        self._project = source._project
+
+    @staticmethod
+    def _feed_forward(layer, x):
+        return x + layer.ffn.fc2(F.silu(layer.ffn.fc1(layer.ffn_norm(x))))
+
+    @torch.inference_mode()
+    def append(self, observed):
+        if len(observed) != self.count or any(type(byte) is not int or not 0 <= byte <= 255 for byte in observed):
+            raise ValueError("expected one raw byte per candidate lane")
+        pos = self.tokens.shape[1]
+        slot = pos - self.prompt_length
+        if pos < self.limit and slot >= self.capacity:
+            raise ValueError("candidate cache append budget exhausted")
+        byte = torch.tensor(observed, device=self.device)
+        model = self.model
+        if pos == self.limit:
+            self.tokens = torch.cat((self.tokens[:, 1:], byte[:, None]), dim=1)
+            # A full window must rebase absolute positions after each append.
+            x = model.emb(self.tokens) + model.pos_emb.weight
+            for layer in model.layers:
+                x = x + layer.attn.out_proj(layer.sdpa_context(layer.attn_norm(x)))
+                x = self._feed_forward(layer, x)
+            return F.linear(model.out_norm(x[:, -1]), model.readout_weight)
+
+        self.tokens = torch.cat((self.tokens, byte[:, None]), dim=1)
+        x = model.emb(byte) + model.pos_emb.weight[pos]
+        for layer, (prefix_k, prefix_v, keys, values) in zip(model.layers, self.kv, strict=True):
+            attn = layer.attn
+            packed = F.linear(layer.attn_norm(x), attn.in_proj_weight)[:, None]
+            q, k, v = self._project(packed, attn)
+            keys[:, :, slot:slot + 1].copy_(k)
+            values[:, :, slot:slot + 1].copy_(v)
+            scores = torch.cat((q @ prefix_k.transpose(-1, -2),
+                                q @ keys[:, :, :slot + 1].transpose(-1, -2)), dim=-1)
+            first, second = scores.softmax(-1).split((self.prompt_length, slot + 1), dim=-1)
+            context = (first @ prefix_v + second @ values[:, :, :slot + 1]).reshape(self.count, -1)
+            x = self._feed_forward(layer, x + attn.out_proj(context))
+        if pos + 1 == self.limit:
+            self.kv.clear()
+        return F.linear(model.out_norm(x), model.readout_weight)
