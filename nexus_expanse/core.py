@@ -12,6 +12,7 @@ from torch.utils.checkpoint import checkpoint
 
 from nexus_expanse.arbitration import ReliabilityArbitrator
 from nexus_expanse.memory import EpisodicByteMemory, HebbianFastWeightAdapter
+from nexus_expanse import rotary
 from nexus_expanse.substrate import (
     CausalGatedMonarchFFN,
     rank_safe_blocks,
@@ -48,21 +49,36 @@ class NexusLayer(nn.Module):
             ffn_kind=ffn_kind,
         )
 
-    def sdpa_context(self, hidden):
+    def sdpa_context(self, hidden, phases=None):
         """Compute the causal context before the existing output projection."""
         batch, length, width = hidden.shape
+        dropout = self.attn.dropout if self.training else 0.0
+        if phases is not None:
+            q, k, v = rotary.project_qkv(self.attn, hidden, phases)
+            return rotary.context(q, k, v, use_sdpa=True, causal=True, dropout=dropout).transpose(1, 2).reshape(
+                batch, length, width
+            )
         heads = self.attn.num_heads
         packed = F.linear(hidden, self.attn.in_proj_weight, self.attn.in_proj_bias)
         q, k, v = (part.reshape(batch, length, heads, width // heads).transpose(1, 2)
                    for part in packed.chunk(3, dim=-1))
         context = F.scaled_dot_product_attention(
-            q, k, v, is_causal=True, dropout_p=self.attn.dropout if self.training else 0.0,
+            q, k, v, is_causal=True, dropout_p=dropout,
         )
         return context.transpose(1, 2).reshape(batch, length, width)
 
-    def attention_residual(self, x, causal_mask):
+    def attention_residual(self, x, causal_mask, phases=None):
         h = self.attn_norm(x)
-        if self.use_sdpa and causal_mask is None:
+        if phases is not None:
+            if self.use_sdpa:
+                context = self.sdpa_context(h, phases)
+            else:
+                q, k, v = rotary.project_qkv(self.attn, h, phases)
+                context = rotary.context(q, k, v, use_sdpa=False, causal=True,
+                                         dropout=self.attn.dropout if self.training else 0.0)
+                context = context.transpose(1, 2).flatten(-2)
+            attn = self.attn.out_proj(context)
+        elif self.use_sdpa and causal_mask is None:
             attn = self.attn.out_proj(self.sdpa_context(h))
         else:
             attn, _ = self.attn(h, h, h, attn_mask=causal_mask, need_weights=False)
@@ -76,8 +92,9 @@ class NexusLayer(nn.Module):
         emb_weight: torch.Tensor,
         targets: Optional[torch.Tensor] = None,
         valid_length: Optional[int] = None,
+        phases=None,
     ) -> Tuple[torch.Tensor, torch.Tensor, float]:
-        x = self.attention_residual(x, causal_mask)
+        x = self.attention_residual(x, causal_mask, phases)
         h_ffn = self.ffn_norm(x)
         delta, scores, deep = self.ffn(h_ffn, valid_length=valid_length)
         skip_rate = float((~deep[:, :valid_length]).float().mean().item())
@@ -121,6 +138,9 @@ class NexusExpanseByteCore(nn.Module):
         fixed_eval_geometry: bool = False,
         use_sdpa: bool = False,
         untied_readout: bool = False,
+        pos_encoding: str = "learned",
+        rope_base: float = rotary.ROPE_BASE,
+        rope_scale: float = rotary.ROPE_SCALE,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -129,9 +149,19 @@ class NexusExpanseByteCore(nn.Module):
         self.grad_checkpoint = False
         self.max_seq_len = max_seq_len
         self.n_blocks = rank_safe_blocks(dim, dim * ffn_mult)
+        if pos_encoding not in ("learned", "rope"):
+            raise ValueError("unknown position encoding")
+        if pos_encoding == "learned" and (rope_base != rotary.ROPE_BASE or rope_scale != rotary.ROPE_SCALE):
+            raise ValueError("RoPE base and scale require rotary position encoding")
+        if pos_encoding == "rope" and (n_heads < 1 or dim % n_heads or not 1 <= max_seq_len <= rotary.MAX_ROPE_CONTEXT):
+            raise ValueError("invalid rotary attention geometry")
+        self.pos_encoding, self.rope_base, self.rope_scale = pos_encoding, float(rope_base), float(rope_scale)
+        self.decode_context = min(4 * max_seq_len, rotary.MAX_ROPE_CONTEXT) if pos_encoding == "rope" else max_seq_len
 
         self.emb = nn.Embedding(256, dim)
-        self.pos_emb = nn.Embedding(max_seq_len, dim)
+        self.pos_emb = nn.Embedding(max_seq_len, dim) if pos_encoding == "learned" else None
+        self.rotary = (rotary.RotaryEmbedding(dim // n_heads, self.decode_context, rope_base, rope_scale)
+                       if pos_encoding == "rope" else None)
         self.drop = nn.Dropout(dropout)
         self.layers = nn.ModuleList(
             [
@@ -166,6 +196,10 @@ class NexusExpanseByteCore(nn.Module):
         return self.emb.weight if self.readout is None else self.readout.weight
 
     def _backbone_inputs(self, tokens):
+        if self.rotary is not None:
+            if not 1 <= tokens.shape[1] <= self.decode_context:
+                raise ValueError("input exceeds rotary context bounds")
+            return self.drop(self.emb(tokens)), None
         # Exact short-prefix comparisons require the same kernel geometry.
         fixed = self.fixed_eval_geometry or self.use_sdpa or any(layer.ffn.enable_skip for layer in self.layers)
         if not self.training and fixed:
@@ -181,12 +215,46 @@ class NexusExpanseByteCore(nn.Module):
 
         return x, mask
 
+    def _rope_eval(self, tokens, targets=None, *, save_kv=False):
+        """Project a full prefix independently of the incremental cache."""
+        length = tokens.shape[1]
+        x, _ = self._backbone_inputs(tokens)
+        phases = self.rotary.phases(0, length)
+        exact = x.device.type == "cpu" and x.dtype == torch.float32 and not torch.is_autocast_enabled("cpu")
+        keys_values, skips = [], []
+        total_aux = x.new_zeros(())
+        for layer in self.layers:
+            q, k, v = rotary.project_qkv(layer.attn, layer.attn_norm(x), phases, exact=exact)
+            if exact:
+                # A single prefix reduction fixes accumulation order for every query.
+                attended = torch.cat([
+                    rotary.context(q[:, :, i:i + 1], k[:, :, :i + 1], v[:, :, :i + 1], use_sdpa=self.use_sdpa)
+                    for i in range(length)
+                ], dim=2)
+            else:
+                attended = rotary.context(q, k, v, use_sdpa=self.use_sdpa, causal=True)
+            residual, x, scores, deep = rotary.eval_residual(layer, x, attended, exact=exact)
+            skips.append(float((~deep).float().mean().item()))
+            if layer.ffn.enable_skip and targets is not None:
+                with torch.no_grad():
+                    logits = F.linear(self.out_norm(residual), self.readout_weight)
+                    losses = F.cross_entropy(logits.reshape(-1, 256), targets.reshape(-1), reduction="none")
+                total_aux = total_aux + F.mse_loss(scores, losses.view_as(targets))
+            if save_kv:
+                keys_values.append((k, v))
+        hidden = self.out_norm(x)
+        readout = rotary.token_linear if exact else F.linear
+        return (readout(hidden, self.readout_weight), hidden, total_aux / len(self.layers), skips), keys_values
+
     def forward_neural(
         self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, List[float]]:
         """Run the tokenless Monarch neural backbone; returns (logits, hidden, aux_loss, skip_rates)."""
+        if self.rotary is not None and not self.training:
+            return self._rope_eval(tokens, targets)[0]
         length = tokens.shape[1]
         x, mask = self._backbone_inputs(tokens)
+        phases = self.rotary.phases(0, length) if self.rotary is not None else None
 
         total_aux = torch.zeros((), device=tokens.device)
         skips: List[float] = []
@@ -195,7 +263,7 @@ class NexusExpanseByteCore(nn.Module):
             if (self.fixed_eval_geometry or self.use_sdpa) and not self.training and not layer.ffn.enable_skip:
                 # Always-on FFNs also keep the same matrix shapes for a short prefix.
                 valid_length = x.shape[1]
-            args = (x, mask, self.out_norm, self.readout_weight, targets, valid_length)
+            args = (x, mask, self.out_norm, self.readout_weight, targets, valid_length, phases)
             if self.training and self.grad_checkpoint:
                 x, aux, sk = checkpoint(layer, *args, use_reentrant=False)
             else:
@@ -222,9 +290,10 @@ class NexusExpanseByteCore(nn.Module):
                 for xb, _ in train_batches[:max_batches]:
                     length = xb.shape[1]
                     x, mask = self._backbone_inputs(xb)
+                    phases = self.rotary.phases(0, length) if self.rotary is not None else None
                     for previous in self.layers[:layer_idx]:
-                        x, _, _ = previous(x, mask, self.out_norm, self.emb.weight, valid_length=length)
-                    x_pre = layer.attention_residual(x, mask)
+                        x, _, _ = previous(x, mask, self.out_norm, self.emb.weight, valid_length=length, phases=phases)
+                    x_pre = layer.attention_residual(x, mask, phases)
                     scores = layer.ffn.gate_scores(layer.ffn_norm(x_pre))
                     scores_list.append(scores[:, :length].reshape(-1))
                 all_s = torch.cat(scores_list, dim=0)
@@ -262,7 +331,7 @@ class NexusExpanseByteCore(nn.Module):
         is ALWAYS predicted strictly BEFORE observing y_t, and only then written
         into episodic memory / Hebbian fast weights.
         """
-        if len(val_bytes) < 2 or not 1 <= seq_len <= self.max_seq_len:
+        if len(val_bytes) < 2 or not 1 <= seq_len <= self.decode_context:
             raise ValueError("stream needs two bytes and valid sequence length")
         if not 0 <= mem_blend_cap <= 1:
             raise ValueError("invalid memory blend cap")

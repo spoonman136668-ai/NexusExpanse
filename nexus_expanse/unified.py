@@ -103,6 +103,7 @@ class NexusExpanseUnified:
         self.snapshot_quant = "fp32"
         self.no_episodic = False
         self.max_seq_len = getattr(backbone, "max_seq_len", 256)
+        self.decode_context = getattr(backbone, "decode_context", self.max_seq_len)
         self.sleep_budget = sleep_budget
         cap = EPISODIC_BYTES if sleep_budget else self.MEMORY_BUDGET
         self.episodic = ConsolidatingMemory(cap, "sparse_support", 8) if memory is None else memory
@@ -188,6 +189,10 @@ class NexusExpanseUnified:
                 shape["ffn_kind"] = "dense"
             if model.readout is not None:
                 shape["untied_readout"] = True
+            if model.rotary is not None:
+                shape.update(pos_encoding="rope", rope_base=model.rope_base, rope_scale=model.rope_scale)
+                if model.use_sdpa:
+                    shape["use_sdpa"] = True
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)
         if isinstance(model, HybridDeltaAttentionCore):
             return "hybrid", dict(dim=model.dim, n_heads=model.n_heads, ffn_mult=model.ffn_mult,
@@ -281,7 +286,7 @@ class NexusExpanseUnified:
         events = bytes.fromhex(cursor)
         history = bytes.fromhex(saved["history"])
         forecast = saved["preceding_forecast"]
-        if (len(events) > restored.max_seq_len
+        if (len(events) > restored.decode_context
                 or len(history) > restored.episodic.max_order
                 or previous != (history[-1] if history else None)
                 or (pending is not None and pending != previous)

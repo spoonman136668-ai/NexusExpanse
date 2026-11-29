@@ -28,6 +28,7 @@ from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
 from nexus_expanse.jepa import state_hash
 from nexus_expanse.patching import CompactBigram
+from nexus_expanse.rotary import ROPE_BASE, ROPE_SCALE
 from nexus_expanse.unified import NexusExpanseUnified
 from nexus_expanse.weight_editing import _affine_parameters, restore_skill
 
@@ -59,6 +60,9 @@ class Geometry:
     n_heads: int = 4
     grad_accum: int = 1
     grad_checkpoint: bool = False
+    pos_encoding: str = "learned"
+    rope_base: float = ROPE_BASE
+    rope_scale: float = ROPE_SCALE
 
 
 SMOKE = Geometry(seed=42, dim=32, context=32, epochs=2, steps_per_epoch=2,
@@ -90,6 +94,10 @@ def add_scaling_arguments(parser):
                         help="recompute layer activations during backpropagation")
     parser.add_argument("--keep-last-checkpoint", action="store_true",
                         help="prune superseded epoch checkpoints after their successors verify")
+    parser.add_argument("--pos-encoding", choices=("learned", "rope"),
+                        help="position encoding (default learned, or the initial snapshot's encoding)")
+    parser.add_argument("--rope-base", type=float, help="rotary frequency base (default 10000)")
+    parser.add_argument("--rope-scale", type=float, help="rotary NTK scaling factor (default 1)")
 
 
 def cosine_lr(global_step, total_steps, base_lr):
@@ -168,14 +176,14 @@ def device_for(requested, dtype):
     return torch.device(requested)
 
 
-def selected_backbone(*, use_sdpa=False, skill_backbone=False):
+def selected_backbone(*, use_sdpa=False, skill_backbone=False, pos_encoding="learned"):
     prior = json.loads(GATE15.read_text())
     if prior["schema"] != "nexus-gate15-hybrid-dev-v1" or prior["status"] not in ("PASS", "MIXED", "FAIL"):
         raise ValueError("invalid Gate 15 evidence")
     if prior["status"] == "PASS":
         if not all((prior["parity"]["passed"], prior["reasoning_bar"], prior["speed_cache_bar"])):
             raise ValueError("Gate 15 PASS is inconsistent with its raw criteria")
-        if not use_sdpa and not skill_backbone:
+        if not use_sdpa and not skill_backbone and pos_encoding == "learned":
             return "hybrid"
     return "causal_attention_skill" if skill_backbone else "causal_attention_monarch"
 
@@ -186,7 +194,8 @@ def model_for(geometry, backbone, device, *, use_sdpa=False, snapshot_architectu
     if snapshot_architecture is not None:
         kind, config = snapshot_architecture["kind"], snapshot_architecture["config"]
         if kind == "attention":
-            model = NexusExpanseByteCore(**config, dropout=0.0, enable_skip=False, use_sdpa=use_sdpa)
+            config = dict(config, use_sdpa=use_sdpa or config.get("use_sdpa", False))
+            model = NexusExpanseByteCore(**config, dropout=0.0, enable_skip=False)
         elif kind == "hybrid":
             model = HybridDeltaAttentionCore(**config)
         elif kind == "delta":
@@ -194,12 +203,15 @@ def model_for(geometry, backbone, device, *, use_sdpa=False, snapshot_architectu
         else:
             raise ValueError("unsupported initial snapshot backbone")
     elif backbone == "hybrid":
+        if geometry.pos_encoding != "learned":
+            raise ValueError("RoPE requires the attention backbone")
         model = HybridDeltaAttentionCore(**common)
     else:
         skill_shape = backbone == "causal_attention_skill"
         model = NexusExpanseByteCore(
             **common, n_layers=geometry.layers, dropout=0.0, enable_skip=False, use_sdpa=use_sdpa,
             ffn_kind="dense" if skill_shape else "monarch", untied_readout=skill_shape,
+            pos_encoding=geometry.pos_encoding, rope_base=geometry.rope_base, rope_scale=geometry.rope_scale,
         )
     model.grad_checkpoint = geometry.grad_checkpoint
     return model.to(device)
@@ -249,6 +261,20 @@ def snapshot_geometry(snapshot, args):
     if "schedule" in config:
         config["schedule"] = list(config["schedule"])
     return dim, layers, context, backbone, dict(kind=kind, config=config)
+
+
+def position_geometry(geometry, args, config=None):
+    defaults = dict(pos_encoding="learned", rope_base=ROPE_BASE, rope_scale=ROPE_SCALE)
+    options = {}
+    for name, default in defaults.items():
+        requested = getattr(args, name)
+        stored = default if config is None else config.get(name, default)
+        if config is not None and requested is not None and requested != stored:
+            raise ValueError(f"--{name.replace('_', '-')} contradicts the initial snapshot")
+        options[name] = stored if requested is None else requested
+    if options["pos_encoding"] == "learned" and (options["rope_base"] != ROPE_BASE or options["rope_scale"] != ROPE_SCALE):
+        raise ValueError("RoPE base and scale require --pos-encoding rope")
+    return replace(geometry, **options)
 
 
 @torch.no_grad()
@@ -414,7 +440,8 @@ def cold_evaluate(path, args, geometry, backbone, train, evaluation, device, *, 
     if args.use_sdpa:
         # The CPU unified runtime uses the legacy cache's exact reference geometry.
         del model
-        model = model_for(geometry, backbone, torch.device("cpu"), **architecture).eval()
+        model = model_for(geometry, backbone, torch.device("cpu"), use_sdpa=geometry.pos_encoding == "rope",
+                          **architecture).eval()
         model.load_state_dict(state)
     unified = build_unified(model, train, focus_domain=args.focus_domain)
     parity_domain = corpus_domains(evaluation, args.focus_domain)[-1]
@@ -436,9 +463,13 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         name=torch.cuda.get_device_name(device), capability=list(torch.cuda.get_device_capability(device)),
         runtime=torch.version.cuda,
     )
+    geometry_record = asdict(geometry)
+    if geometry.pos_encoding == "learned":
+        for name in ("pos_encoding", "rope_base", "rope_scale"):
+            geometry_record.pop(name)
     identity = dict(source_sha=git("rev-parse", "HEAD").decode().strip(),
                 tree=git("rev-parse", "HEAD^{tree}").decode().strip(), gate15_sha256=digest(GATE15),
-                backbone=backbone, corpora=manifest, geometry=asdict(geometry), smoke=args.smoke,
+                backbone=backbone, corpora=manifest, geometry=geometry_record, smoke=args.smoke,
                 dtype=args.dtype, device=device.type, cuda=cuda, threads=torch.get_num_threads(),
                 platform=platform.platform(), torch=str(torch.__version__), numpy=np.__version__,
                 python=sys.version)
@@ -639,7 +670,8 @@ def main(argv=None):
         raise RuntimeError("bounded slices ended without a final receipt")
     with forbid_donor_forward() as guard:
         try:
-            if args.smoke and (args.init_skill or args.init_snapshot or args.layers or args.skill_backbone):
+            if args.smoke and (args.init_skill or args.init_snapshot or args.layers or args.skill_backbone
+                               or args.pos_encoding == "rope"):
                 raise ValueError("the frozen smoke profile uses its original training architecture")
             device = device_for(args.device, args.dtype)
             train, evaluation, manifest = load_corpora(args)
@@ -665,10 +697,15 @@ def main(argv=None):
                     raise ValueError("invalid context for snapshot fine-tuning")
                 geometry = replace(geometry, dim=dim, layers=layers, context=context,
                                    n_heads=architecture["config"]["n_heads"])
-                if architecture["kind"] == "attention" and context > 512:
+                geometry = position_geometry(geometry, args, architecture["config"])
+                if architecture["kind"] == "attention" and (context > 512 or architecture["config"].get("use_sdpa")):
                     args.use_sdpa = True
             else:
-                backbone = selected_backbone(use_sdpa=args.use_sdpa, skill_backbone=bool(skill or args.skill_backbone))
+                geometry = position_geometry(geometry, args)
+                if skill is not None and geometry.pos_encoding == "rope":
+                    raise ValueError("a standalone skill uses learned positions. Use a RoPE unified snapshot to warm-start")
+                backbone = selected_backbone(use_sdpa=args.use_sdpa, skill_backbone=bool(skill or args.skill_backbone),
+                                             pos_encoding=geometry.pos_encoding)
         except (ValueError, OSError) as exc:
             p.error(str(exc))
 

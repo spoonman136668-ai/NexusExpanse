@@ -46,7 +46,7 @@ from nexus_expanse.verified_search import MAX_CASE_BYTES, MAX_OUTPUT, VerifiedBy
 VERSION = "2.3.0-dev"
 TRAIN_OPTIONS = ("device", "dtype", "epoch_limit", "seed", "dim", "context",
                  "epochs", "steps_per_epoch", "batch_per_domain", "eval_blocks", "layers", "lr", "lr_schedule",
-                 "n_heads", "grad_accum")
+                 "n_heads", "grad_accum", "pos_encoding", "rope_base", "rope_scale")
 EXPRESSION_LIBRARY = dict(zip(b"amdrvX", EXPRESSIONS, strict=True))
 MAX_STREAM_CHUNK = 4096
 MAX_REPEAT_WINDOW = 512
@@ -428,6 +428,7 @@ def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", 
             or identity["tree"] != scaling.git("rev-parse", "HEAD^{tree}").decode().strip()
             or (architecture is None and identity["backbone"] != scaling.selected_backbone(
                 use_sdpa=identity.get("use_sdpa", False), skill_backbone=identity.get("skill_backbone", False),
+                pos_encoding=geometry.pos_encoding,
             ))
             or identity["gate15_sha256"] != digest(scaling.GATE15)):
         raise ValueError("training result does not bind the current committed source")
@@ -439,7 +440,9 @@ def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", 
     if any(verified["fresh_evaluation"]["parity"].values()):
         raise ValueError("training checkpoint has no exact parity evidence")
     options = {} if architecture is None else dict(snapshot_architecture=architecture)
-    model = scaling.model_for(geometry, identity["backbone"], torch.device("cpu"), **options)
+    model = scaling.model_for(geometry, identity["backbone"], torch.device("cpu"),
+                              use_sdpa=geometry.pos_encoding == "rope" and identity.get("use_sdpa", False),
+                              **options)
     model.load_state_dict(torch.load(spec.checkpoint, weights_only=True, map_location="cpu"))
     if state_hash(model) != verified["final_hash"]:
         raise ValueError("restored neural weights disagree with the committed training receipt")

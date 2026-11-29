@@ -4,6 +4,8 @@ from collections import deque
 import torch
 import torch.nn.functional as F
 
+from nexus_expanse import rotary
+
 
 class CausalKVCache:
     """One owner per stream. Freeze weights/calibration before constructing it.
@@ -17,13 +19,16 @@ class CausalKVCache:
             raise ValueError('cache requires a frozen FP32 eval model')
         self.device = weight.device
         self.batched = batched
-        if not torch.backends.mha.get_fastpath_enabled() or any(
+        if model.rotary is None and (not torch.backends.mha.get_fastpath_enabled() or any(
             not l.ffn.enable_skip or l.attn.num_heads % 2 for l in model.layers
-        ):
+        )):
             raise ValueError('cache requires fixed evaluation geometry and native self-attention')
         self.model = model
-        self.limit = model.max_seq_len
+        self.limit = model.decode_context
         self.history = deque(maxlen=self.limit)
+        self.rotary = RotaryKVState(model, 1) if model.rotary is not None else None
+        if self.rotary is not None:
+            return
         self.mask = torch.ones(self.limit,self.limit,dtype=torch.bool,device=self.device).triu(1)
         self.kv = []
         for layer in model.layers:
@@ -34,6 +39,9 @@ class CausalKVCache:
 
     def reset(self):
         self.history.clear()
+        if self.rotary is not None:
+            self.rotary.length = 0
+            return
         self.active = [0] * len(self.kv)
         for keys,values in self.kv:
             keys.zero_()
@@ -41,6 +49,8 @@ class CausalKVCache:
 
     @property
     def tensor_bytes(self):
+        if self.rotary is not None:
+            return self.rotary.tensor_bytes
         return self.mask.numel() + sum(t.numel()*t.element_size() for pair in self.kv for t in pair)
 
     @torch.inference_mode()
@@ -49,11 +59,15 @@ class CausalKVCache:
             raise ValueError('expected raw byte')
         if len(self.history) == self.limit:
             retained = list(self.history)[1:]
-            if self.batched:
+            if self.batched or self.rotary is not None:
                 return self.rebuild([*retained, byte])
             self.reset()
             for previous in retained:
                 self._step(previous)
+        if self.rotary is not None:
+            logits = self.rotary.append(torch.tensor([byte], device=self.device))[0]
+            self.history.append(byte)
+            return logits
         return self._step(byte)
 
     def _project(self, packed, attn):
@@ -71,6 +85,11 @@ class CausalKVCache:
         if not 1 <= length <= self.limit:
             raise ValueError("expected a nonempty cache window")
         tokens = torch.tensor([list(events)], device=self.device)
+        if self.rotary is not None:
+            logits = self.rotary.rebuild(tokens)[0]
+            self.history.clear()
+            self.history.extend(events)
+            return logits
         m = self.model
         x, mask = m._backbone_inputs(tokens)
         self.reset()
@@ -151,6 +170,9 @@ class CandidateKVCache:
         self.prompt_length = len(source.history)
         self.count = count
         self.capacity = capacity
+        self.rotary = source.rotary.fork(count, capacity) if source.rotary is not None else None
+        if self.rotary is not None:
+            return
         self.kv = []
         if capacity:
             # The immutable prompt KV is shared. Only continuation slots need per-lane storage.
@@ -175,6 +197,13 @@ class CandidateKVCache:
             raise ValueError("candidate cache append budget exhausted")
         byte = torch.tensor(observed, device=self.device)
         model = self.model
+        if self.rotary is not None:
+            if pos == self.limit:
+                self.tokens = torch.cat((self.tokens[:, 1:], byte[:, None]), dim=1)
+                return self.rotary.rebuild(self.tokens)
+            logits = self.rotary.append(byte)
+            self.tokens = torch.cat((self.tokens, byte[:, None]), dim=1)
+            return logits
         if pos == self.limit:
             self.tokens = torch.cat((self.tokens[:, 1:], byte[:, None]), dim=1)
             # A full window must rebase absolute positions after each append.
@@ -200,3 +229,69 @@ class CandidateKVCache:
         if pos + 1 == self.limit:
             self.kv.clear()
         return F.linear(model.out_norm(x), model.readout_weight)
+
+
+class RotaryKVState:
+    """Projected RoPE keys and values for independent lanes, grown on demand."""
+
+    def __init__(self, model, count):
+        self.model = model
+        self.count = count
+        self.length = 0
+        self.capacity = 0
+        self.kv = []
+
+    @property
+    def tensor_bytes(self):
+        return sum(t.numel() * t.element_size() for pair in self.kv for t in pair)
+
+    def _reserve(self, length):
+        if length <= self.capacity:
+            return
+        capacity = min(self.model.decode_context, max(length, 2 * self.capacity, 16))
+        weight = self.model.emb.weight
+        new = []
+        for layer in self.model.layers:
+            shape = (self.count, layer.attn.num_heads, capacity, layer.attn.head_dim)
+            new.append((weight.new_empty(shape), weight.new_empty(shape)))
+        for past, current in zip(self.kv, new):
+            for source, dest in zip(past, current, strict=True):
+                dest[:, :, :self.length].copy_(source[:, :, :self.length])
+        self.kv, self.capacity = new, capacity
+
+    def fork(self, count, continuation_capacity):
+        other = RotaryKVState(self.model, count)
+        other._reserve(self.length + continuation_capacity)
+        for prefix, dest in zip(self.kv, other.kv, strict=True):
+            for source, copy in zip(prefix, dest, strict=True):
+                copy[:, :, :self.length].copy_(source[:, :, :self.length])
+        other.length = self.length
+        return other
+
+    def rebuild(self, tokens):
+        length = tokens.shape[1]
+        results, projected = self.model._rope_eval(tokens, save_kv=True)
+        self.length = 0
+        self._reserve(length)
+        for past, current in zip(projected, self.kv, strict=True):
+            for source, dest in zip(past, current, strict=True):
+                dest[:, :, :length].copy_(source)
+        self.length = length
+        return results[0][:, -1].clone()
+
+    def append(self, observed):
+        model = self.model
+        x = model.emb(observed[:, None])
+        exact = x.device.type == "cpu"
+        end = self.length + 1
+        self._reserve(end)
+        phases = model.rotary.phases(self.length, end)
+        for layer, (keys, values) in zip(model.layers, self.kv, strict=True):
+            q, k, v = rotary.project_qkv(layer.attn, layer.attn_norm(x), phases, exact=exact)
+            keys[:, :, self.length:end].copy_(k)
+            values[:, :, self.length:end].copy_(v)
+            context = rotary.context(q, keys[:, :, :end], values[:, :, :end], use_sdpa=model.use_sdpa)
+            _, x, _, _ = rotary.eval_residual(layer, x, context, exact=exact)
+        self.length = end
+        readout = rotary.token_linear if exact else F.linear
+        return readout(model.out_norm(x[:, 0]), model.readout_weight)

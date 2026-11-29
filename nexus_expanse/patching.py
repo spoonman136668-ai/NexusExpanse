@@ -11,7 +11,7 @@ class BytePatchReader:
         self.counts = counts
         self.totals = counts.sum(axis=1) + 256.
         self.minimum_probability = 2. ** -threshold_bits
-        self.events = deque(maxlen=model.max_seq_len)
+        self.events = deque(maxlen=getattr(model, "decode_context", model.max_seq_len))
         self.previous = None
         self.pending = None
         self.deep_calls = 0
