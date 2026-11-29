@@ -395,6 +395,43 @@ def eval_livebench_command(args):
                   wall_seconds=time.perf_counter() - started, **report))
 
 
+def eval_ladder_command(args):
+    from nexus_expanse import eval_ladder
+
+    started = time.perf_counter()
+    if args.ledger_jsonl is not None:
+        for source in (args.tasks_jsonl, args.snapshot):
+            if (source.resolve() == args.ledger_jsonl.resolve()
+                    or (args.ledger_jsonl.exists() and source.samefile(args.ledger_jsonl))):
+                raise ValueError("ledger path must differ from the task pack and snapshot")
+    tasks_sha256 = digest(args.tasks_jsonl)
+    pack = eval_ladder.load_pack(args.tasks_jsonl, allow_think=args.allow_think)
+    if digest(args.tasks_jsonl) != tasks_sha256:
+        raise ValueError("task pack changed while loading")
+    try:
+        git_sha = scaling.git("rev-parse", "--verify", "HEAD").decode("ascii").strip()
+        git_dirty = bool(scaling.git("status", "--porcelain", "--untracked-files=no"))
+    except subprocess.CalledProcessError as exc:
+        raise ValueError("eval-ladder requires Git source provenance") from exc
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    device = scaling.device_for(args.device, "fp32")
+    snapshot = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
+    engine = VerifiedByteSearch(snapshot, device=device, always_wake=args.always_wake,
+                                no_episodic=args.no_episodic)
+    scores = eval_ladder.evaluate(engine, pack, candidates=args.candidates, allow_think=args.allow_think)
+    wall = time.perf_counter() - started
+    summary = dict(command="eval-ladder", schema=eval_ladder.SCHEMA, git_commit_sha=git_sha,
+                   git_dirty=git_dirty, tasks_sha256=tasks_sha256, device=device.type, seed=eval_ladder.SEED,
+                   candidates=args.candidates, always_wake=args.always_wake, no_episodic=args.no_episodic,
+                   allow_think=args.allow_think, wall_seconds=wall, bytes_per_second=scores["decoded_bytes"] / wall,
+                   **{key: value for key, value in scores.items() if key not in ("tasks", "unsupported")})
+    if args.ledger_jsonl is not None:
+        row = (json.dumps(summary, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
+        with args.ledger_jsonl.open("ab") as ledger:
+            ledger.write(row)
+    emit(dict(**summary, tasks=scores["tasks"], unsupported=scores["unsupported"]))
+
+
 def harvest_verified_command(args):
     started = time.perf_counter()
     suite = builtin_train_suite() if args.builtin_train_suite else load_tasks_jsonl(args.tasks_jsonl)
@@ -805,6 +842,17 @@ def parser():
     tasks.add_argument("--tasks-jsonl", type=Path, help="local LiveBench-shaped task rows")
     tasks.add_argument("--builtin-dev-suite", action="store_true", help="use the deterministic offline suite")
     livebench.set_defaults(handler=eval_livebench_command)
+
+    ladder = sub.add_parser("eval-ladder", help="score a six-suite task pack with deterministic verifiers")
+    ladder.add_argument("--snapshot", type=Path, required=True)
+    ladder.add_argument("--tasks-jsonl", type=Path, required=True)
+    ladder.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    ladder.add_argument("--candidates", type=int, choices=range(1, 65), default=1, metavar="1..64")
+    ladder.add_argument("--always-wake", action="store_true")
+    ladder.add_argument("--no-episodic", action="store_true")
+    ladder.add_argument("--allow-think", action="store_true", help="grade the answer after a leading scratchpad")
+    ladder.add_argument("--ledger-jsonl", type=Path, help="append one compact summary row")
+    ladder.set_defaults(handler=eval_ladder_command)
 
     harvest = sub.add_parser("harvest-verified", help="write independently re-verified byte traces")
     add_search_runtime_arguments(harvest, max_bytes=MAX_OUTPUT)

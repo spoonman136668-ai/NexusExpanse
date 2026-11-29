@@ -52,6 +52,9 @@ def exclusion_windows(path):
             raise ValueError("invalid LiveBench exclusion turns")
         fields = ("prompt", "task_prompt", "ground_truth", "answer", "solution",
                   "partial_solution", "remainder", "tests")
+        if "suite" in row:
+            fields += ("choices", "reference", "test_source", "reasoning", "canonical_solution",
+                       "instruction_id_list", "kwargs", "spec")
         if not turns and type(row.get("prompt")) is not str:
             raise ValueError("LiveBench exclusion row requires a prompt or turns")
         for value in (*turns, *(row.get(field) for field in fields)):
