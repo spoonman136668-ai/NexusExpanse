@@ -1,0 +1,820 @@
+{
+  "verdict": "PASS",
+  "binding": {
+    "base": "3f66907608a5d17cef8569de8ac1152916f867e9",
+    "source_commit": "53e315fc53a172bb3ee459ceaf8f29313843e101",
+    "source_tree": "067dd427bb29e335f71ff729c21d9d3d5cdb6035",
+    "prereg_sha256": "df987606f4d1831933b8b5db01737fdd2d855090af6a3c585f3e570d3c786f6e"
+  },
+  "passed_seeds": {
+    "sandbox": 5,
+    "timeout": 5,
+    "replay": 5,
+    "tier3": 5,
+    "loop_guard": 5,
+    "ladder": 5,
+    "prefix": 5,
+    "zero_donor": 5
+  },
+  "seeds": [
+    {
+      "seed": 4501,
+      "gates": {
+        "sandbox": true,
+        "timeout": true,
+        "replay": true,
+        "tier3": true,
+        "loop_guard": true,
+        "ladder": true,
+        "prefix": true,
+        "zero_donor": true
+      },
+      "rejects": 6,
+      "security_probes": 6,
+      "timeout": {
+        "ok": false,
+        "error": "tool_timeout"
+      },
+      "denied_import": {
+        "ok": false,
+        "error": "sandbox_program_rejected"
+      },
+      "tier3_pass_at_1": {
+        "terminal_sandbox": 1.0,
+        "long_doc_qa": 1.0
+      },
+      "ledger": {
+        "command": "eval-ladder",
+        "schema": "nexus-eval-ladder-v1",
+        "git_commit_sha": "53e315fc53a172bb3ee459ceaf8f29313843e101",
+        "git_dirty": false,
+        "tasks_sha256": "95e097ce4f57344fdc95d3e202de75782376aaeb8be65701610e456817abfa5f",
+        "device": "cpu",
+        "seed": 42,
+        "candidates": 2,
+        "always_wake": true,
+        "no_episodic": true,
+        "allow_think": false,
+        "wall_seconds": 0.4218424460013921,
+        "bytes_per_second": 227.5731162427481,
+        "agent_policy": "scripted",
+        "agent_self_monitor": true,
+        "agent_script_sha256": "fff47b4b383677bd9ca6b2dfad9bc1400595597b83a773fa28604f117f739d21",
+        "overall": {
+          "score": 0.25,
+          "passed": 2,
+          "total": 14,
+          "unsupported": 0
+        },
+        "tiers": {
+          "tier1": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 4,
+            "unsupported": 0
+          },
+          "tier2": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 8,
+            "unsupported": 0
+          },
+          "tier3": {
+            "score": 1.0,
+            "passed": 2,
+            "total": 2,
+            "unsupported": 0
+          }
+        },
+        "suites": {
+          "gsm8k": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "math500": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "humaneval": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "livebench": {
+            "passed": 0,
+            "total": 5,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "gpqa_diamond": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "hle_diamond_text": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "terminal_sandbox": {
+            "passed": 1,
+            "total": 1,
+            "unsupported": 0,
+            "score": 1.0,
+            "pass_at_1": 1.0
+          },
+          "long_doc_qa": {
+            "passed": 1,
+            "total": 1,
+            "unsupported": 0,
+            "score": 1.0,
+            "pass_at_1": 1.0
+          }
+        },
+        "decoded_bytes": 96,
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "c4a99c2860a386143dfc324854c10fc711c97d77e5573013255cccd1f7e8f0b1"
+      },
+      "loop_guard": [
+        {
+          "kind": "repeated_tool_call",
+          "step": 3,
+          "tool": "list_dir",
+          "count": 3
+        }
+      ],
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "donor_forward_calls": 0,
+      "exact_int8": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "script_replay_sha256": "cfb33b2e3b7609afeb8a48dd75cc767863c89dbf6efd472a0e4aaabca62ee0b7",
+      "native_status": "step_limit",
+      "native_replay_sha256": "4bd06e3c01cb5485293ecee2877756116b2ac1cb1a88e660f939dc97d23d20cd"
+    },
+    {
+      "seed": 4502,
+      "gates": {
+        "sandbox": true,
+        "timeout": true,
+        "replay": true,
+        "tier3": true,
+        "loop_guard": true,
+        "ladder": true,
+        "prefix": true,
+        "zero_donor": true
+      },
+      "rejects": 6,
+      "security_probes": 6,
+      "timeout": {
+        "ok": false,
+        "error": "tool_timeout"
+      },
+      "denied_import": {
+        "ok": false,
+        "error": "sandbox_program_rejected"
+      },
+      "tier3_pass_at_1": {
+        "terminal_sandbox": 1.0,
+        "long_doc_qa": 1.0
+      },
+      "ledger": {
+        "command": "eval-ladder",
+        "schema": "nexus-eval-ladder-v1",
+        "git_commit_sha": "53e315fc53a172bb3ee459ceaf8f29313843e101",
+        "git_dirty": false,
+        "tasks_sha256": "36fc215e4b7bea0b9842b99d51d7f74327887445cf1d727d682bd6ada3e3fffc",
+        "device": "cpu",
+        "seed": 42,
+        "candidates": 2,
+        "always_wake": true,
+        "no_episodic": true,
+        "allow_think": false,
+        "wall_seconds": 0.40126541499921586,
+        "bytes_per_second": 239.24314533857248,
+        "agent_policy": "scripted",
+        "agent_self_monitor": true,
+        "agent_script_sha256": "4a80a11bb4334fc2d13d8c5359838933cd81dd89f44bc6bab5019f74f4a079f9",
+        "overall": {
+          "score": 0.25,
+          "passed": 2,
+          "total": 14,
+          "unsupported": 0
+        },
+        "tiers": {
+          "tier1": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 4,
+            "unsupported": 0
+          },
+          "tier2": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 8,
+            "unsupported": 0
+          },
+          "tier3": {
+            "score": 1.0,
+            "passed": 2,
+            "total": 2,
+            "unsupported": 0
+          }
+        },
+        "suites": {
+          "gsm8k": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "math500": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "humaneval": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "livebench": {
+            "passed": 0,
+            "total": 5,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "gpqa_diamond": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "hle_diamond_text": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "terminal_sandbox": {
+            "passed": 1,
+            "total": 1,
+            "unsupported": 0,
+            "score": 1.0,
+            "pass_at_1": 1.0
+          },
+          "long_doc_qa": {
+            "passed": 1,
+            "total": 1,
+            "unsupported": 0,
+            "score": 1.0,
+            "pass_at_1": 1.0
+          }
+        },
+        "decoded_bytes": 96,
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "3c40540566e588e4bfff0264a3164acbb532f7ee39055eda28cc77028d2ca8cb"
+      },
+      "loop_guard": [
+        {
+          "kind": "repeated_tool_call",
+          "step": 3,
+          "tool": "list_dir",
+          "count": 3
+        }
+      ],
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "donor_forward_calls": 0,
+      "exact_int8": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "script_replay_sha256": "d4ebe45009c4db5a1b2d280d3e1e1b505d333817ee5f4f2018844c6b16bd133d",
+      "native_status": "step_limit",
+      "native_replay_sha256": "affb3aa54c57e1a60cdde1d11c52a7a9c6d174b97bf58313d848e04b9cdf1c8b"
+    },
+    {
+      "seed": 4503,
+      "gates": {
+        "sandbox": true,
+        "timeout": true,
+        "replay": true,
+        "tier3": true,
+        "loop_guard": true,
+        "ladder": true,
+        "prefix": true,
+        "zero_donor": true
+      },
+      "rejects": 6,
+      "security_probes": 6,
+      "timeout": {
+        "ok": false,
+        "error": "tool_timeout"
+      },
+      "denied_import": {
+        "ok": false,
+        "error": "sandbox_program_rejected"
+      },
+      "tier3_pass_at_1": {
+        "terminal_sandbox": 1.0,
+        "long_doc_qa": 1.0
+      },
+      "ledger": {
+        "command": "eval-ladder",
+        "schema": "nexus-eval-ladder-v1",
+        "git_commit_sha": "53e315fc53a172bb3ee459ceaf8f29313843e101",
+        "git_dirty": false,
+        "tasks_sha256": "72096ced731979adb29b8b5f3e9e66e344e12687e77aee9ee82a2277000638ff",
+        "device": "cpu",
+        "seed": 42,
+        "candidates": 2,
+        "always_wake": true,
+        "no_episodic": true,
+        "allow_think": false,
+        "wall_seconds": 0.3799183660012204,
+        "bytes_per_second": 252.68586251945402,
+        "agent_policy": "scripted",
+        "agent_self_monitor": true,
+        "agent_script_sha256": "4fd9ac9c1124c6c711306506bfecb96cc551ae70204d99d3f896d3bcd498b57a",
+        "overall": {
+          "score": 0.25,
+          "passed": 2,
+          "total": 14,
+          "unsupported": 0
+        },
+        "tiers": {
+          "tier1": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 4,
+            "unsupported": 0
+          },
+          "tier2": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 8,
+            "unsupported": 0
+          },
+          "tier3": {
+            "score": 1.0,
+            "passed": 2,
+            "total": 2,
+            "unsupported": 0
+          }
+        },
+        "suites": {
+          "gsm8k": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "math500": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "humaneval": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "livebench": {
+            "passed": 0,
+            "total": 5,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "gpqa_diamond": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "hle_diamond_text": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "terminal_sandbox": {
+            "passed": 1,
+            "total": 1,
+            "unsupported": 0,
+            "score": 1.0,
+            "pass_at_1": 1.0
+          },
+          "long_doc_qa": {
+            "passed": 1,
+            "total": 1,
+            "unsupported": 0,
+            "score": 1.0,
+            "pass_at_1": 1.0
+          }
+        },
+        "decoded_bytes": 96,
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "c8553b98359f85369b96ce796c35b2e85d12e0b67771d55ccd0e1587378d812b"
+      },
+      "loop_guard": [
+        {
+          "kind": "repeated_tool_call",
+          "step": 3,
+          "tool": "list_dir",
+          "count": 3
+        }
+      ],
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "donor_forward_calls": 0,
+      "exact_int8": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "script_replay_sha256": "7d4026201ba2fd82ce366b55a84d518f680fb6763fa7ee2e04ae1c13b2b08bae",
+      "native_status": "step_limit",
+      "native_replay_sha256": "64b7fcc2e6d36ddda35bcc848a25181104f528737f1bd1675d5a9238d11e02e1"
+    },
+    {
+      "seed": 4504,
+      "gates": {
+        "sandbox": true,
+        "timeout": true,
+        "replay": true,
+        "tier3": true,
+        "loop_guard": true,
+        "ladder": true,
+        "prefix": true,
+        "zero_donor": true
+      },
+      "rejects": 6,
+      "security_probes": 6,
+      "timeout": {
+        "ok": false,
+        "error": "tool_timeout"
+      },
+      "denied_import": {
+        "ok": false,
+        "error": "sandbox_program_rejected"
+      },
+      "tier3_pass_at_1": {
+        "terminal_sandbox": 1.0,
+        "long_doc_qa": 1.0
+      },
+      "ledger": {
+        "command": "eval-ladder",
+        "schema": "nexus-eval-ladder-v1",
+        "git_commit_sha": "53e315fc53a172bb3ee459ceaf8f29313843e101",
+        "git_dirty": false,
+        "tasks_sha256": "e02c267b2e3592cf30aa296881659acf7f5d3f5d179e9bcb7fb9cc44699387e8",
+        "device": "cpu",
+        "seed": 42,
+        "candidates": 2,
+        "always_wake": true,
+        "no_episodic": true,
+        "allow_think": false,
+        "wall_seconds": 0.40215160000298056,
+        "bytes_per_second": 238.71594691973996,
+        "agent_policy": "scripted",
+        "agent_self_monitor": true,
+        "agent_script_sha256": "b62abe20247eca67c29926cd96e9fb5ef12fb62a99b40c9a3dad00b9112231d3",
+        "overall": {
+          "score": 0.25,
+          "passed": 2,
+          "total": 14,
+          "unsupported": 0
+        },
+        "tiers": {
+          "tier1": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 4,
+            "unsupported": 0
+          },
+          "tier2": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 8,
+            "unsupported": 0
+          },
+          "tier3": {
+            "score": 1.0,
+            "passed": 2,
+            "total": 2,
+            "unsupported": 0
+          }
+        },
+        "suites": {
+          "gsm8k": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "math500": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "humaneval": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "livebench": {
+            "passed": 0,
+            "total": 5,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "gpqa_diamond": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "hle_diamond_text": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "terminal_sandbox": {
+            "passed": 1,
+            "total": 1,
+            "unsupported": 0,
+            "score": 1.0,
+            "pass_at_1": 1.0
+          },
+          "long_doc_qa": {
+            "passed": 1,
+            "total": 1,
+            "unsupported": 0,
+            "score": 1.0,
+            "pass_at_1": 1.0
+          }
+        },
+        "decoded_bytes": 96,
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "3f16eaea9ed152ea0a6fa99be6b6b8dcd3127cf2e06bbc783c56b878ddd9f1fb"
+      },
+      "loop_guard": [
+        {
+          "kind": "repeated_tool_call",
+          "step": 3,
+          "tool": "list_dir",
+          "count": 3
+        }
+      ],
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "donor_forward_calls": 0,
+      "exact_int8": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "script_replay_sha256": "3cd2e51f089b47b69f70a6d9314bef0029762a29f48601392dbde237c6adb7d0",
+      "native_status": "step_limit",
+      "native_replay_sha256": "417b02e11a6b34b984ed8c76bcf7b20e5ca12da892d14d5cb500aeda02a9e5d1"
+    },
+    {
+      "seed": 4505,
+      "gates": {
+        "sandbox": true,
+        "timeout": true,
+        "replay": true,
+        "tier3": true,
+        "loop_guard": true,
+        "ladder": true,
+        "prefix": true,
+        "zero_donor": true
+      },
+      "rejects": 6,
+      "security_probes": 6,
+      "timeout": {
+        "ok": false,
+        "error": "tool_timeout"
+      },
+      "denied_import": {
+        "ok": false,
+        "error": "sandbox_program_rejected"
+      },
+      "tier3_pass_at_1": {
+        "terminal_sandbox": 1.0,
+        "long_doc_qa": 1.0
+      },
+      "ledger": {
+        "command": "eval-ladder",
+        "schema": "nexus-eval-ladder-v1",
+        "git_commit_sha": "53e315fc53a172bb3ee459ceaf8f29313843e101",
+        "git_dirty": false,
+        "tasks_sha256": "1604287c810d58cb62f0b79ee256fcfc192aa45a987c2882e474d07b1cfb7071",
+        "device": "cpu",
+        "seed": 42,
+        "candidates": 2,
+        "always_wake": true,
+        "no_episodic": true,
+        "allow_think": false,
+        "wall_seconds": 0.4039219170008437,
+        "bytes_per_second": 237.66969792777914,
+        "agent_policy": "scripted",
+        "agent_self_monitor": true,
+        "agent_script_sha256": "9040ec481dc30479af822682324c8dfef3910284a981f15807c0b2dc260e7c94",
+        "overall": {
+          "score": 0.25,
+          "passed": 2,
+          "total": 14,
+          "unsupported": 0
+        },
+        "tiers": {
+          "tier1": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 4,
+            "unsupported": 0
+          },
+          "tier2": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 8,
+            "unsupported": 0
+          },
+          "tier3": {
+            "score": 1.0,
+            "passed": 2,
+            "total": 2,
+            "unsupported": 0
+          }
+        },
+        "suites": {
+          "gsm8k": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "math500": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "humaneval": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "livebench": {
+            "passed": 0,
+            "total": 5,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "gpqa_diamond": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "hle_diamond_text": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "terminal_sandbox": {
+            "passed": 1,
+            "total": 1,
+            "unsupported": 0,
+            "score": 1.0,
+            "pass_at_1": 1.0
+          },
+          "long_doc_qa": {
+            "passed": 1,
+            "total": 1,
+            "unsupported": 0,
+            "score": 1.0,
+            "pass_at_1": 1.0
+          }
+        },
+        "decoded_bytes": 96,
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "fa4498536628d3026b1036aa65b870c6cb1c45c7bddbe531b61dde69eab85d4a"
+      },
+      "loop_guard": [
+        {
+          "kind": "repeated_tool_call",
+          "step": 3,
+          "tool": "list_dir",
+          "count": 3
+        }
+      ],
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "donor_forward_calls": 0,
+      "exact_int8": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "script_replay_sha256": "b965a596defac4d67665945eaf82f413daf5cd961f78e90361bd8e7849435e5c",
+      "native_status": "step_limit",
+      "native_replay_sha256": "a0baf7a214ef40bbcc748a636a62123926372b9dcf56289a5c5e14333d59eb38"
+    }
+  ],
+  "prefix_seeds": 100,
+  "legacy_parity": {
+    "exact": true,
+    "release_sha256": "64cbf4a48e38b4756a1f11fe0a86afbe0e8a0a3734985594c2fd465b874274be",
+    "phase34_sha256": "64cbf4a48e38b4756a1f11fe0a86afbe0e8a0a3734985594c2fd465b874274be"
+  },
+  "torch_version": "2.10.0+cpu",
+  "python_version": "3.12.14",
+  "qualification": {
+    "phase34_tests": {
+      "command": "pytest -q",
+      "source_commit": "53e315fc53a172bb3ee459ceaf8f29313843e101",
+      "passed": 959,
+      "wall_seconds": 441.71,
+      "offline": true
+    },
+    "legacy_cli_parity": {
+      "exact": true,
+      "release_commit": "3f66907608a5d17cef8569de8ac1152916f867e9",
+      "phase34_commit": "53e315fc53a172bb3ee459ceaf8f29313843e101",
+      "normalized_report_sha256": {
+        "eval-ladder": "7cf79d488a2c2915e69a399b159739b7cb7a317eb4d6680e5239d8e832c3dea3",
+        "generate-adaptive-sampled": "356e1b5df4124fdd33e34da767fbc0f064857173cdded5db896e5de9ed7a159a",
+        "generate-default": "a63dcaaec9e3b7547808239ae2002c6f837cd7b27ca72ee817e7553bf01ae844",
+        "search-batched": "cc4839e35a43a8f52b8792f91e3883414fb80c7ac44241cceb78b66d249d49cb",
+        "search-default": "d2325498e57a0f7c608f12851edbf6d256e68cb511e76dbfa4b14e06717d9a62"
+      }
+    }
+  }
+}
