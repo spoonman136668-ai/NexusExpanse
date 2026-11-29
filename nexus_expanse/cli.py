@@ -192,7 +192,7 @@ def repetition_adjusted_logs(probabilities, recent, penalty):
 
 
 def continuation(model, forecast, length, *, adapt=False, temperature=0.0, top_p=1.0, seed=42,
-                 repetition_penalty=1.0, repeat_window=64, prompt=b"", forecast_filter=None):
+                 repetition_penalty=1.0, repeat_window=64, prompt=b"", forecast_filter=None, monitor=None, hidden_tap=None):
     if not math.isfinite(repetition_penalty) or repetition_penalty < 1.0:
         raise ValueError("repetition penalty must be finite and at least 1.0")
     if type(repeat_window) is not int or not 1 <= repeat_window <= MAX_REPEAT_WINDOW:
@@ -212,6 +212,8 @@ def continuation(model, forecast, length, *, adapt=False, temperature=0.0, top_p
             logs = (forecast_probs.log() if recent is None else
                     repetition_adjusted_logs(forecast_probs, recent, repetition_penalty))
             byte = nucleus_byte(logs, temperature, top_p, generator)
+        if monitor is not None:
+            monitor.observe(byte, forecast_probs, hidden_tap.current())
         output.append(byte)
         if recent is not None:
             recent.append(byte)
@@ -272,6 +274,26 @@ def add_engram_arguments(parser):
     parser.add_argument("--engram-alpha", type=parse_engram_alpha, default=0.35)
 
 
+def decode_monitor_options(args, raw):
+    if not args.self_monitor:
+        if args.monitor is not None or args.monitor_sha256 is not None:
+            raise ValueError("monitor artifacts require --self-monitor")
+        return None, None
+    if args.monitor is None:
+        if args.monitor_sha256 is not None:
+            raise ValueError("--monitor-sha256 requires --monitor")
+        return None, None
+    from nexus_expanse.monitor_probe import load_monitor
+
+    return load_monitor(args.monitor, hashlib.sha256(raw).hexdigest(), expected_sha=args.monitor_sha256)
+
+
+def add_monitor_arguments(parser):
+    parser.add_argument("--self-monitor", action="store_true", help="report causal anomalies without changing decoding")
+    parser.add_argument("--monitor", type=Path, help="load a calibrated .monitor.pt error probe")
+    parser.add_argument("--monitor-sha256")
+
+
 def generate_command(args):
     if (not math.isfinite(args.temperature) or args.temperature < 0
             or not math.isfinite(args.top_p) or not 0 < args.top_p <= 1):
@@ -302,17 +324,27 @@ def generate_command(args):
         model.no_episodic = args.no_episodic
         if args.always_wake:
             model.reader.minimum_probability = 2.0
-        start = time.perf_counter()
-        forecast = model.prefill(prompt, adapt=args.adapt)
-        prefill_elapsed = time.perf_counter() - start
-        start = time.perf_counter()
-        generated = continuation(model, forecast, args.max_bytes, adapt=args.adapt,
-                                 temperature=args.temperature, top_p=args.top_p, seed=args.seed, prompt=prompt,
-                                 repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
-                                 forecast_filter=forecast_filter)
-        elapsed = time.perf_counter() - start
+        artifact, monitor_sha = decode_monitor_options(args, data)
+        monitor, scope, options = None, nullcontext(), {}
+        if args.self_monitor:
+            from nexus_expanse.self_monitor import DecodeMonitor, HiddenTap
+
+            monitor, tap = DecodeMonitor(artifact), HiddenTap()
+            scope = tap.attach(model)
+            options = dict(monitor=monitor, hidden_tap=tap)
+        with scope:
+            start = time.perf_counter()
+            forecast = model.prefill(prompt, adapt=args.adapt)
+            prefill_elapsed = time.perf_counter() - start
+            start = time.perf_counter()
+            generated = continuation(model, forecast, args.max_bytes, adapt=args.adapt,
+                                     temperature=args.temperature, top_p=args.top_p, seed=args.seed, prompt=prompt,
+                                     repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
+                                     forecast_filter=forecast_filter, **options)
+            elapsed = time.perf_counter() - start
         engram_report = ({} if engram is None else dict(engram_hits=hits, engram_hit_rate=hits / len(generated),
                                                        engram_index_sha256=engram.index_sha256))
+        monitor_report = {} if monitor is None else dict(self_monitor=monitor.report(), monitor_sha256=monitor_sha)
         emit(dict(
             command="generate", prompt_bytes=len(prompt), generated_bytes=len(generated),
             generated_hex=generated.hex(), generated_text=generated.decode("utf-8", errors="replace"),
@@ -321,7 +353,7 @@ def generate_command(args):
             repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
             always_wake=bool(args.always_wake), no_episodic=bool(args.no_episodic),
             donor_forward_calls=guard.donor_forward_calls,
-            **engram_report,
+            **engram_report, **monitor_report,
         ))
 
 
@@ -353,10 +385,16 @@ def search_verified_command(args):
     device = scaling.device_for(args.device, "fp32")
     data = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
     start = time.perf_counter()
+    artifact, monitor_sha = decode_monitor_options(args, data)
+    options = {}
+    if args.self_monitor:
+        from nexus_expanse.self_monitor import DecodeMonitor
+
+        options["monitor_factory"] = lambda: DecodeMonitor(artifact)
     with open_engram(args) as engram:
         engine = VerifiedByteSearch(data, expected_sha256=args.snapshot_sha256, device=device,
                                     always_wake=args.always_wake, no_episodic=args.no_episodic,
-                                    engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt)
+                                    engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt, **options)
         result = engine.run(prompt, verifier, candidates=args.candidates, max_bytes=args.max_bytes,
                             temperature=args.temperature, top_p=args.top_p, seed=args.seed, stop_bytes=stop, allow_think=args.allow_think)
         selected = result.selected
@@ -370,6 +408,9 @@ def search_verified_command(args):
                       donor_forward_calls=result.donor_forward_calls, wall_ms=(time.perf_counter() - start) * 1000)
         if engram is not None:
             report["engram_index_sha256"] = engram.index_sha256
+        if args.self_monitor:
+            report.update(monitor_sha256=monitor_sha, self_monitor=selected.monitor,
+                          candidate_monitors=[candidate.monitor for candidate in result.candidates])
         emit(report)
 
 
@@ -518,6 +559,75 @@ def diff_snapshots_command(args):
         right = left if before == after else restore_diagnostic_snapshot(after)
         report = diff_snapshots(left, right, before, after, evaluation=evaluation, window=args.window)
     emit(dict(command="diff-snapshots", donor_forward_calls=guard.donor_forward_calls, **report))
+
+
+def repair_feature_command(args):
+    from nexus_expanse.checkpoint_transport import ImportedSkill
+    from nexus_expanse.concept_sae import MAX_CORPUS, sha256
+    from nexus_expanse.diagnostic_archive import restore_diagnostic_snapshot
+    from nexus_expanse.feature_repair import DEFAULT_EVAL, DEFAULT_PROMPT, repair_feature, repair_metrics
+
+    with forbid_donor_forward() as guard:
+        raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+        source_sha = sha256(raw)
+        model = restore_diagnostic_snapshot(raw)
+        sae, sae_sha = read_concept_artifact(args, model, source_sha)
+        prompt = (args.prompt.encode("utf-8") if args.prompt is not None
+                  else parsed_hex(args.prompt_hex, MAX_STREAM_CHUNK) if args.prompt_hex is not None else DEFAULT_PROMPT)
+        if not 1 <= len(prompt) <= MAX_STREAM_CHUNK:
+            raise ValueError("repair prompt must contain 1..4096 bytes")
+        holdout = DEFAULT_EVAL if args.eval_file is None else read_diagnostic_corpus(args.eval_file, MAX_CORPUS)
+        audit = repair_feature(model, sae, args.feature_id, args.scale)
+        previous = repair_metrics(restore_diagnostic_snapshot(raw), sae, args.feature_id, prompt, holdout,
+                                  target_byte=args.target_byte)
+        if isinstance(model, ImportedSkill):
+            archive, receipt = verify_skill(model, snapshot_quant=args.snapshot_quant)
+            if not exact_skill_receipt(receipt):
+                raise ValueError("repaired standalone skill failed exact verification")
+            mode = torch.load(BytesIO(raw), weights_only=True, map_location="cpu").get("snapshot_quant", "fp32")
+        else:
+            mode = model.snapshot_quant
+            # Actual edits are FP32 until the requested export is decoded again.
+            if args.scale != 1.0:
+                model.snapshot_quant = "fp32"
+            archive, receipt = snapshot_checks(model, snapshot_quant=args.snapshot_quant)
+        if args.scale == 1.0 and mode == args.snapshot_quant:
+            archive = raw
+        current = repair_metrics(restore_diagnostic_snapshot(archive), sae, args.feature_id, prompt, holdout,
+                                 target_byte=previous["target_byte"])
+        atomic_bytes(args.save_snapshot, archive)
+    emit(dict(command="repair-feature", status="PASS", source_snapshot_sha256=source_sha,
+              snapshot_sha256=sha256(archive), sae_sha256=sae_sha, snapshot_quant=args.snapshot_quant,
+              saved_snapshot=str(args.save_snapshot), before=previous, after=current, verification=receipt,
+              feature_activation_delta=current["feature_activation"] - previous["feature_activation"],
+              target_logit_delta=current["target_logit"] - previous["target_logit"],
+              heldout_bpb_delta=current["heldout_bpb"] - previous["heldout_bpb"],
+              builtin_prompt=args.prompt is None and args.prompt_hex is None, builtin_eval=args.eval_file is None,
+              donor_forward_calls=guard.donor_forward_calls, **audit))
+
+
+def fit_monitor_command(args):
+    from nexus_expanse.concept_sae import sha256
+    from nexus_expanse.diagnostic_archive import restore_diagnostic_snapshot
+    from nexus_expanse.monitor_probe import fit_monitor, load_traces, pack_monitor, split_traces
+
+    raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+    train, train_sha = load_traces(args.traces_jsonl)
+    if args.calibration_jsonl is None:
+        train, calibration = split_traces(train, args.seed)
+        calibration_sha = None
+    else:
+        calibration, calibration_sha = load_traces(args.calibration_jsonl)
+    evaluation, eval_sha = (None, None) if args.eval_jsonl is None else load_traces(args.eval_jsonl)
+    provenance = dict(traces_sha256=train_sha, calibration_sha256=calibration_sha, eval_sha256=eval_sha,
+                      split_seed=args.seed, steps=args.steps)
+    with forbid_donor_forward() as guard:
+        artifact, report = fit_monitor(restore_diagnostic_snapshot(raw), raw, train, calibration, evaluation,
+                                       provenance=provenance, steps=args.steps)
+        packed = pack_monitor(artifact)
+        atomic_bytes(args.out, packed)
+    emit(dict(command="fit-monitor", snapshot_sha256=sha256(raw), artifact_sha256=sha256(packed),
+              artifact=str(args.out), donor_forward_calls=guard.donor_forward_calls, **provenance, **report))
 
 
 def harvest_verified_command(args):
@@ -911,10 +1021,12 @@ def parser():
     generate.add_argument("--no-episodic", action="store_true", help="bypass episodic memory during decode")
     generate.add_argument("--adapt", action="store_true", help="adapt online memory in the restored session")
     add_engram_arguments(generate)
+    add_monitor_arguments(generate)
     generate.set_defaults(handler=generate_command)
 
     search = sub.add_parser("search-verified", help="sample byte continuations and verify bounded tasks")
     add_search_runtime_arguments(search, max_bytes=128)
+    add_monitor_arguments(search)
     search.add_argument("--allow-think", action="store_true", help="grade the answer after a leading scratchpad")
     search.add_argument("--verifier", choices=tuple(VERIFIERS.values()), required=True)
     search.add_argument("--prompt-text", required=True)
@@ -967,6 +1079,33 @@ def parser():
     drift.add_argument("--eval-file", type=Path)
     drift.add_argument("--window", type=int)
     drift.set_defaults(handler=diff_snapshots_command)
+
+    repair = sub.add_parser("repair-feature", help="export a verified single-direction causal weight repair")
+    repair.add_argument("--snapshot", type=Path, required=True)
+    repair.add_argument("--snapshot-sha256")
+    repair.add_argument("--sae", type=Path, required=True)
+    repair.add_argument("--sae-sha256")
+    repair.add_argument("--feature-id", type=int, required=True)
+    repair.add_argument("--scale", type=float, required=True)
+    repair.add_argument("--save-snapshot", type=Path, required=True)
+    repair.add_argument("--snapshot-quant", choices=SNAPSHOT_QUANTS, default="fp32")
+    prompt = repair.add_mutually_exclusive_group()
+    prompt.add_argument("--prompt")
+    prompt.add_argument("--prompt-hex")
+    repair.add_argument("--target-byte", type=int, choices=range(256), metavar="0..255")
+    repair.add_argument("--eval-file", type=Path, help="raw held-out bytes for retention BPB")
+    repair.set_defaults(handler=repair_feature_command)
+
+    monitor = sub.add_parser("fit-monitor", help="calibrate a read-only error probe on labeled traces")
+    monitor.add_argument("--snapshot", type=Path, required=True)
+    monitor.add_argument("--snapshot-sha256")
+    monitor.add_argument("--traces-jsonl", type=Path, required=True)
+    monitor.add_argument("--calibration-jsonl", type=Path)
+    monitor.add_argument("--eval-jsonl", type=Path)
+    monitor.add_argument("--out", type=Path, required=True)
+    monitor.add_argument("--steps", type=int, default=160)
+    monitor.add_argument("--seed", type=int, default=42)
+    monitor.set_defaults(handler=fit_monitor_command)
 
     ladder = sub.add_parser("eval-ladder", help="score a six-suite task pack with deterministic verifiers")
     ladder.add_argument("--snapshot", type=Path, required=True)

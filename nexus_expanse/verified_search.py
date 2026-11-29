@@ -1,5 +1,5 @@
 """Bounded test-time byte search with a pure, deterministic AST interpreter."""
-from contextlib import closing
+from contextlib import closing, nullcontext
 from dataclasses import dataclass
 import ast
 import hashlib
@@ -278,6 +278,7 @@ class ByteCandidate:
     logprob: float
     verification: Verification
     seconds: float
+    monitor: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -344,7 +345,8 @@ class VerifiedByteSearch:
     """Greedy then seeded nucleus proposals from isolated candidate cursors."""
 
     def __init__(self, snapshot, *, expected_sha256=None, device="cpu", always_wake=False,
-                 no_episodic=False, engram=None, engram_alpha=0.35, adapt=False, batch_candidates=True):
+                 no_episodic=False, engram=None, engram_alpha=0.35, adapt=False, batch_candidates=True,
+                 monitor_factory=None):
         if type(snapshot) is not bytes or not 1 <= len(snapshot) <= NexusExpanseUnified.SNAPSHOT_LIMIT:
             raise ValueError("expected a bounded unified snapshot")
         self.snapshot_sha256 = hashlib.sha256(snapshot).hexdigest()
@@ -358,6 +360,7 @@ class VerifiedByteSearch:
         self.no_episodic = no_episodic
         self.adapt = adapt
         self.batch_candidates = batch_candidates
+        self.monitor_factory = monitor_factory
         self.engram = engram
         self.engram_alpha = engram_alpha
 
@@ -368,19 +371,20 @@ class VerifiedByteSearch:
             model.reader.minimum_probability = 2.0
         return model
 
-    def _forecasts(self, prompt):
+    def _forecasts(self, prompt, tap=None):
         model = self._restore()
-        forecast = model.prefill(prompt, adapt=self.adapt)
-        store = self.engram
-        suffix = prompt[-store.max_order:] if store is not None else b""
-        while True:
-            probabilities = forecast.mixed
-            if store is not None:
-                probabilities, _ = engram_forecast(probabilities, suffix, store, self.engram_alpha)
-            byte = yield probabilities
-            forecast = model.step(byte, adapt=self.adapt)
-            if store is not None:
-                suffix = (suffix + bytes((byte,)))[-store.max_order:]
+        with (tap.attach(model) if tap is not None else nullcontext()):
+            forecast = model.prefill(prompt, adapt=self.adapt)
+            store = self.engram
+            suffix = prompt[-store.max_order:] if store is not None else b""
+            while True:
+                probabilities = forecast.mixed
+                if store is not None:
+                    probabilities, _ = engram_forecast(probabilities, suffix, store, self.engram_alpha)
+                byte = yield probabilities
+                forecast = model.step(byte, adapt=self.adapt)
+                if store is not None:
+                    suffix = (suffix + bytes((byte,)))[-store.max_order:]
 
     def forecast_trace(self, prompt, observed):
         """Score after prefill and each supplied byte, for causal checks."""
@@ -416,16 +420,19 @@ class VerifiedByteSearch:
                 rows = []
                 for generator in generators:
                     start = time.perf_counter()
+                    monitor = None if self.monitor_factory is None else self.monitor_factory()
+                    options = {} if monitor is None else {"monitor": monitor}
                     raw, logprob = self._proposal(prompt, max_bytes, stop_bytes, temperature, top_p, generator,
-                                                  allow_think=allow_think)
-                    rows.append((raw, logprob, time.perf_counter() - start))
+                                                  allow_think=allow_think, **options)
+                    rows.append((raw, logprob, time.perf_counter() - start, None if monitor is None else monitor.report()))
             proposals = []
             whitespace_stop = not stop_bytes.strip(STOP_WHITESPACE)
-            for raw, logprob, seconds in rows:
+            for raw, logprob, seconds, *telemetry in rows:
                 start = time.perf_counter()
                 answer = _after_leading_stop(raw, stop_bytes) if whitespace_stop else raw
                 verification = verifier(answer)
-                proposals.append(ByteCandidate(raw, logprob, verification, seconds + (time.perf_counter() - start)))
+                proposals.append(ByteCandidate(raw, logprob, verification, seconds + (time.perf_counter() - start),
+                                               telemetry[0] if telemetry else None))
         return SearchResult(tuple(proposals), guard.donor_forward_calls)
 
     def _batch(self, prompt, length, stop_bytes, temperature, top_p, generators, allow_think):
@@ -433,10 +440,23 @@ class VerifiedByteSearch:
         model = self._restore()
         if not isinstance(model.stream, CausalKVCache):
             return None
+        if self.monitor_factory is None:
+            return self._batch_decode(model, prompt, length, stop_bytes, temperature, top_p, generators, allow_think, start)
+
+        from nexus_expanse.self_monitor import HiddenTap
+
+        with HiddenTap().attach(model) as tap:
+            monitors = [self.monitor_factory() for _ in generators]
+            return self._batch_decode(model, prompt, length, stop_bytes, temperature, top_p, generators, allow_think, start,
+                                      tap=tap, monitors=monitors)
+
+    def _batch_decode(self, model, prompt, length, stop_bytes, temperature, top_p, generators, allow_think, start,
+                      *, tap=None, monitors=None):
         forecast = model.prefill(prompt, adapt=False)
         # CPU BLAS may choose different kernels when the matrix geometry changes.
         # Keep the scalar greedy cursor so even near-ties use generate's exact logits.
         offset = int(model.stream.device.type == "cpu")
+        hidden = [None] * len(generators) if tap is None else [tap.current()] * len(generators)
         batch = (model.stream.fork_candidates(len(generators) - offset, max_appends=length - 1)
                  if length > 1 else None)
         drafts = [_Continuation(stop_bytes, allow_think) for _ in generators]
@@ -457,22 +477,38 @@ class VerifiedByteSearch:
                     probs, _ = engram_forecast(probs, suffix, store, self.engram_alpha)
                 byte = _sample(probs, temperature, top_p, generators[k])
                 observed[k] = byte
+                if monitors is not None:
+                    monitors[k].observe(byte, probs, hidden[k])
                 if draft.observe(byte, probs[byte]) or pos + 1 == length:
-                    results[k] = (*draft.finish(), time.perf_counter() - start)
+                    result = (*draft.finish(), time.perf_counter() - start)
+                    results[k] = result if monitors is None else (*result, monitors[k].report())
             if all(row is not None for row in results):
                 return results
             if offset and results[0] is None:
                 probabilities[0] = model.step(observed[0], adapt=False).mixed
+                if tap is not None:
+                    hidden[0] = tap.current()
             if any(row is None for row in results[offset:]):
                 probabilities[offset:] = batch.append(observed[offset:]).double().softmax(-1).cpu().unbind()
+                if tap is not None:
+                    hidden[offset:] = tap.rows.unbind()
         raise AssertionError("candidate batch exceeded the byte budget")
 
-    def _proposal(self, prompt, length, stop_bytes, temperature, top_p, generator, *, allow_think=False):
+    def _proposal(self, prompt, length, stop_bytes, temperature, top_p, generator, *, allow_think=False, monitor=None):
         draft = _Continuation(stop_bytes, allow_think)
-        with closing(self._forecasts(prompt)) as trace:
+        if monitor is None:
+            forecasts = self._forecasts(prompt)
+        else:
+            from nexus_expanse.self_monitor import HiddenTap
+
+            tap = HiddenTap()
+            forecasts = self._forecasts(prompt, tap)
+        with closing(forecasts) as trace:
             probs = next(trace)
             for pos in range(length):
                 byte = _sample(probs, temperature, top_p, generator)
+                if monitor is not None:
+                    monitor.observe(byte, probs, tap.current())
                 if draft.observe(byte, probs[byte]) or pos + 1 == length:
                     break
                 probs = trace.send(byte)

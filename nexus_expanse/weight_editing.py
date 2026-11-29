@@ -335,3 +335,25 @@ def verified_surgical_edit(skill, edit_fn, fault_eval_fn, retain_eval_fn, max_re
         retain_before_bpb=retain_before, retain_after_bpb=retain_after, retain_drift_bpb=drift,
     )
     return accepted, edited if accepted else skill, receipt
+
+
+@torch.inference_mode()
+def dampen_affine_output(module, direction, scale):
+    """Replace one affine output's unit-direction component by scale times itself."""
+    if not isinstance(module, nn.Linear) or not math.isfinite(scale) or not 0.0 <= scale <= 1.0:
+        raise ValueError("output projection requires a dense affine and scale in [0, 1]")
+    vector = torch.as_tensor(direction, dtype=torch.float64, device=module.weight.device)
+    norm = vector.norm()
+    if vector.shape != (module.out_features,) or not torch.isfinite(norm) or norm <= 0:
+        raise ValueError("invalid output projection direction")
+    vector = _edit_vector(vector / norm, module.out_features, vector, unit=True)
+    weight = module.weight.double()
+    removed = (1.0 - scale) * (vector @ weight)
+    if scale != 1.0:
+        module.weight.copy_(weight - torch.outer(vector, removed))
+        if module.bias is not None:
+            bias = module.bias.double()
+            module.bias.copy_(bias - ((1.0 - scale) * (vector @ bias)) * vector)
+    # With a unit left factor, this norm is the sole singular value of the rank-one delta.
+    return dict(requested_update_rank=int(bool(removed.count_nonzero())),
+                requested_update_singular_value=float(removed.norm()))
