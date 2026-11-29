@@ -474,3 +474,21 @@ For an attention snapshot and `--always-wake --no-episodic`, one prompt prefill 
 Candidate 0 uses greedy decoding. On CPU it advances the original scalar cache to preserve exact `generate` parity, including near ties. CUDA includes it in the batch. Candidates 1 through K−1 use independent, seeded nucleus generators. Read-only SSD Engram lookups use each candidate's own history. Episodic lookup, online adaptation with `--adapt`, and other backbones run independent serial candidates. A CUDA batch allocation failure retries serially.
 
 Offline fixtures check exact prefix invariance, seeded replay, CPU greedy parity, isolated candidate histories and zero donor forwards. The published 139.1M-parameter Windows receipt predates these changes. [Tests](../tests/test_phase27_batched_verified_search.py) · [Owner Windows baseline](LIVE_COLAB_RECEIPTS.md#windows-11-rtx-5070-ti-1391m-snapshots-and-livebench-baseline)
+
+## Phase 29 VICReg and scaled zero-exec assimilation
+
+With a nonzero `--vicreg-weight`, training captures the activations immediately before the final layer norm and forms sample covariance in FP32 over valid target positions. The variance term averages the hinge below standard deviation 1.0 with a 0.0001 stabilizer under the square root. The covariance term sums squared off-diagonal entries and divides by channel count. `--vicreg-var-weight` defaults to 1.0 and `--vicreg-cov-weight` to 0.04. Gradient accumulation weights each microbatch penalty by its valid-token count. Active weights are bound into the training identity. The zero-weight path skips capture and penalty altogether.
+
+Scaled assimilation uses 16 attention heads at widths 512 and 1,024. It stages projected layers on disk and consumes them one layer at a time. It also stages the projected vocabulary head in chunks on the standard unshuffled path. The large shapes use seeded rank-four residual correction with a truncated SVD approximation. The standalone archive stores the head count and optional weight-only precision. It retains the native static byte prior. INT8 verification compares the dequantized state and exact forecasts after a second pack and restore. The assimilator records SHA-256s for the tokenizer, index and visited shards. Offline tests cover 512×8 and 1024×16, and each fixture observes one loaded and one downloaded donor shard at peak.
+
+The frozen CPU run at `b9a5301e643a48e6def3f5f85790596f1e0feeda` bound the FIT and CHECK source digests, found zero 32-byte overlap, and measured exact `0.0` differences for all 100 VICReg prefix probes. The active two-epoch run and fresh-process resume matched epoch checkpoint hashes, final weights and INT8 bytes. Donor forwards were zero. [Protocol](PHASE29_VICREG_AND_SCALED_ASSIMILATE_PREREG.md) · [Evidence](../evidence/phase29-vicreg-dev-001.json)
+
+| Seed | Baseline BPB | VICReg BPB | Baseline effective rank | VICReg effective rank | Baseline / VICReg dead channels | Baseline / VICReg unique 8-gram ratio |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| 4001 | 5.4637498494462955 | 5.482337884726348 | 12.18943589985347 | 21.01119886947924 | 0 / 0 | 0.008264462809917356 / 0.008264462809917356 |
+| 4002 | 5.533778523883365 | 5.534767048349884 | 16.721722667040936 | 24.43587622724866 | 0 / 0 | 0.008264462809917356 / 0.008264462809917356 |
+| 4003 | 5.455111192871093 | 5.474328126324406 | 13.143550912622832 | 20.596519849464276 | 0 / 0 | 0.010330578512396695 / 0.010330578512396695 |
+| 4004 | 5.581524982679694 | 5.582129766503824 | 14.456698099503184 | 23.41354352921046 | 0 / 0 | 0.008264462809917356 / 0.008264462809917356 |
+| 4005 | 5.643449335628477 | 5.644853319110429 | 15.312710842139131 | 24.609434506388236 | 0 / 0 | 0.008264462809917356 / 0.008264462809917356 |
+
+The scientific DEV verdict is **PASS** under the frozen thresholds. All five seeds gained effective rank, the mean BPB increase was 0.00816045 against the 0.05 cap, and the unique eight-gram ratio tied at every seed. Both arms remained highly repetitive and recorded zero dead channels. Larger-model claims, CUDA measurements and independent scientific qualification remain open.

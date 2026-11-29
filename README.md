@@ -223,6 +223,12 @@ With `--always-wake --no-episodic` on an attention snapshot, verified search pre
 
 The offline K=8 timing fixture uses one CPU thread and a width-64, two-layer dense attention model. It compares end-to-end search time and checks that the greedy bytes match. Compare wall time when measuring latency, because per-candidate timings overlap during batched search. Phase 27 CUDA timing and the official LiveBench retest remain open. [Offline fixture](tests/test_phase27_batched_verified_search.py) · [Owner Windows baseline](docs/LIVE_COLAB_RECEIPTS.md#windows-11-rtx-5070-ti-1391m-snapshots-and-livebench-baseline)
 
+## Phase 29 training regularization and scaled standalone skills
+
+`train --vicreg-weight 0.05` adds a variance floor and covariance penalty to the final pre-norm training features. The default weight is zero. The five-seed CPU DEV run improved effective rank in 5/5 seeds, raised held-out BPB by 0.00816, and left the unique eight-gram ratio unchanged at about 0.87%. It met the preregistered gate. Both arms remained highly repetitive. [Exact per-seed results](evidence/phase29-vicreg-dev-001.json)
+
+`assimilate-zero-exec --student-dim 1024 --student-layers 16 --snapshot-quant int8` exports a 16-head standalone skill. The 512×8 shape also uses 16 heads. Verify the exported file with `verify --snapshot PATH --snapshot-sha256 HASH` or use it with `train --init-skill PATH`. Offline fixtures streamed one donor shard at a time and verified both INT8 archives after removing the donor files. [Architecture](docs/ARCHITECTURE_V1.md#phase-29-vicreg-and-scaled-zero-exec-assimilation)
+
 ## Release-candidate evidence
 
 The Phase 21 CPU DEV scoreboard and Phase 22 self-distillation experiment are linked above. The Windows RTX 5070 Ti receipts include **1.4363 BPB** on held-out FineWeb-Edu and **0.0%** on the local five-category DEV suite for the same uninstructed prose snapshot. The owner later recorded a separate **0/20** official-task baseline on a 139.1M-parameter OpenOrca fine-tune. The post-fix evaluation and independent scientific qualification remain open. [Owner Windows receipts](docs/LIVE_COLAB_RECEIPTS.md)

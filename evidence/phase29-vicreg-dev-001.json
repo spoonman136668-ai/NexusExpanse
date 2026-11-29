@@ -1,0 +1,933 @@
+{
+  "schema": "nexus.phase29-vicreg-dev.v1",
+  "base": "f88539bca8d464c74ef841f0c03b4335724c0eca",
+  "source_commit": "b9a5301e643a48e6def3f5f85790596f1e0feeda",
+  "source_tree": "b140f3937bb74fc20db19c876054929b0bad939b",
+  "prereg_sha256": "ea51d41784b1c1ca75b05110c203ddd1d9778d13c693b96c622fbd55921fe664",
+  "offline": true,
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "torch": "2.10.0+cpu",
+  "wall_seconds": 74.04646240700004,
+  "peak_rss_bytes": 334790656,
+  "engineering": "PASS",
+  "corpus": {
+    "fit_sha256": "ffdf190ea0e9ab69cc31bedb543ccb629d1bed5e4c0c307cc124bfa1fc497713",
+    "check_sha256": "0be08c4d4afd5fcabf5128a70381855dd6c2e75899e1a8636882e575de2cdf90",
+    "fit_bytes": 16386,
+    "check_bytes": 4160,
+    "check_records": 64,
+    "shared_32_byte_windows": 0
+  },
+  "seeds": [
+    {
+      "seed": 4001,
+      "baseline": {
+        "bpb": 5.4637498494462955,
+        "effective_rank": 12.18943589985347,
+        "dead_channels": 0,
+        "unique_8gram_ratio": {
+          "mean": 0.008264462809917356,
+          "prompts": [
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356
+          ]
+        }
+      },
+      "vicreg": {
+        "bpb": 5.482337884726348,
+        "effective_rank": 21.01119886947924,
+        "dead_channels": 0,
+        "unique_8gram_ratio": {
+          "mean": 0.008264462809917356,
+          "prompts": [
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356
+          ]
+        }
+      },
+      "prefix": {
+        "probes": 20,
+        "failures": [],
+        "max_diff": 0.0
+      },
+      "arms": {
+        "baseline": {
+          "initial_hash": "00afcc578371e1c5a950f8c8f30b15b20912c16606f3391095fb4efcc10227b2",
+          "final_hash": "416f48050d251fdca6d07cfb9433c049d1c51f2d68509ad579b3ef651fc8b3df",
+          "checkpoint_sha256": "d22b7dfa6eb3bb93c66c0cd0ddeee0bb5ae1ee7966ee3085460906cb5cbcbf9e",
+          "snapshot_sha256": "552cade95e3446d6987279d556ac785a9c514e8fc982ddc70a5b8e05ff76fa73",
+          "cold_equal": true
+        },
+        "vicreg": {
+          "initial_hash": "00afcc578371e1c5a950f8c8f30b15b20912c16606f3391095fb4efcc10227b2",
+          "final_hash": "b9cdeba5b3f15ceb13dabb6e1154aa6b0f0e73f8b6e71fca27989c524b088fef",
+          "checkpoint_sha256": "c542990e39365ff88b332c2a42b285189acc6680b13318e8eec9eb0b3961bce2",
+          "snapshot_sha256": "4c2c7e20fd2b49ce0971042b8fa702578988352ff1434c22568cfc04a7eba18d",
+          "cold_equal": true
+        }
+      }
+    },
+    {
+      "seed": 4002,
+      "baseline": {
+        "bpb": 5.533778523883365,
+        "effective_rank": 16.721722667040936,
+        "dead_channels": 0,
+        "unique_8gram_ratio": {
+          "mean": 0.008264462809917356,
+          "prompts": [
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356
+          ]
+        }
+      },
+      "vicreg": {
+        "bpb": 5.534767048349884,
+        "effective_rank": 24.43587622724866,
+        "dead_channels": 0,
+        "unique_8gram_ratio": {
+          "mean": 0.008264462809917356,
+          "prompts": [
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356
+          ]
+        }
+      },
+      "prefix": {
+        "probes": 20,
+        "failures": [],
+        "max_diff": 0.0
+      },
+      "arms": {
+        "baseline": {
+          "initial_hash": "7b760ad54121d0db50dd080263e0f7df06c068e79aee73ca66d803fd97ca7937",
+          "final_hash": "b4b88f5af2f7d2c6f97906e5ecbf62769132572735917136c7644dacaefbcb44",
+          "checkpoint_sha256": "26fe43388048907aba49a463aa0893358df4f15e51c9580dcbe52b0633b2b172",
+          "snapshot_sha256": "45f1932ec7c29b5c2b3f01350f7bf7bc46b1468e9b229a7df2ce5e505d715b25",
+          "cold_equal": true
+        },
+        "vicreg": {
+          "initial_hash": "7b760ad54121d0db50dd080263e0f7df06c068e79aee73ca66d803fd97ca7937",
+          "final_hash": "c42e1afa81b015e73d9b3ae379345ff1154fde77d62d8004282fb16481946cd7",
+          "checkpoint_sha256": "cf125565439e1ded58b96237359c2b83f5894b8e7604d322a85d61af235bb3d2",
+          "snapshot_sha256": "bd3e396fbbc5cb809dfaac2ec8cb62f09314fefec168f640835dc8ad7befeddf",
+          "cold_equal": true
+        }
+      }
+    },
+    {
+      "seed": 4003,
+      "baseline": {
+        "bpb": 5.455111192871093,
+        "effective_rank": 13.143550912622832,
+        "dead_channels": 0,
+        "unique_8gram_ratio": {
+          "mean": 0.010330578512396695,
+          "prompts": [
+            0.01652892561983471,
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356
+          ]
+        }
+      },
+      "vicreg": {
+        "bpb": 5.474328126324406,
+        "effective_rank": 20.596519849464276,
+        "dead_channels": 0,
+        "unique_8gram_ratio": {
+          "mean": 0.010330578512396695,
+          "prompts": [
+            0.01652892561983471,
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356
+          ]
+        }
+      },
+      "prefix": {
+        "probes": 20,
+        "failures": [],
+        "max_diff": 0.0
+      },
+      "arms": {
+        "baseline": {
+          "initial_hash": "20d7c01e1a972d3149f30632129b81834590b94cd4aa0e4740b462f60b5b1208",
+          "final_hash": "60a6dff726887ca6e108ada45d2be4711206e3f4dbdee02cd786949bd756d7aa",
+          "checkpoint_sha256": "3b94851248099d26826629132013df802979acb5113c120f7a9b126bf87ef603",
+          "snapshot_sha256": "5cbacc76ade3fad79203d06c0fc156a289825f234005649caa3fd5f0d253567c",
+          "cold_equal": true
+        },
+        "vicreg": {
+          "initial_hash": "20d7c01e1a972d3149f30632129b81834590b94cd4aa0e4740b462f60b5b1208",
+          "final_hash": "dded00835d88b5beb5754e1e7514cc5a60f5bcf1cc3825065a3c3136c98e1395",
+          "checkpoint_sha256": "55b7263298d6ab004b7d819b67f78db18d79595e0bb7bc3795a60ed68b1908d9",
+          "snapshot_sha256": "c83c224e3bea61af2e7f26cc5716ce77a35a29d90f5fc858d5faf2995c93a925",
+          "cold_equal": true
+        }
+      }
+    },
+    {
+      "seed": 4004,
+      "baseline": {
+        "bpb": 5.581524982679694,
+        "effective_rank": 14.456698099503184,
+        "dead_channels": 0,
+        "unique_8gram_ratio": {
+          "mean": 0.008264462809917356,
+          "prompts": [
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356
+          ]
+        }
+      },
+      "vicreg": {
+        "bpb": 5.582129766503824,
+        "effective_rank": 23.41354352921046,
+        "dead_channels": 0,
+        "unique_8gram_ratio": {
+          "mean": 0.008264462809917356,
+          "prompts": [
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356
+          ]
+        }
+      },
+      "prefix": {
+        "probes": 20,
+        "failures": [],
+        "max_diff": 0.0
+      },
+      "arms": {
+        "baseline": {
+          "initial_hash": "28c413c3d537bc9706714a2934dd8279b985a777f5b0f8403bdc9ff8eb1645b7",
+          "final_hash": "249cc62656ef53da9b971131cd061e6ec15f18ea3d0a167050b1457389e33536",
+          "checkpoint_sha256": "abf172b38984d5384cab8055eef2b24e1fe2dd2cbc100e6b950d1a68c9e19f0f",
+          "snapshot_sha256": "03fb58dde0fbdab8e7895ad2fa1616e359cbefaa9127b8b883d7973fa73994c2",
+          "cold_equal": true
+        },
+        "vicreg": {
+          "initial_hash": "28c413c3d537bc9706714a2934dd8279b985a777f5b0f8403bdc9ff8eb1645b7",
+          "final_hash": "e0fa74d3bcf550a552e9bbb71a6d919ae269b6b11113de95a015629322fe2640",
+          "checkpoint_sha256": "cd611585f259afd08f8d6b2a3b5081f4aae06b27fff9a3f78413d03cad06879c",
+          "snapshot_sha256": "582e975bda3211f26f4be53b258a827c3eece3f2198c8b4a47c2284fcb8c9029",
+          "cold_equal": true
+        }
+      }
+    },
+    {
+      "seed": 4005,
+      "baseline": {
+        "bpb": 5.643449335628477,
+        "effective_rank": 15.312710842139131,
+        "dead_channels": 0,
+        "unique_8gram_ratio": {
+          "mean": 0.008264462809917356,
+          "prompts": [
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356
+          ]
+        }
+      },
+      "vicreg": {
+        "bpb": 5.644853319110429,
+        "effective_rank": 24.609434506388236,
+        "dead_channels": 0,
+        "unique_8gram_ratio": {
+          "mean": 0.008264462809917356,
+          "prompts": [
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356,
+            0.008264462809917356
+          ]
+        }
+      },
+      "prefix": {
+        "probes": 20,
+        "failures": [],
+        "max_diff": 0.0
+      },
+      "arms": {
+        "baseline": {
+          "initial_hash": "2f7a49901a1b0ff32575bc9980d0f6595a9a5b232f9d3f8c55719945cf8ee0d1",
+          "final_hash": "18be8847278b0a3ba2fb0048153dd472de5e1b3f555a855c0985f7d5c3dfb756",
+          "checkpoint_sha256": "19596be664d156865445b386fa121a7c4872233b41f4bbc7de5b5b68b02d5d84",
+          "snapshot_sha256": "475c0f01f769dace7316b4b6bf62dedb0a3615a8b42ccfa44393c0b0509c1228",
+          "cold_equal": true
+        },
+        "vicreg": {
+          "initial_hash": "2f7a49901a1b0ff32575bc9980d0f6595a9a5b232f9d3f8c55719945cf8ee0d1",
+          "final_hash": "aa8a35887ba0910622500b9bc2c43a6eba4b95b0d23ab9034639c0c5f09d0354",
+          "checkpoint_sha256": "4fd75f1bc95d79e23552a22d351090e75a0d5d3ee9627133b8b6ce99d9b7445b",
+          "snapshot_sha256": "edc17e4ecfadd78e16bc422bed110d1b6a761b28641673a620c2f7c4ff5b970c",
+          "cold_equal": true
+        }
+      }
+    }
+  ],
+  "all_arm_roundtrips_exact": true,
+  "exact_resume": true,
+  "resume": {
+    "direct": {
+      "export": {
+        "command": "train",
+        "saved_snapshot": "/tmp/phase29-vicreg-zhyvfw9z/resume-direct/snapshot.pt",
+        "neural_state_sha256": "019211408717a75b9b413e23fcc9235f44e916585f98928ef9b3e2c8fbd37894",
+        "snapshot_sha256": "a28d5529b46b4dc31e15333aff102c8661c024c4242555d7eb2b8286a8d86800",
+        "donor_forward_calls": 0,
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "receipt": {
+        "identity": {
+          "source_sha": "b9a5301e643a48e6def3f5f85790596f1e0feeda",
+          "tree": "b140f3937bb74fc20db19c876054929b0bad939b",
+          "gate15_sha256": "1ccfbfd7a6e75b58451858f6963f7a9382c84a22d33384d4fc5f4029654d8628",
+          "backbone": "causal_attention_skill",
+          "corpora": {
+            "train": {
+              "stream": {
+                "bytes": 16386,
+                "sha256": "ffdf190ea0e9ab69cc31bedb543ccb629d1bed5e4c0c307cc124bfa1fc497713"
+              }
+            },
+            "eval": {
+              "stream": {
+                "bytes": 4160,
+                "sha256": "0be08c4d4afd5fcabf5128a70381855dd6c2e75899e1a8636882e575de2cdf90"
+              }
+            }
+          },
+          "geometry": {
+            "seed": 4001,
+            "dim": 32,
+            "context": 64,
+            "epochs": 2,
+            "steps_per_epoch": 32,
+            "batch_per_domain": 4,
+            "eval_blocks": 32,
+            "layers": 2,
+            "n_heads": 4,
+            "grad_accum": 2,
+            "grad_checkpoint": false
+          },
+          "smoke": false,
+          "dtype": "fp32",
+          "device": "cpu",
+          "cuda": null,
+          "threads": 1,
+          "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+          "torch": "2.10.0+cpu",
+          "numpy": "2.5.5",
+          "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+          "use_sdpa": true,
+          "skill_backbone": true,
+          "vicreg": {
+            "weight": 0.05,
+            "var_weight": 1.0,
+            "cov_weight": 0.04
+          }
+        },
+        "name": "gate17",
+        "initial_hash": "00afcc578371e1c5a950f8c8f30b15b20912c16606f3391095fb4efcc10227b2",
+        "epochs": [
+          {
+            "identity": {
+              "source_sha": "b9a5301e643a48e6def3f5f85790596f1e0feeda",
+              "tree": "b140f3937bb74fc20db19c876054929b0bad939b",
+              "gate15_sha256": "1ccfbfd7a6e75b58451858f6963f7a9382c84a22d33384d4fc5f4029654d8628",
+              "backbone": "causal_attention_skill",
+              "corpora": {
+                "train": {
+                  "stream": {
+                    "bytes": 16386,
+                    "sha256": "ffdf190ea0e9ab69cc31bedb543ccb629d1bed5e4c0c307cc124bfa1fc497713"
+                  }
+                },
+                "eval": {
+                  "stream": {
+                    "bytes": 4160,
+                    "sha256": "0be08c4d4afd5fcabf5128a70381855dd6c2e75899e1a8636882e575de2cdf90"
+                  }
+                }
+              },
+              "geometry": {
+                "seed": 4001,
+                "dim": 32,
+                "context": 64,
+                "epochs": 2,
+                "steps_per_epoch": 32,
+                "batch_per_domain": 4,
+                "eval_blocks": 32,
+                "layers": 2,
+                "n_heads": 4,
+                "grad_accum": 2,
+                "grad_checkpoint": false
+              },
+              "smoke": false,
+              "dtype": "fp32",
+              "device": "cpu",
+              "cuda": null,
+              "threads": 1,
+              "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+              "torch": "2.10.0+cpu",
+              "numpy": "2.5.5",
+              "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+              "use_sdpa": true,
+              "skill_backbone": true,
+              "vicreg": {
+                "weight": 0.05,
+                "var_weight": 1.0,
+                "cov_weight": 0.04
+              }
+            },
+            "name": "gate17",
+            "epoch": 1,
+            "parent": null,
+            "sha256": "5fde5efac483b7915f928797fc92fb000f28bd200db6c1652e817d895febb0c9",
+            "losses": [
+              5.776037693023682,
+              5.656769752502441,
+              5.5213096141815186,
+              5.40539288520813,
+              5.298697471618652,
+              5.161637783050537,
+              5.1900739669799805,
+              4.9928178787231445,
+              4.799731016159058,
+              4.63288426399231,
+              4.395991325378418,
+              4.437093257904053,
+              4.308090448379517,
+              4.283374309539795,
+              4.063376188278198,
+              3.914293050765991,
+              3.8320382833480835,
+              3.6757413148880005,
+              3.7496756315231323,
+              3.7504667043685913,
+              3.540513277053833,
+              3.569060803521715,
+              3.561785101890564,
+              3.354855179786682,
+              3.58381187915802,
+              3.6015987396240234,
+              3.3533804416656494,
+              3.312515139579773,
+              3.3338465690612793,
+              3.3244237899780273,
+              3.3171911239624023,
+              3.346558094024658
+            ],
+            "wall_seconds": 0.4494508199995835,
+            "cpu_seconds": 0.4440621459999998,
+            "peak_rss_bytes": 306692096,
+            "telemetry": {
+              "target_bytes": 16321,
+              "start_model_hash": "00afcc578371e1c5a950f8c8f30b15b20912c16606f3391095fb4efcc10227b2",
+              "end_model_hash": "50bf8c3b310fcb50646c2f64daae35f39c0cf9f3dfc16182eb8b5045a2f963a6",
+              "optimizer_steps_at_start": 0,
+              "bytes_per_second": 36313.205524945144,
+              "worker_pid": 5726,
+              "peak_cuda_allocated_bytes": null,
+              "peak_cuda_reserved_bytes": null
+            }
+          },
+          {
+            "identity": {
+              "source_sha": "b9a5301e643a48e6def3f5f85790596f1e0feeda",
+              "tree": "b140f3937bb74fc20db19c876054929b0bad939b",
+              "gate15_sha256": "1ccfbfd7a6e75b58451858f6963f7a9382c84a22d33384d4fc5f4029654d8628",
+              "backbone": "causal_attention_skill",
+              "corpora": {
+                "train": {
+                  "stream": {
+                    "bytes": 16386,
+                    "sha256": "ffdf190ea0e9ab69cc31bedb543ccb629d1bed5e4c0c307cc124bfa1fc497713"
+                  }
+                },
+                "eval": {
+                  "stream": {
+                    "bytes": 4160,
+                    "sha256": "0be08c4d4afd5fcabf5128a70381855dd6c2e75899e1a8636882e575de2cdf90"
+                  }
+                }
+              },
+              "geometry": {
+                "seed": 4001,
+                "dim": 32,
+                "context": 64,
+                "epochs": 2,
+                "steps_per_epoch": 32,
+                "batch_per_domain": 4,
+                "eval_blocks": 32,
+                "layers": 2,
+                "n_heads": 4,
+                "grad_accum": 2,
+                "grad_checkpoint": false
+              },
+              "smoke": false,
+              "dtype": "fp32",
+              "device": "cpu",
+              "cuda": null,
+              "threads": 1,
+              "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+              "torch": "2.10.0+cpu",
+              "numpy": "2.5.5",
+              "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+              "use_sdpa": true,
+              "skill_backbone": true,
+              "vicreg": {
+                "weight": 0.05,
+                "var_weight": 1.0,
+                "cov_weight": 0.04
+              }
+            },
+            "name": "gate17",
+            "epoch": 2,
+            "parent": "5fde5efac483b7915f928797fc92fb000f28bd200db6c1652e817d895febb0c9",
+            "sha256": "cdaa63bccafb3a9ae971b24180bf0b65d439c2494ab8acfc7af135eb759804a7",
+            "losses": [
+              3.658276319503784,
+              3.5037472248077393,
+              3.587440269827046,
+              3.2776623964309692,
+              3.3027483224868774,
+              3.268007755279541,
+              3.257657051086426,
+              3.4093719720840454,
+              3.2692281007766724,
+              3.329851269721985,
+              3.2458434104919434,
+              3.2917826175689697,
+              3.30555522441864,
+              3.2802435159683228,
+              3.30957567691803,
+              3.2706938982009888,
+              3.184852719306946,
+              3.236447334289551,
+              3.1806684732437134,
+              3.2018760442733765,
+              3.234491229057312,
+              3.205876588821411,
+              3.2438626289367676,
+              3.1784698963165283,
+              3.1902180910110474,
+              3.196090579032898,
+              3.244644522666931,
+              3.191832661628723,
+              3.1836827993392944,
+              3.2486703395843506,
+              3.2207995653152466,
+              3.3204296827316284
+            ],
+            "wall_seconds": 0.34717754000030254,
+            "cpu_seconds": 0.34428319500000004,
+            "peak_rss_bytes": 306786304,
+            "telemetry": {
+              "target_bytes": 16321,
+              "start_model_hash": "50bf8c3b310fcb50646c2f64daae35f39c0cf9f3dfc16182eb8b5045a2f963a6",
+              "end_model_hash": "019211408717a75b9b413e23fcc9235f44e916585f98928ef9b3e2c8fbd37894",
+              "optimizer_steps_at_start": 32,
+              "bytes_per_second": 47010.52954055086,
+              "worker_pid": 5726,
+              "peak_cuda_allocated_bytes": null,
+              "peak_cuda_reserved_bytes": null
+            }
+          }
+        ],
+        "steps": 64,
+        "training_seconds": 0.796628359999886,
+        "training_cpu_seconds": 0.7883453409999999,
+        "checkpoint": "gate17-final.pt",
+        "checkpoint_sha256": "88bd1ebdc8ec9b4e0300ea245991ada6aee2e15b80e1de6a643abaf9e7c4af77",
+        "final_hash": "019211408717a75b9b413e23fcc9235f44e916585f98928ef9b3e2c8fbd37894",
+        "cold_equal": true,
+        "cold_restore_seconds": 0.011640122999779123,
+        "cold_peak_rss_bytes": 301301760,
+        "evaluation_peak_rss_bytes": 306786304,
+        "fresh_evaluation": {
+          "state_hash": "019211408717a75b9b413e23fcc9235f44e916585f98928ef9b3e2c8fbd37894",
+          "restore_seconds": 0.011640122999779123,
+          "peak_rss_bytes": 301301760,
+          "worker_pid": 5733,
+          "validation": {
+            "stream": {
+              "blocks": 32,
+              "target_bytes": 2048,
+              "bpb": 5.0163254668723285,
+              "wall_seconds": 0.0182998909995149,
+              "bytes_per_second": 111913.23489600507
+            }
+          },
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "unified_initial_serialized_bytes": 229239,
+          "parity_bytes": 32,
+          "peak_cuda_allocated_bytes": null,
+          "peak_cuda_reserved_bytes": null,
+          "donor_forward_calls": 0
+        },
+        "donor_forward_calls": 0
+      }
+    },
+    "resumed": {
+      "export": {
+        "command": "train",
+        "saved_snapshot": "/tmp/phase29-vicreg-zhyvfw9z/resume-sliced/snapshot.pt",
+        "neural_state_sha256": "019211408717a75b9b413e23fcc9235f44e916585f98928ef9b3e2c8fbd37894",
+        "snapshot_sha256": "a28d5529b46b4dc31e15333aff102c8661c024c4242555d7eb2b8286a8d86800",
+        "donor_forward_calls": 0,
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "receipt": {
+        "identity": {
+          "source_sha": "b9a5301e643a48e6def3f5f85790596f1e0feeda",
+          "tree": "b140f3937bb74fc20db19c876054929b0bad939b",
+          "gate15_sha256": "1ccfbfd7a6e75b58451858f6963f7a9382c84a22d33384d4fc5f4029654d8628",
+          "backbone": "causal_attention_skill",
+          "corpora": {
+            "train": {
+              "stream": {
+                "bytes": 16386,
+                "sha256": "ffdf190ea0e9ab69cc31bedb543ccb629d1bed5e4c0c307cc124bfa1fc497713"
+              }
+            },
+            "eval": {
+              "stream": {
+                "bytes": 4160,
+                "sha256": "0be08c4d4afd5fcabf5128a70381855dd6c2e75899e1a8636882e575de2cdf90"
+              }
+            }
+          },
+          "geometry": {
+            "seed": 4001,
+            "dim": 32,
+            "context": 64,
+            "epochs": 2,
+            "steps_per_epoch": 32,
+            "batch_per_domain": 4,
+            "eval_blocks": 32,
+            "layers": 2,
+            "n_heads": 4,
+            "grad_accum": 2,
+            "grad_checkpoint": false
+          },
+          "smoke": false,
+          "dtype": "fp32",
+          "device": "cpu",
+          "cuda": null,
+          "threads": 1,
+          "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+          "torch": "2.10.0+cpu",
+          "numpy": "2.5.5",
+          "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+          "use_sdpa": true,
+          "skill_backbone": true,
+          "vicreg": {
+            "weight": 0.05,
+            "var_weight": 1.0,
+            "cov_weight": 0.04
+          }
+        },
+        "name": "gate17",
+        "initial_hash": "00afcc578371e1c5a950f8c8f30b15b20912c16606f3391095fb4efcc10227b2",
+        "epochs": [
+          {
+            "identity": {
+              "source_sha": "b9a5301e643a48e6def3f5f85790596f1e0feeda",
+              "tree": "b140f3937bb74fc20db19c876054929b0bad939b",
+              "gate15_sha256": "1ccfbfd7a6e75b58451858f6963f7a9382c84a22d33384d4fc5f4029654d8628",
+              "backbone": "causal_attention_skill",
+              "corpora": {
+                "train": {
+                  "stream": {
+                    "bytes": 16386,
+                    "sha256": "ffdf190ea0e9ab69cc31bedb543ccb629d1bed5e4c0c307cc124bfa1fc497713"
+                  }
+                },
+                "eval": {
+                  "stream": {
+                    "bytes": 4160,
+                    "sha256": "0be08c4d4afd5fcabf5128a70381855dd6c2e75899e1a8636882e575de2cdf90"
+                  }
+                }
+              },
+              "geometry": {
+                "seed": 4001,
+                "dim": 32,
+                "context": 64,
+                "epochs": 2,
+                "steps_per_epoch": 32,
+                "batch_per_domain": 4,
+                "eval_blocks": 32,
+                "layers": 2,
+                "n_heads": 4,
+                "grad_accum": 2,
+                "grad_checkpoint": false
+              },
+              "smoke": false,
+              "dtype": "fp32",
+              "device": "cpu",
+              "cuda": null,
+              "threads": 1,
+              "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+              "torch": "2.10.0+cpu",
+              "numpy": "2.5.5",
+              "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+              "use_sdpa": true,
+              "skill_backbone": true,
+              "vicreg": {
+                "weight": 0.05,
+                "var_weight": 1.0,
+                "cov_weight": 0.04
+              }
+            },
+            "name": "gate17",
+            "epoch": 1,
+            "parent": null,
+            "sha256": "5fde5efac483b7915f928797fc92fb000f28bd200db6c1652e817d895febb0c9",
+            "losses": [
+              5.776037693023682,
+              5.656769752502441,
+              5.5213096141815186,
+              5.40539288520813,
+              5.298697471618652,
+              5.161637783050537,
+              5.1900739669799805,
+              4.9928178787231445,
+              4.799731016159058,
+              4.63288426399231,
+              4.395991325378418,
+              4.437093257904053,
+              4.308090448379517,
+              4.283374309539795,
+              4.063376188278198,
+              3.914293050765991,
+              3.8320382833480835,
+              3.6757413148880005,
+              3.7496756315231323,
+              3.7504667043685913,
+              3.540513277053833,
+              3.569060803521715,
+              3.561785101890564,
+              3.354855179786682,
+              3.58381187915802,
+              3.6015987396240234,
+              3.3533804416656494,
+              3.312515139579773,
+              3.3338465690612793,
+              3.3244237899780273,
+              3.3171911239624023,
+              3.346558094024658
+            ],
+            "wall_seconds": 0.3473789880008553,
+            "cpu_seconds": 0.3458021469999999,
+            "peak_rss_bytes": 306626560,
+            "telemetry": {
+              "target_bytes": 16321,
+              "start_model_hash": "00afcc578371e1c5a950f8c8f30b15b20912c16606f3391095fb4efcc10227b2",
+              "end_model_hash": "50bf8c3b310fcb50646c2f64daae35f39c0cf9f3dfc16182eb8b5045a2f963a6",
+              "optimizer_steps_at_start": 0,
+              "bytes_per_second": 46983.26773857668,
+              "worker_pid": 5740,
+              "peak_cuda_allocated_bytes": null,
+              "peak_cuda_reserved_bytes": null
+            }
+          },
+          {
+            "identity": {
+              "source_sha": "b9a5301e643a48e6def3f5f85790596f1e0feeda",
+              "tree": "b140f3937bb74fc20db19c876054929b0bad939b",
+              "gate15_sha256": "1ccfbfd7a6e75b58451858f6963f7a9382c84a22d33384d4fc5f4029654d8628",
+              "backbone": "causal_attention_skill",
+              "corpora": {
+                "train": {
+                  "stream": {
+                    "bytes": 16386,
+                    "sha256": "ffdf190ea0e9ab69cc31bedb543ccb629d1bed5e4c0c307cc124bfa1fc497713"
+                  }
+                },
+                "eval": {
+                  "stream": {
+                    "bytes": 4160,
+                    "sha256": "0be08c4d4afd5fcabf5128a70381855dd6c2e75899e1a8636882e575de2cdf90"
+                  }
+                }
+              },
+              "geometry": {
+                "seed": 4001,
+                "dim": 32,
+                "context": 64,
+                "epochs": 2,
+                "steps_per_epoch": 32,
+                "batch_per_domain": 4,
+                "eval_blocks": 32,
+                "layers": 2,
+                "n_heads": 4,
+                "grad_accum": 2,
+                "grad_checkpoint": false
+              },
+              "smoke": false,
+              "dtype": "fp32",
+              "device": "cpu",
+              "cuda": null,
+              "threads": 1,
+              "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+              "torch": "2.10.0+cpu",
+              "numpy": "2.5.5",
+              "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+              "use_sdpa": true,
+              "skill_backbone": true,
+              "vicreg": {
+                "weight": 0.05,
+                "var_weight": 1.0,
+                "cov_weight": 0.04
+              }
+            },
+            "name": "gate17",
+            "epoch": 2,
+            "parent": "5fde5efac483b7915f928797fc92fb000f28bd200db6c1652e817d895febb0c9",
+            "sha256": "cdaa63bccafb3a9ae971b24180bf0b65d439c2494ab8acfc7af135eb759804a7",
+            "losses": [
+              3.658276319503784,
+              3.5037472248077393,
+              3.587440269827046,
+              3.2776623964309692,
+              3.3027483224868774,
+              3.268007755279541,
+              3.257657051086426,
+              3.4093719720840454,
+              3.2692281007766724,
+              3.329851269721985,
+              3.2458434104919434,
+              3.2917826175689697,
+              3.30555522441864,
+              3.2802435159683228,
+              3.30957567691803,
+              3.2706938982009888,
+              3.184852719306946,
+              3.236447334289551,
+              3.1806684732437134,
+              3.2018760442733765,
+              3.234491229057312,
+              3.205876588821411,
+              3.2438626289367676,
+              3.1784698963165283,
+              3.1902180910110474,
+              3.196090579032898,
+              3.244644522666931,
+              3.191832661628723,
+              3.1836827993392944,
+              3.2486703395843506,
+              3.2207995653152466,
+              3.3204296827316284
+            ],
+            "wall_seconds": 0.3328550639998866,
+            "cpu_seconds": 0.3315169080000002,
+            "peak_rss_bytes": 306933760,
+            "telemetry": {
+              "target_bytes": 16321,
+              "start_model_hash": "50bf8c3b310fcb50646c2f64daae35f39c0cf9f3dfc16182eb8b5045a2f963a6",
+              "end_model_hash": "019211408717a75b9b413e23fcc9235f44e916585f98928ef9b3e2c8fbd37894",
+              "optimizer_steps_at_start": 32,
+              "bytes_per_second": 49033.35344781043,
+              "worker_pid": 5747,
+              "peak_cuda_allocated_bytes": null,
+              "peak_cuda_reserved_bytes": null
+            }
+          }
+        ],
+        "steps": 64,
+        "training_seconds": 0.6802340520007419,
+        "training_cpu_seconds": 0.6773190550000001,
+        "checkpoint": "gate17-final.pt",
+        "checkpoint_sha256": "88bd1ebdc8ec9b4e0300ea245991ada6aee2e15b80e1de6a643abaf9e7c4af77",
+        "final_hash": "019211408717a75b9b413e23fcc9235f44e916585f98928ef9b3e2c8fbd37894",
+        "cold_equal": true,
+        "cold_restore_seconds": 0.007198887000413379,
+        "cold_peak_rss_bytes": 301449216,
+        "evaluation_peak_rss_bytes": 306941952,
+        "fresh_evaluation": {
+          "state_hash": "019211408717a75b9b413e23fcc9235f44e916585f98928ef9b3e2c8fbd37894",
+          "restore_seconds": 0.007198887000413379,
+          "peak_rss_bytes": 301449216,
+          "worker_pid": 5754,
+          "validation": {
+            "stream": {
+              "blocks": 32,
+              "target_bytes": 2048,
+              "bpb": 5.0163254668723285,
+              "wall_seconds": 0.012902988999485387,
+              "bytes_per_second": 158722.9129685905
+            }
+          },
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "unified_initial_serialized_bytes": 229239,
+          "parity_bytes": 32,
+          "peak_cuda_allocated_bytes": null,
+          "peak_cuda_reserved_bytes": null,
+          "donor_forward_calls": 0
+        },
+        "donor_forward_calls": 0
+      }
+    }
+  },
+  "prefix": {
+    "probes": 100,
+    "max_diff": 0.0,
+    "failures": []
+  },
+  "donor_forward_calls": 0,
+  "scientific": {
+    "status": "PASS",
+    "checks": {
+      "rank": true,
+      "bpb": true,
+      "repetition": true
+    },
+    "effective_rank_wins": 5,
+    "mean_bpb_delta": 0.008160452101193271,
+    "mean_unique_8gram_delta": 0.0,
+    "mean_dead_channel_delta": 0
+  }
+}
