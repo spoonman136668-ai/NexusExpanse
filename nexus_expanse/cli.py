@@ -436,15 +436,57 @@ def eval_livebench_command(args):
                   wall_seconds=time.perf_counter() - started, **report))
 
 
+def _agent_engine(snapshot, device, args):
+    options = {}
+    if args.self_monitor:
+        from nexus_expanse.self_monitor import DecodeMonitor
+        options["monitor_factory"] = DecodeMonitor
+    return VerifiedByteSearch(snapshot, device=device, always_wake=args.always_wake,
+                              no_episodic=args.no_episodic, **options)
+
+
+def agent_run_command(args):
+    from nexus_expanse.bounded_agent import ScriptedPolicy, SearchPolicy, run_agent, script_rows
+
+    if not args.workdir.is_dir() or args.workdir.is_symlink():
+        raise ValueError("--workdir must be an existing ordinary directory")
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    device = scaling.device_for(args.device, "fp32")
+    snapshot = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+    engine = _agent_engine(snapshot, device, args)
+    with forbid_donor_forward() as guard:
+        if args.script_jsonl is None:
+            source = {"policy": "model"}
+            policy = SearchPolicy(engine, candidates=args.candidates, seed=args.seed)
+        else:
+            NexusExpanseUnified.restore(snapshot)
+            actions, sha = script_rows(args.script_jsonl)
+            source = {"policy": "scripted", "script_sha256": sha}
+            policy = ScriptedPolicy(actions)
+        report = run_agent(args.task, args.workdir, policy, max_steps=args.max_steps,
+                           tool_timeout=args.tool_timeout, self_monitor=args.self_monitor)
+        report["donor_forward_calls"] = guard.donor_forward_calls
+    emit(dict(command="agent-run", snapshot_sha256=engine.snapshot_sha256, device=device.type,
+              candidates=args.candidates, max_steps=args.max_steps, seed=args.seed, self_monitor=args.self_monitor,
+              **source, **report))
+
+
+def add_agent_monitor_arguments(parser):
+    parser.add_argument("--self-monitor", action="store_true", help="stop an agent run on repeated calls or decode collapse")
+    parser.add_argument("--tool-timeout", type=float, default=2.0, help="hard per-tool timeout in seconds")
+
+
 def eval_ladder_command(args):
     from nexus_expanse import eval_ladder
 
     started = time.perf_counter()
     if args.ledger_jsonl is not None:
-        for source in (args.tasks_jsonl, args.snapshot):
+        for source in (args.tasks_jsonl, args.snapshot, args.agent_script_jsonl):
+            if source is None:
+                continue
             if (source.resolve() == args.ledger_jsonl.resolve()
                     or (args.ledger_jsonl.exists() and source.samefile(args.ledger_jsonl))):
-                raise ValueError("ledger path must differ from the task pack and snapshot")
+                raise ValueError("ledger path must differ from the task pack, snapshot and script")
     tasks_sha256 = digest(args.tasks_jsonl)
     pack = eval_ladder.load_pack(args.tasks_jsonl, allow_think=args.allow_think)
     if digest(args.tasks_jsonl) != tasks_sha256:
@@ -459,13 +501,28 @@ def eval_ladder_command(args):
     snapshot = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
     engine = VerifiedByteSearch(snapshot, device=device, always_wake=args.always_wake,
                                 no_episodic=args.no_episodic)
-    scores = eval_ladder.evaluate(engine, pack, candidates=args.candidates, allow_think=args.allow_think)
+    agent_fields, agent_options = {}, {}
+    if pack.agent_tasks:
+        agent_fields = {"agent_policy": "model", "agent_self_monitor": args.self_monitor}
+        agent_options.update(agent_monitor=args.self_monitor, tool_timeout=args.tool_timeout)
+        if args.self_monitor:
+            agent_options["agent_engine"] = _agent_engine(snapshot, device, args)
+    if args.agent_script_jsonl is not None:
+        from nexus_expanse.agentic_eval import load_agent_scripts
+
+        scripts, script_sha = load_agent_scripts(args.agent_script_jsonl, pack.agent_tasks)
+        if not pack.tasks:
+            with forbid_donor_forward():
+                NexusExpanseUnified.restore(snapshot)
+        agent_options["agent_scripts"] = scripts
+        agent_fields.update(agent_policy="scripted", agent_script_sha256=script_sha)
+    scores = eval_ladder.evaluate(engine, pack, candidates=args.candidates, allow_think=args.allow_think, **agent_options)
     wall = time.perf_counter() - started
     summary = dict(command="eval-ladder", schema=eval_ladder.SCHEMA, git_commit_sha=git_sha,
                    git_dirty=git_dirty, tasks_sha256=tasks_sha256, device=device.type, seed=eval_ladder.SEED,
                    candidates=args.candidates, always_wake=args.always_wake, no_episodic=args.no_episodic,
                    allow_think=args.allow_think, wall_seconds=wall, bytes_per_second=scores["decoded_bytes"] / wall,
-                   **{key: value for key, value in scores.items() if key not in ("tasks", "unsupported")})
+                   **agent_fields, **{key: value for key, value in scores.items() if key not in ("tasks", "unsupported")})
     if args.ledger_jsonl is not None:
         row = (json.dumps(summary, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
         with args.ledger_jsonl.open("ab") as ledger:
@@ -1107,7 +1164,22 @@ def parser():
     monitor.add_argument("--seed", type=int, default=42)
     monitor.set_defaults(handler=fit_monitor_command)
 
-    ladder = sub.add_parser("eval-ladder", help="score a six-suite task pack with deterministic verifiers")
+    agent = sub.add_parser("agent-run", help="run a bounded multi-turn agent in an isolated workspace")
+    agent.add_argument("--snapshot", required=True, type=Path)
+    agent.add_argument("--snapshot-sha256")
+    agent.add_argument("--task", required=True)
+    agent.add_argument("--workdir", required=True, type=Path)
+    agent.add_argument("--max-steps", type=int, choices=range(1, 33), default=8, metavar="1..32")
+    agent.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    agent.add_argument("--candidates", type=int, choices=range(1, 65), default=1, metavar="1..64")
+    agent.add_argument("--seed", type=int, default=42)
+    agent.add_argument("--always-wake", action="store_true")
+    agent.add_argument("--no-episodic", action="store_true")
+    agent.add_argument("--script-jsonl", type=Path, help="replay explicit tool calls for deterministic testing")
+    add_agent_monitor_arguments(agent)
+    agent.set_defaults(handler=agent_run_command)
+
+    ladder = sub.add_parser("eval-ladder", help="score local deterministic single-turn and agentic tasks")
     ladder.add_argument("--snapshot", type=Path, required=True)
     ladder.add_argument("--tasks-jsonl", type=Path, required=True)
     ladder.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
@@ -1116,6 +1188,8 @@ def parser():
     ladder.add_argument("--no-episodic", action="store_true")
     ladder.add_argument("--allow-think", action="store_true", help="grade the answer after a leading scratchpad")
     ladder.add_argument("--ledger-jsonl", type=Path, help="append one compact summary row")
+    ladder.add_argument("--agent-script-jsonl", type=Path, help="explicit Tier 3 policies for fixture qualification")
+    add_agent_monitor_arguments(ladder)
     ladder.set_defaults(handler=eval_ladder_command)
 
     harvest = sub.add_parser("harvest-verified", help="write independently re-verified byte traces")

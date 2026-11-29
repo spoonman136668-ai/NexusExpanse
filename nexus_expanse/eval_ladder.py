@@ -9,6 +9,8 @@ import re
 from statistics import mean
 import unicodedata
 
+from nexus_expanse.agentic_eval import AGENT_SUITES, AgentTask, evaluate_task, make_task
+from nexus_expanse.bounded_agent import SearchPolicy
 from nexus_expanse.livebench_eval import Task, UnsupportedTask, iter_jsonl, suite_from_rows
 from nexus_expanse.structured_verifiers import THINK_OPEN
 from nexus_expanse.verified_search import MAX_OUTPUT, MAX_PROMPT, Verification, make_verifier, scratchpad_verifier
@@ -30,6 +32,7 @@ ANSWER_PREFIX = re.compile(r"^(?:(?:final\s+)?answer\s*[:=]|(?:the\s+)?answer\s+
 class LadderPack:
     tasks: tuple[tuple[str, Task], ...]
     unsupported: tuple[dict, ...]
+    agent_tasks: tuple[AgentTask, ...] = ()
 
 
 def _unwrap_math(text):
@@ -173,16 +176,19 @@ def _task(suite, key, row, *, allow_think):
 
 
 def pack_from_rows(rows, *, allow_think=False):
-    tasks, unsupported, seen = [], [], set()
+    tasks, unsupported, agent_tasks, seen = [], [], [], set()
     for index, row in enumerate(rows, 1):
         suite = row.get("suite")
         key = row.get("id", row.get("question_id"))
-        if suite not in SUITES or type(key) not in (str, int) or not 1 <= len(key := str(key)) <= 256:
+        if suite not in (*SUITES, *AGENT_SUITES) or type(key) not in (str, int) or not 1 <= len(key := str(key)) <= 256:
             raise ValueError(f"row {index}: expected a known suite and task ID")
         if (suite, key) in seen:
             raise ValueError(f"row {index}: duplicate {suite} task ID {key}")
         seen.add((suite, key))
         try:
+            if suite in AGENT_SUITES:
+                agent_tasks.append(make_task(row, key))
+                continue
             outcome = None
             if suite == "livebench":
                 existing = suite_from_rows([{**row, "question_id": key}], allow_think=allow_think)
@@ -202,7 +208,7 @@ def pack_from_rows(rows, *, allow_think=False):
             raise ValueError(f"row {index} ({suite}/{key}): {exc}") from exc
     if not seen:
         raise ValueError("empty evaluation ladder pack")
-    return LadderPack(tuple(tasks), tuple(unsupported))
+    return LadderPack(tuple(tasks), tuple(unsupported), tuple(agent_tasks))
 
 
 def load_pack(path, *, allow_think=False):
@@ -215,9 +221,12 @@ def _aggregate(groups):
                 **{key: sum(group[key] for group in groups) for key in ("passed", "total", "unsupported")})
 
 
-def evaluate(engine, pack, *, candidates, allow_think=False):
+def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
+             agent_scripts=None, agent_monitor=False, tool_timeout=2.0):
     """Use the engine's verifier-first selection and report equally weighted suite scores."""
-    counts = {suite: dict(passed=0, total=0, unsupported=0) for suite in SUITES}
+    tiers = {**TIERS, "tier3": AGENT_SUITES} if pack.agent_tasks else TIERS
+    suites = (*SUITES, *AGENT_SUITES) if pack.agent_tasks else SUITES
+    counts = {suite: dict(passed=0, total=0, unsupported=0) for suite in suites}
     for item in pack.unsupported:
         counts[item["suite"]]["unsupported"] += 1
     tasks, decoded, donor_calls = [], 0, 0
@@ -236,9 +245,22 @@ def evaluate(engine, pack, *, candidates, allow_think=False):
         tasks.append(dict(suite=suite, id=task.id, category=task.category, mode=task.mode,
                           selected_hex=selected.raw.hex(), greedy_hex=result.candidates[0].raw.hex(),
                           proposals_sha256=proposal_sha, **selected.verification._asdict()))
-    for board in counts.values():
+    for index, task in enumerate(pack.agent_tasks, len(pack.tasks)):
+        policy = (SearchPolicy(engine if agent_engine is None else agent_engine,
+                               candidates=candidates, seed=SEED + 2_048 * index)
+                  if agent_scripts is None else agent_scripts[task.suite, task.id])
+        report = evaluate_task(task, policy, normalize=_short_answer,
+                               self_monitor=agent_monitor, tool_timeout=tool_timeout)
+        tasks.append(report)
+        counts[task.suite]["total"] += 1
+        counts[task.suite]["passed"] += int(report["passed"])
+        decoded += report["agent"]["decoded_bytes"]
+        donor_calls += report["agent"]["donor_forward_calls"]
+    for suite, board in counts.items():
         board["score"] = board["passed"] / board["total"] if board["total"] else None
+        if suite in AGENT_SUITES:
+            board["pass_at_1"] = board["score"]
     return dict(overall=_aggregate(list(counts.values())),
-                tiers={tier: _aggregate([counts[suite] for suite in suites]) for tier, suites in TIERS.items()},
+                tiers={tier: _aggregate([counts[suite] for suite in group]) for tier, group in tiers.items()},
                 suites=counts, tasks=tasks, unsupported=list(pack.unsupported),
                 decoded_bytes=decoded, donor_forward_calls=donor_calls, snapshot_sha256=engine.snapshot_sha256)
