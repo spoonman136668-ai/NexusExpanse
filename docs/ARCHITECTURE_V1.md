@@ -474,3 +474,27 @@ For an attention snapshot and `--always-wake --no-episodic`, one prompt prefill 
 Candidate 0 uses greedy decoding. On CPU it advances the original scalar cache to preserve exact `generate` parity, including near ties. CUDA includes it in the batch. Candidates 1 through K−1 use independent, seeded nucleus generators. Read-only SSD Engram lookups use each candidate's own history. Episodic lookup, online adaptation with `--adapt`, and other backbones run independent serial candidates. A CUDA batch allocation failure retries serially.
 
 Offline fixtures check exact prefix invariance, seeded replay, CPU greedy parity, isolated candidate histories and zero donor forwards. The published 139.1M-parameter Windows receipt predates these changes. [Tests](../tests/test_phase27_batched_verified_search.py) · [Owner Windows baseline](LIVE_COLAB_RECEIPTS.md#windows-11-rtx-5070-ti-1391m-snapshots-and-livebench-baseline)
+
+## Phase 28 rotary position encoding and length extrapolation
+
+`NexusExpanseByteCore` defaults to the original learned position table. In RoPE mode the table is absent and attention rotates adjacent query and key channels in FP32 before manual causal attention or SDPA. Phase tables are rebuilt on restore and carry no trainable weights. For head dimension `d > 2`, the NTK frequency base is `rope_base × rope_scale^(d/(d−2))`. A two-channel head scales the position by `1 / rope_scale`. Head dimensions must be even.
+
+The trained context remains the training batch length. The rotary decode window can grow to four times that length, capped at 16,384 bytes. Scalar and K-candidate caches append keys already rotated at the current position. Candidates start from one prefill and copy its projected keys and values into their lanes. Cache allocations grow as needed. At rollover, the cache rebuilds the retained window from position zero so a cold restore from the saved byte cursor recreates the same state. The exact CPU reference uses the same per-token reduction geometry for full-prefix and incremental inference. CUDA prefill uses parallel attention. Live GPU throughput and memory at the ceiling remain unmeasured.
+
+`Geometry` and the training identity bind the RoPE mode, base and scale. Fine-tuning inherits those settings from a unified archive and rejects contradictory flags. The unified config preserves the attention mode and rotary settings across FP32, FP16 and INT8. Learned archives retain their original format. A standalone skill carries learned positional weights and uses the learned warm-start path.
+
+The frozen CPU engineering run at `a59609ff4e95b0880f805a9081fbce47bdf3df5f` found exact `0.0` maximum prefix differences over 100 seeds at each of 1×, 2× and 4×. Scalar and four-lane inference matched full-forward logits through 1,024 bytes and rollover. Both training receipts reported `cold_equal: true` and produced identical INT8 archives. Donor forwards were zero. [Protocol](PHASE28_ROPE_LONG_CONTEXT_PREREG.md) · [Engineering and scientific receipt](../evidence/phase28-rope-long-context-dev-001.json)
+
+### Five-seed scientific DEV result
+
+Pooled held-out BPB on the last 32 target bytes per record. The long-context learned control used a rolling window of 256 bytes.
+
+| Seed | Learned 256 | RoPE 256 | Learned 512 | RoPE 512 | Learned 1,024 | RoPE 1,024 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3901 | 1.7401806403426239 | 1.7887745593031663 | 3.968640503846046 | 1.9129412975637352 | 4.027381779884791 | 2.1308136597733416 |
+| 3902 | 1.7332290644474313 | 1.91904749690094 | 3.8551825862972375 | 1.8008611546080342 | 3.8231253086377106 | 2.0661856267621084 |
+| 3903 | 1.6786631126651095 | 1.9426521305037119 | 4.8610447439034195 | 2.0074730175240685 | 4.8285511193579715 | 2.142928063036291 |
+| 3904 | 1.9412386604376068 | 1.9670707302607147 | 3.803573834212108 | 1.8662968632173602 | 3.928127325163145 | 2.061000038344032 |
+| 3905 | 1.6908251236339404 | 1.9651638984605775 | 2.7792065769258762 | 1.8942907642767652 | 2.9698085270089067 | 2.0106364596458417 |
+
+**FAIL.** RoPE won 5/5 seeds at both longer lengths. The mean context-256 regression was +0.159714 BPB against a +0.10 limit. Changing the early cue moved mean BPB by +0.0000854 at 512 and −0.0000629 at 1,024, both below the +0.01 cue-use threshold. The synthetic run leaves distant-cue use and official LiveBench accuracy unverified. [Per-domain scores and cue controls](../evidence/phase28-rope-long-context-dev-001.json)

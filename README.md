@@ -223,6 +223,18 @@ With `--always-wake --no-episodic` on an attention snapshot, verified search pre
 
 The offline K=8 timing fixture uses one CPU thread and a width-64, two-layer dense attention model. It compares end-to-end search time and checks that the greedy bytes match. Compare wall time when measuring latency, because per-candidate timings overlap during batched search. Phase 27 CUDA timing and the official LiveBench retest remain open. [Offline fixture](tests/test_phase27_batched_verified_search.py) · [Owner Windows baseline](docs/LIVE_COLAB_RECEIPTS.md#windows-11-rtx-5070-ti-1391m-snapshots-and-livebench-baseline)
 
+## Phase 28 rotary position encoding
+
+`train --pos-encoding rope` removes the learned position table and rotates attention queries and keys. The learned encoding remains the default. Use `--rope-base` to set the frequency base (default 10,000) and `--rope-scale` for NTK frequency scaling (default 1). RoPE snapshots retain these settings in FP32, FP16 and INT8 and let decode retain up to four times the training context, capped at 16,384 bytes. `verify`, `generate`, `search-verified` and `eval-livebench` read the settings from the snapshot.
+
+```sh
+python -m nexus_expanse.cli train --corpus-dir ../corpus --directory ../rope-run \
+  --pos-encoding rope --rope-base 10000 --rope-scale 4 --context 256 --use-sdpa \
+  --save-snapshot ../rope.pt --snapshot-quant int8
+```
+
+The offline engineering run passed exact CPU prefix, scalar and batched decode, cold resume and INT8 round-trip checks. The five-seed scientific DEV verdict was **FAIL**. Mean BPB moved by +0.1597 at context 256, −1.9572 at 512 and −1.8331 at 1,024 versus the learned rolling control. The context-256 regression exceeded the preregistered margin, and changing the distant cue had negligible effect. Live CUDA throughput and official LiveBench accuracy remain open. [Protocol](docs/PHASE28_ROPE_LONG_CONTEXT_PREREG.md) · [Exact per-seed results](evidence/phase28-rope-long-context-dev-001.json)
+
 ## Release-candidate evidence
 
 The Phase 21 CPU DEV scoreboard and Phase 22 self-distillation experiment are linked above. The Windows RTX 5070 Ti receipts include **1.4363 BPB** on held-out FineWeb-Edu and **0.0%** on the local five-category DEV suite for the same uninstructed prose snapshot. The owner later recorded a separate **0/20** official-task baseline on a 139.1M-parameter OpenOrca fine-tune. The post-fix evaluation and independent scientific qualification remain open. [Owner Windows receipts](docs/LIVE_COLAB_RECEIPTS.md)
