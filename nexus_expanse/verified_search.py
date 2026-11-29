@@ -491,7 +491,7 @@ class VerifiedByteSearch:
             if any(row is None for row in results[offset:]):
                 probabilities[offset:] = batch.append(observed[offset:]).double().softmax(-1).cpu().unbind()
                 if tap is not None:
-                    hidden[offset:] = tap.rows.unbind()
+                    hidden[offset:] = getattr(batch, "hidden_rows", tap.rows).unbind()
         raise AssertionError("candidate batch exceeded the byte budget")
 
     def _proposal(self, prompt, length, stop_bytes, temperature, top_p, generator, *, allow_think=False, monitor=None):

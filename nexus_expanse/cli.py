@@ -47,7 +47,7 @@ from nexus_expanse.verified_search import MAX_CASE_BYTES, MAX_OUTPUT, VerifiedBy
 
 VERSION = "2.3.0-dev"
 TRAIN_OPTIONS = ("device", "dtype", "epoch_limit", "seed", "dim", "context",
-                 "epochs", "steps_per_epoch", "batch_per_domain", "eval_blocks", "layers", "lr", "lr_schedule",
+                 "epochs", "steps_per_epoch", "batch_per_domain", "eval_blocks", "layers", "lr", "lr_schedule", "entity_slots",
                  "n_heads", "grad_accum", "vicreg_weight", "vicreg_var_weight", "vicreg_cov_weight")
 EXPRESSION_LIBRARY = dict(zip(b"amdrvX", EXPRESSIONS, strict=True))
 MAX_STREAM_CHUNK = 4096
@@ -99,6 +99,10 @@ def snapshot_checks(model, *, snapshot_quant=None):
         (model.arbitrator.updates, model.arbitrator.share, model.arbitrator.weight(0.)) ==
         (restored.arbitrator.updates, restored.arbitrator.share, restored.arbitrator.weight(0.)),
     ))
+    if getattr(model.backbone, "entity_binding", None) is not None:
+        state_equal = state_equal and all(
+            torch.equal(left, right) for left, right in zip(model.stream.slot_state, restored.stream.slot_state, strict=True)
+        )
     model.reset_context()
     restored.reset_context()
     window = bytes(range(min(model.max_seq_len, 32)))
@@ -559,6 +563,24 @@ def diff_snapshots_command(args):
         right = left if before == after else restore_diagnostic_snapshot(after)
         report = diff_snapshots(left, right, before, after, evaluation=evaluation, window=args.window)
     emit(dict(command="diff-snapshots", donor_forward_calls=guard.donor_forward_calls, **report))
+
+
+def inspect_slots_command(args):
+    from nexus_expanse.entity_slots import inspect_slots
+
+    prompt = args.prompt.encode("utf-8") if args.prompt is not None else parsed_hex(args.prompt_hex, MAX_STREAM_CHUNK)
+    if not 1 <= len(prompt) <= MAX_STREAM_CHUNK:
+        raise ValueError("slot inspection requires 1..4096 raw prompt bytes")
+    with forbid_donor_forward() as guard:
+        raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+        model = NexusExpanseUnified.restore(raw, fast_decode=True)
+        binder = getattr(model.backbone, "entity_binding", None)
+        if binder is None:
+            raise ValueError("snapshot has no enabled entity slots")
+        report = inspect_slots(binder, model.stream.slot_state, prompt)
+    emit(dict(command="inspect-slots", snapshot_sha256=hashlib.sha256(raw).hexdigest(),
+              prompt_sha256=hashlib.sha256(prompt).hexdigest(), starts_from_saved_cursor=bool(model.reader.events),
+              donor_forward_calls=guard.donor_forward_calls, **report))
 
 
 def repair_feature_command(args):
@@ -1079,6 +1101,14 @@ def parser():
     drift.add_argument("--eval-file", type=Path)
     drift.add_argument("--window", type=int)
     drift.set_defaults(handler=diff_snapshots_command)
+
+    slots = sub.add_parser("inspect-slots", help="inspect causal slot bindings, persistence and relationships")
+    slots.add_argument("--snapshot", type=Path, required=True)
+    slots.add_argument("--snapshot-sha256")
+    prompt = slots.add_mutually_exclusive_group(required=True)
+    prompt.add_argument("--prompt")
+    prompt.add_argument("--prompt-hex")
+    slots.set_defaults(handler=inspect_slots_command)
 
     repair = sub.add_parser("repair-feature", help="export a verified single-direction causal weight repair")
     repair.add_argument("--snapshot", type=Path, required=True)

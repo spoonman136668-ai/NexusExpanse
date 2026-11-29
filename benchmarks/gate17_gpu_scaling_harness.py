@@ -23,6 +23,7 @@ from benchmarks.dev_artifacts import atomic, digest
 from benchmarks.gate_custody import EpochRun, finish_update, peak_rss, prepare_directory, update
 from benchmarks.unified_checks import exactness
 from nexus_expanse.core import NexusExpanseByteCore
+from nexus_expanse.entity_slots import SLOT_COUNTS
 from nexus_expanse.deltanet import DeltaNetMonarchByteCore
 from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
@@ -59,6 +60,7 @@ class Geometry:
     n_heads: int = 4
     grad_accum: int = 1
     grad_checkpoint: bool = False
+    entity_slots: int = 0
 
 
 SMOKE = Geometry(seed=42, dim=32, context=32, epochs=2, steps_per_epoch=2,
@@ -82,6 +84,8 @@ def add_lr_arguments(parser):
 
 
 def add_scaling_arguments(parser):
+    parser.add_argument("--entity-slots", type=int, choices=SLOT_COUNTS,
+                        help="causal entity slots (default 0, or the count in the initial snapshot)")
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
@@ -206,6 +210,7 @@ def model_for(geometry, backbone, device, *, use_sdpa=False, snapshot_architectu
         model = NexusExpanseByteCore(
             **common, n_layers=geometry.layers, dropout=0.0, enable_skip=False, use_sdpa=use_sdpa,
             ffn_kind="dense" if skill_shape else "monarch", untied_readout=skill_shape,
+            entity_slots=geometry.entity_slots,
         )
     model.grad_checkpoint = geometry.grad_checkpoint
     return model.to(device)
@@ -246,6 +251,14 @@ def snapshot_geometry(snapshot, args):
                     if not dense and not untied else "causal_attention_snapshot")
     else:
         backbone = kind
+    requested_slots = getattr(args, "entity_slots", None)
+    archived_slots = config.get("entity_slots", 0)
+    if requested_slots and kind != "attention":
+        raise ValueError("entity slots require an attention backbone")
+    if archived_slots and requested_slots is not None and requested_slots != archived_slots:
+        raise ValueError("entity slot count must match the initial snapshot")
+    if requested_slots:
+        config["entity_slots"] = requested_slots
     if args.skill_backbone and backbone != "causal_attention_skill":
         raise ValueError("--skill-backbone contradicts the initial snapshot backbone")
     if args.use_sdpa and kind != "attention":
@@ -267,6 +280,8 @@ def initialize_from_snapshot(model, snapshot):
             raise ValueError("initial snapshot position embeddings do not match training geometry")
         target[:len(source)].copy_(source)
         state["pos_emb.weight"] = target
+    if getattr(model, "entity_binding", None) is not None and not snapshot._config()[1].get("entity_slots"):
+        state.update({name: value for name, value in model.state_dict().items() if name.startswith("entity_binding.")})
     model.load_state_dict(state, strict=True)
 
 
@@ -458,6 +473,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
                 dtype=args.dtype, device=device.type, cuda=cuda, threads=torch.get_num_threads(),
                 platform=platform.platform(), torch=str(torch.__version__), numpy=np.__version__,
                 python=sys.version)
+    if not geometry.entity_slots:
+        del identity["geometry"]["entity_slots"]
     if args.use_sdpa:
         identity["use_sdpa"] = True
     if backbone == "causal_attention_skill":
@@ -644,7 +661,7 @@ def main(argv=None):
     geometry = SMOKE if args.smoke else Geometry(
         args.seed, args.dim or 64, args.context if args.context is not None else 128,
         args.epochs, args.steps_per_epoch, args.batch_per_domain,
-        args.eval_blocks, args.layers or 2, args.n_heads or 4, args.grad_accum, args.grad_checkpoint,
+        args.eval_blocks, args.layers or 2, args.n_heads or 4, args.grad_accum, args.grad_checkpoint, args.entity_slots or 0,
     )
     max_context = 4096 if args.use_sdpa else 512
     if not ((args.init_snapshot or 8 <= geometry.context <= max_context) and 1 <= geometry.epochs <= 5000
@@ -663,7 +680,7 @@ def main(argv=None):
         raise RuntimeError("bounded slices ended without a final receipt")
     with forbid_donor_forward() as guard:
         try:
-            if args.smoke and (args.init_skill or args.init_snapshot or args.layers or args.skill_backbone):
+            if args.smoke and (args.init_skill or args.init_snapshot or args.layers or args.skill_backbone or args.entity_slots):
                 raise ValueError("the frozen smoke profile uses its original training architecture")
             device = device_for(args.device, args.dtype)
             train, evaluation, manifest = load_corpora(args)
@@ -688,7 +705,8 @@ def main(argv=None):
                 if not min(8, snapshot.max_seq_len) <= context <= max(4096, snapshot.max_seq_len):
                     raise ValueError("invalid context for snapshot fine-tuning")
                 geometry = replace(geometry, dim=dim, layers=layers, context=context,
-                                   n_heads=architecture["config"]["n_heads"])
+                                   n_heads=architecture["config"]["n_heads"],
+                                   entity_slots=architecture["config"].get("entity_slots", 0))
                 if architecture["kind"] == "attention" and context > 512:
                     args.use_sdpa = True
             else:
@@ -698,6 +716,8 @@ def main(argv=None):
 
         if geometry.dim % geometry.n_heads:
             p.error("training dimension must be divisible by the head count")
+        if backbone == "hybrid" and geometry.entity_slots:
+            p.error("entity slots require an attention backbone")
         if snapshot is None and backbone == "hybrid" and geometry.layers != 2:
             p.error("select --skill-backbone or --use-sdpa for a different layer depth")
         if args.cold:

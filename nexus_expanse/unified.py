@@ -119,6 +119,9 @@ class NexusExpanseUnified:
                 layer.ffn.tau_eval.fill_(-math.inf)
         self.stream = _stream_for(backbone, fast_decode=fast_decode)
         self.reader = _PrefillPatchReader(self, counts, kv_cache=self.stream)
+        if getattr(backbone, "entity_binding", None) is not None:
+            # Slot transitions consume every observed byte, including predictable runs.
+            self.reader.minimum_probability = 2.0
         self._history = deque(maxlen=self.episodic.max_order)
         self._previous = None
 
@@ -155,7 +158,7 @@ class NexusExpanseUnified:
     def prefill(self, raw, *, adapt=False):
         if not raw:
             raise ValueError("expected a nonempty raw-byte prompt")
-        if (not adapt or self.no_episodic) and getattr(self.stream, "batched", False):
+        if (not adapt or self.no_episodic) and getattr(self.stream, "batched", False) and self.stream.slot_state is None:
             self._history.extend(raw)
             return self._forecast(self.reader.prefill(raw))
         for byte in raw:
@@ -189,6 +192,8 @@ class NexusExpanseUnified:
                 shape["ffn_kind"] = "dense"
             if model.readout is not None:
                 shape["untied_readout"] = True
+            if model.entity_binding is not None:
+                shape["entity_slots"] = model.entity_binding.count
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)
         if isinstance(model, HybridDeltaAttentionCore):
             return "hybrid", dict(dim=model.dim, n_heads=model.n_heads, ffn_mult=model.ffn_mult,
@@ -229,6 +234,8 @@ class NexusExpanseUnified:
         )
         if self.sleep_budget:
             payload["sleep_budget"] = True
+        if getattr(self.backbone, "entity_binding", None) is not None:
+            payload["entity_slot_state"] = tuple(row.detach().cpu() for row in self.stream.slot_state)
         if snapshot_quant != "fp32":
             payload["snapshot_quant"] = snapshot_quant
             scales = pack_weights(self.backbone, payload["backbone"], snapshot_quant)
@@ -311,7 +318,17 @@ class NexusExpanseUnified:
             # Keep the snapshot and relational runtime on their portable CPU representation.
             restored.stream = _stream_for(deepcopy(backbone).to(device), fast_decode=fast_decode)
             restored.reader.cache = restored.stream
-        if saved["kind"] in ("attention", "hybrid"):
+        if getattr(backbone, "entity_binding", None) is not None:
+            if pending is not None:
+                raise ValueError("entity slot snapshots cannot contain pending folded bytes")
+            binder = restored.stream.model.entity_binding
+            state = binder.validate_state(saved.get("entity_slot_state"))
+            if events:
+                restored.stream.rebuild(events)
+            restored.stream.slot_state = state
+        elif "entity_slot_state" in saved:
+            raise ValueError("entity slot state requires an enabled backbone")
+        elif saved["kind"] in ("attention", "hybrid"):
             if events and getattr(restored.stream, "batched", False):
                 restored.stream.rebuild(events)
             else:

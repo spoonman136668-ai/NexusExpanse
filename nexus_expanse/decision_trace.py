@@ -125,8 +125,8 @@ def _run(snapshot, prompt, intervention, sae, engram, engram_alpha, always_wake,
         method = "rebuild" if isinstance(stream, CausalKVCache) else "append"
         native = getattr(stream, method)
 
-        def capture(*args):
-            result = native(*args)
+        def capture(*args, **kwargs):
+            result = native(*args, **kwargs)
             if stream.probe is not None:
                 logits.append(result)
             return result
@@ -214,7 +214,7 @@ def trace_decision(snapshot, prompt, *, sae=None, engram=None, engram_alpha=0.35
             memory["static_byte_prior"] = dict(enabled=bool(model.prior_alpha), mixture_weight=model.prior_alpha,
                                                attribution_log_probability=mixed_log - patch_log,
                                                ablation_log_probability_delta=expert_delta)
-        removable = {"attention_head", "mlp", "delta_recurrent"}
+        removable = {"attention_head", "mlp", "delta_recurrent", "entity_slots"}
         candidates = features if len(features) >= 2 else [(key, value) for key, value in scores if key[0] in removable]
         space = "sae_feature" if len(features) >= 2 else "neural_component"
         if not candidates:

@@ -11,6 +11,7 @@ import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
 from nexus_expanse.arbitration import ReliabilityArbitrator
+from nexus_expanse.entity_slots import EntitySlotBinding, SLOT_COUNTS
 from nexus_expanse.memory import EpisodicByteMemory, HebbianFastWeightAdapter
 from nexus_expanse.substrate import (
     CausalGatedMonarchFFN,
@@ -131,6 +132,7 @@ class NexusExpanseByteCore(nn.Module):
         fixed_eval_geometry: bool = False,
         use_sdpa: bool = False,
         untied_readout: bool = False,
+        entity_slots: int = 0,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -165,6 +167,9 @@ class NexusExpanseByteCore(nn.Module):
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
         self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
+        if type(entity_slots) is not int or entity_slots not in SLOT_COUNTS:
+            raise ValueError("entity slots must be 0, 4, 8 or 16")
+        self.entity_binding = EntitySlotBinding(dim, entity_slots) if entity_slots else None
 
     def new_kv_cache(self, *, batched=False):
         """Create an independent inference stream for frozen weights."""
@@ -177,7 +182,7 @@ class NexusExpanseByteCore(nn.Module):
 
     def _backbone_inputs(self, tokens):
         # Exact short-prefix comparisons require the same kernel geometry.
-        fixed = self.fixed_eval_geometry or self.use_sdpa or any(layer.ffn.enable_skip for layer in self.layers)
+        fixed = self.entity_binding is not None or self.fixed_eval_geometry or self.use_sdpa or any(layer.ffn.enable_skip for layer in self.layers)
         if not self.training and fixed:
             if tokens.shape[1] > self.max_seq_len:
                 raise ValueError("input exceeds position embedding length")
@@ -192,7 +197,7 @@ class NexusExpanseByteCore(nn.Module):
         return x, mask
 
     def forward_neural(
-        self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None
+        self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None, slot_state=None
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, List[float]]:
         """Run the tokenless Monarch neural backbone; returns (logits, hidden, aux_loss, skip_rates)."""
         length = tokens.shape[1]
@@ -210,7 +215,8 @@ class NexusExpanseByteCore(nn.Module):
             args = (x, mask, self.out_norm, self.readout_weight, targets, valid_length)
             if probe is not None:
                 x, aux, sk = layer(*args, probe=probe, probe_index=index)
-                x = probe.residual(index, x)
+                if self.entity_binding is None or index < len(self.layers) - 1:
+                    x = probe.residual(index, x)
             elif self.training and self.grad_checkpoint:
                 x, aux, sk = checkpoint(layer, *args, use_reentrant=False)
             else:
@@ -218,6 +224,11 @@ class NexusExpanseByteCore(nn.Module):
             total_aux = total_aux + aux
             skips.append(sk)
 
+        if self.entity_binding is not None:
+            context, _ = self.entity_binding(tokens, slot_state)
+            x = torch.cat((x[:, :length] + context.to(x), x[:, length:]), dim=1)
+            if probe is not None:
+                x = probe.residual(len(self.layers) - 1, x)
         h_out = self.out_norm(x)
         logits = F.linear(h_out, self.readout_weight)
         return logits[:, :length], h_out[:, :length], total_aux / float(len(self.layers)), skips

@@ -36,18 +36,25 @@ class CausalKVCache:
     def reset(self):
         self.history.clear()
         self.active = [0] * len(self.kv)
+        binder = self.model.entity_binding
+        self.slot_state = None if binder is None else binder.initial()
+        self.slot_hidden = None
         for keys,values in self.kv:
             keys.zero_()
             values.zero_()
 
     @property
     def tensor_bytes(self):
-        return self.mask.numel() + sum(t.numel()*t.element_size() for pair in self.kv for t in pair)
+        slots = 0 if self.slot_state is None else sum(t.nbytes for t in self.slot_state)
+        return slots + self.mask.numel() + sum(t.numel()*t.element_size() for pair in self.kv for t in pair)
 
     @torch.inference_mode()
     def append(self, byte):
         if not isinstance(byte,int) or not 0 <= byte <= 255:
             raise ValueError('expected raw byte')
+        if self.slot_state is not None and (len(self.history) == self.limit or self.probe is not None):
+            retained = list(self.history)[-(self.limit - 1):] if self.limit > 1 else []
+            return self.rebuild([*retained, byte], preceding_slots=self.slot_state)
         if len(self.history) == self.limit:
             retained = list(self.history)[1:]
             if self.batched:
@@ -66,7 +73,7 @@ class CausalKVCache:
         return q * dim ** -0.5, k, v
 
     @torch.inference_mode()
-    def rebuild(self, events):
+    def rebuild(self, events, *, preceding_slots=None):
         """Rebase learned absolute positions and both KV and FFN cursors together."""
         length = len(events)
         if not 1 <= length <= self.limit:
@@ -102,7 +109,21 @@ class CausalKVCache:
             x = x + mlp
             if self.probe is not None:
                 x = self.probe.addition(i, "mlp", x, mlp)
-                x = self.probe.residual(i, x)
+                if m.entity_binding is None or i < len(m.layers) - 1:
+                    x = self.probe.residual(i, x)
+        if m.entity_binding is not None:
+            if preceding_slots is None:
+                context, self.slot_state = m.entity_binding(tokens)
+                slots = F.pad(context, (0, 0, 0, x.shape[1] - length))
+            else:
+                context, self.slot_state = m.entity_binding.step(tokens[:, -1], preceding_slots)
+                slots = torch.zeros_like(x)
+                slots[:, length - 1] = context
+            x = x + slots
+            if self.probe is not None:
+                x = self.probe.addition(len(m.layers) - 1, "entity_slots", x, slots)
+                x = self.probe.residual(len(m.layers) - 1, x)
+            self.slot_hidden = x[0, length - 1].clone()
         return F.linear(m.out_norm(x), m.readout_weight)[0, length - 1].clone()
 
     @torch.inference_mode()
@@ -114,6 +135,8 @@ class CausalKVCache:
             raise ValueError("expected a positive append budget")
         if any(not bool(torch.isneginf(layer.ffn.tau_eval)) for layer in self.model.layers):
             raise ValueError("candidate batches require fully open FFN gates")
+        if self.slot_state is not None:
+            return ExactSlotCandidateCache(self, count)
         room = self.limit - len(self.history)
         capacity = room if max_appends is None else min(room, max_appends)
         return CandidateKVCache(self, count, capacity)
@@ -153,9 +176,39 @@ class CausalKVCache:
                 tile[slot] = scratch[pos]
                 x = x + layer.ffn.fc2(F.silu(layer.ffn.fc1(tile)))[slot]
                 self.active[i] += 1
+        if m.entity_binding is not None:
+            token = torch.tensor([byte], device=self.device)
+            context, self.slot_state = m.entity_binding.step(token, self.slot_state)
+            x = x + context[0]
+            self.slot_hidden = x.clone()
         scratch.zero_()
         scratch[pos] = m.out_norm(x)
         return F.linear(scratch,m.readout_weight)[pos].clone()
+
+
+class ExactSlotCandidateCache:
+    """Fork one prefill into independent, numerically exact native cache lanes."""
+
+    def __init__(self, parent, count):
+        self.lanes = []
+        self.hidden_rows = None
+        for _ in range(count):
+            lane = CausalKVCache(parent.model, batched=parent.batched)
+            lane.history.extend(parent.history)
+            lane.active[:] = parent.active
+            for pair, saved in zip(lane.kv, parent.kv, strict=True):
+                for dst, src in zip(pair, saved, strict=True):
+                    dst.copy_(src)
+            # Slot transitions allocate new values instead of modifying the common prefix.
+            lane.slot_state = parent.slot_state
+            self.lanes.append(lane)
+
+    def append(self, observed):
+        if len(observed) != len(self.lanes) or any(type(byte) is not int or not 0 <= byte <= 255 for byte in observed):
+            raise ValueError("expected one raw byte per candidate lane")
+        logits = torch.stack([lane.append(byte) for lane, byte in zip(self.lanes, observed, strict=True)])
+        self.hidden_rows = torch.stack([lane.slot_hidden for lane in self.lanes])
+        return logits
 
 
 class CandidateKVCache:
