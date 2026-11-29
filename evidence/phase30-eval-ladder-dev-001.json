@@ -1,0 +1,2213 @@
+{
+  "verdict": "PASS",
+  "gates": {
+    "truth_table": true,
+    "exact_int8_snapshot": true,
+    "repeat_scores": true,
+    "ledger_sha_pins": true,
+    "batched_k8": true,
+    "greedy_parity": true,
+    "prefix_causality": true,
+    "zero_donor_forward": true
+  },
+  "fixture_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+  "torch_version": "2.10.0+cpu",
+  "python_version": "3.12.14",
+  "candidate_budgets": {
+    "1": {
+      "first": {
+        "command": "eval-ladder",
+        "schema": "nexus-eval-ladder-v1",
+        "git_commit_sha": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+        "git_dirty": false,
+        "tasks_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+        "device": "cpu",
+        "seed": 42,
+        "candidates": 1,
+        "always_wake": true,
+        "no_episodic": true,
+        "allow_think": false,
+        "wall_seconds": 0.22261227000001327,
+        "bytes_per_second": 646.864613527329,
+        "overall": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 12,
+          "unsupported": 0
+        },
+        "tiers": {
+          "tier1": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 4,
+            "unsupported": 0
+          },
+          "tier2": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 8,
+            "unsupported": 0
+          }
+        },
+        "suites": {
+          "gsm8k": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "math500": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "humaneval": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "livebench": {
+            "passed": 0,
+            "total": 5,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "gpqa_diamond": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "hle_diamond_text": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          }
+        },
+        "decoded_bytes": 144,
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728",
+        "tasks": [
+          {
+            "suite": "gsm8k",
+            "id": "counters",
+            "category": "gsm8k",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "71b35fd11df5105cdfbcf8e5ae9d081b05c076883b09252808004ca8ddd7697e",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          },
+          {
+            "suite": "math500",
+            "id": "rational",
+            "category": "math500",
+            "mode": "final_reference",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "02b63d2852d780c0651d1d26d0783021ca4eaf68566d0e722574a050730b6f61",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "math500",
+            "id": "symbolic",
+            "category": "math500",
+            "mode": "final_reference",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "b742386c6eab1725ea853e5ae53d91cd8a91b629c884a57db57e7a846183d02c",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "humaneval",
+            "id": "pure-add",
+            "category": "humaneval",
+            "mode": "python_fn",
+            "selected_hex": "111111111111111111111111",
+            "greedy_hex": "111111111111111111111111",
+            "proposals_sha256": "9eea8a6283add5c4e522b3e37e0c0851092d8c37218388d0f6c72c977d7aa86b",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "invalid verifier syntax"
+          },
+          {
+            "suite": "livebench",
+            "id": "aime",
+            "category": "math",
+            "mode": "final_reference",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "741bfb7e5150b6643e346a4f9c3e8109fed9bed0c7ff8b330e1510324b60ca67",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "livebench",
+            "id": "code",
+            "category": "coding",
+            "mode": "python_fn",
+            "selected_hex": "0e0e0e0e0e0e0e0e0e0e0e0e",
+            "greedy_hex": "0e0e0e0e0e0e0e0e0e0e0e0e",
+            "proposals_sha256": "1ecce28836586bcf39cdc33f5460aee03171c0d5d2961c804d66ba14eb0488c5",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "invalid verifier syntax"
+          },
+          {
+            "suite": "livebench",
+            "id": "logic",
+            "category": "reasoning",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "4f0a779afd9336a389328f46e6c801f0cee800c296e42f8a12a5aba212d30ad8",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected UTF-8 answer"
+          },
+          {
+            "suite": "livebench",
+            "id": "table",
+            "category": "data_analysis",
+            "mode": "table_format",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "5e1968d22aa14c7fb142f1ca9b49ae78347017a7bb308074382a3302dcf8b806",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "'utf-8' codec can't decode byte 0xfd in position 0: invalid start byte"
+          },
+          {
+            "suite": "livebench",
+            "id": "instruction",
+            "category": "instruction_following",
+            "mode": "ifeval_constraints",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "af868a0636d9709959d8c7fd0b14e26876f89084e51f6c6fad26af96e61bbfe2",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "gpqa_diamond",
+            "id": "letter",
+            "category": "gpqa_diamond",
+            "mode": "final_reference",
+            "selected_hex": "686868686868686868686868",
+            "greedy_hex": "686868686868686868686868",
+            "proposals_sha256": "c15d961c1cf5ef541bb9080fc97d54de356189ddb20bfd8f3a33b022bb837e28",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "hle_diamond_text",
+            "id": "short",
+            "category": "hle_diamond_text",
+            "mode": "final_reference",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "d25e9ad466c556395b9a3cec7c5bf0b243dac97f718ec7129a887b16da2c674d",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "hle_diamond_text",
+            "id": "choice",
+            "category": "hle_diamond_text",
+            "mode": "final_reference",
+            "selected_hex": "bdbdbdbdbdbdbdbdbdbdbdbd",
+            "greedy_hex": "bdbdbdbdbdbdbdbdbdbdbdbd",
+            "proposals_sha256": "0eabb245f858791e4cb96ba6414e28db8ae4b2f3782b645178b24e70ac561922",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          }
+        ],
+        "unsupported": []
+      },
+      "repeated": {
+        "command": "eval-ladder",
+        "schema": "nexus-eval-ladder-v1",
+        "git_commit_sha": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+        "git_dirty": false,
+        "tasks_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+        "device": "cpu",
+        "seed": 42,
+        "candidates": 1,
+        "always_wake": true,
+        "no_episodic": true,
+        "allow_think": false,
+        "wall_seconds": 0.21695323599999483,
+        "bytes_per_second": 663.7375070082081,
+        "overall": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 12,
+          "unsupported": 0
+        },
+        "tiers": {
+          "tier1": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 4,
+            "unsupported": 0
+          },
+          "tier2": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 8,
+            "unsupported": 0
+          }
+        },
+        "suites": {
+          "gsm8k": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "math500": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "humaneval": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "livebench": {
+            "passed": 0,
+            "total": 5,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "gpqa_diamond": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "hle_diamond_text": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          }
+        },
+        "decoded_bytes": 144,
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728",
+        "tasks": [
+          {
+            "suite": "gsm8k",
+            "id": "counters",
+            "category": "gsm8k",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "71b35fd11df5105cdfbcf8e5ae9d081b05c076883b09252808004ca8ddd7697e",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          },
+          {
+            "suite": "math500",
+            "id": "rational",
+            "category": "math500",
+            "mode": "final_reference",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "02b63d2852d780c0651d1d26d0783021ca4eaf68566d0e722574a050730b6f61",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "math500",
+            "id": "symbolic",
+            "category": "math500",
+            "mode": "final_reference",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "b742386c6eab1725ea853e5ae53d91cd8a91b629c884a57db57e7a846183d02c",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "humaneval",
+            "id": "pure-add",
+            "category": "humaneval",
+            "mode": "python_fn",
+            "selected_hex": "111111111111111111111111",
+            "greedy_hex": "111111111111111111111111",
+            "proposals_sha256": "9eea8a6283add5c4e522b3e37e0c0851092d8c37218388d0f6c72c977d7aa86b",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "invalid verifier syntax"
+          },
+          {
+            "suite": "livebench",
+            "id": "aime",
+            "category": "math",
+            "mode": "final_reference",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "741bfb7e5150b6643e346a4f9c3e8109fed9bed0c7ff8b330e1510324b60ca67",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "livebench",
+            "id": "code",
+            "category": "coding",
+            "mode": "python_fn",
+            "selected_hex": "0e0e0e0e0e0e0e0e0e0e0e0e",
+            "greedy_hex": "0e0e0e0e0e0e0e0e0e0e0e0e",
+            "proposals_sha256": "1ecce28836586bcf39cdc33f5460aee03171c0d5d2961c804d66ba14eb0488c5",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "invalid verifier syntax"
+          },
+          {
+            "suite": "livebench",
+            "id": "logic",
+            "category": "reasoning",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "4f0a779afd9336a389328f46e6c801f0cee800c296e42f8a12a5aba212d30ad8",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected UTF-8 answer"
+          },
+          {
+            "suite": "livebench",
+            "id": "table",
+            "category": "data_analysis",
+            "mode": "table_format",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "5e1968d22aa14c7fb142f1ca9b49ae78347017a7bb308074382a3302dcf8b806",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "'utf-8' codec can't decode byte 0xfd in position 0: invalid start byte"
+          },
+          {
+            "suite": "livebench",
+            "id": "instruction",
+            "category": "instruction_following",
+            "mode": "ifeval_constraints",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "af868a0636d9709959d8c7fd0b14e26876f89084e51f6c6fad26af96e61bbfe2",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "gpqa_diamond",
+            "id": "letter",
+            "category": "gpqa_diamond",
+            "mode": "final_reference",
+            "selected_hex": "686868686868686868686868",
+            "greedy_hex": "686868686868686868686868",
+            "proposals_sha256": "c15d961c1cf5ef541bb9080fc97d54de356189ddb20bfd8f3a33b022bb837e28",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "hle_diamond_text",
+            "id": "short",
+            "category": "hle_diamond_text",
+            "mode": "final_reference",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "d25e9ad466c556395b9a3cec7c5bf0b243dac97f718ec7129a887b16da2c674d",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "hle_diamond_text",
+            "id": "choice",
+            "category": "hle_diamond_text",
+            "mode": "final_reference",
+            "selected_hex": "bdbdbdbdbdbdbdbdbdbdbdbd",
+            "greedy_hex": "bdbdbdbdbdbdbdbdbdbdbdbd",
+            "proposals_sha256": "0eabb245f858791e4cb96ba6414e28db8ae4b2f3782b645178b24e70ac561922",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          }
+        ],
+        "unsupported": []
+      },
+      "restored": {
+        "command": "eval-ladder",
+        "schema": "nexus-eval-ladder-v1",
+        "git_commit_sha": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+        "git_dirty": false,
+        "tasks_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+        "device": "cpu",
+        "seed": 42,
+        "candidates": 1,
+        "always_wake": true,
+        "no_episodic": true,
+        "allow_think": false,
+        "wall_seconds": 0.21637731200002008,
+        "bytes_per_second": 665.5041541508133,
+        "overall": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 12,
+          "unsupported": 0
+        },
+        "tiers": {
+          "tier1": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 4,
+            "unsupported": 0
+          },
+          "tier2": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 8,
+            "unsupported": 0
+          }
+        },
+        "suites": {
+          "gsm8k": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "math500": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "humaneval": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "livebench": {
+            "passed": 0,
+            "total": 5,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "gpqa_diamond": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "hle_diamond_text": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          }
+        },
+        "decoded_bytes": 144,
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728",
+        "tasks": [
+          {
+            "suite": "gsm8k",
+            "id": "counters",
+            "category": "gsm8k",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "71b35fd11df5105cdfbcf8e5ae9d081b05c076883b09252808004ca8ddd7697e",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          },
+          {
+            "suite": "math500",
+            "id": "rational",
+            "category": "math500",
+            "mode": "final_reference",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "02b63d2852d780c0651d1d26d0783021ca4eaf68566d0e722574a050730b6f61",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "math500",
+            "id": "symbolic",
+            "category": "math500",
+            "mode": "final_reference",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "b742386c6eab1725ea853e5ae53d91cd8a91b629c884a57db57e7a846183d02c",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "humaneval",
+            "id": "pure-add",
+            "category": "humaneval",
+            "mode": "python_fn",
+            "selected_hex": "111111111111111111111111",
+            "greedy_hex": "111111111111111111111111",
+            "proposals_sha256": "9eea8a6283add5c4e522b3e37e0c0851092d8c37218388d0f6c72c977d7aa86b",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "invalid verifier syntax"
+          },
+          {
+            "suite": "livebench",
+            "id": "aime",
+            "category": "math",
+            "mode": "final_reference",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "741bfb7e5150b6643e346a4f9c3e8109fed9bed0c7ff8b330e1510324b60ca67",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "livebench",
+            "id": "code",
+            "category": "coding",
+            "mode": "python_fn",
+            "selected_hex": "0e0e0e0e0e0e0e0e0e0e0e0e",
+            "greedy_hex": "0e0e0e0e0e0e0e0e0e0e0e0e",
+            "proposals_sha256": "1ecce28836586bcf39cdc33f5460aee03171c0d5d2961c804d66ba14eb0488c5",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "invalid verifier syntax"
+          },
+          {
+            "suite": "livebench",
+            "id": "logic",
+            "category": "reasoning",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "4f0a779afd9336a389328f46e6c801f0cee800c296e42f8a12a5aba212d30ad8",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected UTF-8 answer"
+          },
+          {
+            "suite": "livebench",
+            "id": "table",
+            "category": "data_analysis",
+            "mode": "table_format",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "5e1968d22aa14c7fb142f1ca9b49ae78347017a7bb308074382a3302dcf8b806",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "'utf-8' codec can't decode byte 0xfd in position 0: invalid start byte"
+          },
+          {
+            "suite": "livebench",
+            "id": "instruction",
+            "category": "instruction_following",
+            "mode": "ifeval_constraints",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "af868a0636d9709959d8c7fd0b14e26876f89084e51f6c6fad26af96e61bbfe2",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "gpqa_diamond",
+            "id": "letter",
+            "category": "gpqa_diamond",
+            "mode": "final_reference",
+            "selected_hex": "686868686868686868686868",
+            "greedy_hex": "686868686868686868686868",
+            "proposals_sha256": "c15d961c1cf5ef541bb9080fc97d54de356189ddb20bfd8f3a33b022bb837e28",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "hle_diamond_text",
+            "id": "short",
+            "category": "hle_diamond_text",
+            "mode": "final_reference",
+            "selected_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "d25e9ad466c556395b9a3cec7c5bf0b243dac97f718ec7129a887b16da2c674d",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "hle_diamond_text",
+            "id": "choice",
+            "category": "hle_diamond_text",
+            "mode": "final_reference",
+            "selected_hex": "bdbdbdbdbdbdbdbdbdbdbdbd",
+            "greedy_hex": "bdbdbdbdbdbdbdbdbdbdbdbd",
+            "proposals_sha256": "0eabb245f858791e4cb96ba6414e28db8ae4b2f3782b645178b24e70ac561922",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          }
+        ],
+        "unsupported": []
+      },
+      "batch_appends": 0,
+      "batch_widths": [],
+      "repeat_exact": true,
+      "round_trip_exact": true
+    },
+    "8": {
+      "first": {
+        "command": "eval-ladder",
+        "schema": "nexus-eval-ladder-v1",
+        "git_commit_sha": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+        "git_dirty": false,
+        "tasks_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+        "device": "cpu",
+        "seed": 42,
+        "candidates": 8,
+        "always_wake": true,
+        "no_episodic": true,
+        "allow_think": false,
+        "wall_seconds": 0.4370482930000321,
+        "bytes_per_second": 2635.864316257415,
+        "overall": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 12,
+          "unsupported": 0
+        },
+        "tiers": {
+          "tier1": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 4,
+            "unsupported": 0
+          },
+          "tier2": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 8,
+            "unsupported": 0
+          }
+        },
+        "suites": {
+          "gsm8k": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "math500": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "humaneval": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "livebench": {
+            "passed": 0,
+            "total": 5,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "gpqa_diamond": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "hle_diamond_text": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          }
+        },
+        "decoded_bytes": 1152,
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728",
+        "tasks": [
+          {
+            "suite": "gsm8k",
+            "id": "counters",
+            "category": "gsm8k",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "a739cfdebbc8d0fee61dc1f3250405e10885d3ab3c0c2a10a2bfd6fccc788a18",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          },
+          {
+            "suite": "math500",
+            "id": "rational",
+            "category": "math500",
+            "mode": "final_reference",
+            "selected_hex": "272727272727272727272727",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "164afd40a561b465b8fdfdde3987cde40ca0c63e0664db5fe162d78f8fe8967e",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "math500",
+            "id": "symbolic",
+            "category": "math500",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "de525524e271b084b265035500c574817d69c4f379263d8fff1c26e4d7a89849",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          },
+          {
+            "suite": "humaneval",
+            "id": "pure-add",
+            "category": "humaneval",
+            "mode": "python_fn",
+            "selected_hex": "111111111111111111111111",
+            "greedy_hex": "111111111111111111111111",
+            "proposals_sha256": "8b6f2ffcc4092ab589aa68af0ae73d4b2d23db369506229daa2decc380202c36",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "invalid verifier syntax"
+          },
+          {
+            "suite": "livebench",
+            "id": "aime",
+            "category": "math",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "8799f6c6d0bb7206124e07f3da5898e830ec846f3780393dff010d571ac1cfdb",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected UTF-8 answer"
+          },
+          {
+            "suite": "livebench",
+            "id": "code",
+            "category": "coding",
+            "mode": "python_fn",
+            "selected_hex": "0e0e0e0e0e0e0e0e0e0e0e0e",
+            "greedy_hex": "0e0e0e0e0e0e0e0e0e0e0e0e",
+            "proposals_sha256": "30f91c0b2d3161254caa50dff7da4cd68a05dd54df058ee5346eaa343cd942ab",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "invalid verifier syntax"
+          },
+          {
+            "suite": "livebench",
+            "id": "logic",
+            "category": "reasoning",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "452153ec50310dc48615b4f67b58687c94afe9c5e03e35dcd9f777c3b47ee0b0",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected UTF-8 answer"
+          },
+          {
+            "suite": "livebench",
+            "id": "table",
+            "category": "data_analysis",
+            "mode": "table_format",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "dff994b88e08a28827a1ffacd01f5ea92655b4633374132cb0b2fe27bc472289",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "'utf-8' codec can't decode byte 0xfd in position 0: invalid start byte"
+          },
+          {
+            "suite": "livebench",
+            "id": "instruction",
+            "category": "instruction_following",
+            "mode": "ifeval_constraints",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "f08b508e8bf9f37e0ee6bfd19a6337ac086b2ef85168f47e85583b5d7897023a",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "'utf-8' codec can't decode byte 0xfd in position 0: invalid start byte"
+          },
+          {
+            "suite": "gpqa_diamond",
+            "id": "letter",
+            "category": "gpqa_diamond",
+            "mode": "final_reference",
+            "selected_hex": "686868686868686868686868",
+            "greedy_hex": "686868686868686868686868",
+            "proposals_sha256": "875f7ff14ef53796e6852dfedc3865ddfd5d211d9aae553d2305a7066282333d",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "hle_diamond_text",
+            "id": "short",
+            "category": "hle_diamond_text",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "95abf752733f1d7d38bd8a7bc7cb62fbc3dc3aaa23bd1aa3983c11986f08aca4",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          },
+          {
+            "suite": "hle_diamond_text",
+            "id": "choice",
+            "category": "hle_diamond_text",
+            "mode": "final_reference",
+            "selected_hex": "bdbdbdbdbdbdbdbdbdbdbdbd",
+            "greedy_hex": "bdbdbdbdbdbdbdbdbdbdbdbd",
+            "proposals_sha256": "85736a1fcbb3382d35766368b02b5fbd7ff951fab80179bdd9629f2e6542fffa",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          }
+        ],
+        "unsupported": []
+      },
+      "repeated": {
+        "command": "eval-ladder",
+        "schema": "nexus-eval-ladder-v1",
+        "git_commit_sha": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+        "git_dirty": false,
+        "tasks_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+        "device": "cpu",
+        "seed": 42,
+        "candidates": 8,
+        "always_wake": true,
+        "no_episodic": true,
+        "allow_think": false,
+        "wall_seconds": 0.45125352399998064,
+        "bytes_per_second": 2552.888650682425,
+        "overall": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 12,
+          "unsupported": 0
+        },
+        "tiers": {
+          "tier1": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 4,
+            "unsupported": 0
+          },
+          "tier2": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 8,
+            "unsupported": 0
+          }
+        },
+        "suites": {
+          "gsm8k": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "math500": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "humaneval": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "livebench": {
+            "passed": 0,
+            "total": 5,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "gpqa_diamond": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "hle_diamond_text": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          }
+        },
+        "decoded_bytes": 1152,
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728",
+        "tasks": [
+          {
+            "suite": "gsm8k",
+            "id": "counters",
+            "category": "gsm8k",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "a739cfdebbc8d0fee61dc1f3250405e10885d3ab3c0c2a10a2bfd6fccc788a18",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          },
+          {
+            "suite": "math500",
+            "id": "rational",
+            "category": "math500",
+            "mode": "final_reference",
+            "selected_hex": "272727272727272727272727",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "164afd40a561b465b8fdfdde3987cde40ca0c63e0664db5fe162d78f8fe8967e",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "math500",
+            "id": "symbolic",
+            "category": "math500",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "de525524e271b084b265035500c574817d69c4f379263d8fff1c26e4d7a89849",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          },
+          {
+            "suite": "humaneval",
+            "id": "pure-add",
+            "category": "humaneval",
+            "mode": "python_fn",
+            "selected_hex": "111111111111111111111111",
+            "greedy_hex": "111111111111111111111111",
+            "proposals_sha256": "8b6f2ffcc4092ab589aa68af0ae73d4b2d23db369506229daa2decc380202c36",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "invalid verifier syntax"
+          },
+          {
+            "suite": "livebench",
+            "id": "aime",
+            "category": "math",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "8799f6c6d0bb7206124e07f3da5898e830ec846f3780393dff010d571ac1cfdb",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected UTF-8 answer"
+          },
+          {
+            "suite": "livebench",
+            "id": "code",
+            "category": "coding",
+            "mode": "python_fn",
+            "selected_hex": "0e0e0e0e0e0e0e0e0e0e0e0e",
+            "greedy_hex": "0e0e0e0e0e0e0e0e0e0e0e0e",
+            "proposals_sha256": "30f91c0b2d3161254caa50dff7da4cd68a05dd54df058ee5346eaa343cd942ab",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "invalid verifier syntax"
+          },
+          {
+            "suite": "livebench",
+            "id": "logic",
+            "category": "reasoning",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "452153ec50310dc48615b4f67b58687c94afe9c5e03e35dcd9f777c3b47ee0b0",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected UTF-8 answer"
+          },
+          {
+            "suite": "livebench",
+            "id": "table",
+            "category": "data_analysis",
+            "mode": "table_format",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "dff994b88e08a28827a1ffacd01f5ea92655b4633374132cb0b2fe27bc472289",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "'utf-8' codec can't decode byte 0xfd in position 0: invalid start byte"
+          },
+          {
+            "suite": "livebench",
+            "id": "instruction",
+            "category": "instruction_following",
+            "mode": "ifeval_constraints",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "f08b508e8bf9f37e0ee6bfd19a6337ac086b2ef85168f47e85583b5d7897023a",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "'utf-8' codec can't decode byte 0xfd in position 0: invalid start byte"
+          },
+          {
+            "suite": "gpqa_diamond",
+            "id": "letter",
+            "category": "gpqa_diamond",
+            "mode": "final_reference",
+            "selected_hex": "686868686868686868686868",
+            "greedy_hex": "686868686868686868686868",
+            "proposals_sha256": "875f7ff14ef53796e6852dfedc3865ddfd5d211d9aae553d2305a7066282333d",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "hle_diamond_text",
+            "id": "short",
+            "category": "hle_diamond_text",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "95abf752733f1d7d38bd8a7bc7cb62fbc3dc3aaa23bd1aa3983c11986f08aca4",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          },
+          {
+            "suite": "hle_diamond_text",
+            "id": "choice",
+            "category": "hle_diamond_text",
+            "mode": "final_reference",
+            "selected_hex": "bdbdbdbdbdbdbdbdbdbdbdbd",
+            "greedy_hex": "bdbdbdbdbdbdbdbdbdbdbdbd",
+            "proposals_sha256": "85736a1fcbb3382d35766368b02b5fbd7ff951fab80179bdd9629f2e6542fffa",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          }
+        ],
+        "unsupported": []
+      },
+      "restored": {
+        "command": "eval-ladder",
+        "schema": "nexus-eval-ladder-v1",
+        "git_commit_sha": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+        "git_dirty": false,
+        "tasks_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+        "device": "cpu",
+        "seed": 42,
+        "candidates": 8,
+        "always_wake": true,
+        "no_episodic": true,
+        "allow_think": false,
+        "wall_seconds": 0.423366107999982,
+        "bytes_per_second": 2721.0491776069357,
+        "overall": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 12,
+          "unsupported": 0
+        },
+        "tiers": {
+          "tier1": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 4,
+            "unsupported": 0
+          },
+          "tier2": {
+            "score": 0.0,
+            "passed": 0,
+            "total": 8,
+            "unsupported": 0
+          }
+        },
+        "suites": {
+          "gsm8k": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "math500": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "humaneval": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "livebench": {
+            "passed": 0,
+            "total": 5,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "gpqa_diamond": {
+            "passed": 0,
+            "total": 1,
+            "unsupported": 0,
+            "score": 0.0
+          },
+          "hle_diamond_text": {
+            "passed": 0,
+            "total": 2,
+            "unsupported": 0,
+            "score": 0.0
+          }
+        },
+        "decoded_bytes": 1152,
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728",
+        "tasks": [
+          {
+            "suite": "gsm8k",
+            "id": "counters",
+            "category": "gsm8k",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "a739cfdebbc8d0fee61dc1f3250405e10885d3ab3c0c2a10a2bfd6fccc788a18",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          },
+          {
+            "suite": "math500",
+            "id": "rational",
+            "category": "math500",
+            "mode": "final_reference",
+            "selected_hex": "272727272727272727272727",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "164afd40a561b465b8fdfdde3987cde40ca0c63e0664db5fe162d78f8fe8967e",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "math500",
+            "id": "symbolic",
+            "category": "math500",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "de525524e271b084b265035500c574817d69c4f379263d8fff1c26e4d7a89849",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          },
+          {
+            "suite": "humaneval",
+            "id": "pure-add",
+            "category": "humaneval",
+            "mode": "python_fn",
+            "selected_hex": "111111111111111111111111",
+            "greedy_hex": "111111111111111111111111",
+            "proposals_sha256": "8b6f2ffcc4092ab589aa68af0ae73d4b2d23db369506229daa2decc380202c36",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "invalid verifier syntax"
+          },
+          {
+            "suite": "livebench",
+            "id": "aime",
+            "category": "math",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "8799f6c6d0bb7206124e07f3da5898e830ec846f3780393dff010d571ac1cfdb",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected UTF-8 answer"
+          },
+          {
+            "suite": "livebench",
+            "id": "code",
+            "category": "coding",
+            "mode": "python_fn",
+            "selected_hex": "0e0e0e0e0e0e0e0e0e0e0e0e",
+            "greedy_hex": "0e0e0e0e0e0e0e0e0e0e0e0e",
+            "proposals_sha256": "30f91c0b2d3161254caa50dff7da4cd68a05dd54df058ee5346eaa343cd942ab",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "invalid verifier syntax"
+          },
+          {
+            "suite": "livebench",
+            "id": "logic",
+            "category": "reasoning",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "452153ec50310dc48615b4f67b58687c94afe9c5e03e35dcd9f777c3b47ee0b0",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected UTF-8 answer"
+          },
+          {
+            "suite": "livebench",
+            "id": "table",
+            "category": "data_analysis",
+            "mode": "table_format",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "proposals_sha256": "dff994b88e08a28827a1ffacd01f5ea92655b4633374132cb0b2fe27bc472289",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 3,
+            "error": "'utf-8' codec can't decode byte 0xfd in position 0: invalid start byte"
+          },
+          {
+            "suite": "livebench",
+            "id": "instruction",
+            "category": "instruction_following",
+            "mode": "ifeval_constraints",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "f08b508e8bf9f37e0ee6bfd19a6337ac086b2ef85168f47e85583b5d7897023a",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "'utf-8' codec can't decode byte 0xfd in position 0: invalid start byte"
+          },
+          {
+            "suite": "gpqa_diamond",
+            "id": "letter",
+            "category": "gpqa_diamond",
+            "mode": "final_reference",
+            "selected_hex": "686868686868686868686868",
+            "greedy_hex": "686868686868686868686868",
+            "proposals_sha256": "875f7ff14ef53796e6852dfedc3865ddfd5d211d9aae553d2305a7066282333d",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "suite": "hle_diamond_text",
+            "id": "short",
+            "category": "hle_diamond_text",
+            "mode": "final_reference",
+            "selected_hex": "fdfdfdfdfdfdfdfdfdfdfdfd",
+            "greedy_hex": "2e2e2e2e2e2e2e2e2e2e2e2e",
+            "proposals_sha256": "95abf752733f1d7d38bd8a7bc7cb62fbc3dc3aaa23bd1aa3983c11986f08aca4",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          },
+          {
+            "suite": "hle_diamond_text",
+            "id": "choice",
+            "category": "hle_diamond_text",
+            "mode": "final_reference",
+            "selected_hex": "bdbdbdbdbdbdbdbdbdbdbdbd",
+            "greedy_hex": "bdbdbdbdbdbdbdbdbdbdbdbd",
+            "proposals_sha256": "85736a1fcbb3382d35766368b02b5fbd7ff951fab80179bdd9629f2e6542fffa",
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a UTF-8 answer"
+          }
+        ],
+        "unsupported": []
+      },
+      "batch_appends": 396,
+      "batch_widths": [
+        7
+      ],
+      "repeat_exact": true,
+      "round_trip_exact": true
+    }
+  },
+  "truth_table": [
+    {
+      "suite": "gsm8k",
+      "id": "counters",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "gsm8k",
+      "id": "counters",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "gsm8k",
+      "id": "counters",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "gsm8k",
+      "id": "counters",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "math500",
+      "id": "rational",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "math500",
+      "id": "rational",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "math500",
+      "id": "rational",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "math500",
+      "id": "rational",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "math500",
+      "id": "symbolic",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "math500",
+      "id": "symbolic",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "math500",
+      "id": "symbolic",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "humaneval",
+      "id": "pure-add",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "humaneval",
+      "id": "pure-add",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "humaneval",
+      "id": "pure-add",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "humaneval",
+      "id": "pure-add",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "humaneval",
+      "id": "pure-add",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "livebench",
+      "id": "aime",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "livebench",
+      "id": "aime",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "livebench",
+      "id": "code",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "livebench",
+      "id": "code",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "livebench",
+      "id": "logic",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "livebench",
+      "id": "logic",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "livebench",
+      "id": "table",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "livebench",
+      "id": "table",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "livebench",
+      "id": "instruction",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "livebench",
+      "id": "instruction",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "gpqa_diamond",
+      "id": "letter",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "gpqa_diamond",
+      "id": "letter",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "gpqa_diamond",
+      "id": "letter",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "gpqa_diamond",
+      "id": "letter",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "gpqa_diamond",
+      "id": "letter",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "hle_diamond_text",
+      "id": "short",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "hle_diamond_text",
+      "id": "short",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "hle_diamond_text",
+      "id": "choice",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "suite": "hle_diamond_text",
+      "id": "choice",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "suite": "hle_diamond_text",
+      "id": "choice",
+      "expected": false,
+      "actual": false
+    }
+  ],
+  "ledger": [
+    {
+      "command": "eval-ladder",
+      "schema": "nexus-eval-ladder-v1",
+      "git_commit_sha": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+      "git_dirty": false,
+      "tasks_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+      "device": "cpu",
+      "seed": 42,
+      "candidates": 1,
+      "always_wake": true,
+      "no_episodic": true,
+      "allow_think": false,
+      "wall_seconds": 0.22261227000001327,
+      "bytes_per_second": 646.864613527329,
+      "overall": {
+        "score": 0.0,
+        "passed": 0,
+        "total": 12,
+        "unsupported": 0
+      },
+      "tiers": {
+        "tier1": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 4,
+          "unsupported": 0
+        },
+        "tier2": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 8,
+          "unsupported": 0
+        }
+      },
+      "suites": {
+        "gsm8k": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "math500": {
+          "passed": 0,
+          "total": 2,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "humaneval": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "livebench": {
+          "passed": 0,
+          "total": 5,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "gpqa_diamond": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "hle_diamond_text": {
+          "passed": 0,
+          "total": 2,
+          "unsupported": 0,
+          "score": 0.0
+        }
+      },
+      "decoded_bytes": 144,
+      "donor_forward_calls": 0,
+      "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728"
+    },
+    {
+      "command": "eval-ladder",
+      "schema": "nexus-eval-ladder-v1",
+      "git_commit_sha": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+      "git_dirty": false,
+      "tasks_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+      "device": "cpu",
+      "seed": 42,
+      "candidates": 1,
+      "always_wake": true,
+      "no_episodic": true,
+      "allow_think": false,
+      "wall_seconds": 0.21695323599999483,
+      "bytes_per_second": 663.7375070082081,
+      "overall": {
+        "score": 0.0,
+        "passed": 0,
+        "total": 12,
+        "unsupported": 0
+      },
+      "tiers": {
+        "tier1": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 4,
+          "unsupported": 0
+        },
+        "tier2": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 8,
+          "unsupported": 0
+        }
+      },
+      "suites": {
+        "gsm8k": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "math500": {
+          "passed": 0,
+          "total": 2,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "humaneval": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "livebench": {
+          "passed": 0,
+          "total": 5,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "gpqa_diamond": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "hle_diamond_text": {
+          "passed": 0,
+          "total": 2,
+          "unsupported": 0,
+          "score": 0.0
+        }
+      },
+      "decoded_bytes": 144,
+      "donor_forward_calls": 0,
+      "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728"
+    },
+    {
+      "command": "eval-ladder",
+      "schema": "nexus-eval-ladder-v1",
+      "git_commit_sha": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+      "git_dirty": false,
+      "tasks_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+      "device": "cpu",
+      "seed": 42,
+      "candidates": 1,
+      "always_wake": true,
+      "no_episodic": true,
+      "allow_think": false,
+      "wall_seconds": 0.21637731200002008,
+      "bytes_per_second": 665.5041541508133,
+      "overall": {
+        "score": 0.0,
+        "passed": 0,
+        "total": 12,
+        "unsupported": 0
+      },
+      "tiers": {
+        "tier1": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 4,
+          "unsupported": 0
+        },
+        "tier2": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 8,
+          "unsupported": 0
+        }
+      },
+      "suites": {
+        "gsm8k": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "math500": {
+          "passed": 0,
+          "total": 2,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "humaneval": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "livebench": {
+          "passed": 0,
+          "total": 5,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "gpqa_diamond": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "hle_diamond_text": {
+          "passed": 0,
+          "total": 2,
+          "unsupported": 0,
+          "score": 0.0
+        }
+      },
+      "decoded_bytes": 144,
+      "donor_forward_calls": 0,
+      "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728"
+    },
+    {
+      "command": "eval-ladder",
+      "schema": "nexus-eval-ladder-v1",
+      "git_commit_sha": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+      "git_dirty": false,
+      "tasks_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+      "device": "cpu",
+      "seed": 42,
+      "candidates": 8,
+      "always_wake": true,
+      "no_episodic": true,
+      "allow_think": false,
+      "wall_seconds": 0.4370482930000321,
+      "bytes_per_second": 2635.864316257415,
+      "overall": {
+        "score": 0.0,
+        "passed": 0,
+        "total": 12,
+        "unsupported": 0
+      },
+      "tiers": {
+        "tier1": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 4,
+          "unsupported": 0
+        },
+        "tier2": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 8,
+          "unsupported": 0
+        }
+      },
+      "suites": {
+        "gsm8k": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "math500": {
+          "passed": 0,
+          "total": 2,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "humaneval": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "livebench": {
+          "passed": 0,
+          "total": 5,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "gpqa_diamond": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "hle_diamond_text": {
+          "passed": 0,
+          "total": 2,
+          "unsupported": 0,
+          "score": 0.0
+        }
+      },
+      "decoded_bytes": 1152,
+      "donor_forward_calls": 0,
+      "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728"
+    },
+    {
+      "command": "eval-ladder",
+      "schema": "nexus-eval-ladder-v1",
+      "git_commit_sha": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+      "git_dirty": false,
+      "tasks_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+      "device": "cpu",
+      "seed": 42,
+      "candidates": 8,
+      "always_wake": true,
+      "no_episodic": true,
+      "allow_think": false,
+      "wall_seconds": 0.45125352399998064,
+      "bytes_per_second": 2552.888650682425,
+      "overall": {
+        "score": 0.0,
+        "passed": 0,
+        "total": 12,
+        "unsupported": 0
+      },
+      "tiers": {
+        "tier1": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 4,
+          "unsupported": 0
+        },
+        "tier2": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 8,
+          "unsupported": 0
+        }
+      },
+      "suites": {
+        "gsm8k": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "math500": {
+          "passed": 0,
+          "total": 2,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "humaneval": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "livebench": {
+          "passed": 0,
+          "total": 5,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "gpqa_diamond": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "hle_diamond_text": {
+          "passed": 0,
+          "total": 2,
+          "unsupported": 0,
+          "score": 0.0
+        }
+      },
+      "decoded_bytes": 1152,
+      "donor_forward_calls": 0,
+      "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728"
+    },
+    {
+      "command": "eval-ladder",
+      "schema": "nexus-eval-ladder-v1",
+      "git_commit_sha": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+      "git_dirty": false,
+      "tasks_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+      "device": "cpu",
+      "seed": 42,
+      "candidates": 8,
+      "always_wake": true,
+      "no_episodic": true,
+      "allow_think": false,
+      "wall_seconds": 0.423366107999982,
+      "bytes_per_second": 2721.0491776069357,
+      "overall": {
+        "score": 0.0,
+        "passed": 0,
+        "total": 12,
+        "unsupported": 0
+      },
+      "tiers": {
+        "tier1": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 4,
+          "unsupported": 0
+        },
+        "tier2": {
+          "score": 0.0,
+          "passed": 0,
+          "total": 8,
+          "unsupported": 0
+        }
+      },
+      "suites": {
+        "gsm8k": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "math500": {
+          "passed": 0,
+          "total": 2,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "humaneval": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "livebench": {
+          "passed": 0,
+          "total": 5,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "gpqa_diamond": {
+          "passed": 0,
+          "total": 1,
+          "unsupported": 0,
+          "score": 0.0
+        },
+        "hle_diamond_text": {
+          "passed": 0,
+          "total": 2,
+          "unsupported": 0,
+          "score": 0.0
+        }
+      },
+      "decoded_bytes": 1152,
+      "donor_forward_calls": 0,
+      "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728"
+    }
+  ],
+  "snapshot_parity": {
+    "snapshot_quant": "int8",
+    "parity": {
+      "prefix_logits": 0.0,
+      "prefix_hidden": 0.0,
+      "streaming_logits": 0.0,
+      "unified_stream_probabilities": 0.0
+    },
+    "round_trip_probabilities": 0.0,
+    "exact_state": true
+  },
+  "prefix": {
+    "seeds": 100,
+    "failures": [],
+    "max_diff": 0.0
+  },
+  "batched_prefix_max_diff": 0.0,
+  "donor_forward_calls": 0,
+  "binding": {
+    "base": "01e0ea3ac134789fd22d18c81443ff1b16641681",
+    "source_commit": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+    "source_tree": "3b637c22d6f3c60823d8d998cf2c3b7fc04aa9f0",
+    "prereg_sha256": "9baf68dc0e7fb4575a521a074f22cb3682676132d68e6a30caec0e078c7ec1e0",
+    "fixture_sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b"
+  },
+  "qualification": {
+    "phase30_tests": {
+      "command": "pytest -q",
+      "source_commit": "8f6080a3c7a3b2edcb823e6766bd978c79d4a881",
+      "passed": 932,
+      "wall_seconds": 445.1,
+      "offline": true
+    },
+    "release_tests": {
+      "command": "pytest -q",
+      "source_commit": "01e0ea3ac134789fd22d18c81443ff1b16641681",
+      "passed": 927,
+      "wall_seconds": 419.57,
+      "offline": true
+    },
+    "release_prefix": {
+      "source_sha": "01e0ea3ac134789fd22d18c81443ff1b16641681",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": []
+    },
+    "legacy_cli_non_timing_parity": {
+      "generate": true,
+      "search-verified": true,
+      "eval-livebench": true
+    },
+    "hub_adapter_smoke": {
+      "public_splits": {
+        "gsm8k": {
+          "read": 1319,
+          "gradeable": 1319
+        },
+        "math500": {
+          "read": 500,
+          "gradeable": 500
+        },
+        "humaneval": {
+          "read": 164,
+          "unsupported": 74,
+          "gradeable": 90
+        },
+        "livebench/math": {
+          "read": 368,
+          "gradeable": 368
+        },
+        "livebench/coding": {
+          "read": 128,
+          "unsupported": 128
+        },
+        "livebench/reasoning": {
+          "read": 200,
+          "gradeable": 200
+        },
+        "livebench/data_analysis": {
+          "read": 150,
+          "gradeable": 90,
+          "unsupported": 60
+        },
+        "livebench/instruction_following": {
+          "read": 400,
+          "gradeable": 348,
+          "unsupported": 52
+        }
+      },
+      "gated_suites_without_access": [
+        "gpqa_diamond",
+        "hle_diamond_text"
+      ]
+    }
+  }
+}
