@@ -20,7 +20,7 @@ from nexus_expanse.unified import NexusExpanseUnified
 
 MAX_CASES = 32
 MAX_ARGS = 8
-MAX_PROMPT = 4096
+MAX_PROMPT = 16_384
 MAX_OUTPUT = MAX_TEXT
 MAX_CASE_BYTES = 16_384
 MAX_STEPS = 64

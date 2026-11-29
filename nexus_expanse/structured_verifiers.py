@@ -306,11 +306,39 @@ def ifeval_instructions(ids, arguments):
     return verify
 
 
+def _ifeval_json(text):
+    fence = re.fullmatch(r"```(?:json)?[ \t]*\n(.*?)\n```", text.strip(), re.S | re.I)
+    try:
+        strict_json(fence[1] if fence else text)
+    except (ValueError, RecursionError):
+        return False
+    return True
+
+
+def _english_case(text, *, upper):
+    letters = [ch for ch in text if ch.isalpha()]
+    return bool(letters) and all(ch.isascii() and (ch.isupper() if upper else ch.islower()) for ch in letters)
+
+
+IFEVAL_NO_ARGS = {
+    "startend:quotation": lambda text: re.fullmatch(r'"[\s\S]*"', text.strip()) is not None,
+    "detectable_format:title": lambda text: any(part.strip() for part in re.findall(r"<<([^<>\n]+)>>", text)),
+    "detectable_format:json_format": _ifeval_json,
+    "punctuation:no_comma": lambda text: "," not in text,
+    "change_case:english_capital": lambda text: _english_case(text, upper=True),
+    "change_case:english_lowercase": lambda text: _english_case(text, upper=False),
+}
+
+
 def _ifeval_check(name, args):
+    if args is None:
+        args = {}
     if type(name) is not str or type(args) is not dict:
         raise ValueError("invalid instruction ID or arguments")
     # Hub struct columns include null fields belonging to other instruction IDs.
     args = {key: value for key, value in args.items() if value is not None}
+    if not args and name in IFEVAL_NO_ARGS:
+        return IFEVAL_NO_ARGS[name]
 
     def count(key):
         value = args.get(key)
@@ -364,5 +392,54 @@ def _ifeval_check(name, args):
         phrase = args["end_phrase"]
         if type(phrase) is not str or not 1 <= len(phrase.strip()) <= MAX_TEXT:
             raise ValueError("invalid end phrase")
-        return lambda text: text.strip().strip('"').rstrip().casefold().endswith(phrase.strip().casefold())
+        return lambda text: text.rstrip().endswith(phrase)
+    if name == "detectable_content:postscript" and args.keys() == {"postscript_marker"}:
+        marker = args["postscript_marker"]
+        if type(marker) is not str or not 1 <= len(marker.strip()) <= 64:
+            raise ValueError("invalid postscript marker")
+        pattern = re.compile(rf"(?<!\w){re.escape(marker.strip())}", re.I)
+        return lambda text: pattern.search(text) is not None
+    if name == "length_constraints:number_sentences" and args.keys() == {"num_sentences", "relation"}:
+        bound = count("num_sentences")
+        if args["relation"] not in ("at least", "less than", "exactly"):
+            raise ValueError("uncovered sentence count relation")
+
+        def sentences(text):
+            parts = re.split(r"""[.!?]+['"]*(?:\s+|$)""", text)
+            return compare(sum(bool(re.search(r"\w", part)) for part in parts), bound)
+
+        return sentences
+    if name == "detectable_format:multiple_sections" and args.keys() == {"section_spliter", "num_sections"}:
+        splitter = args["section_spliter"]
+        if type(splitter) is not str or not 1 <= len(splitter.strip()) <= 64:
+            raise ValueError("invalid section splitter")
+        bound = count("num_sections")
+        pattern = re.compile(rf"^[ \t]*(?:#{{1,6}}[ \t]+)?{re.escape(splitter.strip())}[ \t]*[0-9]+\b", re.M)
+        return lambda text: len(pattern.findall(text)) >= bound
+    if name == "length_constraints:nth_paragraph_first_word" and args.keys() == {"num_paragraphs", "nth_paragraph", "first_word"}:
+        bound, index = count("num_paragraphs"), count("nth_paragraph")
+        first = args["first_word"]
+        if not 1 <= index <= bound or type(first) is not str or not re.fullmatch(r"\w{1,128}", first):
+            raise ValueError("invalid paragraph index or first word")
+
+        def first_word(text):
+            parts = re.split(r"\n(?:[ \t]*\n)+", text.strip())
+            if len(parts) != bound:
+                return False
+            match = re.match(r"""[ \t'"]*(\w+)""", parts[index - 1])
+            return match is not None and match[1].casefold() == first.casefold()
+
+        return first_word
+    if name == "detectable_format:number_highlighted_sections" and args.keys() == {"num_highlights"}:
+        bound = count("num_highlights")
+        return lambda text: sum(bool(part.strip()) for _, part in re.findall(
+            r"(?<!\*)(\*{1,2})([^*\n]+)\1(?!\*)", text)) >= bound
+    if name == "detectable_content:number_placeholders" and args.keys() == {"num_placeholders"}:
+        bound = count("num_placeholders")
+        return lambda text: sum(bool(part.strip()) for part in re.findall(r"\[([^\[\]\n]+)\]", text)) >= bound
+    if name == "combination:repeat_prompt" and args.keys() == {"prompt_to_repeat"}:
+        prompt = args["prompt_to_repeat"]
+        if type(prompt) is not str or not 1 <= len(prompt.strip().encode("utf-8")) <= MAX_TEXT:
+            raise ValueError("invalid prompt to repeat")
+        return lambda text: text.lstrip().casefold().startswith(prompt.strip().casefold())
     raise ValueError(f"uncovered instruction ID or arguments: {name}")

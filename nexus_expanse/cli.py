@@ -488,6 +488,8 @@ def train_command(args):
         command.append("--skill-backbone")
     if args.grad_checkpoint:
         command.append("--grad-checkpoint")
+    if args.keep_last_checkpoint:
+        command.append("--keep-last-checkpoint")
     if args.until_complete:
         command.append("--until-complete")
     scaling.main(command)

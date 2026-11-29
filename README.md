@@ -209,6 +209,12 @@ The adapter reports local exact grading for supported rows and lists uncovered r
 
 Offline verification passed seven supported fixtures across five categories and reported five uncovered fixtures. It rejected both injected records, trained from the resulting files, and scored the same JSONL from the resulting INT8 snapshot. This qualifies the adapter and packager on local fixtures. [Protocol](docs/PHASE25_OFFICIAL_LIVEBENCH_PREREG.md) · [Raw evidence](evidence/phase25-official-livebench-dev-001.json)
 
+## Phase 26 LiveBench coverage and checkpoint retention
+
+LiveBench JSONL accepts prompts up to 16,384 UTF-8 bytes through the model's existing rolling context. Local grading covers bounded Zebra references, AMC and AIME answers, and other supported competition math references. Expanded IFEval checks cover quotation, exact endings, titles, postscripts, sentence counts, sections, paragraph openings, JSON, capitalization, punctuation, highlights, placeholders, and repeated prompts. External coding harnesses still appear in the unsupported list.
+
+Add `--keep-last-checkpoint` when starting a training run. Use the same flag when resuming it. After a successor epoch verifies on disk, training removes its predecessor's epoch `.pt` file and retains the JSON custody records. Budget space for the old and new epoch blobs during the write. The usual final model and optional unified export take separate space.
+
 ## Release-candidate evidence
 
 The Phase 21 CPU DEV scoreboard and Phase 22 self-distillation experiment are linked above. The Windows RTX 5070 Ti receipts cover verified BF16 and INT8 training on the listed revisions, including **1.4363 BPB** on held-out FineWeb-Edu and **0.0%** on the local five-category DEV suite for the same uninstructed prose snapshot. Live Windows retesting of the Phase 22B Engram and clean-memory changes remains open, as do official LiveBench evaluation and independent scientific qualification. [Owner Windows receipts](docs/LIVE_COLAB_RECEIPTS.md#windows-11-rtx-5070-ti-bf16-and-int8-receipts)

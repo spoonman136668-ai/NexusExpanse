@@ -92,26 +92,67 @@ class EpochRun:
     def checkpoint(self):
         return self.directory / f"{self.name}-final.pt"
 
+    @property
+    def keep_last_checkpoint(self):
+        return self.identity.get("keep_last_checkpoint") is True
+
+    def prune_path(self, epoch):
+        return self.paths(epoch)[1].with_suffix(".pruned.json")
+
+    def _read_epoch(self, epoch, parent, *, allow_missing=False):
+        intent, checkpoint, meta = self.paths(epoch)
+        if not (intent.exists() and meta.exists() and (allow_missing or checkpoint.exists())):
+            raise RuntimeError(f"ambiguous epoch custody, replay refused: {checkpoint}")
+        expected = dict(identity=self.identity, name=self.name, epoch=epoch, parent=parent)
+        record = json.loads(meta.read_text())
+        if (json.loads(intent.read_text()) != expected
+                or any(record.get(k) != v for k, v in expected.items())
+                or (checkpoint.exists() and record["sha256"] != digest(checkpoint))
+                or len(record["losses"]) != self.steps_per_epoch):
+            raise ValueError(f"epoch identity or hash mismatch: {checkpoint}")
+        return record
+
+    @staticmethod
+    def _prune_record(old, new):
+        return dict(epoch=old["epoch"], sha256=old["sha256"],
+                    superseded_by_epoch=new["epoch"], superseded_by_sha256=new["sha256"])
+
     def history(self):
         parent = None
         history = []
         for epoch in range(1, self.epochs + 1):
-            intent, checkpoint, meta = self.paths(epoch)
-            exists = [p.exists() for p in (intent, checkpoint, meta)]
-            if not any(exists):
+            paths = self.paths(epoch)
+            marker = self.prune_path(epoch) if self.keep_last_checkpoint else None
+            if not any(p.exists() for p in paths) and not (marker and marker.exists()):
                 continue
-            if not all(exists) or epoch != len(history) + 1:
-                raise RuntimeError(f"ambiguous epoch custody, replay refused: {checkpoint}")
-            expected = dict(identity=self.identity, name=self.name, epoch=epoch, parent=parent)
-            record = json.loads(meta.read_text())
-            if (json.loads(intent.read_text()) != expected
-                    or any(record.get(k) != v for k, v in expected.items())
-                    or record["sha256"] != digest(checkpoint)
-                    or len(record["losses"]) != self.steps_per_epoch):
-                raise ValueError(f"epoch identity or hash mismatch: {checkpoint}")
+            if epoch != len(history) + 1:
+                raise RuntimeError(f"ambiguous epoch custody, replay refused: {paths[1]}")
+            record = self._read_epoch(epoch, parent, allow_missing=self.keep_last_checkpoint)
             parent = record["sha256"]
             history.append(record)
+        if self.keep_last_checkpoint:
+            for index, old in enumerate(history):
+                epoch = old["epoch"]
+                marker = self.prune_path(epoch)
+                latest = index + 1 == len(history)
+                if marker.exists():
+                    if latest or json.loads(marker.read_text()) != self._prune_record(old, history[index + 1]):
+                        raise ValueError(f"invalid checkpoint pruning receipt: {marker}")
+                elif not self.paths(epoch)[1].exists():
+                    raise RuntimeError(f"missing checkpoint without a pruning receipt: {self.paths(epoch)[1]}")
         return history
+
+    def _prune(self, old, new):
+        checkpoint = self.paths(old["epoch"])[1]
+        if not checkpoint.exists():
+            return
+        marker = self.prune_path(old["epoch"])
+        record = self._prune_record(old, new)
+        if not marker.exists():
+            atomic(marker, record)
+        if json.loads(marker.read_text()) != record:
+            raise ValueError(f"invalid checkpoint pruning receipt: {marker}")
+        checkpoint.unlink()
 
     def read(self):
         history = self.history()
@@ -131,6 +172,10 @@ class EpochRun:
                 return self.read()
             start = time.monotonic()
             history = self.history()
+            if self.keep_last_checkpoint:
+                for old, new in zip(history, history[1:]):
+                    # Retry deletion after a fully committed epoch was interrupted.
+                    self._prune(old, new)
             completed = len(history)
             if history:
                 restored = torch.load(self.paths(completed)[1], weights_only=True, map_location="cpu")
@@ -169,6 +214,10 @@ class EpochRun:
                 if epoch_metrics is not None:
                     data["telemetry"] = epoch_metrics(epoch, data["wall_seconds"])
                 atomic(meta, data)
+                if self.keep_last_checkpoint and history:
+                    if self._read_epoch(epoch, data["parent"]) != data:
+                        raise ValueError(f"committed epoch does not match its receipt: {checkpoint}")
+                    self._prune(history[-1], data)
                 history.append(data)
                 print(f"{self.name} epoch {epoch}/{self.epochs} {data['wall_seconds']:.2f}s", flush=True)
             if len(history) != self.epochs:

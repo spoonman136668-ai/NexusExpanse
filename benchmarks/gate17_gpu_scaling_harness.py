@@ -88,6 +88,8 @@ def add_scaling_arguments(parser):
                         help="micro-batches per optimizer update")
     parser.add_argument("--grad-checkpoint", action="store_true",
                         help="recompute layer activations during backpropagation")
+    parser.add_argument("--keep-last-checkpoint", action="store_true",
+                        help="prune superseded epoch checkpoints after their successors verify")
 
 
 def cosine_lr(global_step, total_steps, base_lr):
@@ -453,6 +455,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity.update(lr=args.lr, lr_schedule=args.lr_schedule)
     if args.focus_domain != "all":
         identity["focus_domain"] = args.focus_domain
+    if args.keep_last_checkpoint:
+        identity["keep_last_checkpoint"] = True
     return identity
 
 

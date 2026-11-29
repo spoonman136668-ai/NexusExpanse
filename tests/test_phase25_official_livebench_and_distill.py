@@ -11,7 +11,7 @@ import torch
 from benchmarks import gate17_gpu_scaling_harness as scaling
 from benchmarks.dev_artifacts import digest
 from benchmarks.phase25_official_livebench_adapter import (
-    CONTAMINATED_ANSWER, CONTAMINATED_PROMPT, OVERLAP, RELEASE, check_adapters, distill_fixture, fixtures,
+    CONTAMINATED_ANSWER, CONTAMINATED_PROMPT, OVERLAP, RELEASE, distill_fixture, fixtures,
 )
 from nexus_expanse import cli
 from nexus_expanse.livebench_eval import CATEGORIES, iter_jsonl, load_tasks_jsonl, suite_from_rows
@@ -124,13 +124,17 @@ def test_export_filters_release_and_refuses_duplicate_ids(tmp_path):
 
 def test_official_fixtures_grade_all_five_categories_and_report_uncovered_tasks(tmp_path):
     path = tmp_path / "livebench.jsonl"
-    _, suite, checks = check_adapters(path)
-    assert {row["category"] for row in checks.values()} == set(CATEGORIES)
-    assert len(checks) == 7
-    for row in checks.values():
-        assert row["positive"]["passed"] and not row["negative"]["passed"]
-        assert row["unclosed"]["error"] == "unterminated think block" and not row["unclosed"]["passed"]
-    assert {row["question_id"] for row in suite.unsupported} == {"proof", "opaque-code", "zebra", "join", "future-instruction"}
+    sources, valid, invalid = fixtures()
+    fetcher.write_export(path, sources)
+    suite = load_tasks_jsonl(path, allow_think=True)
+    legacy = [task for task in suite.tasks if task.id in valid]
+    assert {task.category for task in legacy} == set(CATEGORIES)
+    assert len(legacy) == 7
+    for task in legacy:
+        assert task.verify(valid[task.id]).passed and not task.verify(invalid[task.id]).passed
+        unclosed = task.verify(b"<think>stray work")
+        assert not unclosed.passed and unclosed.error == "unterminated think block"
+    assert {row["question_id"] for row in suite.unsupported} == {"opaque-code", "join"}
     assert all(row["reason"] and row["task"] and row["livebench_release_date"] == RELEASE for row in suite.unsupported)
     unwrapped = load_tasks_jsonl(path)
     assert not unwrapped.tasks[0].verify(b"<think>never closed\n48").passed
@@ -161,7 +165,7 @@ def test_official_json_indexed_table_and_delimited_release_format():
 
 def test_pack_filters_prompts_and_answers_including_uncovered_rows_and_publishes_fuse(tmp_path, monkeypatch):
     excluded, source, out = (tmp_path / name for name in ("livebench.jsonl","input.jsonl","output"))
-    check_adapters(excluded)
+    fetcher.write_export(excluded, fixtures()[0])
     distill_fixture(source)
 
     def no_hard_links(*args):
@@ -222,7 +226,7 @@ def test_pack_checks_windows_across_document_joins(tmp_path):
 
 def test_packed_distill_records_train_and_eval_from_native_snapshot(tmp_path, monkeypatch, capsys):
     source, questions, output = (tmp_path / name for name in ("input.jsonl","questions.jsonl","pack"))
-    check_adapters(questions)
+    fetcher.write_export(questions, fixtures()[0])
     distill_fixture(source)
     packer.prepare(output, input_jsonl=source, exclude_jsonl=questions)
     original = scaling.git
@@ -242,5 +246,5 @@ def test_packed_distill_records_train_and_eval_from_native_snapshot(tmp_path, mo
     assert export["exact_state"] and not any(export["parity"].values())
     result = run("eval-livebench", "--tasks-jsonl", questions, "--snapshot", end, "--snapshot-sha256", digest(end),
                  "--device", "cpu", "--allow-think", "--no-episodic", "--always-wake", "--max-bytes", 4, "--candidates", 1)
-    assert result["graded_categories"] == 5 and len(result["tasks"]) == 7 and len(result["unsupported"]) == 5
+    assert result["graded_categories"] == 5 and len(result["tasks"]) == 10 and len(result["unsupported"]) == 2
     assert result["donor_forward_calls"] == export["donor_forward_calls"] == 0

@@ -2,6 +2,7 @@
 
 import csv
 from dataclasses import dataclass
+from fractions import Fraction
 import json
 import operator
 from pathlib import Path
@@ -46,11 +47,45 @@ class UnsupportedTask(ValueError):
 def _last_answer(text):
     line = text.strip().rsplit("\n", 1)[-1].strip()
     line = re.sub(r"^(?:final answer|answer):\s*", "", line, flags=re.I)
-    boxed = re.fullmatch(r"\$?\\(?:boxed|fbox)\{(?:\\text\{([^{}]*)\}|([^{}]*))\}\$?", line)
-    return next((part for part in boxed.groups() if part is not None), "").strip() if boxed else line
+    boxed = re.fullmatch(r"\$?\\(?:boxed|fbox)\{((?:[^{}]|\{[^{}]*\})*)\}\$?", line)
+    if boxed:
+        inner = boxed[1].strip()
+        wrapped_text = re.fullmatch(r"\\text\{([^{}]*)\}", inner)
+        return wrapped_text[1].strip() if wrapped_text else inner
+    return line
 
 
-def _reference(answer, *, formatted=False, normalize=lambda text: text):
+def _normalized_answer(text):
+    return re.sub(r" *, *", ",", " ".join(text.casefold().split()))
+
+
+def _competition_answer(text):
+    text = _normalized_answer(text)
+    choice = re.fullmatch(r"\(([a-z])\)|([a-z])\.", text)
+    if choice:
+        return choice[1] or choice[2]
+    integer = r"[+-]?[0-9]+"
+    fraction = re.fullmatch(rf"({integer})\s*/\s*({integer})", text)
+    if fraction is None:
+        fraction = re.fullmatch(rf"\\(?:frac|dfrac|tfrac)\s*\{{\s*({integer})\s*\}}\s*\{{\s*({integer})\s*\}}", text)
+    if fraction:
+        numerator, denominator = map(int, fraction.groups())
+        return str(Fraction(numerator, denominator)) if denominator else ""
+    if re.fullmatch(integer, text):
+        return str(int(text))
+    return text
+
+
+def _zebra_answer(text):
+    solution = re.search(r"<solution>([^<>]+)</solution>\s*\Z", text)
+    if solution:
+        return solution[1]
+    line = _last_answer(text)
+    bold = re.search(r"(?<!\*)(\*{2,3})([^*\n]+)\1[.!]?\Z", line)
+    return bold[2].strip() if bold else line
+
+
+def _reference(answer, *, formatted=False, normalize=lambda text: text, extract=_last_answer):
     if type(answer) not in (int, str):
         raise UnsupportedTask("no scalar exact reference")
     text = str(answer).rstrip("\r\n")
@@ -64,20 +99,20 @@ def _reference(answer, *, formatted=False, normalize=lambda text: text):
             return Verification(passed, int(passed), 1, None)
 
         return exact
-    expected = normalize(_last_answer(text))
+    expected = normalize(extract(text))
     if not expected:
         raise UnsupportedTask("empty normalized reference")
 
     def verify(raw):
         if not 1 <= len(raw) <= MAX_OUTPUT:
             return Verification(False, 0, 1, "expected a bounded byte continuation")
-        if raw.startswith(THINK_OPEN):
+        if raw.lstrip().startswith(THINK_OPEN):
             return Verification(False, 0, 1, "enable scratchpad extraction for a leading think block")
         try:
             candidate = raw.decode("utf-8")
         except UnicodeError:
             return Verification(False, 0, 1, "expected UTF-8 answer")
-        passed = normalize(_last_answer(candidate)) == expected
+        passed = normalize(extract(candidate)) == expected
         return Verification(passed, int(passed), 1, None)
 
     return verify
@@ -112,15 +147,17 @@ def _official(row, category, prompt, raw):
     answer = row.get("ground_truth")
     task = row.get("subtask") or row.get("task") or ""
     official = row.get("livebench_release_date") is not None
+    task_name = task.casefold() if type(task) is str else ""
     if category == "math":
-        if task == "aime" or (type(task) is str and task.startswith("aime_")):
+        if task_name == "aime" or task_name.startswith("aime_"):
             if type(answer) not in (str, int) or not re.fullmatch(r"[0-9]{1,3}", str(answer).strip()):
                 raise UnsupportedTask("AIME requires an integer reference from 0 to 999")
-            def integer(text):
-                if not re.fullmatch(r"[0-9]{1,3}", text):
-                    return ""
-                return str(int(text))
-            return _reference(answer, formatted=True, normalize=integer), "final_reference"
+            return _reference(answer, formatted=True, normalize=_competition_answer), "final_reference"
+        parent = row.get("task")
+        family = parent.casefold() if type(parent) is str else ""
+        competitions = {"amc", "math_comp", "olympiad", "amps_hard"}
+        if task_name in competitions or task_name.startswith("amc_") or family in competitions:
+            return _reference(answer, formatted=True, normalize=_competition_answer), "final_reference"
         if official:
             raise UnsupportedTask(f"uncovered math grading rule: {task or 'missing task'}")
         if type(answer) not in (str, int):
@@ -142,6 +179,9 @@ def _official(row, category, prompt, raw):
             raise UnsupportedTask("coding requires complete bounded JSON argument/expected tests")
         return make_verifier(kind, raw, cases), kind
     if category == "reasoning":
+        if task_name == "zebra_puzzle" or task_name.startswith("zebra_puzzle_"):
+            return (_reference(answer, formatted=True, normalize=lambda text: _normalized_answer(text.replace("-", " ")),
+                               extract=_zebra_answer), "final_reference")
         if task == "spatial":
             return _reference(answer, formatted=True), "final_reference"
         if task == "web_of_lies_v2":
@@ -203,6 +243,8 @@ def _task(row, key, category, *, allow_think):
             raise UnsupportedTask(str(exc)) from exc
     max_bytes = row.get("max_bytes", MAX_OUTPUT)
     default_stop = "\n" if mode in ("arithmetic", "logic_csp", "exact_reference") else "\n\n"
+    if mode == "ifeval_constraints" and "length_constraints:nth_paragraph_first_word" in row["instruction_id_list"]:
+        default_stop = "\n\n\n"
     stop = row.get("stop_text", default_stop)
     if (type(max_bytes) is not int or not 1 <= max_bytes <= MAX_OUTPUT or type(stop) is not str
             or not 1 <= len(stop.encode("utf-8")) <= 16):
