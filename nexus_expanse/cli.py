@@ -432,6 +432,90 @@ def eval_ladder_command(args):
     emit(dict(**summary, tasks=scores["tasks"], unsupported=scores["unsupported"]))
 
 
+def fit_sae_command(args):
+    from nexus_expanse import concept_sae as concepts
+
+    with forbid_donor_forward() as guard:
+        snapshot = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+        model = NexusExpanseUnified.restore(snapshot, fast_decode=True)
+        corpus = read_diagnostic_corpus(args.corpus, concepts.MAX_CORPUS)
+        sae = concepts.fit_sae(model, snapshot, corpus, layer=args.layer, window=args.window,
+                               features=args.features, top_k=args.top_k, steps=args.steps, seed=args.seed)
+        data = concepts.pack_sae(sae)
+        atomic_bytes(args.out, data)
+    emit(dict(command="fit-sae", artifact=str(args.out), artifact_sha256=concepts.sha256(data),
+              donor_forward_calls=guard.donor_forward_calls,
+              **{key: sae[key] for key in ("snapshot_sha256", "corpus_sha256", "layer", "window",
+                                          "fit_rows", "features", "top_k", "steps", "seed")}))
+
+
+def read_diagnostic_corpus(path, limit):
+    with path.open("rb") as source:
+        raw = source.read(limit + 1)
+    if not 1 <= len(raw) <= limit:
+        raise ValueError(f"diagnostic corpus must contain 1..{limit} bytes")
+    return raw
+
+
+def read_concept_artifact(args, model, snapshot_sha):
+    from nexus_expanse import concept_sae as concepts
+
+    with args.sae.open("rb") as source:
+        raw = source.read(concepts.MAX_SAE_BYTES + 1)
+    sae = concepts.load_sae(raw, model, snapshot_sha, expected_sha=args.sae_sha256)
+    return sae, concepts.sha256(raw)
+
+
+def inspect_concepts_command(args):
+    from nexus_expanse import concept_sae as concepts
+
+    with forbid_donor_forward() as guard:
+        raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+        snapshot_sha = concepts.sha256(raw)
+        model = NexusExpanseUnified.restore(raw, fast_decode=True)
+        sae, artifact_sha = read_concept_artifact(args, model, snapshot_sha)
+        corpus = read_diagnostic_corpus(args.corpus, concepts.MAX_CORPUS)
+        report = concepts.inspect_sae(model, sae, corpus, top_spans=args.top_spans, span_bytes=args.span_bytes)
+    emit(dict(command="inspect-concepts", snapshot_sha256=snapshot_sha, artifact_sha256=artifact_sha,
+              fit_corpus_sha256=sae["corpus_sha256"], donor_forward_calls=guard.donor_forward_calls, **report))
+
+
+def trace_decision_command(args):
+    from nexus_expanse.concept_sae import sha256
+    from nexus_expanse.decision_trace import trace_decision
+
+    raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+    snapshot_sha = sha256(raw)
+    if args.sae is None:
+        if args.sae_sha256 is not None:
+            raise ValueError("--sae-sha256 requires --sae")
+        sae, artifact_sha = None, None
+    else:
+        with forbid_donor_forward():
+            sae, artifact_sha = read_concept_artifact(args, NexusExpanseUnified.restore(raw), snapshot_sha)
+    prompt = args.prompt.encode("utf-8") if args.prompt is not None else parsed_hex(args.prompt_hex, MAX_STREAM_CHUNK)
+    with open_engram(args) as engram:
+        report = trace_decision(raw, prompt, sae=sae, engram=engram, engram_alpha=args.engram_alpha,
+                                always_wake=args.always_wake, no_episodic=args.no_episodic, control_seed=args.seed)
+    emit(dict(command="trace-decision", snapshot_sha256=snapshot_sha, artifact_sha256=artifact_sha,
+              prompt_sha256=sha256(prompt), prompt_bytes=len(prompt), always_wake=args.always_wake,
+              no_episodic=args.no_episodic, **report))
+
+
+def diff_snapshots_command(args):
+    from nexus_expanse.concept_sae import MAX_CORPUS
+    from nexus_expanse.snapshot_drift import diff_snapshots
+
+    evaluation = None if args.eval_file is None else read_diagnostic_corpus(args.eval_file, MAX_CORPUS)
+    with forbid_donor_forward() as guard:
+        before = read_snapshot(args.before, NexusExpanseUnified.SNAPSHOT_LIMIT)
+        after = read_snapshot(args.after, NexusExpanseUnified.SNAPSHOT_LIMIT)
+        left = NexusExpanseUnified.restore(before, fast_decode=True)
+        right = left if before == after else NexusExpanseUnified.restore(after, fast_decode=True)
+        report = diff_snapshots(left, right, before, after, evaluation=evaluation, window=args.window)
+    emit(dict(command="diff-snapshots", donor_forward_calls=guard.donor_forward_calls, **report))
+
+
 def harvest_verified_command(args):
     started = time.perf_counter()
     suite = builtin_train_suite() if args.builtin_train_suite else load_tasks_jsonl(args.tasks_jsonl)
@@ -842,6 +926,43 @@ def parser():
     tasks.add_argument("--tasks-jsonl", type=Path, help="local LiveBench-shaped task rows")
     tasks.add_argument("--builtin-dev-suite", action="store_true", help="use the deterministic offline suite")
     livebench.set_defaults(handler=eval_livebench_command)
+
+    fit_sae = sub.add_parser("fit-sae", help="fit a deterministic top-k dictionary on causal residuals")
+    inspect = sub.add_parser("inspect-concepts", help="rank causal byte spans for sparse concept features")
+    trace = sub.add_parser("trace-decision", help="attribute and ablate a next-byte prediction")
+    for diagnostic in (fit_sae, inspect, trace):
+        diagnostic.add_argument("--snapshot", type=Path, required=True)
+        diagnostic.add_argument("--snapshot-sha256")
+    for diagnostic in (fit_sae, inspect):
+        diagnostic.add_argument("--corpus", type=Path, required=True, help="raw byte corpus")
+    for diagnostic in (inspect, trace):
+        diagnostic.add_argument("--sae", type=Path, required=diagnostic is inspect)
+        diagnostic.add_argument("--sae-sha256")
+    fit_sae.add_argument("--out", type=Path, required=True)
+    fit_sae.add_argument("--layer", type=int, help="0-based residual layer, default final")
+    fit_sae.add_argument("--window", type=int, help="independent causal corpus window size")
+    fit_sae.add_argument("--features", type=int)
+    fit_sae.add_argument("--top-k", type=int, default=4)
+    fit_sae.add_argument("--steps", type=int, default=250)
+    fit_sae.add_argument("--seed", type=int, default=42)
+    fit_sae.set_defaults(handler=fit_sae_command)
+    inspect.add_argument("--top-spans", type=int, default=4)
+    inspect.add_argument("--span-bytes", type=int, default=24)
+    inspect.set_defaults(handler=inspect_concepts_command)
+    prompt = trace.add_mutually_exclusive_group(required=True)
+    prompt.add_argument("--prompt")
+    prompt.add_argument("--prompt-hex")
+    trace.add_argument("--always-wake", action="store_true")
+    trace.add_argument("--no-episodic", action="store_true")
+    trace.add_argument("--seed", type=int, default=42, help="matched control-ablation seed")
+    add_engram_arguments(trace)
+    trace.set_defaults(handler=trace_decision_command)
+    drift = sub.add_parser("diff-snapshots", help="measure weight and causal representation drift")
+    drift.add_argument("--before", type=Path, required=True)
+    drift.add_argument("--after", type=Path, required=True)
+    drift.add_argument("--eval-file", type=Path)
+    drift.add_argument("--window", type=int)
+    drift.set_defaults(handler=diff_snapshots_command)
 
     ladder = sub.add_parser("eval-ladder", help="score a six-suite task pack with deterministic verifiers")
     ladder.add_argument("--snapshot", type=Path, required=True)

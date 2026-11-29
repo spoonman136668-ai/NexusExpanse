@@ -24,13 +24,14 @@ from nexus_expanse.sleep_consolidation import EPISODIC_BYTES, SleepHopfieldMemor
 class _DeltaStream:
     def __init__(self, backbone):
         self.backbone = backbone
+        self.probe = None
         self.reset()
 
     def reset(self):
         self.states = self.backbone.init_stream_state()
 
     def append(self, byte):
-        logits, _, self.states = self.backbone.step_logits(byte, self.states)
+        logits, _, self.states = self.backbone.step_logits(byte, self.states, probe=self.probe)
         return logits
 
     @property

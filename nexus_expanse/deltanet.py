@@ -55,17 +55,21 @@ class GatedDeltaNetLayer(nn.Module):
     def _readout(self, read):
         return self.output_proj(read)
 
-    def _finish(self, x, read):
-        x = x + self.dropout(self._readout(read.reshape(x.shape).to(x.dtype)))
+    def _finish(self, x, read, probe=None, index=0):
+        recurrent = self.dropout(self._readout(read.reshape(x.shape).to(x.dtype)))
+        x = x + recurrent
+        if probe is not None:
+            x = probe.addition(index, "delta_recurrent", x, recurrent)
         hidden = self.ffn_norm(x)
-        delta = self.ffn.fc2(F.silu(self.ffn.fc1(hidden)))
-        return x + self.dropout(delta)
+        delta = self.dropout(self.ffn.fc2(F.silu(self.ffn.fc1(hidden))))
+        x = x + delta
+        return x if probe is None else probe.addition(index, "mlp", x, delta)
 
-    def forward_step(self, x, state):
+    def forward_step(self, x, state, probe=None, index=0):
         q, k, v, alpha, beta = self._project(x)
         state = self.update(state, k, v, alpha, beta)
         read = (state @ q.unsqueeze(-1)).squeeze(-1)
-        return self._finish(x, read), state
+        return self._finish(x, read, probe, index), state
 
     @staticmethod
     def _training_reads(q, k, v, alpha, beta):
@@ -116,11 +120,15 @@ class DeltaNetMonarchByteCore(nn.Module):
         h = self.out_norm(x)
         return F.linear(h, self.emb.weight), h
 
-    def _step(self, tokens, states):
+    def _step(self, tokens, states, probe=None):
         x = self.emb(tokens)
+        if probe is not None:
+            probe.begin(x, 1)
         next_states = []
-        for layer, state in zip(self.layers, states, strict=True):
-            x, state = layer.forward_step(x, state)
+        for index, (layer, state) in enumerate(zip(self.layers, states, strict=True)):
+            x, state = layer.forward_step(x, state, probe, index)
+            if probe is not None:
+                x = probe.residual(index, x)
             next_states.append(state)
         logits, hidden = self._readout(x)
         return logits, hidden, tuple(next_states)
@@ -144,13 +152,13 @@ class DeltaNetMonarchByteCore(nn.Module):
         return logits, hidden, [0.0] * len(self.layers)
 
     @torch.inference_mode()
-    def step_logits(self, byte, states):
+    def step_logits(self, byte, states, *, probe=None):
         if self.training:
             raise ValueError("streaming requires an eval model")
         if type(byte) is not int or not 0 <= byte <= 255:
             raise ValueError("expected a raw byte")
         tokens = torch.tensor([byte], device=self.emb.weight.device)
-        logits, hidden, states = self._step(tokens, states)
+        logits, hidden, states = self._step(tokens, states, probe)
         return logits[0], hidden[0], states
 
     @torch.inference_mode()

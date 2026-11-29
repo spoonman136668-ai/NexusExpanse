@@ -11,7 +11,7 @@ from nexus_expanse.deltanet import GatedDeltaNetLayer
 from nexus_expanse.substrate import rank_safe_blocks
 
 
-def _causal_mha(layer, hidden, keys, values, position):
+def _causal_mha(layer, hidden, keys, values, position, probe=None, index=0):
     """One-query attention over the written prefix, using fixed per-step geometry."""
     attn = layer.attn
     width = hidden.shape[-1] // attn.num_heads
@@ -21,8 +21,13 @@ def _causal_mha(layer, hidden, keys, values, position):
     values[:, :, position] = v
     weights = ((q.unsqueeze(-2) * width ** -.5) @ keys[:, :, :position + 1].transpose(-2, -1)).softmax(-1)
     read = (weights @ values[:, :, :position + 1]).reshape_as(hidden)
+    earlier = hidden
     hidden = hidden + attn.out_proj(read)
-    return hidden + layer.ffn.fc2(F.silu(layer.ffn.fc1(layer.ffn_norm(hidden))))
+    if probe is not None and probe.decompose:
+        hidden = probe.attention(index, earlier, hidden, read[0], attn.out_proj, attn.num_heads)
+    mlp = layer.ffn.fc2(F.silu(layer.ffn.fc1(layer.ffn_norm(hidden))))
+    hidden = hidden + mlp
+    return hidden if probe is None else probe.addition(index, "mlp", hidden, mlp)
 
 
 class _StabilizedDeltaNetLayer(GatedDeltaNetLayer):
@@ -70,13 +75,17 @@ class HybridDeltaAttentionCore(nn.Module):
                 else (self.emb.weight.new_zeros(shape), self.emb.weight.new_zeros(shape))
                 for tag, layer in zip(self.schedule, self.layers, strict=True)]
 
-    def _inference_step(self, tokens, states, position):
+    def _inference_step(self, tokens, states, position, probe=None):
         x = self.emb(tokens) + self.pos_emb.weight[position]
+        if probe is not None:
+            probe.begin(x, 1)
         for i, (tag, layer) in enumerate(zip(self.schedule, self.layers, strict=True)):
             if tag == "delta":
-                x, states[i] = layer.forward_step(x, states[i])
+                x, states[i] = layer.forward_step(x, states[i], probe, i)
             else:
-                x = _causal_mha(layer, x, *states[i], position)
+                x = _causal_mha(layer, x, *states[i], position, probe, i)
+            if probe is not None:
+                x = probe.residual(i, x)
         hidden = self.out_norm(x)
         return F.linear(hidden, self.emb.weight), hidden
 
@@ -125,6 +134,7 @@ class HybridByteStream:
     def __init__(self, backbone):
         self.backbone = backbone
         self.history = deque(maxlen=backbone.max_seq_len)
+        self.probe = None
         self.reset()
 
     def reset(self):
@@ -135,10 +145,10 @@ class HybridByteStream:
     def tensor_bytes(self):
         return sum(t.nbytes for entry in self.states for t in (entry if isinstance(entry, tuple) else (entry,)))
 
-    def _step(self, byte):
+    def _step(self, byte, probe=None):
         position = len(self.history)
         tokens = torch.tensor([byte], device=self.backbone.emb.weight.device)
-        logits, hidden = self.backbone._inference_step(tokens, self.states, position)
+        logits, hidden = self.backbone._inference_step(tokens, self.states, position, probe)
         self.history.append(byte)
         return logits[0], hidden[0]
 
@@ -151,7 +161,7 @@ class HybridByteStream:
             self.reset()
             for previous in retained:
                 self._step(previous)
-        return self._step(byte)
+        return self._step(byte, self.probe)
 
     def append(self, byte):
         return self.step(byte)[0]

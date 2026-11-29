@@ -17,6 +17,7 @@ class CausalKVCache:
             raise ValueError('cache requires a frozen FP32 eval model')
         self.device = weight.device
         self.batched = batched
+        self.probe = None
         if not torch.backends.mha.get_fastpath_enabled() or any(
             not l.ffn.enable_skip or l.attn.num_heads % 2 for l in model.layers
         ):
@@ -73,19 +74,35 @@ class CausalKVCache:
         tokens = torch.tensor([list(events)], device=self.device)
         m = self.model
         x, mask = m._backbone_inputs(tokens)
+        if self.probe is not None:
+            self.probe.begin(x, length)
         self.reset()
         self.history.extend(events)
         for i, layer in enumerate(m.layers):
             weight = layer.attn.in_proj_weight
             packed = F.linear(layer.attn_norm(x), weight)
-            _, k, v = self._project(packed, layer.attn)
+            q, k, v = self._project(packed, layer.attn)
             keys, values = self.kv[i]
             keys[:, :length].copy_(k[0, :, :length])
             values[:, :length].copy_(v[0, :, :length])
-            x = layer.attention_residual(x, mask)
+            if self.probe is not None and self.probe.decompose:
+                earlier = x
+                x = layer.attention_residual(x, mask)
+                # Only the decision row is decomposed. The native residual
+                # above remains the baseline for both capture and patching.
+                query = q[0, :, length - 1:length]
+                scores = torch.bmm(query, k[0, :, :length].transpose(1, 2))
+                context = torch.bmm(scores.softmax(-1), v[0, :, :length]).reshape(-1)
+                x = self.probe.attention(i, earlier, x, context, layer.attn.out_proj, layer.attn.num_heads)
+            else:
+                x = layer.attention_residual(x, mask)
             delta, _, deep = layer.ffn(layer.ffn_norm(x), valid_length=length)
             self.active[i] = int(deep.sum().item())
-            x = x + layer.ffn_drop(delta)
+            mlp = layer.ffn_drop(delta)
+            x = x + mlp
+            if self.probe is not None:
+                x = self.probe.addition(i, "mlp", x, mlp)
+                x = self.probe.residual(i, x)
         return F.linear(m.out_norm(x), m.readout_weight)[0, length - 1].clone()
 
     @torch.inference_mode()
