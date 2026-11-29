@@ -118,6 +118,23 @@ def test_zero_training_joint_collapse_and_periodic_alerts_have_early_offsets():
     assert report["hidden_observations"] == 0 and report["latest"]["entropy_bits"] == 8.0
 
 
+@pytest.mark.parametrize(("phrase", "period"), [(b" and 2.5 miles per hour", 23), (bytes(range(33, 97)), 64)])
+def test_phrase_loops_flag_three_exact_repeats(phrase, period):
+    assert len(phrase) == period
+    flat = torch.full((256,), 1 / 256)
+    monitor = DecodeMonitor()
+    for byte in b"start:" + phrase * 2:
+        monitor.observe(byte, flat, None)
+    assert not monitor.report()["flagged"]
+    for byte in phrase:
+        monitor.observe(byte, flat, None)
+    report = monitor.report()
+    assert report["flagged"]
+    assert report["latest"]["repeat_period"] == period
+    assert report["alerts"][0]["kind"] == "repeating_bytes"
+    assert report["alerts"][0]["repeat_period"] == period
+
+
 def test_fit_monitor_deterministic_bound_and_opt_in_generation(planted, tmp_path, capsys):
     snapshot, _, _ = planted
     train, check, a, b = (tmp_path / name for name in ("train.jsonl", "check.jsonl", "a.monitor.pt", "b.monitor.pt"))

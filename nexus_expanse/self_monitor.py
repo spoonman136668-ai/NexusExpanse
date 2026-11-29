@@ -10,8 +10,10 @@ import torch.nn.functional as F
 from nexus_expanse.kv_cache import CausalKVCache
 
 WINDOW = 12
-REPEATS = 4
-MAX_PERIOD = 8
+SHORT_REPEATS = 4
+SHORT_MAX_PERIOD = 8
+PHRASE_REPEATS = 3
+MAX_PERIOD = 64
 
 
 class HiddenTap:
@@ -61,7 +63,7 @@ class DecodeMonitor:
 
     def __init__(self, artifact=None):
         self.artifact = artifact
-        self.raw = deque(maxlen=MAX_PERIOD * REPEATS)
+        self.raw = deque(maxlen=MAX_PERIOD * PHRASE_REPEATS)
         self.hidden = deque(maxlen=WINDOW)
         self.steps = 0
         self.hidden_steps = 0
@@ -73,8 +75,10 @@ class DecodeMonitor:
 
     def _period(self):
         raw = bytes(self.raw)
-        for period in range(1, min(MAX_PERIOD, len(raw) // REPEATS) + 1):
-            if raw[-period * REPEATS:] == raw[-period:] * REPEATS:
+        for period in range(1, min(MAX_PERIOD, len(raw) // PHRASE_REPEATS) + 1):
+            repeats = SHORT_REPEATS if period <= SHORT_MAX_PERIOD else PHRASE_REPEATS
+            length = period * repeats
+            if len(raw) >= length and raw[-length:] == raw[-period:] * repeats:
                 return period
         return None
 

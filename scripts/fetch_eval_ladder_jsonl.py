@@ -48,6 +48,9 @@ SOURCES = {
 }
 
 
+GATED_SUITES = ("gpqa_diamond", "hle_diamond_text")
+
+
 def _line(row):
     return (json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode()
 
@@ -182,12 +185,14 @@ def _select(groups, count):
     return rows
 
 
-def write_export(out, sources, *, per_suite, seed=42):
+def write_export(out, sources, *, per_suite, seed=42, skip_gated=False):
     if type(per_suite) is not int or per_suite < 1:
         raise ValueError("--per-suite must be positive")
-    groups = {suite: {} for suite in SUITES}
+    skipped = GATED_SUITES if skip_gated else ()
+    groups = {suite: {} for suite in SUITES if suite not in skipped}
+    selected_sources = {name: source for name, source in SOURCES.items() if name not in skipped}
     seen, filtered = set(), Counter()
-    for name in SOURCES:
+    for name in selected_sources:
         for source in sources[name]:
             row, group = _normalize(name, source, seed)
             if row is None:
@@ -215,26 +220,30 @@ def write_export(out, sources, *, per_suite, seed=42):
         stats[suite] = dict(rows=len(selected), gradeable=len(pack.tasks), unsupported=len(pack.unsupported),
                             strata=dict(Counter(row.get("category", row.get("answer_type", suite)) for row in selected)))
     out = Path(out)
-    manifest = dict(schema="nexus-eval-ladder-pack-v1", file=out.name, bytes=len(data), rows=per_suite * len(SUITES),
+    manifest = dict(schema="nexus-eval-ladder-pack-v1", file=out.name, bytes=len(data), rows=per_suite * len(groups),
                     sha256=hashlib.sha256(data).hexdigest(), seed=seed, per_suite=per_suite, suites=stats,
                     filtered=dict(filtered),
                     sources={name: dict(repo=source.repo, revision=source.revision, split=source.split,
-                                        config=source.config) for name, source in SOURCES.items()})
+                                        config=source.config) for name, source in selected_sources.items()})
+    if skipped:
+        manifest["skipped_gated_suites"] = list(skipped)
     publish_bundle(out.parent, {out.name: data}, out.name + ".manifest.json", manifest)
     return manifest
 
 
-def fetch(out, *, per_suite, seed):
+def fetch(out, *, per_suite, seed, skip_gated=False):
     try:
         from datasets import load_dataset
     except ImportError as exc:
         raise ValueError("Hub export requires the optional datasets package") from exc
     sources = {}
     for name, source in SOURCES.items():
+        if skip_gated and name in GATED_SUITES:
+            continue
         options = {"columns": list(source.columns)} if source.columns else {}
         sources[name] = load_dataset(source.repo, source.config, split=source.split, streaming=True,
                                      revision=source.revision, **options)
-    return write_export(out, sources, per_suite=per_suite, seed=seed)
+    return write_export(out, sources, per_suite=per_suite, seed=seed, skip_gated=skip_gated)
 
 
 def main(argv=None):
@@ -242,11 +251,12 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--per-suite", type=int, default=8)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--skip-gated", action="store_true", help="export only public suites")
     args = parser.parse_args(argv)
     try:
         if args.per_suite < 1:
             raise ValueError("--per-suite must be positive")
-        manifest = fetch(args.out, per_suite=args.per_suite, seed=args.seed)
+        manifest = fetch(args.out, per_suite=args.per_suite, seed=args.seed, skip_gated=args.skip_gated)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
     print(json.dumps(manifest, allow_nan=False))

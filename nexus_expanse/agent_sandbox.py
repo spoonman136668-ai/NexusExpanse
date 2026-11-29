@@ -6,7 +6,7 @@ import json
 import math
 import operator
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import secrets
 import stat
 import subprocess
@@ -21,13 +21,16 @@ TOOLS = {"read_file", "write_file", "list_dir", "run_python", "finish"}
 
 
 def path_parts(path, *, directory=False):
+    """Validate one forward-slash path before handing it to the POSIX worker."""
     if directory and path == ".":
         return []
     if (type(path) is not str or not path or len(path.encode("utf-8")) > 256
-            or path.startswith("/") or "\\" in path or ":" in path or "\x00" in path):
+            or PureWindowsPath(path).anchor or "\\" in path or ":" in path or "\x00" in path):
         raise ValueError("expected a relative workspace path")
     parts = path.split("/")
-    if len(parts) > 8 or any(part in ("", ".", "..") for part in parts):
+    # Preserve raw components instead of allowing pathlib to normalize dot
+    # segments. Windows also treats trailing spaces and dots as aliases.
+    if len(parts) > 8 or any(not part.rstrip(" .") for part in parts):
         raise ValueError("invalid workspace path component")
     return parts
 

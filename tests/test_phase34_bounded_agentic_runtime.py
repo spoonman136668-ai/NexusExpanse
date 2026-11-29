@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from pathlib import PureWindowsPath
 from types import SimpleNamespace
 
 import pytest
@@ -57,6 +58,25 @@ def test_path_jail_rejects_parent_absolute_symlink_hardlinks_and_special_files(t
     assert target.read_text() == "unchanged"
     assert not execute_tool(root, action("list_dir", path="dir"))["ok"]
     assert execute_tool(root, action("list_dir"))["entries"] == ["hard"]
+
+
+def test_path_jail_rejects_windows_and_posix_traversal_at_validation(tmp_path):
+    root = tmp_path / "root"
+    root.mkdir()
+    sentinel = tmp_path / "outside.txt"
+    sentinel.write_text("unchanged")
+    attempts = (
+        "../outside.txt", str(sentinel), ".. /outside.txt", ".../outside.txt",
+        r"..\outside.txt", r"C:\Windows\outside.txt", "C:/Windows/outside.txt", "C:outside.txt",
+        r"\Windows\outside.txt", r"\\server\share\outside.txt", "//server/share/outside.txt",
+        PureWindowsPath(r"..\outside.txt"), PureWindowsPath(r"C:\Windows\outside.txt"),
+    )
+    for path in attempts:
+        for tool, args in (("read_file", {}), ("write_file", {"text": "wrong"}), ("run_python", {}), ("list_dir", {})):
+            result = execute_tool(root, action(tool, path=path, **args))
+            assert result == dict(ok=False, error="invalid_tool_arguments"), (tool, path)
+    assert sentinel.read_text() == "unchanged"
+    assert list(root.iterdir()) == []
 
 
 def test_workspace_tools_python_assertions_and_hard_timeout(tmp_path):

@@ -133,6 +133,40 @@ def test_hub_cli_is_seeded_revision_pinned_and_filters_media(tmp_path, monkeypat
         fetcher.write_export(tmp_path / "unavailable.jsonl", sources, per_suite=50)
 
 
+def test_skip_gated_exports_public_suites_without_authentication(tmp_path, monkeypatch, capsys):
+    sources = hub_rows()
+    lookups = {(src.repo, src.config): key for key, src in fetcher.SOURCES.items()}
+    loaded = []
+
+    def load_dataset(repo, config, **kwargs):
+        key = lookups[repo, config]
+        loaded.append(key)
+        if key in fetcher.GATED_SUITES:
+            raise PermissionError("gated dataset requires authentication")
+        return iter(sources[key])
+
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(load_dataset=load_dataset))
+    out = tmp_path / "public.jsonl"
+    args = ["--per-suite", "5"]
+    fetcher.main(["--out", str(out), *args, "--skip-gated"])
+    manifest = json.loads(capsys.readouterr().out)
+    public = {"gsm8k", "math500", "humaneval", "livebench"}
+    assert set(manifest["suites"]) == {row["suite"] for row in iter_jsonl(out)} == public
+    assert manifest["skipped_gated_suites"] == ["gpqa_diamond", "hle_diamond_text"]
+    assert manifest["rows"] == 20 and manifest["sha256"] == digest(out)
+    assert set(manifest["sources"]) == set(loaded) == set(sources) - set(fetcher.GATED_SUITES)
+    assert manifest["suites"]["livebench"]["strata"] == dict.fromkeys(livebench_fixtures()[0], 1)
+    assert json.loads(out.with_suffix(".jsonl.manifest.json").read_bytes()) == manifest
+
+    default = tmp_path / "default.jsonl"
+    with pytest.raises(SystemExit) as exc:
+        fetcher.main(["--out", str(default), *args])
+    assert exc.value.code == 2 and loaded[-1] == "gpqa_diamond"
+    assert "gated dataset requires authentication" in capsys.readouterr().err
+    assert not default.exists()
+
+
 def test_exported_ladder_keeps_the_distillation_firewall(tmp_path, capsys):
     pack, source, out = (tmp_path / name for name in ("ladder.jsonl", "training.jsonl", "distill"))
     fetcher.write_export(pack, hub_rows(), per_suite=5, seed=42)
