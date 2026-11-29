@@ -55,6 +55,11 @@ def normalize_row(category, row):
         value = normalized.pop(field, None)
         if field != "livebench_release_date" and (value is None or (isinstance(value, str) and not value.strip())):
             continue
+        if field == "release_date" and type(value) in (int, str):
+            year = str(value).strip()
+            if len(year) == 4 and year.isascii() and year.isdecimal() and 1900 <= int(year) <= 2100:
+                normalized[field] = year
+                continue
         normalized[field] = iso_date(value)
     return normalized
 

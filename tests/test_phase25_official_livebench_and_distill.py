@@ -84,6 +84,31 @@ def test_normalize_row_rejects_malformed_dates(value):
         fetcher.normalize_row("math", row)
 
 
+@pytest.mark.parametrize("year", [2023, "2023", 1900, "2100"])
+def test_export_preserves_year_only_release_metadata(tmp_path, year):
+    sources, _, _ = fixtures()
+    sources["math"][0].update(release_date=year, livebench_release_date=datetime(2024, 6, 24))
+    path = tmp_path / "year.jsonl"
+    receipt = fetcher.write_export(path, sources, release="2024-06-24")
+    row, = iter_jsonl(path)
+    assert row["release_date"] == str(year)
+    assert row["livebench_release_date"] == "2024-06-24"
+    assert receipt["rows_by_release"] == {"2024-06-24": 1}
+
+
+@pytest.mark.parametrize("field,value", [
+    ("release_date", "not-a-date"), ("release_date", "2024-13-45"),
+    ("release_date", 1899), ("release_date", "2101"), ("release_date", 2023.0),
+    ("release_date", True), ("release_date", "20٢٣"),
+    ("livebench_release_date", 2023), ("livebench_removal_date", "2023"),
+])
+def test_normalize_row_limits_years_to_valid_release_metadata(field, value):
+    row = dict(question_id="dates", turns=["Question"], livebench_release_date="2024-06-24")
+    row[field] = value
+    with pytest.raises(ValueError):
+        fetcher.normalize_row("math", row)
+
+
 def test_export_filters_release_and_refuses_duplicate_ids(tmp_path):
     sources, _, _ = fixtures()
     sources["math"][0]["livebench_release_date"] = "2025-05-30"
