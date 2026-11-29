@@ -90,19 +90,28 @@ def restore_skill_payload(payload, *, assign=False):
             raise ValueError("invalid standalone skill head count")
         skill = ImportedSkill(payload["width"], len(layouts), n_heads=n_heads)
         skill.core.fixed_eval_geometry = fixed_eval_geometry
-        for layer, layout in zip(skill.core.layers, layouts, strict=True):
+        state = payload["state"]
+        for index, (layer, layout) in enumerate(zip(skill.core.layers, layouts, strict=True)):
             for name, kind in zip(FFN_NAMES, layout, strict=True):
                 base = getattr(layer.ffn, name)
                 if kind in ("dense", "dense_without_bias"):
                     replacement = nn.Linear(base.in_dim, base.out_dim, bias=kind == "dense")
                 elif kind == "spectral4":
                     replacement = CorrectedLinear(base, None, kind)
+                    for factor in ("left", "right"):
+                        packed = state[f"core.layers.{index}.ffn.{name}.{factor}"]
+                        reference = getattr(replacement, factor)
+                        if not isinstance(packed, torch.Tensor) or packed.shape != reference.shape:
+                            raise ValueError("invalid standalone spectral factor shape")
+                        # BLAS can use different reductions for transposed factors.
+                        # Preserve the archived layout as well as its values.
+                        setattr(replacement, factor, nn.Parameter(
+                            torch.empty_like(packed, dtype=reference.dtype, device=reference.device)))
                 elif kind != "monarch":
                     replacement = CorrectedLinear(base, torch.zeros(base.out_dim, base.in_dim), kind)
                 else:
                     continue
                 setattr(layer.ffn, name, replacement)
-        state = payload["state"]
         snapshot_quant = payload.get("snapshot_quant", "fp32")
         if snapshot_quant not in SNAPSHOT_QUANTS:
             raise ValueError("unsupported standalone snapshot quantization")

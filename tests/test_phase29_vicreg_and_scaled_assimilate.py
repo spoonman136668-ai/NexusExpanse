@@ -12,9 +12,10 @@ import torch.nn.functional as F
 from benchmarks import gate17_gpu_scaling_harness as gate
 from nexus_expanse import cli
 from nexus_expanse import shard_stream_assimilation as shards
+from nexus_expanse.checkpoint_transport import CorrectedLinear
 from nexus_expanse.donor_cache_io import GPT2_BYTES
 from nexus_expanse.vicreg import VICReg, forward_with_pre_norm
-from nexus_expanse.weight_editing import prefix_diff, restore_skill
+from nexus_expanse.weight_editing import exact_skill_receipt, prefix_diff, restore_skill, verify_skill
 
 
 @pytest.fixture(autouse=True)
@@ -119,6 +120,20 @@ def make_shards(directory, width, depth):
         "decoder": {"type": "ByteLevel"}, "model": {"type": "BPE", "vocab": vocab},
     }), encoding="utf-8")
     return set(tensors.values())
+
+
+@pytest.mark.parametrize("approximate", [False, True])
+def test_spectral_factors_preserve_archive_layout(approximate):
+    skill = shards.make_student(2905).eval()
+    ffn = skill.core.layers[0].ffn
+    base = ffn.fc1
+    weight = torch.randn(base.out_dim, base.in_dim, generator=torch.Generator().manual_seed(2905))
+    ffn.fc1 = CorrectedLinear(base, weight, "spectral4", approximate_spectral=approximate)
+    archive, receipt = verify_skill(skill)
+    restored = restore_skill(archive).core.layers[0].ffn.fc1
+    assert restored.left.stride() == ffn.fc1.left.stride()
+    assert restored.right.stride() == ffn.fc1.right.stride()
+    assert exact_skill_receipt(receipt)
 
 
 @pytest.mark.parametrize(("width", "depth"), [(512, 8), (1024, 16)])

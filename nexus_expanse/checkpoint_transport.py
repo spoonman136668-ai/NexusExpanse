@@ -36,7 +36,9 @@ class CorrectedLinear(nn.Module):
             else:
                 u, s, vh = torch.linalg.svd(residual.double(), full_matrices=False)
             self.left = nn.Parameter((u[:, :4] * s[:4]).float())
-            self.right = nn.Parameter(vh[:4].float())
+            right = vh[:4].float()
+            # The truncated solver returns a slice with a larger backing row.
+            self.right = nn.Parameter(right.contiguous() if approximate_spectral else right)
         elif method == 'walsh8':
             size = base.in_dim
             if size & (size-1):

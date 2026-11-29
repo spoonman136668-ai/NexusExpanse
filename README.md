@@ -227,7 +227,7 @@ The offline K=8 timing fixture uses one CPU thread and a width-64, two-layer den
 
 `train --vicreg-weight 0.05` adds a variance floor and covariance penalty to the final pre-norm training features. The default weight is zero. The five-seed CPU DEV run improved effective rank in 5/5 seeds, raised held-out BPB by 0.00816, and left the unique eight-gram ratio unchanged at about 0.87%. It met the preregistered gate. Both arms remained highly repetitive. [Exact per-seed results](evidence/phase29-vicreg-dev-001.json)
 
-`assimilate-zero-exec --student-dim 1024 --student-layers 16 --snapshot-quant int8` exports a 16-head standalone skill. The 512×8 shape also uses 16 heads. Verify the exported file with `verify --snapshot PATH --snapshot-sha256 HASH` or use it with `train --init-skill PATH`. Offline fixtures streamed one donor shard at a time and verified both INT8 archives after removing the donor files. [Architecture](docs/ARCHITECTURE_V1.md#phase-29-vicreg-and-scaled-zero-exec-assimilation)
+`assimilate-zero-exec --student-dim 1024 --student-layers 16 --snapshot-quant int8` exports a 16-head standalone skill. The 512×8 shape also uses 16 heads. Verify the exported file with `verify --snapshot PATH --snapshot-sha256 HASH`. To warm-start, pass `train --init-skill PATH` with the matching `--dim`. Offline fixtures streamed one donor shard at a time and verified both INT8 archives after removing the donor files. [Architecture](docs/ARCHITECTURE_V1.md#phase-29-vicreg-and-scaled-zero-exec-assimilation)
 
 ## Release-candidate evidence
 
