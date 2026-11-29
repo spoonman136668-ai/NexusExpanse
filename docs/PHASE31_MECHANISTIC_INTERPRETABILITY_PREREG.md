@@ -1,11 +1,14 @@
 # Phase 31 mechanistic interpretability CPU preregistration
 
 Base is annotated v2.8.0 at `ee27cc887a8d2e9763eb298cd809d0d83ebe4c51`.
-Commit this protocol, implementation, scoring code and tests together as a direct
-child of the release before running the scorer. Run once from a clean checkout
-with `python benchmarks/phase31_mechanistic_interpretability.py --out /absolute/external/phase31.json`.
-Publish all five seed results and any failures in a follow-up evidence commit.
-Use one CPU thread and deterministic PyTorch operations.
+The original protocol, code and tests were frozen directly on v2.8.0 at
+`7d653f6945add2a18b92211145a11177e089aadc` before the first scoring run.
+The standalone skill adapter and its integration test freeze in this follow-up
+before qualification. Repeat the same five seeds, thresholds, fixture and score
+calculations from this clean commit with
+`python benchmarks/phase31_mechanistic_interpretability.py --out /absolute/external/phase31.json`.
+Publish all five results and retain the original run's result. Use one CPU
+thread and deterministic PyTorch operations.
 
 ## Fixed fixture and acceptance
 
@@ -51,6 +54,7 @@ python -m nexus_expanse.cli fit-sae --snapshot model.pt --corpus fit.bin --out m
 python -m nexus_expanse.cli inspect-concepts --snapshot model.pt --sae model.sae.pt --corpus check.bin
 ```
 
+The CLI accepts verified unified snapshots and standalone skill archives.
 The artifact binds the exact parent snapshot bytes and FIT corpus SHA-256.
 Layer indices are zero-based and default to the final pre-normalization layer.
 SAE spans end at the activating byte and stop at the current context window
@@ -75,11 +79,13 @@ at the final processed byte with all subsequent computation replayed.
 An SAE feature ablation removes its decoded vector and preserves the
 reconstruction error. If fewer than two SAE features are active, the trace
 selects across removable neural components. A sleeping patch reader omits
-neural attribution and can compare its active memory experts.
+neural attribution and can compare its active memory experts. Standalone
+skills use their native readout on the last context window. An archived
+static byte prior appears as its own mixture attribution and ablation.
 
-The snapshot diff requires matching unified architectures and computes
+The snapshot diff requires matching archive architectures and computes
 Frobenius norms on stored model parameters and spectral norms on matrices,
-including the effective operators of Monarch factor pairs. Hidden metrics
+including the effective operators of Monarch factor pairs and corrected linear layers. Hidden metrics
 use centered pre-normalization residuals with effective rank computed
 from covariance eigenvalues and CKA computed from hidden cross-covariance.
 A default fixed byte probe is used when no evaluation file is supplied.

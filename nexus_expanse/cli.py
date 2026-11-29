@@ -434,10 +434,11 @@ def eval_ladder_command(args):
 
 def fit_sae_command(args):
     from nexus_expanse import concept_sae as concepts
+    from nexus_expanse.diagnostic_archive import restore_diagnostic_snapshot
 
     with forbid_donor_forward() as guard:
         snapshot = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
-        model = NexusExpanseUnified.restore(snapshot, fast_decode=True)
+        model = restore_diagnostic_snapshot(snapshot)
         corpus = read_diagnostic_corpus(args.corpus, concepts.MAX_CORPUS)
         sae = concepts.fit_sae(model, snapshot, corpus, layer=args.layer, window=args.window,
                                features=args.features, top_k=args.top_k, steps=args.steps, seed=args.seed)
@@ -468,11 +469,12 @@ def read_concept_artifact(args, model, snapshot_sha):
 
 def inspect_concepts_command(args):
     from nexus_expanse import concept_sae as concepts
+    from nexus_expanse.diagnostic_archive import restore_diagnostic_snapshot
 
     with forbid_donor_forward() as guard:
         raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
         snapshot_sha = concepts.sha256(raw)
-        model = NexusExpanseUnified.restore(raw, fast_decode=True)
+        model = restore_diagnostic_snapshot(raw)
         sae, artifact_sha = read_concept_artifact(args, model, snapshot_sha)
         corpus = read_diagnostic_corpus(args.corpus, concepts.MAX_CORPUS)
         report = concepts.inspect_sae(model, sae, corpus, top_spans=args.top_spans, span_bytes=args.span_bytes)
@@ -483,6 +485,7 @@ def inspect_concepts_command(args):
 def trace_decision_command(args):
     from nexus_expanse.concept_sae import sha256
     from nexus_expanse.decision_trace import trace_decision
+    from nexus_expanse.diagnostic_archive import restore_diagnostic_snapshot
 
     raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
     snapshot_sha = sha256(raw)
@@ -492,7 +495,7 @@ def trace_decision_command(args):
         sae, artifact_sha = None, None
     else:
         with forbid_donor_forward():
-            sae, artifact_sha = read_concept_artifact(args, NexusExpanseUnified.restore(raw), snapshot_sha)
+            sae, artifact_sha = read_concept_artifact(args, restore_diagnostic_snapshot(raw), snapshot_sha)
     prompt = args.prompt.encode("utf-8") if args.prompt is not None else parsed_hex(args.prompt_hex, MAX_STREAM_CHUNK)
     with open_engram(args) as engram:
         report = trace_decision(raw, prompt, sae=sae, engram=engram, engram_alpha=args.engram_alpha,
@@ -504,14 +507,15 @@ def trace_decision_command(args):
 
 def diff_snapshots_command(args):
     from nexus_expanse.concept_sae import MAX_CORPUS
+    from nexus_expanse.diagnostic_archive import restore_diagnostic_snapshot
     from nexus_expanse.snapshot_drift import diff_snapshots
 
     evaluation = None if args.eval_file is None else read_diagnostic_corpus(args.eval_file, MAX_CORPUS)
     with forbid_donor_forward() as guard:
         before = read_snapshot(args.before, NexusExpanseUnified.SNAPSHOT_LIMIT)
         after = read_snapshot(args.after, NexusExpanseUnified.SNAPSHOT_LIMIT)
-        left = NexusExpanseUnified.restore(before, fast_decode=True)
-        right = left if before == after else NexusExpanseUnified.restore(after, fast_decode=True)
+        left = restore_diagnostic_snapshot(before)
+        right = left if before == after else restore_diagnostic_snapshot(after)
         report = diff_snapshots(left, right, before, after, evaluation=evaluation, window=args.window)
     emit(dict(command="diff-snapshots", donor_forward_calls=guard.donor_forward_calls, **report))
 

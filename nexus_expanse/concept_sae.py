@@ -8,6 +8,8 @@ import re
 import torch
 import torch.nn.functional as F
 
+from nexus_expanse.checkpoint_transport import ImportedSkill
+from nexus_expanse.diagnostic_archive import backbone_of, context_of
 from nexus_expanse.kv_cache import CausalKVCache
 
 SCHEMA = "nexus-topk-sae-v1"
@@ -21,7 +23,7 @@ def sha256(raw):
 
 
 def resolve_layer(model, layer):
-    count = len(model.backbone.layers)
+    count = len(backbone_of(model).layers)
     if layer is None:
         return count - 1
     if type(layer) is not int or not 0 <= layer < count:
@@ -31,9 +33,9 @@ def resolve_layer(model, layer):
 
 def resolve_window(model, window):
     if window is None:
-        return min(128, model.max_seq_len)
-    if type(window) is not int or not 1 <= window <= model.max_seq_len:
-        raise ValueError(f"window must be in 1..{model.max_seq_len}")
+        return min(128, context_of(model))
+    if type(window) is not int or not 1 <= window <= context_of(model):
+        raise ValueError(f"window must be in 1..{context_of(model)}")
     return window
 
 
@@ -50,6 +52,9 @@ class _ResidualCollector:
     def addition(self, layer, name, residual, update):
         return residual
 
+    def readout(self, logits):
+        pass
+
     def residual(self, layer, residual):
         if layer in self.rows:
             self.rows[layer].append(residual.reshape(-1, residual.shape[-1])[:self.length].clone())
@@ -63,6 +68,11 @@ def collect_residuals(model, raw, layers, window):
         raise ValueError(f"diagnostic corpus must contain 1..{MAX_CORPUS} bytes")
     window = resolve_window(model, window)
     collector = _ResidualCollector(layers)
+    if isinstance(model, ImportedSkill):
+        for start in range(0, len(raw), window):
+            tokens = torch.tensor([list(raw[start:start + window])])
+            model(tokens, probe=collector)
+        return {layer: torch.cat(rows) for layer, rows in collector.rows.items()}
     stream = model.stream
     previous = stream.probe
     stream.probe = collector
@@ -101,7 +111,7 @@ def feature_vector(sae, code, feature):
 def fit_sae(model, snapshot_raw, corpus, *, layer=None, window=None, features=None, top_k=4, steps=250, seed=42):
     layer = resolve_layer(model, layer)
     window = resolve_window(model, window)
-    features = min(MAX_FEATURES, model.backbone.dim * 2) if features is None else features
+    features = min(MAX_FEATURES, backbone_of(model).dim * 2) if features is None else features
     if (type(features) is not int or not 1 <= features <= MAX_FEATURES
             or type(top_k) is not int or not 1 <= top_k <= features or type(steps) is not int
             or not 1 <= steps <= 10_000 or type(seed) is not int or not 0 <= seed < 2**63):
@@ -166,7 +176,7 @@ def load_sae(raw, model, snapshot_sha, *, expected_sha=None):
     if (type(features) is not int or not 1 <= features <= MAX_FEATURES or type(k) is not int
             or not 1 <= k <= features or type(scale) is not float or not math.isfinite(scale) or scale <= 0):
         raise ValueError("invalid SAE dimensions or scale")
-    dim = model.backbone.dim
+    dim = backbone_of(model).dim
     for name, shape in dict(mean=(dim,), bias=(features,), encoder=(features, dim), decoder=(features, dim)).items():
         tensor = artifact.get(name)
         if (type(tensor) is not torch.Tensor or tensor.layout != torch.strided

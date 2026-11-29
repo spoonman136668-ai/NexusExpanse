@@ -167,3 +167,52 @@ def test_diff_cli_zero_identity_and_positive_weight_change(tmp_path, capsys):
     assert 0.0 < changed["linear_cka"] <= 1.0 and math.isfinite(changed["effective_rank_shift"])
     assert report["eval_sha256"] == hashlib.sha256(evaluation.read_bytes()).hexdigest()
     assert report["donor_forward_calls"] == 0
+
+
+def test_diagnostics_accept_verified_standalone_int8_skill(tmp_path, capsys):
+    from nexus_expanse.checkpoint_transport import CorrectedLinear, ImportedSkill
+    from nexus_expanse.weight_editing import restore_skill, skill_snapshot
+
+    torch.manual_seed(4231)
+    model = ImportedSkill().eval()
+    model.core.fixed_eval_geometry = True
+    profile = torch.zeros(256, 256)
+    profile[:, 0x4B] = 6.0
+    model.static_byte_prior = profile.log_softmax(dim=-1)
+    model.prior_alpha = 0.3
+    layer = model.core.layers[0]
+    base = layer.ffn.fc1
+    layer.ffn.fc1 = CorrectedLinear(base, None, "spectral4")
+    with torch.no_grad():
+        layer.ffn.fc1.left.normal_(std=0.05)
+        layer.ffn.fc1.right.normal_(std=0.05)
+    before, after, corpus, artifact = (tmp_path / name for name in ("skill.pt", "changed.pt", "corpus.bin", "skill.sae.pt"))
+    original = skill_snapshot(model, snapshot_quant="int8")
+    before.write_bytes(original)
+    receipt = invoke(capsys, "verify", "--snapshot", before)
+    assert receipt["status"] == "PASS" and receipt["snapshot_kind"] == "standalone_skill"
+    corpus.write_bytes(bytes(range(64)) + b"next-window")
+    fit = invoke(capsys, "fit-sae", "--snapshot", before, "--corpus", corpus, "--out", artifact,
+                 "--snapshot-sha256", receipt["snapshot_sha256"], "--features", 8, "--top-k", 3, "--steps", 16)
+    inspect = invoke(capsys, "inspect-concepts", "--snapshot", before, "--corpus", corpus,
+                     "--sae", artifact, "--sae-sha256", fit["artifact_sha256"])
+    assert inspect["min_active"] == inspect["max_active"] == 3
+    prompt = b"finite history" * 6
+    trace = invoke(capsys, "trace-decision", "--snapshot", before, "--prompt-hex", prompt.hex(), "--sae", artifact)
+    native = restore_skill(original)
+    tokens = torch.tensor([list(prompt[-native.core.max_seq_len:])])
+    expected = native(tokens)[0, -1].double().softmax(0)
+    assert trace["target_byte"] == int(expected.argmax())
+    assert trace["target_probability"] == float(expected[trace["target_byte"]])
+    assert trace["memory"]["static_byte_prior"]["mixture_weight"] == 0.3
+    assert not trace["memory"]["episodic"]["enabled"]
+    assert abs(trace["neural_dla_error"]) < 1e-5
+    assert trace["ablation"]["top"]["neural_logit_delta"] != 0.0
+    with torch.no_grad():
+        native.core.layers[0].ffn.fc1.left[0, 0] += 0.75
+    after.write_bytes(skill_snapshot(native, snapshot_quant="int8"))
+    diff = invoke(capsys, "diff-snapshots", "--before", before, "--after", after, "--eval-file", corpus)
+    corrected = diff["groups"]["layers.0"]["effective_corrected"]["core.layers.0.ffn.fc1"]
+    assert diff["total_weight_frobenius"] > 0.0 and corrected["top_singular_value"] > 0.0
+    assert math.isfinite(diff["groups"]["layers.0"]["linear_cka"])
+    assert all(report["donor_forward_calls"] == 0 for report in (receipt, fit, inspect, trace, diff))

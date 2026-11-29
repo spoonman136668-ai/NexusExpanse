@@ -8,10 +8,12 @@ import torch
 import torch.nn.functional as F
 
 from nexus_expanse.byte_decode import engram_forecast
+from nexus_expanse.checkpoint_transport import ImportedSkill
 from nexus_expanse.concept_sae import encode, feature_vector, sha256
+from nexus_expanse.diagnostic_archive import backbone_of, context_of, restore_diagnostic_snapshot
 from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.kv_cache import CausalKVCache
-from nexus_expanse.unified import NexusExpanseUnified
+from nexus_expanse.unified import ByteForecast
 
 
 class _DecisionProbe:
@@ -23,6 +25,7 @@ class _DecisionProbe:
         self.components = {}
         self.layers = {}
         self.position = 0
+        self.neural_logits = None
 
     def _row(self, tensor):
         return tensor.reshape(-1, tensor.shape[-1])[self.position]
@@ -35,6 +38,9 @@ class _DecisionProbe:
     def begin(self, initial, length):
         self.position = length - 1
         self.components[("input", None, None)] = self._row(initial).double()
+
+    def readout(self, logits):
+        self.neural_logits = self._row(logits).clone()
 
     def attention(self, layer, before, after, context, projection, heads):
         for index, chunk in enumerate(context.view(heads, -1)):
@@ -100,30 +106,37 @@ def _prefill_with_probe(model, prompt, probe):
 
 @torch.inference_mode()
 def _run(snapshot, prompt, intervention, sae, engram, engram_alpha, always_wake, no_episodic):
-    model = NexusExpanseUnified.restore(snapshot, fast_decode=True)
-    model.no_episodic = no_episodic
-    if always_wake:
-        model.reader.minimum_probability = 2.0
+    model = restore_diagnostic_snapshot(snapshot)
     probe = _DecisionProbe(intervention, sae)
-    stream = model.stream
-    logits = []
-    # Capture the real neural logits returned to the patch reader, preserving
-    # the native computation, saved cursor and patch-sleep decisions.
-    method = "rebuild" if isinstance(stream, CausalKVCache) else "append"
-    native = getattr(stream, method)
+    if isinstance(model, ImportedSkill):
+        tokens = torch.tensor([list(prompt[-context_of(model):])])
+        logits = model(tokens, probe=probe)[0, -1]
+        neural = probe.neural_logits
+        patch = neural.double().softmax(0)
+        forecast = ByteForecast(logits.double().softmax(0), patch, patch, 0.0)
+    else:
+        model.no_episodic = no_episodic
+        if always_wake:
+            model.reader.minimum_probability = 2.0
+        stream = model.stream
+        logits = []
+        # Capture the real neural logits returned to the patch reader, preserving
+        # the native computation, saved cursor and patch-sleep decisions.
+        method = "rebuild" if isinstance(stream, CausalKVCache) else "append"
+        native = getattr(stream, method)
 
-    def capture(*args):
-        result = native(*args)
-        if stream.probe is not None:
-            logits.append(result)
-        return result
+        def capture(*args):
+            result = native(*args)
+            if stream.probe is not None:
+                logits.append(result)
+            return result
 
-    setattr(stream, method, capture)
-    try:
-        forecast = _prefill_with_probe(model, prompt, probe)
-    finally:
-        delattr(stream, method)
-    neural = logits[-1] if probe.layers else None
+        setattr(stream, method, capture)
+        try:
+            forecast = _prefill_with_probe(model, prompt, probe)
+        finally:
+            delattr(stream, method)
+        neural = logits[-1] if probe.layers else None
     final, gain = (engram_forecast(forecast.mixed, prompt, engram, engram_alpha)
                    if engram is not None else (forecast.mixed, 0.0))
     return model, probe, neural, forecast, final, gain
@@ -141,9 +154,10 @@ def _identity(key):
 def _neural_report(model, probe, sae, target, neural):
     if neural is None:
         return [], [], None, None
-    backbone = model.backbone
+    backbone = backbone_of(model)
     norm = backbone.out_norm
-    readout = getattr(backbone, "readout_weight", backbone.emb.weight)[target].double()
+    weights = model.readout.weight if isinstance(model, ImportedSkill) else getattr(backbone, "readout_weight", backbone.emb.weight)
+    readout = weights[target].double()
     final = probe.layers[len(backbone.layers) - 1].double()
     # Fix final LayerNorm's mean-centering operator and baseline variance.
     # Each residual vector projects linearly through this common readout.
@@ -183,16 +197,23 @@ def trace_decision(snapshot, prompt, *, sae=None, engram=None, engram_alpha=0.35
         mixed_log = _log_target(forecasts.mixed, target)
         no_memory = (engram_forecast(forecasts.patch, prompt, engram, engram_alpha)[0]
                      if engram is not None else forecasts.patch)
+        standalone = isinstance(model, ImportedSkill)
+        episodic_enabled = not no_episodic and not standalone
+        expert_delta = _log_target(no_memory, target) - target_log
         memory = {
-            "episodic": dict(enabled=not no_episodic, confidence=forecasts.confidence,
-                             mixture_weight=0.0 if no_episodic else model.arbitrator.weight(forecasts.confidence),
-                             attribution_log_probability=mixed_log - patch_log,
-                             ablation_log_probability_delta=_log_target(no_memory, target) - target_log),
+            "episodic": dict(enabled=episodic_enabled, confidence=forecasts.confidence,
+                             mixture_weight=model.arbitrator.weight(forecasts.confidence) if episodic_enabled else 0.0,
+                             attribution_log_probability=mixed_log - patch_log if episodic_enabled else 0.0,
+                             ablation_log_probability_delta=expert_delta if episodic_enabled else 0.0),
             "ssd_engram": dict(enabled=engram is not None, mixture_weight=gain,
                                index_sha256=None if engram is None else engram.index_sha256,
                                attribution_log_probability=target_log - mixed_log,
                                ablation_log_probability_delta=mixed_log - target_log),
         }
+        if standalone:
+            memory["static_byte_prior"] = dict(enabled=bool(model.prior_alpha), mixture_weight=model.prior_alpha,
+                                               attribution_log_probability=mixed_log - patch_log,
+                                               ablation_log_probability_delta=expert_delta)
         removable = {"attention_head", "mlp", "delta_recurrent"}
         candidates = features if len(features) >= 2 else [(key, value) for key, value in scores if key[0] in removable]
         space = "sae_feature" if len(features) >= 2 else "neural_component"

@@ -80,14 +80,17 @@ class ImportedSkill(nn.Module):
         self.register_buffer("static_byte_prior", None)
         self.prior_alpha = 0.0
 
-    def forward(self, raw):
+    def forward(self, raw, *, probe=None):
         length = raw.shape[1]
         if self.core.fixed_eval_geometry and not self.training:
             if length > self.core.max_seq_len:
                 raise ValueError("input exceeds position embedding length")
             raw = F.pad(raw, (0, self.core.max_seq_len - length))
-        hidden = self.core.forward_neural(raw)[1]
+        hidden = (self.core.forward_neural(raw) if probe is None
+                  else self.core.forward_neural(raw, probe=probe, probe_length=length))[1]
         logits = self.readout(hidden)
+        if probe is not None:
+            probe.readout(logits)
         if self.static_byte_prior is not None and self.prior_alpha:
             alpha = self.prior_alpha
             logits = torch.logaddexp(

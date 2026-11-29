@@ -4,7 +4,9 @@ import math
 
 import torch
 
+from nexus_expanse.checkpoint_transport import CorrectedLinear, ImportedSkill
 from nexus_expanse.concept_sae import collect_residuals, resolve_window, sha256
+from nexus_expanse.diagnostic_archive import backbone_of, context_of
 from nexus_expanse.substrate import DirectMonarchLinear
 
 DEFAULT_EVAL = bytes(range(256)) * 2
@@ -29,6 +31,23 @@ def _effective_monarch(module):
     )
 
 
+def _group(name):
+    parts = name.removeprefix("core.").split(".")
+    return ".".join(parts[:2]) if parts[0] == "layers" else parts[0]
+
+
+def _effective_corrected(module):
+    if module.method == "block2":
+        residual = _effective_monarch(module.correction)
+    elif module.method == "residual16":
+        residual = module.half_error.double()
+    elif module.method == "residual8":
+        residual = module.codes.double() * module.scale.double()
+    else:
+        residual = module.left.double() @ module.right.double()
+    return _effective_monarch(module.base) + residual
+
+
 def _weight_stats(before, after):
     pairs = list(zip(before.named_parameters(), after.named_parameters(), strict=True))
     groups = {}
@@ -37,10 +56,8 @@ def _weight_stats(before, after):
             raise ValueError("snapshot parameter layouts differ")
         if not (old.isfinite().all() and new.isfinite().all()):
             raise ValueError("nonfinite snapshot weights")
-        parts = name.split(".")
-        group = ".".join(parts[:2]) if parts[0] == "layers" else parts[0]
-        item = groups.setdefault(group, dict(frobenius=0.0, top_singular_value=0.0, parameters={},
-                                            effective_monarch={}))
+        item = groups.setdefault(_group(name), dict(frobenius=0.0, top_singular_value=0.0, parameters={},
+                                                  effective_monarch={}, effective_corrected={}))
         norm, peak = _stats(old, new)
         item["parameters"][name] = dict(frobenius=norm, top_singular_value=peak)
         item["frobenius"] = math.hypot(item["frobenius"], norm)
@@ -49,13 +66,17 @@ def _weight_stats(before, after):
     right_modules = dict(after.named_modules())
     for name, old in before.named_modules():
         if isinstance(old, DirectMonarchLinear):
-            new = right_modules[name]
-            norm, peak = (0.0, 0.0) if torch.equal(old.b1, new.b1) and torch.equal(old.b2, new.b2) else _stats(
-                _effective_monarch(old), _effective_monarch(new),
-            )
-            group = groups[".".join(name.split(".")[:2])]
-            group["effective_monarch"][name] = dict(frobenius=norm, top_singular_value=peak)
-            group["top_singular_value"] = max(group["top_singular_value"], peak)
+            metric, matrix = "effective_monarch", _effective_monarch
+        elif isinstance(old, CorrectedLinear):
+            metric, matrix = "effective_corrected", _effective_corrected
+        else:
+            continue
+        new = right_modules[name]
+        identical = all(torch.equal(a, b) for a, b in zip(old.state_dict().values(), new.state_dict().values(), strict=True))
+        norm, peak = (0.0, 0.0) if identical else _stats(matrix(old), matrix(new))
+        group = groups[_group(name)]
+        group[metric][name] = dict(frobenius=norm, top_singular_value=peak)
+        group["top_singular_value"] = max(group["top_singular_value"], peak)
     return groups
 
 
@@ -87,12 +108,19 @@ def _representation(a, b):
 
 @torch.inference_mode()
 def diff_snapshots(before, after, before_raw, after_raw, *, evaluation=None, window=None):
-    if before._config() != after._config():
+    standalone = isinstance(before, ImportedSkill)
+    if (type(before) is not type(after) or context_of(before) != context_of(after)
+            or (not standalone and before._config() != after._config())):
         raise ValueError("snapshot backbones must have matching architecture and geometry")
-    groups = _weight_stats(before.backbone, after.backbone)
+    if standalone:
+        old_layout = [(name, type(module), getattr(module, "method", None)) for name, module in before.named_modules()]
+        new_layout = [(name, type(module), getattr(module, "method", None)) for name, module in after.named_modules()]
+        if old_layout != new_layout:
+            raise ValueError("standalone snapshots must have matching layer layouts")
+    groups = _weight_stats(before, after) if standalone else _weight_stats(before.backbone, after.backbone)
     window = resolve_window(before, window)
     corpus = DEFAULT_EVAL if evaluation is None else evaluation
-    layers = range(len(before.backbone.layers))
+    layers = range(len(backbone_of(before).layers))
     old = collect_residuals(before, corpus, layers, window)
     new = old if before_raw == after_raw else collect_residuals(after, corpus, layers, window)
     for index in layers:

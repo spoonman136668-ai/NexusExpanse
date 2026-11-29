@@ -29,6 +29,7 @@ from nexus_expanse.patching import CompactBigram
 from nexus_expanse.unified import NexusExpanseUnified
 
 BASE = "ee27cc887a8d2e9763eb298cd809d0d83ebe4c51"
+INITIAL_FREEZE = "7d653f6945add2a18b92211145a11177e089aadc"
 PREREG = ROOT / "docs/PHASE31_MECHANISTIC_INTERPRETABILITY_PREREG.md"
 SEEDS = range(4201, 4206)
 WINDOW = 32
@@ -153,9 +154,9 @@ def main():
     intent = out.with_suffix(".intent.json")
     head = git("rev-parse", "HEAD").decode().strip()
     if (out.is_relative_to(ROOT) or out.exists() or intent.exists() or git("status", "--porcelain")
-            or git("rev-parse", "HEAD^").decode().strip() != BASE or not git("ls-tree", head, str(PREREG.relative_to(ROOT)))):
+            or git("rev-parse", "HEAD^").decode().strip() != INITIAL_FREEZE or not git("ls-tree", head, str(PREREG.relative_to(ROOT)))):
         parser.error("run from the clean Phase 31 preregistration commit with a fresh external output")
-    binding = dict(base=BASE, source_commit=head, source_tree=git("rev-parse", "HEAD^{tree}").decode().strip(),
+    binding = dict(base=BASE, initial_freeze=INITIAL_FREEZE, source_commit=head, source_tree=git("rev-parse", "HEAD^{tree}").decode().strip(),
                    prereg_sha256=digest(PREREG))
     atomic(intent, binding)
     torch.set_num_threads(1)

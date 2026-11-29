@@ -76,8 +76,15 @@ class NexusLayer(nn.Module):
         emb_weight: torch.Tensor,
         targets: Optional[torch.Tensor] = None,
         valid_length: Optional[int] = None,
+        *,
+        probe=None,
+        probe_index=0,
     ) -> Tuple[torch.Tensor, torch.Tensor, float]:
+        before = x
         x = self.attention_residual(x, causal_mask)
+        if probe is not None and probe.decompose:
+            context = self.sdpa_context(self.attn_norm(before))[0, probe.position]
+            x = probe.attention(probe_index, before, x, context, self.attn.out_proj, self.attn.num_heads)
         h_ffn = self.ffn_norm(x)
         delta, scores, deep = self.ffn(h_ffn, valid_length=valid_length)
         skip_rate = float((~deep[:, :valid_length]).float().mean().item())
@@ -91,7 +98,10 @@ class NexusLayer(nn.Module):
                 ).view_as(targets)
             aux = F.mse_loss(scores[:, :valid_length], pre_nll)
 
-        x = x + self.ffn_drop(delta)
+        mlp = self.ffn_drop(delta)
+        x = x + mlp
+        if probe is not None:
+            x = probe.addition(probe_index, "mlp", x, mlp)
         return x, aux, skip_rate
 
 
@@ -182,21 +192,26 @@ class NexusExpanseByteCore(nn.Module):
         return x, mask
 
     def forward_neural(
-        self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None
+        self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, List[float]]:
         """Run the tokenless Monarch neural backbone; returns (logits, hidden, aux_loss, skip_rates)."""
         length = tokens.shape[1]
         x, mask = self._backbone_inputs(tokens)
+        if probe is not None:
+            probe.begin(x, length if probe_length is None else probe_length)
 
         total_aux = torch.zeros((), device=tokens.device)
         skips: List[float] = []
-        for layer in self.layers:
+        for index, layer in enumerate(self.layers):
             valid_length = length
             if (self.fixed_eval_geometry or self.use_sdpa) and not self.training and not layer.ffn.enable_skip:
                 # Always-on FFNs also keep the same matrix shapes for a short prefix.
                 valid_length = x.shape[1]
             args = (x, mask, self.out_norm, self.readout_weight, targets, valid_length)
-            if self.training and self.grad_checkpoint:
+            if probe is not None:
+                x, aux, sk = layer(*args, probe=probe, probe_index=index)
+                x = probe.residual(index, x)
+            elif self.training and self.grad_checkpoint:
                 x, aux, sk = checkpoint(layer, *args, use_reentrant=False)
             else:
                 x, aux, sk = layer(*args)
