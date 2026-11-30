@@ -83,3 +83,10 @@ The opt-in selector now extracts numeric equations from plain prose as
 well as tagged scratchpads. Regression cases cover calculator tags, inline
 arithmetic, basic numeric LaTeX, symbolic assignments, deduplication, and
 final-answer markers inside a line.
+
+The first live-parser freeze is
+`cda0673a04fee6caf4dffbcc587d256fce5870fe`. A broader symbolic-boundary
+check found that the numeric suffix of some algebraic expressions, such
+as `x-2 = 4`, could be scored. Freeze the boundary correction and its
+regressions as a direct child of that commit. Retain the first run and
+rerun the gate unchanged in a fresh output.

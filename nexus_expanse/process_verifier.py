@@ -10,7 +10,7 @@ from nexus_expanse.structured_verifiers import MAX_TEXT, THINK_CLOSE, THINK_OPEN
 
 NUMBER = r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?|\.[0-9]+"
 SPAN = r"[0-9.()+*/% \t-]+"
-EQUATION = re.compile(rf"(?<![\w.^])({SPAN})=({SPAN})(?![\w^])")
+EQUATION = re.compile(rf"(?<![\w.^+*/%(-])({SPAN})=({SPAN})(?![\w^])")
 GROUPED = re.compile(r"(?<![\d,])\d{1,3}(?:,\d{3})+(?![\d,])")
 MULTIPLICATION = re.compile(r"(?<=[0-9])[ \t]+[xX][ \t]+(?=[+-]?[0-9])")
 LATEX_MULTIPLICATION = re.compile(r"\\(?:cdot|times)(?![a-zA-Z])")
@@ -21,6 +21,8 @@ FRACTION = re.compile(rf"\\(?:frac|dfrac|tfrac)\s*\{{\s*([+-]?(?:{NUMBER}))\s*\}
 BOX = re.compile(r"\\(?:boxed|fbox)\s*\{")
 NUMERIC_BOX = re.compile(rf"\\(?:boxed|fbox)\s*\{{\s*([+-]?(?:{NUMBER}))\s*\}}")
 SYMBOLIC_LEFT = re.compile(r"(?<!\w)[a-zA-Z](?:_[0-9]+)?$|[})\]]$|\^\s*[+-]?[0-9]+$")
+SYMBOLIC_RIGHT = re.compile(r"^[ \t]+[a-zA-Z](?!\w)")
+ATTACHED_X = re.compile(r"[0-9][xX]$")
 BINARY = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
           ast.Div: operator.truediv, ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod}
 UNARY = {ast.UAdd: operator.pos, ast.USub: operator.neg}
@@ -135,13 +137,17 @@ def inspect_candidate(raw):
             left, right = match.groups()
             start = match.start(2) if line[match.end():].startswith("=") else match.end()
             preceding = line[:match.start(1)]
+            before = preceding.rstrip()
             left, right = left.strip(), right.strip().removesuffix(".")
-            if not left or not right or preceding.endswith(("^", "\\")):
+            if not left or not right or before.endswith(("^", "\\")) or ATTACHED_X.search(before):
                 continue
-            if left[0] in "+-*/%" and SYMBOLIC_LEFT.search(preceding.rstrip()):
+            if left[0] in "+-*/%" and (
+                SYMBOLIC_LEFT.search(before)
+                or (preceding[-1:].isalnum() or left[1:2].isspace() and before[-1:].isalnum())
+            ):
                 continue
             trailing = line[match.end():]
-            if trailing.startswith(("^", ".")):
+            if trailing.startswith(("^", ".")) or SYMBOLIC_RIGHT.match(trailing):
                 continue
             equation = ("".join(left.split()), "".join(right.split()))
             if equation in seen:

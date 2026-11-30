@@ -67,6 +67,8 @@ def test_candidate_equations_are_scored(raw, correct, incorrect, answer):
     (r"$\frac{350}{350} = \boxed{85}$", 0, 1),
     (r"$3 \cdot 7 = \boxed{19}$ and $3 \times 7 = \boxed{21}$", 1, 1),
     (r"x = 20, r = \frac{1}{2}, a^2 + b^2 = c^2, a^2 + 2 = 3, and x + 2 = 3", 0, 0),
+    ("x-2 = 4; ab + 2 = 3; 2+4 = 2 x; 26x 12 = 38; 26 x12 = 38; 26x12 = 38", 0, 0),
+    ("We compute -2 + 5 = 3. Then 26 x 12 = 312.", 2, 0),
     ("We compute <<26*12=312>> and confirm that 26 * 12 = 312.", 1, 0),
     ("<think>26 + 26 = 52</think>Then 16 + 12 = 24.", 1, 1),
 ])
