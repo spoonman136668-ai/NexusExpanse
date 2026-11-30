@@ -107,3 +107,19 @@ lifetimes. Rerun the same seed list, fixtures, comparisons, thresholds and
 full offline suite with a fresh external output. The corrected runner
 requires this first freeze as its parent and the original release as the
 comparison point.
+
+## Frozen fixture correction
+
+The first correction is `a67854a0c394325dbf37963f0d728791fe61a423`.
+Neither earlier run produced routing scores. Their prose sampler exhausted
+its candidate budget because repeated training phrases collided with
+held prose under the registered 32-byte filter. Before any training or
+scoring for this successor, reserve separate color and place words for
+held prose while retaining the prose sentence format and filtering every
+held record against all training windows. Validate fixture counts and
+disjointness without training a model. Keep the seed list, math and code
+fixtures, train recipe, comparator and verdict thresholds unchanged.
+Also correct the lifetime test's expected count to include the explicit
+member verification ahead of the three serial candidates. Preserve measured
+routing results in the receipt if a later engineering check fails. Preserve
+both earlier results and rerun the full offline gate from this new freeze.

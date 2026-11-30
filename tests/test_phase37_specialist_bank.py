@@ -61,7 +61,8 @@ def test_route_scores_one_model_at_a_time_and_breaks_ties(packed, monkeypatch):
     router = specialist_bank.RoutedSearch(bank, "explicit", device="cpu", always_wake=False, no_episodic=True)
     with router.session(b"1+2=", ("code",)) as (engine, _routing):
         engine.run(b"1+2=", cli.make_verifier("arithmetic", b"1+2="), candidates=3, max_bytes=1)
-    assert len(live) == 3 and all(ref() is None for ref in live)
+    # Explicit selection verifies one archive before the three serial candidates.
+    assert len(live) == 4 and all(ref() is None for ref in live)
 
 
 def test_manifest_rejects_tampered_snapshot_and_neural_pin(packed):

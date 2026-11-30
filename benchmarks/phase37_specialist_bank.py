@@ -34,6 +34,7 @@ from scripts.prepare_gpu_corpus import grams
 
 BASE = "87b756b944b7ded9de89de1573ddc45303470b7f"
 INITIAL_FREEZE = "758389cffb373f63149a539155aba7a91546d999"
+FIRST_CORRECTION = "a67854a0c394325dbf37963f0d728791fe61a423"
 PREREG = "docs/PHASE37_SPECIALIST_SNAPSHOT_BANK_PREREG.md"
 SEEDS = range(4801, 4806)
 DOMAINS = ("math", "code", "prose")
@@ -44,6 +45,8 @@ HELD_ROWS = 10
 COLORS = ("amber", "silver", "cobalt", "violet", "ochre", "golden", "green", "gray")
 NOUNS = ("heron", "fox", "robin", "owl", "hare", "stoat", "tern", "trout", "otter", "lark")
 PLACES = ("valley", "orchard", "river", "harbor", "meadow", "marsh", "garden", "forest")
+HELD_COLORS = ("scarlet", "indigo", "crimson", "bronze", "azure", "sable", "coral", "pearl")
+HELD_PLACES = ("canyon", "lagoon", "ridge", "island", "prairie", "tundra", "village", "quarry")
 VERBS = ("wandered", "waited", "sheltered", "rested", "stayed", "turned", "lingered", "returned")
 
 
@@ -51,16 +54,16 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def example(domain, rng):
+def example(domain, rng, *, held=False):
     a, b, c = (rng.randrange(100, 9999) for _ in range(3))
     if domain == "math":
         text = (f"{a:04d}+{b:04d}=", f"{a+b:05d};{b:04d}*{c:04d}={b*c:08d}\n")
     elif domain == "code":
         text = (f"def w{a:x}(arg):\n    ", f"return (arg ^ 0x{b:x}) % {c}\n")
     else:
-        color, second = rng.sample(COLORS, 2)
+        color, second = rng.sample(HELD_COLORS if held else COLORS, 2)
         noun, other = rng.sample(NOUNS, 2)
-        place, last = rng.sample(PLACES, 2)
+        place, last = rng.sample(HELD_PLACES if held else PLACES, 2)
         verb = rng.choice(VERBS)
         text = (f"The {color} {noun} passed the {place}. ",
                 f"A {second} {other} {verb} by the {last}.\n")
@@ -83,7 +86,7 @@ def corpora(seed):
         rng = random.Random(seed * 100 + 50 + index)
         rows, blob = [], b""
         for _ in range(10_000):
-            prompt, suffix = example(domain, rng)
+            prompt, suffix = example(domain, rng, held=True)
             windows = set(grams(blob[-31:] + prompt + suffix))
             if windows & (train_windows | held_windows) or (prompt, suffix) in rows:
                 continue
@@ -295,6 +298,13 @@ with patch("time.perf_counter", side_effect=lambda: float(next(clock))), patch.o
     return comparisons
 
 
+def measured(check, *arguments):
+    try:
+        return check(*arguments)
+    except (Exception, SystemExit) as exc:
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
+
 def seed_check(directory, seed, baseline, source):
     directory.mkdir()
     train, held, provenance = corpora(seed)
@@ -308,13 +318,13 @@ def seed_check(directory, seed, baseline, source):
     controls_bits = controls(snapshots, held)
     control_bpb = {name:bpb(losses, held) for name, losses in controls_bits.items()}
     routing = score_routing(before, after, held, controls_bits)
-    report = cli_checks(directory, after_path, after, held, source)
-    prefix = probes(after, held, seed)
+    report = measured(cli_checks, directory, after_path, after, held, source)
+    prefix = measured(probes, after, held, seed)
     comparisons = None
     if seed == SEEDS[0]:
         parity = directory / "legacy"
         parity.mkdir()
-        comparisons = legacy(parity, baseline, snapshots["math"], held)
+        comparisons = measured(legacy, parity, baseline, snapshots["math"], held)
     science = routing["accuracy"] >= .8 and all(routing["pooled_bpb"] < control_bpb[name] for name in DOMAINS)
     unchanged = all(before.members[name] == after.members[name] for name in DOMAINS[:2])
     bound = all(
@@ -326,16 +336,17 @@ def seed_check(directory, seed, baseline, source):
         provenance["train_crossings"] == provenance["train_held_windows"] == 0
         and bound and before_pack["donor_forward_calls"] == after_pack["donor_forward_calls"] == 0
         and all(row["exact_int8_replay"] for row in training.values())
-        and report["ledger_valid"] and report["donor_forward_calls"] == 0
+        and report.get("ledger_valid") and report["donor_forward_calls"] == 0
         and all(item["byte_exact"] and item["direct_equal"] and item["donor_forward_calls"] == 0
                 for item in report["replay"].values())
-        and prefix["max_difference"] == 0.0
-        and (comparisons is None or all(item["exact_stdout"] and item["exact_ledger"] is not False
-                                        and item["donor_forward_calls"] == 0 for item in comparisons.values())))
+        and prefix.get("max_difference") == 0.0
+        and (comparisons is None or ("error" not in comparisons and all(
+            item["exact_stdout"] and item["exact_ledger"] is not False and item["donor_forward_calls"] == 0
+            for item in comparisons.values()))))
     return dict(seed=seed, corpus=provenance, training=training, two_bank_sha256=before.sha256,
                 three_bank_sha256=after.sha256, routing=routing, control_pooled_bpb=control_bpb,
                 cli=report, prefix=prefix, legacy=comparisons, earlier_pins_identical=unchanged,
-                routing_pass=science, forgetting_pass=forgetting, engineering_pass=engineering)
+                routing_pass=science, forgetting_pass=forgetting, engineering_pass=bool(engineering))
 
 
 def worker(directory, seed, baseline, source):
@@ -368,11 +379,13 @@ def main():
     source = git(ROOT, "rev-parse", "HEAD")
     intent, log = out.with_suffix(".intent.json"), out.with_suffix(".pytest.log")
     if (out.is_relative_to(ROOT) or any(p.exists() for p in (out, intent, log))
-            or git(ROOT, "status", "--porcelain") or git(ROOT, "rev-parse", "HEAD^") != INITIAL_FREEZE
+            or git(ROOT, "status", "--porcelain") or git(ROOT, "rev-parse", "HEAD^") != FIRST_CORRECTION
+            or git(ROOT, "rev-parse", f"{FIRST_CORRECTION}^") != INITIAL_FREEZE
             or git(ROOT, "rev-parse", f"{INITIAL_FREEZE}^") != BASE
             or git(baseline, "status", "--porcelain") or git(baseline, "rev-parse", "HEAD") != BASE):
         parser.error("expected clean frozen source, clean release baseline and fresh external output")
     bindings = dict(source_sha=source, baseline_sha=BASE, initial_freeze_sha=INITIAL_FREEZE,
+                    first_correction_sha=FIRST_CORRECTION,
                     prereg_sha256=digest(ROOT / PREREG),
                     benchmark_sha256=digest(Path(__file__)), torch=str(torch.__version__),
                     numpy=version("numpy"), pytest=version("pytest"), python=platform.python_version())
