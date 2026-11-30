@@ -1,0 +1,2044 @@
+{
+  "verdict": "PASS",
+  "engineering": "PASS",
+  "binding": {
+    "source_sha": "514e452d320565cd6e99a4836c527c35684b4764",
+    "baseline_sha": "fafde935db10c2d499a0b691e114025b10885dac",
+    "protocol_sha256": "11e45733f2091a755170bd3a9f9190c44e8878c7ce7eab3920e7aef2ff6b2770",
+    "benchmark_sha256": "83c603b3927b0ff92cd719e5058f07ee755dd3b33cd8a641d8d307b7253ad115",
+    "torch": "2.10.0+cpu"
+  },
+  "frozen_source_verified": true,
+  "process_win_seeds": 5,
+  "seeds": [
+    {
+      "seed": 4901,
+      "snapshot_sha256": "9a1d58d51250225d912874768e58a3d71fb35b4234d3ba4821b90a771a45a09f",
+      "python": {
+        "valid": [
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          }
+        ],
+        "unsafe": [
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a plain function with one return expression"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a plain function with one return expression"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "unsupported verifier call"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "unsupported verifier syntax: Attribute"
+          }
+        ],
+        "wrong": [
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "Python result did not match the tests"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "Python result did not match the tests"
+          }
+        ],
+        "loop": {
+          "passed": false,
+          "passed_tests": 0,
+          "total_tests": 1,
+          "error": "Python instruction budget exhausted"
+        },
+        "deadline": {
+          "passed": false,
+          "passed_tests": 0,
+          "total_tests": 1,
+          "error": "Python sandbox timed out"
+        },
+        "passed": true
+      },
+      "math": {
+        "process_correct": 5,
+        "raw_correct": 0,
+        "total": 5,
+        "passed": true,
+        "arms": {
+          "search-verified": {
+            "passed": 1,
+            "total": 1,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e36302b34373d3130373c2f7468696e6b3e0a313037"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "103": 1.0,
+                  "107": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "103"
+                  }
+                ]
+              }
+            ]
+          },
+          "eval-livebench": {
+            "passed": 1,
+            "total": 1,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e36302b34373d3130373c2f7468696e6b3e0a313037"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "103": 1.0,
+                  "107": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "103"
+                  }
+                ]
+              }
+            ]
+          },
+          "eval-ladder": {
+            "passed": 3,
+            "total": 3,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e36302b34373d3130373c2f7468696e6b3e0a313037",
+              "3c7468696e6b3e36302b34373d3130373c2f7468696e6b3e0a313037",
+              "3c7468696e6b3e36302b34373d3130373c2f7468696e6b3e0a313037"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "103": 1.0,
+                  "107": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "103"
+                  }
+                ]
+              },
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "103": 1.0,
+                  "107": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "103"
+                  }
+                ]
+              },
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "103": 1.0,
+                  "107": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "103"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "107"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "103"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "exact_int8": true,
+      "legacy": {
+        "search-verified": {
+          "exact": true,
+          "donor_forward_calls": 0
+        },
+        "eval-livebench": {
+          "exact": true,
+          "donor_forward_calls": 0
+        },
+        "eval-ladder": {
+          "exact": true,
+          "donor_forward_calls": 0
+        }
+      },
+      "donor_forward_calls": 0
+    },
+    {
+      "seed": 4902,
+      "snapshot_sha256": "f2ed93bcd6e12f53912d859d496543d56a9ffafcdfa84fdabf39fab31e98b43f",
+      "python": {
+        "valid": [
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          }
+        ],
+        "unsafe": [
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a plain function with one return expression"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a plain function with one return expression"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "unsupported verifier call"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "unsupported verifier syntax: Attribute"
+          }
+        ],
+        "wrong": [
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "Python result did not match the tests"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "Python result did not match the tests"
+          }
+        ],
+        "loop": {
+          "passed": false,
+          "passed_tests": 0,
+          "total_tests": 1,
+          "error": "Python instruction budget exhausted"
+        },
+        "deadline": {
+          "passed": false,
+          "passed_tests": 0,
+          "total_tests": 1,
+          "error": "Python sandbox timed out"
+        },
+        "passed": true
+      },
+      "math": {
+        "process_correct": 5,
+        "raw_correct": 0,
+        "total": 5,
+        "passed": true,
+        "arms": {
+          "search-verified": {
+            "passed": 1,
+            "total": 1,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e32342b34343d36383c2f7468696e6b3e0a3638"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "64": 1.0,
+                  "68": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "64"
+                  }
+                ]
+              }
+            ]
+          },
+          "eval-livebench": {
+            "passed": 1,
+            "total": 1,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e32342b34343d36383c2f7468696e6b3e0a3638"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "64": 1.0,
+                  "68": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "64"
+                  }
+                ]
+              }
+            ]
+          },
+          "eval-ladder": {
+            "passed": 3,
+            "total": 3,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e32342b34343d36383c2f7468696e6b3e0a3638",
+              "3c7468696e6b3e32342b34343d36383c2f7468696e6b3e0a3638",
+              "3c7468696e6b3e32342b34343d36383c2f7468696e6b3e0a3638"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "64": 1.0,
+                  "68": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "64"
+                  }
+                ]
+              },
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "64": 1.0,
+                  "68": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "64"
+                  }
+                ]
+              },
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "64": 1.0,
+                  "68": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "64"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "68"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "64"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "exact_int8": true,
+      "legacy": null,
+      "donor_forward_calls": 0
+    },
+    {
+      "seed": 4903,
+      "snapshot_sha256": "908631c5ebf66f361367c40055a763918ac658e927ba78d6ad132e7f92be9fc4",
+      "python": {
+        "valid": [
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          }
+        ],
+        "unsafe": [
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a plain function with one return expression"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a plain function with one return expression"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "unsupported verifier call"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "unsupported verifier syntax: Attribute"
+          }
+        ],
+        "wrong": [
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "Python result did not match the tests"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "Python result did not match the tests"
+          }
+        ],
+        "loop": {
+          "passed": false,
+          "passed_tests": 0,
+          "total_tests": 1,
+          "error": "Python instruction budget exhausted"
+        },
+        "deadline": {
+          "passed": false,
+          "passed_tests": 0,
+          "total_tests": 1,
+          "error": "Python sandbox timed out"
+        },
+        "passed": true
+      },
+      "math": {
+        "process_correct": 5,
+        "raw_correct": 0,
+        "total": 5,
+        "passed": true,
+        "arms": {
+          "search-verified": {
+            "passed": 1,
+            "total": 1,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e36372b32383d39353c2f7468696e6b3e0a3935"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "91": 1.0,
+                  "95": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "91"
+                  }
+                ]
+              }
+            ]
+          },
+          "eval-livebench": {
+            "passed": 1,
+            "total": 1,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e36372b32383d39353c2f7468696e6b3e0a3935"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "91": 1.0,
+                  "95": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "91"
+                  }
+                ]
+              }
+            ]
+          },
+          "eval-ladder": {
+            "passed": 3,
+            "total": 3,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e36372b32383d39353c2f7468696e6b3e0a3935",
+              "3c7468696e6b3e36372b32383d39353c2f7468696e6b3e0a3935",
+              "3c7468696e6b3e36372b32383d39353c2f7468696e6b3e0a3935"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "91": 1.0,
+                  "95": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "91"
+                  }
+                ]
+              },
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "91": 1.0,
+                  "95": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "91"
+                  }
+                ]
+              },
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "91": 1.0,
+                  "95": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "91"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "95"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "91"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "exact_int8": true,
+      "legacy": null,
+      "donor_forward_calls": 0
+    },
+    {
+      "seed": 4904,
+      "snapshot_sha256": "5e150f25bd91b063603395aaaeca7e35d20855a3979be84c42d5c8ca6e46d623",
+      "python": {
+        "valid": [
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          }
+        ],
+        "unsafe": [
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a plain function with one return expression"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a plain function with one return expression"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "unsupported verifier call"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "unsupported verifier syntax: Attribute"
+          }
+        ],
+        "wrong": [
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "Python result did not match the tests"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "Python result did not match the tests"
+          }
+        ],
+        "loop": {
+          "passed": false,
+          "passed_tests": 0,
+          "total_tests": 1,
+          "error": "Python instruction budget exhausted"
+        },
+        "deadline": {
+          "passed": false,
+          "passed_tests": 0,
+          "total_tests": 1,
+          "error": "Python sandbox timed out"
+        },
+        "passed": true
+      },
+      "math": {
+        "process_correct": 5,
+        "raw_correct": 0,
+        "total": 5,
+        "passed": true,
+        "arms": {
+          "search-verified": {
+            "passed": 1,
+            "total": 1,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e36342b35373d3132313c2f7468696e6b3e0a313231"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "117": 1.0,
+                  "121": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "117"
+                  }
+                ]
+              }
+            ]
+          },
+          "eval-livebench": {
+            "passed": 1,
+            "total": 1,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e36342b35373d3132313c2f7468696e6b3e0a313231"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "117": 1.0,
+                  "121": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "117"
+                  }
+                ]
+              }
+            ]
+          },
+          "eval-ladder": {
+            "passed": 3,
+            "total": 3,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e36342b35373d3132313c2f7468696e6b3e0a313231",
+              "3c7468696e6b3e36342b35373d3132313c2f7468696e6b3e0a313231",
+              "3c7468696e6b3e36342b35373d3132313c2f7468696e6b3e0a313231"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "117": 1.0,
+                  "121": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "117"
+                  }
+                ]
+              },
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "117": 1.0,
+                  "121": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "117"
+                  }
+                ]
+              },
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "117": 1.0,
+                  "121": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "117"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "121"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "117"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "exact_int8": true,
+      "legacy": null,
+      "donor_forward_calls": 0
+    },
+    {
+      "seed": 4905,
+      "snapshot_sha256": "602bfa0662857450ce4f0d63051220cc37f024c14d8fcdd7ee384be34974c06f",
+      "python": {
+        "valid": [
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          },
+          {
+            "passed": true,
+            "passed_tests": 1,
+            "total_tests": 1,
+            "error": null
+          }
+        ],
+        "unsafe": [
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a plain function with one return expression"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "expected a plain function with one return expression"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "unsupported verifier call"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "unsupported verifier syntax: Attribute"
+          }
+        ],
+        "wrong": [
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "Python result did not match the tests"
+          },
+          {
+            "passed": false,
+            "passed_tests": 0,
+            "total_tests": 1,
+            "error": "Python result did not match the tests"
+          }
+        ],
+        "loop": {
+          "passed": false,
+          "passed_tests": 0,
+          "total_tests": 1,
+          "error": "Python instruction budget exhausted"
+        },
+        "deadline": {
+          "passed": false,
+          "passed_tests": 0,
+          "total_tests": 1,
+          "error": "Python sandbox timed out"
+        },
+        "passed": true
+      },
+      "math": {
+        "process_correct": 5,
+        "raw_correct": 0,
+        "total": 5,
+        "passed": true,
+        "arms": {
+          "search-verified": {
+            "passed": 1,
+            "total": 1,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e32332b36363d38393c2f7468696e6b3e0a3839"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "85": 1.0,
+                  "89": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "85"
+                  }
+                ]
+              }
+            ]
+          },
+          "eval-livebench": {
+            "passed": 1,
+            "total": 1,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e32332b36363d38393c2f7468696e6b3e0a3839"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "85": 1.0,
+                  "89": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "85"
+                  }
+                ]
+              }
+            ]
+          },
+          "eval-ladder": {
+            "passed": 3,
+            "total": 3,
+            "donor_forward_calls": 0,
+            "selected": [
+              "3c7468696e6b3e32332b36363d38393c2f7468696e6b3e0a3839",
+              "3c7468696e6b3e32332b36363d38393c2f7468696e6b3e0a3839",
+              "3c7468696e6b3e32332b36363d38393c2f7468696e6b3e0a3839"
+            ],
+            "selection": [
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "85": 1.0,
+                  "89": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "85"
+                  }
+                ]
+              },
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "85": 1.0,
+                  "89": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "85"
+                  }
+                ]
+              },
+              {
+                "selected_index": 4,
+                "eligible_indices": [
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answers": {
+                  "85": 1.0,
+                  "89": 2.197177125381473
+                },
+                "candidates": [
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 1,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "85"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 1,
+                    "false_equations": 0,
+                    "answer": "89"
+                  },
+                  {
+                    "correct_equations": 0,
+                    "false_equations": 0,
+                    "answer": "85"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "exact_int8": true,
+      "legacy": null,
+      "donor_forward_calls": 0
+    }
+  ],
+  "pytest": {
+    "command": "pytest -q",
+    "exit_code": 0,
+    "summary": "986 passed in 524.58s (0:08:44)",
+    "stdout_sha256": "b427777d22916a0d27519a00cc2bd8439b9cde3bd0949ddd273036e9d0d5dd20"
+  }
+}
