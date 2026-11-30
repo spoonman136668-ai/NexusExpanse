@@ -1,5 +1,6 @@
 """Local, objective scoring over LiveBench-shaped task files."""
 
+from contextlib import nullcontext
 import csv
 from dataclasses import dataclass
 from fractions import Fraction
@@ -303,20 +304,27 @@ def load_tasks_jsonl(path, *, allow_think=False):
     return suite_from_rows(iter_jsonl(path), allow_think=allow_think)
 
 
-def evaluate_budgets(engine, suite, budgets, *, seed=42, max_bytes=MAX_OUTPUT, temperature=0.7, top_p=0.9, allow_think=False):
+def evaluate_budgets(engine, suite, budgets, *, seed=42, max_bytes=MAX_OUTPUT, temperature=0.7,
+                     top_p=0.9, allow_think=False, router=None):
     """Score nested greedy/nucleus budgets on the same raw proposals."""
     started = time.perf_counter()
     maximum = max(budgets)
     options = {"allow_think": True} if allow_think else {}
-    outputs = [engine.run(t.prompt, t.verify, candidates=maximum, max_bytes=min(max_bytes, t.max_bytes),
-                          stop_bytes=t.stop, seed=seed + 64*i, temperature=temperature, top_p=top_p, **options)
-               for i, t in enumerate(suite.tasks)]
+    outputs = []
+    for i, task in enumerate(suite.tasks):
+        session = nullcontext((engine, None)) if router is None else router.session(task.prompt, (task.category,))
+        with session as (active, routing):
+            result = active.run(task.prompt, task.verify, candidates=maximum, max_bytes=min(max_bytes, task.max_bytes),
+                                stop_bytes=task.stop, seed=seed + 64*i, temperature=temperature, top_p=top_p,
+                                **options)
+        del active
+        outputs.append((result, routing))
     scoreboards = {}
     for budget in budgets:
         counts = {c: dict(passed=0, total=0,
                           unsupported=sum(u["category"] == c for u in suite.unsupported)) for c in CATEGORIES}
         tasks, decoded, elapsed = [], 0, 0.0
-        for task, result in zip(suite.tasks, outputs, strict=True):
+        for task, (result, routing) in zip(suite.tasks, outputs, strict=True):
             raced = result.candidates[:budget]
             selected = SearchResult(raced, result.donor_forward_calls).selected
             decoded += sum(len(c.raw) for c in raced)
@@ -327,12 +335,15 @@ def evaluate_budgets(engine, suite, budgets, *, seed=42, max_bytes=MAX_OUTPUT, t
             tasks.append(dict(question_id=task.id, category=task.category, mode=task.mode,
                               selected_hex=selected.raw.hex(), logprob=selected.logprob,
                               **selected.verification._asdict()))
+            if routing is not None:
+                tasks[-1]["routing"] = routing
         scores = {c: v["passed"] / v["total"] if v["total"] else None for c, v in counts.items()}
         populated = [v for v in scores.values() if v is not None]
+        source = dict(snapshot_sha256=engine.snapshot_sha256) if router is None else router.source()
         scoreboards[budget] = dict(**scores, overall_score=mean(populated) if populated else None, counts=counts,
                                    graded_categories=len(populated), candidates=budget, tasks=tasks, decoded_bytes=decoded,
                                    candidate_seconds=elapsed, donor_forward_calls=sum(r.donor_forward_calls for r in outputs),
-                                   unsupported=list(suite.unsupported), snapshot_sha256=engine.snapshot_sha256)
+                                   unsupported=list(suite.unsupported), **source)
     return scoreboards, time.perf_counter() - started
 
 

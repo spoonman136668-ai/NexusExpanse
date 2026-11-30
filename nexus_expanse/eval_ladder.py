@@ -1,5 +1,6 @@
 """Deterministic scoring for a unified, local evaluation pack."""
 
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
@@ -222,7 +223,7 @@ def _aggregate(groups):
 
 
 def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
-             agent_scripts=None, agent_monitor=False, tool_timeout=2.0):
+             agent_scripts=None, agent_monitor=False, tool_timeout=2.0, router=None):
     """Use the engine's verifier-first selection and report equally weighted suite scores."""
     tiers = {**TIERS, "tier3": AGENT_SUITES} if pack.agent_tasks else TIERS
     suites = (*SUITES, *AGENT_SUITES) if pack.agent_tasks else SUITES
@@ -231,8 +232,11 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         counts[item["suite"]]["unsupported"] += 1
     tasks, decoded, donor_calls = [], 0, 0
     for index, (suite, task) in enumerate(pack.tasks):
-        result = engine.run(task.prompt, task.verify, candidates=candidates, max_bytes=task.max_bytes,
-                            stop_bytes=task.stop, seed=SEED + 64 * index, allow_think=allow_think)
+        session = nullcontext((engine, None)) if router is None else router.session(task.prompt, (task.category, suite))
+        with session as (active, routing):
+            result = active.run(task.prompt, task.verify, candidates=candidates, max_bytes=task.max_bytes,
+                                stop_bytes=task.stop, seed=SEED + 64 * index, allow_think=allow_think)
+        del active
         selected = result.selected
         decoded += sum(len(candidate.raw) for candidate in result.candidates)
         donor_calls += result.donor_forward_calls
@@ -245,12 +249,16 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         tasks.append(dict(suite=suite, id=task.id, category=task.category, mode=task.mode,
                           selected_hex=selected.raw.hex(), greedy_hex=result.candidates[0].raw.hex(),
                           proposals_sha256=proposal_sha, **selected.verification._asdict()))
+        if routing is not None:
+            tasks[-1]["routing"] = routing
     for index, task in enumerate(pack.agent_tasks, len(pack.tasks)):
-        policy = (SearchPolicy(engine if agent_engine is None else agent_engine,
-                               candidates=candidates, seed=SEED + 2_048 * index)
-                  if agent_scripts is None else agent_scripts[task.suite, task.id])
-        report = evaluate_task(task, policy, normalize=_short_answer,
-                               self_monitor=agent_monitor, tool_timeout=tool_timeout)
+        with _agent_policy(task, index, engine, agent_engine, agent_scripts, candidates, router,
+                           agent_monitor) as (policy, routing):
+            report = evaluate_task(task, policy, normalize=_short_answer,
+                                   self_monitor=agent_monitor, tool_timeout=tool_timeout)
+        del policy
+        if routing is not None:
+            report["routing"] = routing
         tasks.append(report)
         counts[task.suite]["total"] += 1
         counts[task.suite]["passed"] += int(report["passed"])
@@ -260,7 +268,24 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         board["score"] = board["passed"] / board["total"] if board["total"] else None
         if suite in AGENT_SUITES:
             board["pass_at_1"] = board["score"]
+    source = dict(snapshot_sha256=engine.snapshot_sha256) if router is None else router.source()
     return dict(overall=_aggregate(list(counts.values())),
                 tiers={tier: _aggregate([counts[suite] for suite in group]) for tier, group in tiers.items()},
                 suites=counts, tasks=tasks, unsupported=list(pack.unsupported),
-                decoded_bytes=decoded, donor_forward_calls=donor_calls, snapshot_sha256=engine.snapshot_sha256)
+                decoded_bytes=decoded, donor_forward_calls=donor_calls, **source)
+
+
+@contextmanager
+def _agent_policy(task, index, engine, agent_engine, scripts, candidates, router, agent_monitor):
+    if scripts is not None:
+        yield scripts[task.suite, task.id], None
+        return
+    if router is None:
+        yield SearchPolicy(engine if agent_engine is None else agent_engine,
+                           candidates=candidates, seed=SEED + 2_048 * index), None
+        return
+    from nexus_expanse.self_monitor import DecodeMonitor
+
+    with router.session(task.prompt.encode("utf-8"), (task.suite,),
+                        monitor_factory=DecodeMonitor if agent_monitor else None) as (active, routing):
+        yield SearchPolicy(active, candidates=candidates, seed=SEED + 2_048 * index), routing

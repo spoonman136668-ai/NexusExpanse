@@ -22,12 +22,13 @@ import torch
 from benchmarks import gate17_gpu_scaling_harness as scaling
 from benchmarks.dev_artifacts import atomic_bytes, digest
 from benchmarks.gate_custody import EpochRun
-from benchmarks.unified_checks import exactness
 from nexus_expanse.byte_decode import engram_forecast, nucleus_byte
 from nexus_expanse.expr_verifier import EXPRESSIONS, MAX_LENGTH, run_pipeline, verify as verify_expression
 from nexus_expanse.jepa import state_hash
 from nexus_expanse.livebench_eval import VERIFIERS, builtin_dev_suite, evaluate_budgets, load_tasks_jsonl
 from nexus_expanse.patching import CompactBigram
+from nexus_expanse.snapshot_io import read_snapshot, snapshot_checks
+from nexus_expanse.specialist_bank import ROUTE_MODES, RoutedSearch, load_bank as load_specialist_bank, pack_bank
 from nexus_expanse.snapshot_quant import SNAPSHOT_QUANTS
 from nexus_expanse.self_distill import builtin_train_suite, harvest_verified_traces, load_harvest_tasks, write_harvest
 from nexus_expanse.ssd_engram import SSDEngramStore
@@ -58,55 +59,11 @@ def emit(obj):
     print(json.dumps(obj, allow_nan=False), flush=True)
 
 
-def read_snapshot(path, limit, expected=None):
-    with path.open("rb") as src:
-        raw = src.read(limit + 1)
-    if not 0 < len(raw) <= limit:
-        raise ValueError("snapshot is empty or exceeds its size limit")
-    if expected is not None and hashlib.sha256(raw).hexdigest() != expected.lower():
-        raise ValueError("snapshot SHA-256 mismatch")
-    return raw
-
-
 def parsed_hex(text, limit):
     data = bytes.fromhex(text)
     if not 1 <= len(data) <= limit:
         raise ValueError(f"expected between 1 and {limit} raw bytes")
     return data
-
-
-def snapshot_checks(model, *, snapshot_quant=None):
-    if snapshot_quant is None:
-        snapshot_quant = model.snapshot_quant
-    original = model.snapshot(snapshot_quant=snapshot_quant)
-    restored = NexusExpanseUnified.restore(original)
-    if snapshot_quant != "fp32" and snapshot_quant != model.snapshot_quant:
-        # Check the weights actually delivered by a lossy export, including
-        # whether its dequantized state survives a second pack and restore.
-        model = restored
-        restored = NexusExpanseUnified.restore(model.snapshot(snapshot_quant=snapshot_quant))
-    # Exercise the actual saved cursor before resetting for the prefix check.
-    round_trip = 0.
-    for byte in b"\x1fnexus\x00":
-        a = model.step(byte, adapt=False).mixed
-        b = restored.step(byte, adapt=False).mixed
-        round_trip = max(round_trip, (a - b).abs().max().item())
-    state_equal = all((
-        state_hash(model.backbone) == state_hash(restored.backbone),
-        model.episodic.snapshot(max_bytes=model.MEMORY_BUDGET) ==
-        restored.episodic.snapshot(max_bytes=restored.MEMORY_BUDGET),
-        model.reasoning.snapshot() == restored.reasoning.snapshot(),
-        (model.arbitrator.updates, model.arbitrator.share, model.arbitrator.weight(0.)) ==
-        (restored.arbitrator.updates, restored.arbitrator.share, restored.arbitrator.weight(0.)),
-    ))
-    model.reset_context()
-    restored.reset_context()
-    window = bytes(range(min(model.max_seq_len, 32)))
-    parity = exactness(model, restored, window)
-    if not state_equal or round_trip != 0. or any(v != 0. for v in parity.values()):
-        raise ValueError(f"unified runtime parity failed: {parity}")
-    return original, dict(snapshot_quant=snapshot_quant, parity=parity,
-                          round_trip_probabilities=round_trip, exact_state=state_equal)
 
 
 def default_model():
@@ -294,6 +251,21 @@ def add_monitor_arguments(parser):
     parser.add_argument("--monitor-sha256")
 
 
+def selected_bank(args):
+    if args.specialist_bank is None:
+        if args.route_mode is not None:
+            raise ValueError("--route-mode requires --specialist-bank")
+        return None
+    if getattr(args, "snapshot_sha256", None) is not None:
+        raise ValueError("--snapshot-sha256 requires --snapshot")
+    return load_specialist_bank(args.specialist_bank)
+
+
+def pack_specialist_bank_command(args):
+    report = pack_bank(args.out, args.specialist, default=args.default_specialist)
+    emit(dict(command="pack-specialist-bank", status="PASS", **report))
+
+
 def generate_command(args):
     if (not math.isfinite(args.temperature) or args.temperature < 0
             or not math.isfinite(args.top_p) or not 0 < args.top_p <= 1):
@@ -304,6 +276,9 @@ def generate_command(args):
             raise ValueError(f"expected between 1 and {MAX_STREAM_CHUNK} prompt bytes")
     else:
         prompt = parsed_hex(args.prompt_hex, MAX_STREAM_CHUNK)
+    bank = selected_bank(args)
+    if args.route_domain is not None and (bank is None or args.route_mode != "explicit"):
+        raise ValueError("--route-domain requires --specialist-bank and --route-mode explicit")
     with open_engram(args) as engram, forbid_donor_forward() as guard:
         hits = 0
         forecast_filter = None
@@ -319,7 +294,16 @@ def generate_command(args):
 
         os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
         device = scaling.device_for(args.device, "fp32")
-        data = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+        routing = {}
+        if bank is None:
+            data = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+        else:
+            mode = args.route_mode or "prompt_bpb"
+            labels = () if args.route_domain is None else (args.route_domain,)
+            route = bank.route(prompt, mode=mode, labels=labels, device=device,
+                               always_wake=args.always_wake, no_episodic=args.no_episodic)
+            data = bank.snapshot(route)
+            routing = dict(specialist_bank_sha256=bank.sha256, route_mode=mode, routing=route.report())
         model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device)
         model.no_episodic = args.no_episodic
         if args.always_wake:
@@ -353,7 +337,7 @@ def generate_command(args):
             repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
             always_wake=bool(args.always_wake), no_episodic=bool(args.no_episodic),
             donor_forward_calls=guard.donor_forward_calls,
-            **engram_report, **monitor_report,
+            **engram_report, **monitor_report, **routing,
         ))
 
 
@@ -420,13 +404,19 @@ def eval_livebench_command(args):
              else load_tasks_jsonl(args.tasks_jsonl, allow_think=args.allow_think))
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     device = scaling.device_for(args.device, "fp32")
-    data = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
+    bank = selected_bank(args)
     with open_engram(args) as engram:
-        engine = VerifiedByteSearch(data, expected_sha256=args.snapshot_sha256, device=device,
-                                    always_wake=args.always_wake, no_episodic=args.no_episodic,
-                                    engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt)
+        options = dict(device=device, always_wake=args.always_wake, no_episodic=args.no_episodic,
+                       engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt)
+        engine, router = None, None
+        if bank is None:
+            data = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
+            engine = VerifiedByteSearch(data, expected_sha256=args.snapshot_sha256, **options)
+        else:
+            router = RoutedSearch(bank, args.route_mode or "prompt_bpb", **options)
         boards, _ = evaluate_budgets(engine, suite, (args.candidates,), seed=args.seed, max_bytes=args.max_bytes,
-                                     temperature=args.temperature, top_p=args.top_p, allow_think=args.allow_think)
+                                     temperature=args.temperature, top_p=args.top_p, allow_think=args.allow_think,
+                                     router=router)
         report = boards[args.candidates]
         if engram is not None:
             report["engram_index_sha256"] = engram.index_sha256
@@ -480,12 +470,16 @@ def eval_ladder_command(args):
     from nexus_expanse import eval_ladder
 
     started = time.perf_counter()
+    bank = selected_bank(args)
     if args.ledger_jsonl is not None:
-        for source in (args.tasks_jsonl, args.snapshot, args.agent_script_jsonl):
+        bank_sources = () if bank is None else (args.specialist_bank, *(m.path for m in bank.members.values()))
+        for source in (args.tasks_jsonl, args.snapshot, args.agent_script_jsonl, *bank_sources):
             if source is None:
                 continue
             if (source.resolve() == args.ledger_jsonl.resolve()
-                    or (args.ledger_jsonl.exists() and source.samefile(args.ledger_jsonl))):
+                    or (args.ledger_jsonl.exists() and source.exists() and source.samefile(args.ledger_jsonl))):
+                if bank is not None:
+                    raise ValueError("ledger path must differ from its task pack, script, bank and snapshots")
                 raise ValueError("ledger path must differ from the task pack, snapshot and script")
     tasks_sha256 = digest(args.tasks_jsonl)
     pack = eval_ladder.load_pack(args.tasks_jsonl, allow_think=args.allow_think)
@@ -498,31 +492,39 @@ def eval_ladder_command(args):
         raise ValueError("eval-ladder requires Git source provenance") from exc
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     device = scaling.device_for(args.device, "fp32")
-    snapshot = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
-    engine = VerifiedByteSearch(snapshot, device=device, always_wake=args.always_wake,
-                                no_episodic=args.no_episodic)
+    options = dict(device=device, always_wake=args.always_wake, no_episodic=args.no_episodic)
+    engine, router = None, None
+    if bank is None:
+        snapshot = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
+        engine = VerifiedByteSearch(snapshot, **options)
+    else:
+        router = RoutedSearch(bank, args.route_mode or "prompt_bpb", **options)
     agent_fields, agent_options = {}, {}
     if pack.agent_tasks:
         agent_fields = {"agent_policy": "model", "agent_self_monitor": args.self_monitor}
         agent_options.update(agent_monitor=args.self_monitor, tool_timeout=args.tool_timeout)
-        if args.self_monitor:
+        if args.self_monitor and bank is None:
             agent_options["agent_engine"] = _agent_engine(snapshot, device, args)
     if args.agent_script_jsonl is not None:
         from nexus_expanse.agentic_eval import load_agent_scripts
 
         scripts, script_sha = load_agent_scripts(args.agent_script_jsonl, pack.agent_tasks)
-        if not pack.tasks:
+        if not pack.tasks and bank is None:
             with forbid_donor_forward():
                 NexusExpanseUnified.restore(snapshot)
         agent_options["agent_scripts"] = scripts
         agent_fields.update(agent_policy="scripted", agent_script_sha256=script_sha)
-    scores = eval_ladder.evaluate(engine, pack, candidates=args.candidates, allow_think=args.allow_think, **agent_options)
+    scores = eval_ladder.evaluate(engine, pack, candidates=args.candidates, allow_think=args.allow_think,
+                                  router=router, **agent_options)
     wall = time.perf_counter() - started
     summary = dict(command="eval-ladder", schema=eval_ladder.SCHEMA, git_commit_sha=git_sha,
                    git_dirty=git_dirty, tasks_sha256=tasks_sha256, device=device.type, seed=eval_ladder.SEED,
                    candidates=args.candidates, always_wake=args.always_wake, no_episodic=args.no_episodic,
                    allow_think=args.allow_think, wall_seconds=wall, bytes_per_second=scores["decoded_bytes"] / wall,
                    **agent_fields, **{key: value for key, value in scores.items() if key not in ("tasks", "unsupported")})
+    if bank is not None:
+        summary["routing"] = [dict(suite=task["suite"], id=task["id"], **task["routing"])
+                              for task in scores["tasks"] if "routing" in task]
     if args.ledger_jsonl is not None:
         row = (json.dumps(summary, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
         with args.ledger_jsonl.open("ab") as ledger:
@@ -724,8 +726,18 @@ def harvest_verified_command(args):
                   wall_seconds=time.perf_counter() - started, **report))
 
 
-def add_search_runtime_arguments(parser, *, max_bytes):
-    parser.add_argument("--snapshot", type=Path, required=True)
+def add_bank_source_arguments(parser):
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--snapshot", type=Path)
+    source.add_argument("--specialist-bank", type=Path)
+    parser.add_argument("--route-mode", choices=ROUTE_MODES, help="specialist routing mode (default: prompt_bpb)")
+
+
+def add_search_runtime_arguments(parser, *, max_bytes, bank=False):
+    if bank:
+        add_bank_source_arguments(parser)
+    else:
+        parser.add_argument("--snapshot", type=Path, required=True)
     parser.add_argument("--snapshot-sha256")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="cpu")
     add_engram_arguments(parser)
@@ -1074,7 +1086,8 @@ def parser():
     stream.set_defaults(handler=stream_command)
 
     generate = sub.add_parser("generate", help="generate UTF-8 text and raw bytes from a unified snapshot")
-    generate.add_argument("--snapshot", type=Path, required=True)
+    add_bank_source_arguments(generate)
+    generate.add_argument("--route-domain", help="specialist name to match in explicit routing mode")
     generate.add_argument("--snapshot-sha256")
     generate.add_argument("--device", choices=("auto", "cpu", "cuda"), default="cpu")
     prompt = generate.add_mutually_exclusive_group(required=True)
@@ -1095,6 +1108,12 @@ def parser():
     add_monitor_arguments(generate)
     generate.set_defaults(handler=generate_command)
 
+    specialist_bank = sub.add_parser("pack-specialist-bank", help="verify and pin named native snapshots")
+    specialist_bank.add_argument("--out", required=True, type=Path)
+    specialist_bank.add_argument("--specialist", required=True, action="append", metavar="NAME=PATH")
+    specialist_bank.add_argument("--default-specialist", help="member preferred when prompt BPBs tie")
+    specialist_bank.set_defaults(handler=pack_specialist_bank_command)
+
     search = sub.add_parser("search-verified", help="sample byte continuations and verify bounded tasks")
     add_search_runtime_arguments(search, max_bytes=128)
     add_monitor_arguments(search)
@@ -1107,7 +1126,7 @@ def parser():
     search.set_defaults(handler=search_verified_command)
 
     livebench = sub.add_parser("eval-livebench", help="score local tasks with deterministic verifiers")
-    add_search_runtime_arguments(livebench, max_bytes=MAX_OUTPUT)
+    add_search_runtime_arguments(livebench, max_bytes=MAX_OUTPUT, bank=True)
     livebench.add_argument("--allow-think", action="store_true", help="grade the answer after a leading scratchpad")
     tasks = livebench.add_mutually_exclusive_group(required=True)
     tasks.add_argument("--tasks-jsonl", type=Path, help="local LiveBench-shaped task rows")
@@ -1194,7 +1213,7 @@ def parser():
     agent.set_defaults(handler=agent_run_command)
 
     ladder = sub.add_parser("eval-ladder", help="score local deterministic single-turn and agentic tasks")
-    ladder.add_argument("--snapshot", type=Path, required=True)
+    add_bank_source_arguments(ladder)
     ladder.add_argument("--tasks-jsonl", type=Path, required=True)
     ladder.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     ladder.add_argument("--candidates", type=int, choices=range(1, 65), default=1, metavar="1..64")
