@@ -122,3 +122,43 @@ def test_ladder_and_livebench_route_with_ledger_pins(packed, tmp_path, capsys, m
               "--candidates", "1", "--max-bytes", "4"])
     board = json.loads(capsys.readouterr().out)
     assert board["tasks"][0]["routing"]["specialist"] == "math" and board["math"] == 1
+
+
+def test_ladder_explicit_matches_exact_names_before_domain_families(packed, tmp_path, capsys, monkeypatch):
+    _, specs = packed
+    pack = tmp_path / "families.jsonl"
+    write_jsonl(pack, [
+        dict(suite="gsm8k", id="gsm", prompt="1+2=", answer=3, max_bytes=4),
+        dict(suite="math500", id="math500", prompt="1+2=", answer=3, max_bytes=4),
+        dict(suite="humaneval", id="code", prompt="def f(x):\n    ",
+             tests=[dict(args=[1], expected=3)], max_bytes=4),
+        dict(suite="livebench", id="reasoning", category="reasoning", turns=["Name the answer."],
+             ground_truth="3", max_bytes=4),
+        dict(suite="livebench", id="arithmetic", category="math", turns=["1+2="], max_bytes=4),
+        dict(suite="gpqa_diamond", id="gpqa", prompt="Choose A.", answer="A", max_bytes=4),
+        dict(suite="hle_diamond_text", id="hle", prompt="Name the number.", answer="3", max_bytes=4),
+        dict(suite="long_doc_qa", id="document", prompt="Name the entry.", answer="3",
+             document="The entry is 3.", max_steps=1),
+    ])
+
+    def proposal(_engine, _prompt, length, *_args, **_kwargs):
+        answer = b'{"tool":"finish","args":{"answer":"3"}}' if length > 4 else b"3\n"
+        return answer, -1.0
+
+    monkeypatch.setattr(VerifiedByteSearch, "_proposal", proposal)
+    base = ("math", "coding", "general")
+    expected = dict(gsm="math", math500="math", code="coding", reasoning="general",
+                    arithmetic="math", gpqa="general", hle="general", document="general")
+    for label, exact, selected in (
+        ("families", (), expected),
+        ("exact", ("gsm8k", "livebench", "long_doc_qa"),
+         dict(expected, gsm="gsm8k", reasoning="livebench", document="long_doc_qa")),
+    ):
+        manifest = tmp_path / f"{label}.json"
+        specialist_bank.pack_bank(manifest, [f"{name}={specs['math']}" for name in (*base, *exact)])
+        cli.main(["eval-ladder", "--specialist-bank", str(manifest), "--route-mode", "explicit",
+                  "--tasks-jsonl", str(pack)])
+        report = json.loads(capsys.readouterr().out)
+        assert {row["id"]: row["specialist"] for row in report["routing"]} == selected
+        assert all(row["method"] == "explicit" and row["prompt_bpb"] == {} for row in report["routing"])
+        assert report["donor_forward_calls"] == 0

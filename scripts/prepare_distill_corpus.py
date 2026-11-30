@@ -1,6 +1,7 @@
 """Pack whole reasoning and code records with exact byte-window separation."""
 
 import argparse
+from collections.abc import Mapping
 from contextlib import closing
 from decimal import Decimal, InvalidOperation
 import hashlib
@@ -36,6 +37,8 @@ def hub_rows(spec):
 
 
 def pack_record(row, fields):
+    if not isinstance(row, Mapping):
+        raise ValueError("distillation row must be an object")
     prompt_field, think_field, answer_field = fields
     prompt, work, answer = (row.get(name) for name in fields)
     if type(prompt) is not str or not prompt.strip():
@@ -98,11 +101,17 @@ def prepare(directory, *, input_jsonl=None, hf_dataset=None, prompt_field="promp
     source = iter_jsonl(local) if local is not None else hub_rows(hf_dataset)
     local_sha = digest(local) if local is not None else None
     documents, seen = [], set()
-    count = contaminated = oversized = duplicate = received = 0
+    count = contaminated = oversized = duplicate = malformed = received = 0
     with closing(source) as rows:
         for row in islice(rows, max_rows):
             count += 1
-            raw = pack_record(row, fields)
+            try:
+                raw = pack_record(row, fields)
+            except ValueError:
+                if local is not None:
+                    raise
+                malformed += 1
+                continue
             if len(raw) >= size_bytes:
                 oversized += 1
             elif blocked and any(gram in blocked for gram in grams(raw)):
@@ -136,6 +145,8 @@ def prepare(directory, *, input_jsonl=None, hf_dataset=None, prompt_field="promp
                     rejected=dict(contaminated=contaminated, oversized=oversized, duplicate=duplicate,
                                   unselected=len(documents)-train_rows-held_rows),
                     shared_32_byte_windows=overlap, donor_forward_calls=0)
+    if local is None:
+        manifest["rejected"]["malformed"] = malformed
     publish_bundle(Path(directory), payloads, "distill_manifest.json", manifest)
     return manifest
 

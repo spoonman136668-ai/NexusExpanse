@@ -21,6 +21,15 @@ TIERS = {
     "tier2": ("livebench", "gpqa_diamond", "hle_diamond_text"),
 }
 SUITES = tuple(suite for group in TIERS.values() for suite in group)
+DOMAIN_FAMILIES = {
+    "gsm8k": "math",
+    "math500": "math",
+    "humaneval": "coding",
+    "livebench": "general",
+    "gpqa_diamond": "general",
+    "hle_diamond_text": "general",
+    "long_doc_qa": "general",
+}
 CHOICES = "ABCD"
 SEED = 42
 SCHEMA = "nexus-eval-ladder-v1"
@@ -222,6 +231,12 @@ def _aggregate(groups):
                 **{key: sum(group[key] for group in groups) for key in ("passed", "total", "unsupported")})
 
 
+def _routing_labels(suite, category=None):
+    exact = (suite,) if category is None else (category, suite)
+    family = DOMAIN_FAMILIES.get(suite)
+    return (*exact, family) if family is not None else exact
+
+
 def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
              agent_scripts=None, agent_monitor=False, tool_timeout=2.0, router=None):
     """Use the engine's verifier-first selection and report equally weighted suite scores."""
@@ -232,7 +247,8 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         counts[item["suite"]]["unsupported"] += 1
     tasks, decoded, donor_calls = [], 0, 0
     for index, (suite, task) in enumerate(pack.tasks):
-        session = nullcontext((engine, None)) if router is None else router.session(task.prompt, (task.category, suite))
+        session = (nullcontext((engine, None)) if router is None
+                   else router.session(task.prompt, _routing_labels(suite, task.category)))
         with session as (active, routing):
             result = active.run(task.prompt, task.verify, candidates=candidates, max_bytes=task.max_bytes,
                                 stop_bytes=task.stop, seed=SEED + 64 * index, allow_think=allow_think)
@@ -286,6 +302,6 @@ def _agent_policy(task, index, engine, agent_engine, scripts, candidates, router
         return
     from nexus_expanse.self_monitor import DecodeMonitor
 
-    with router.session(task.prompt.encode("utf-8"), (task.suite,),
+    with router.session(task.prompt.encode("utf-8"), _routing_labels(task.suite),
                         monitor_factory=DecodeMonitor if agent_monitor else None) as (active, routing):
         yield SearchPolicy(active, candidates=candidates, seed=SEED + 2_048 * index), routing
