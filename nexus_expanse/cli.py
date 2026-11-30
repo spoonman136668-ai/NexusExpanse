@@ -29,7 +29,7 @@ from nexus_expanse.jepa import state_hash
 from nexus_expanse.livebench_eval import VERIFIERS, builtin_dev_suite, evaluate_budgets, load_tasks_jsonl
 from nexus_expanse.patching import CompactBigram
 from nexus_expanse.snapshot_quant import SNAPSHOT_QUANTS
-from nexus_expanse.self_distill import builtin_train_suite, harvest_verified_traces, write_harvest
+from nexus_expanse.self_distill import builtin_train_suite, harvest_verified_traces, load_harvest_tasks, write_harvest
 from nexus_expanse.ssd_engram import SSDEngramStore
 from nexus_expanse.structured_verifiers import strict_json
 from nexus_expanse.unified import NexusExpanseUnified
@@ -688,8 +688,13 @@ def fit_monitor_command(args):
 
 
 def harvest_verified_command(args):
+    from nexus_expanse.corpus_firewall import exclusion_receipt, load_exclusions
+    from nexus_expanse.eval_ladder import LadderPack
+
     started = time.perf_counter()
-    suite = builtin_train_suite() if args.builtin_train_suite else load_tasks_jsonl(args.tasks_jsonl)
+    tasks_sha256 = digest(args.tasks_jsonl) if args.tasks_jsonl is not None else None
+    suite = builtin_train_suite() if args.builtin_train_suite else load_harvest_tasks(args.tasks_jsonl)
+    blocked, exclusions = load_exclusions(args.exclude_jsonl)
     evaluation = args.eval_file.read_bytes() if args.eval_file is not None else None
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     device = scaling.device_for(args.device, "fp32")
@@ -699,13 +704,21 @@ def harvest_verified_command(args):
                                     always_wake=args.always_wake, no_episodic=args.no_episodic,
                                     engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt)
         harvest = harvest_verified_traces(engine, suite, candidates=args.candidates, max_bytes=args.max_bytes,
-                                          temperature=args.temperature, top_p=args.top_p, seed=args.seed)
+                                          temperature=args.temperature, top_p=args.top_p, seed=args.seed, blocked=blocked)
+        if tasks_sha256 is not None and digest(args.tasks_jsonl) != tasks_sha256:
+            raise ValueError("task pack changed during harvesting")
+        exclusion = exclusion_receipt(exclusions)
         write_harvest(harvest, args.out_bin, out_jsonl=args.out_jsonl, evaluation=evaluation)
         report = harvest.report()
+        if isinstance(suite, LadderPack):
+            report["tasks_sha256"] = tasks_sha256
         if engram is not None:
             report["engram_index_sha256"] = engram.index_sha256
         if evaluation is not None:
             report.update(heldout_sha256=hashlib.sha256(evaluation).hexdigest(), shared_32_byte_windows=0)
+        if exclusion is not None:
+            report.update(exclusion=exclusion, shared_32_byte_windows=0,
+                          excluded=sum(item.get("reason") == "excluded" for item in harvest.rejected))
         emit(dict(command="harvest-verified", device=device.type, candidates=args.candidates,
                   no_episodic=bool(args.no_episodic), adapt=bool(args.adapt),
                   wall_seconds=time.perf_counter() - started, **report))
@@ -1195,11 +1208,13 @@ def parser():
     harvest = sub.add_parser("harvest-verified", help="write independently re-verified byte traces")
     add_search_runtime_arguments(harvest, max_bytes=MAX_OUTPUT)
     train_tasks = harvest.add_mutually_exclusive_group(required=True)
-    train_tasks.add_argument("--tasks-jsonl", type=Path, help="local training-only task rows")
-    train_tasks.add_argument("--builtin-train-suite", action="store_true")
-    harvest.add_argument("--out-bin", type=Path, required=True)
+    train_tasks.add_argument("--tasks-jsonl", type=Path, help="local training-only LiveBench or eval-ladder rows")
+    train_tasks.add_argument("--builtin-train-suite", "--builtin-dev-suite", action="store_true")
+    harvest.add_argument("--out-bin", "--out-train-bin", type=Path, required=True)
     harvest.add_argument("--out-jsonl", type=Path, help="write accepted trace offsets and verification counts")
     harvest.add_argument("--eval-file", type=Path, help="reject any shared 32-byte window with this held stream")
+    harvest.add_argument("--exclude-jsonl", type=Path, default=[], action="append",
+                         help="skip traces sharing a 32-byte window with held-out JSONL (repeatable)")
     harvest.set_defaults(handler=harvest_verified_command)
 
     engram = sub.add_parser("build-engram", help="index raw-byte suffix counts in a new immutable SQLite file")

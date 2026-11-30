@@ -297,6 +297,10 @@ def _after_leading_stop(raw, stop):
     return answer if stop in raw[:len(raw) - len(answer)] else raw
 
 
+def verification_input(raw, stop):
+    return _after_leading_stop(raw, stop) if not stop.strip(STOP_WHITESPACE) else raw
+
+
 class _Continuation:
     """One candidate's output and stop state, shared by both decode paths."""
 
@@ -426,11 +430,9 @@ class VerifiedByteSearch:
                                                   allow_think=allow_think, **options)
                     rows.append((raw, logprob, time.perf_counter() - start, None if monitor is None else monitor.report()))
             proposals = []
-            whitespace_stop = not stop_bytes.strip(STOP_WHITESPACE)
             for raw, logprob, seconds, *telemetry in rows:
                 start = time.perf_counter()
-                answer = _after_leading_stop(raw, stop_bytes) if whitespace_stop else raw
-                verification = verifier(answer)
+                verification = verifier(verification_input(raw, stop_bytes))
                 proposals.append(ByteCandidate(raw, logprob, verification, seconds + (time.perf_counter() - start),
                                                telemetry[0] if telemetry else None))
         return SearchResult(tuple(proposals), guard.donor_forward_calls)

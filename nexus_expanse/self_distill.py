@@ -1,19 +1,23 @@
 """Harvest exact, independently re-verified byte traces from a frozen snapshot."""
 
+from contextlib import closing
 from dataclasses import dataclass
 import hashlib
+from itertools import chain
 import json
 import os
 from pathlib import Path
 
 from benchmarks.dev_artifacts import atomic_bytes
-from nexus_expanse.livebench_eval import CATEGORIES, dev_records, suite_from_rows
-from nexus_expanse.verified_search import MAX_OUTPUT, Verification
-from scripts.prepare_gpu_corpus import assert_disjoint
+from nexus_expanse.eval_ladder import LadderPack, pack_from_rows
+from nexus_expanse.livebench_eval import CATEGORIES, dev_records, iter_jsonl, suite_from_rows
+from nexus_expanse.verified_search import MAX_OUTPUT, Verification, verification_input
+from scripts.prepare_gpu_corpus import GRAM_BYTES, assert_disjoint, grams
 
 DELIMITER = b"\n\n"
 BUILTIN_TRAIN_SEED = 3601
 POOL_PER_CATEGORY = {c: 24 if c == "math" else 4 for c in CATEGORIES}
+HARVEST_SUITES = ("gsm8k", "math500", "humaneval", "livebench")
 
 
 def _sha(raw):
@@ -61,6 +65,22 @@ def builtin_train_suite():
     return suite_from_rows(train_task_rows(fit))
 
 
+def load_harvest_tasks(path):
+    with closing(iter_jsonl(path)) as source:
+        first = next(source, None)
+        rows = source if first is None else chain((first,), source)
+        if first is None or "suite" not in first:
+            return suite_from_rows(rows)
+        pack = pack_from_rows(rows, allow_think=True)
+    tasks, unsupported = [], list(pack.unsupported)
+    for suite, task in chain(pack.tasks, ((task.suite, task) for task in pack.agent_tasks)):
+        if suite in HARVEST_SUITES:
+            tasks.append((suite, task))
+        else:
+            unsupported.append(dict(suite=suite, id=task.id, reason="suite outside the harvest graders"))
+    return LadderPack(tuple(tasks), tuple(unsupported))
+
+
 @dataclass(frozen=True)
 class Harvest:
     payload: bytes
@@ -77,36 +97,52 @@ class Harvest:
                     unsupported=list(self.unsupported), counts=self.counts, donor_forward_calls=self.donor_forward_calls)
 
 
-def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPUT, seed=42, temperature=0.7, top_p=0.9):
-    """Use only the selected candidate's exact bytes after a second verifier call."""
+def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPUT, seed=42, temperature=0.7,
+                            top_p=0.9, blocked=None):
+    """Independently re-verify exact bytes before appending an eligible trace."""
     payload, records, rejected = bytearray(), [], []
-    counts = {name: dict(accepted=0, rejected=0) for name in CATEGORIES}
+    ladder = isinstance(suite, LadderPack)
+    tasks = suite.tasks if ladder else ((None, task) for task in suite.tasks)
+    categories = (*HARVEST_SUITES[:3], *CATEGORIES) if ladder else CATEGORIES
+    counts = {name: dict(accepted=0, rejected=0) for name in categories}
+    decode = {"allow_think": True} if ladder else {}
     donor_calls = 0
-    for index, task in enumerate(suite.tasks):
-        def verify(raw):
+    for index, (suite_name, task) in enumerate(tasks):
+        def verify_legacy(raw):
             if task.mode == "arithmetic" and raw.partition(b"\n")[2].strip(b"\r\n"):
                 return Verification(False, 0, 1, "arithmetic training traces cannot contain unchecked extra lines")
             return task.verify(raw)
 
+        verify = task.verify if ladder else verify_legacy
         result = engine.run(task.prompt, verify, candidates=candidates, max_bytes=min(max_bytes, task.max_bytes),
-                            stop_bytes=task.stop, seed=seed+64*index, temperature=temperature, top_p=top_p)
+                            stop_bytes=task.stop, seed=seed+64*index, temperature=temperature, top_p=top_p, **decode)
         donor_calls += result.donor_forward_calls
         if donor_calls:
             raise RuntimeError("verified harvesting cannot write results after a donor forward")
-        selected = result.selected
-        check = selected.verification
-        if (check.passed is not True or check.total_tests <= 0 or check.passed_tests != check.total_tests
-                or verify(selected.raw) != check):
-            counts[task.category]["rejected"] += 1
-            rejected.append(dict(question_id=task.id, category=task.category))
-            continue
-        trace = task.prompt + selected.raw + DELIMITER
-        records.append(dict(question_id=task.id, category=task.category, verifier=task.mode, offset=len(payload),
-                            length=len(trace), prompt_bytes=len(task.prompt), solution_bytes=len(selected.raw),
-                            trace_sha256=_sha(trace), solution_sha256=_sha(selected.raw), logprob=selected.logprob,
-                            passed_tests=check.passed_tests, total_tests=check.total_tests))
-        payload.extend(trace)
-        counts[task.category]["accepted"] += 1
+        proposals = result.candidates if ladder else (result.selected,)
+        for candidate_index, candidate in enumerate(proposals):
+            identity = dict(question_id=task.id, category=task.category)
+            if ladder:
+                identity.update(suite=suite_name, candidate=candidate_index)
+            check = candidate.verification
+            raw = candidate.raw
+            answer = verification_input(raw, task.stop) if ladder else raw
+            if (check.passed is not True or check.total_tests <= 0 or check.passed_tests != check.total_tests
+                    or verify(answer) != check):
+                counts[task.category]["rejected"] += 1
+                rejected.append(identity)
+                continue
+            trace = task.prompt + raw + DELIMITER
+            if blocked and any(gram in blocked for gram in grams(bytes(payload[-(GRAM_BYTES - 1):]) + trace)):
+                counts[task.category]["rejected"] += 1
+                rejected.append(dict(**identity, reason="excluded"))
+                continue
+            records.append(dict(**identity, verifier=task.mode, offset=len(payload), length=len(trace),
+                                prompt_bytes=len(task.prompt), solution_bytes=len(raw),
+                                trace_sha256=_sha(trace), solution_sha256=_sha(raw), logprob=candidate.logprob,
+                                passed_tests=check.passed_tests, total_tests=check.total_tests))
+            payload.extend(trace)
+            counts[task.category]["accepted"] += 1
     return Harvest(bytes(payload), tuple(records), counts, tuple(rejected), suite.unsupported,
                    engine.snapshot_sha256, donor_calls)
 
