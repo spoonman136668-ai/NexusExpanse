@@ -41,7 +41,8 @@ def invoke(*argv, fixed_clock=False):
     return out.getvalue().encode("utf-8")
 
 
-def check(directory, seed, baseline, source, *, objective="efficiency", histories_fn=histories):
+def check(directory, seed, baseline, source, *, objective="efficiency", histories_fn=histories,
+          check_flag_off=None):
     directory.mkdir()
     torch.manual_seed(seed)
     core = scaling.model_for(scaling.Geometry(seed, 32, 32, 1, 1, 1, 1),
@@ -111,8 +112,10 @@ def check(directory, seed, baseline, source, *, objective="efficiency", historie
                   and len(row["candidates"]) == 2 for row in observed)
                   and sum(c["bytes"] for row in observed[:3] for c in row["candidates"]) == logged_ladder["decoded_bytes"])
         applied = all(report["search_policy_sha256"] == policy_sha for report in reports[:3])
+        if check_flag_off is None:
+            check_flag_off = seed == SEEDS.start
         with patch.object(prior, "BASE", BASE):
-            legacy = prior.parity(directory, baseline, snapshot) if seed == SEEDS.start else None
+            legacy = prior.parity(directory, baseline, snapshot) if check_flag_off else None
     extra = _staged_receipt(directory, rows, snapshot, policy, artifact) if "waves" in artifact["config"] else {}
     return dict(seed=seed, config=artifact["config"], train=training, heldout=heldout, **extra,
                 efficiency_win=win, provenance=provenance, heldout_label_isolation=isolated,
