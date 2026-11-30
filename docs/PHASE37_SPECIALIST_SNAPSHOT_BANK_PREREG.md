@@ -95,3 +95,15 @@ use prompt BPB. Native Tier 3 rollouts route once using the initial task
 prompt and keep the chosen archive throughout the rollout. Scripted
 rollouts use their pinned action file. Bank-mode ledger rows include a
 routing entry for each model-driven task.
+
+## Frozen engineering correction
+
+The first freeze is `758389cffb373f63149a539155aba7a91546d999`. The first
+run and its verdict are preserved. Its focused tests found a runtime-reader
+reference cycle that retained the prior specialist, and a LiveBench
+counter that still expected the old result shape. This direct successor
+freezes both corrections and also checks consecutive serial candidate
+lifetimes. Rerun the same seed list, fixtures, comparisons, thresholds and
+full offline suite with a fresh external output. The corrected runner
+requires this first freeze as its parent and the original release as the
+comparison point.

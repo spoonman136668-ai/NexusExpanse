@@ -6,6 +6,7 @@ import math
 from collections import deque
 from copy import deepcopy
 from dataclasses import dataclass
+from weakref import proxy
 
 import torch
 
@@ -118,7 +119,8 @@ class NexusExpanseUnified:
                 layer.ffn.enable_skip = True
                 layer.ffn.tau_eval.fill_(-math.inf)
         self.stream = _stream_for(backbone, fast_decode=fast_decode)
-        self.reader = _PrefillPatchReader(self, counts, kv_cache=self.stream)
+        # The reader calls the runtime without retaining the active model in a cycle.
+        self.reader = _PrefillPatchReader(proxy(self), counts, kv_cache=self.stream)
         self._history = deque(maxlen=self.episodic.max_order)
         self._previous = None
 

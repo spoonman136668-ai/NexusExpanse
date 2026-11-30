@@ -33,6 +33,7 @@ from nexus_expanse.verified_search import VerifiedByteSearch
 from scripts.prepare_gpu_corpus import grams
 
 BASE = "87b756b944b7ded9de89de1573ddc45303470b7f"
+INITIAL_FREEZE = "758389cffb373f63149a539155aba7a91546d999"
 PREREG = "docs/PHASE37_SPECIALIST_SNAPSHOT_BANK_PREREG.md"
 SEEDS = range(4801, 4806)
 DOMAINS = ("math", "code", "prose")
@@ -367,10 +368,12 @@ def main():
     source = git(ROOT, "rev-parse", "HEAD")
     intent, log = out.with_suffix(".intent.json"), out.with_suffix(".pytest.log")
     if (out.is_relative_to(ROOT) or any(p.exists() for p in (out, intent, log))
-            or git(ROOT, "status", "--porcelain") or git(ROOT, "rev-parse", "HEAD^") != BASE
+            or git(ROOT, "status", "--porcelain") or git(ROOT, "rev-parse", "HEAD^") != INITIAL_FREEZE
+            or git(ROOT, "rev-parse", f"{INITIAL_FREEZE}^") != BASE
             or git(baseline, "status", "--porcelain") or git(baseline, "rev-parse", "HEAD") != BASE):
         parser.error("expected clean frozen source, clean release baseline and fresh external output")
-    bindings = dict(source_sha=source, baseline_sha=BASE, prereg_sha256=digest(ROOT / PREREG),
+    bindings = dict(source_sha=source, baseline_sha=BASE, initial_freeze_sha=INITIAL_FREEZE,
+                    prereg_sha256=digest(ROOT / PREREG),
                     benchmark_sha256=digest(Path(__file__)), torch=str(torch.__version__),
                     numpy=version("numpy"), pytest=version("pytest"), python=platform.python_version())
     atomic(intent, dict(binding=bindings, seeds=list(SEEDS)))

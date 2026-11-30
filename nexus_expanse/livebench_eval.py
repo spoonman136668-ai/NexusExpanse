@@ -342,7 +342,8 @@ def evaluate_budgets(engine, suite, budgets, *, seed=42, max_bytes=MAX_OUTPUT, t
         source = dict(snapshot_sha256=engine.snapshot_sha256) if router is None else router.source()
         scoreboards[budget] = dict(**scores, overall_score=mean(populated) if populated else None, counts=counts,
                                    graded_categories=len(populated), candidates=budget, tasks=tasks, decoded_bytes=decoded,
-                                   candidate_seconds=elapsed, donor_forward_calls=sum(r.donor_forward_calls for r in outputs),
+                                   candidate_seconds=elapsed,
+                                   donor_forward_calls=sum(result.donor_forward_calls for result, _ in outputs),
                                    unsupported=list(suite.unsupported), **source)
     return scoreboards, time.perf_counter() - started
 
