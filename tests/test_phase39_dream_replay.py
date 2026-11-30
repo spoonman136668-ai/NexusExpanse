@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from benchmarks.phase39_replay_fixtures import histories
-from nexus_expanse import cli, dream_replay as replay
+from nexus_expanse import cli, dream_replay as replay, staged_replay
 from nexus_expanse.verified_search import ByteCandidate, SearchResult, Verification
 
 SOURCE = "1" * 40
@@ -191,3 +191,96 @@ def test_replay_logging_and_policy_grade_order(tmp_path):
     engine.snapshot_sha256 = "4" * 64
     with pytest.raises(ValueError, match="no replay binding"):
         ctx.run(engine, b"1+1=", verify, candidates=16, max_bytes=8, stop_bytes=b"\n", seed=42)
+
+
+def staged_rows(budget):
+    rows = histories(71, SOURCE, SNAPSHOT, count=5)
+    for row in rows:
+        row.update(schema=replay.STAGED_TRACE_SCHEMA, mode="reference", baseline_index=0)
+        del row["candidates"][budget:]
+        for index, candidate in enumerate(row["candidates"]):
+            candidate.update(answer=replay.sha(b"answer") if index < 2 else None, checker_pass=None,
+                             raw_sha256=replay.sha(bytes([index])), passed=index < 2)
+    return rows
+
+
+@pytest.mark.parametrize("budget", [1, 7, 16])
+def test_staged_grid_contains_the_runnable_full_budget_baseline(budget):
+    rows = staged_rows(budget)
+    groups = replay._groups(rows)
+    train_ids, _ = replay.split_ids(groups, 5001)
+    baseline, grid = replay._training_grid(groups, train_ids, [replay.DEFAULT_PROFILE], staged=True)
+    assert baseline == next(grid) == staged_replay.policy(replay.DEFAULT_PROFILE, [budget])
+    assert train(rows)["train"]["policy"]["passed"] >= train(rows)["train"]["default"]["passed"]
+
+
+@pytest.mark.parametrize(("raws", "checker", "schedule", "draws"), [
+    ([b"3", b"3", b"6", b"7"], False, [2, 4], [2]),
+    ([b"1", b"2", b"3", b"4"], False, [2, 4], [2, 2]),
+    ([b"3", b"4", b"4", b"4"], True, [1, 2, 4], [1]),
+    ([b"1", b"2", b"4", b"3"], True, [1, 2, 4], [1, 1, 2]),
+])
+def test_staged_runtime_agrees_with_offline_and_grades_only_after_reference_exit(tmp_path, raws, checker,
+                                                                             schedule, draws):
+    class Engine:
+        monitor_factory = engram = None
+        snapshot_sha256 = SNAPSHOT
+        device = "cpu"
+        always_wake = no_episodic = True
+        adapt = False
+        engram_alpha = 0.35
+
+        def __init__(self):
+            self.batches = []
+
+        def run(self, prompt, grade, *, candidates, candidate_offset, **kwargs):
+            assert candidate_offset == sum(self.batches)
+            self.batches.append(candidates)
+            end = candidate_offset + candidates
+            return SearchResult(tuple(ByteCandidate(raws[i], -i / 8, grade(raws[i]), 0.,
+                                                   {"alerts": []})
+                                      for i in range(candidate_offset, end)), 0)
+
+    engine = Engine()
+    calls = []
+
+    def verify(raw):
+        if not checker:
+            assert sum(engine.batches) == expected_drawn
+        calls.append(raw)
+        return Verification(raw == b"3", int(raw == b"3"), 1, None)
+
+    options = dict(candidates=4, max_bytes=8, stop_bytes=b"\n", seed=42,
+                   verifier_kind="python_fn" if checker else "final_reference")
+    log = tmp_path / "full.jsonl"
+    expected_drawn = 4
+    replay.ReplayContext(source_sha=SOURCE, log=log, grading_sha="3" * 64).run(
+        engine, b"1+2=", verify, **options)
+    full, = replay.read_log(log)[0]
+    artifact = train(staged_rows(4))
+    artifact["config"] = staged_replay.policy(replay.DEFAULT_PROFILE, schedule, consensus_share=0.67)
+    del artifact["payload_sha256"]
+    artifact["payload_sha256"] = replay.sha(replay.canonical(artifact))
+    path = tmp_path / "staged.json"
+    write_policy(path, artifact)
+    index, drawn = staged_replay.replay(full["candidates"], artifact["config"])
+    engine = Engine()
+    calls.clear()
+    expected_drawn = sum(draws)
+    actual = replay.ReplayContext(source_sha=SOURCE, policy=path, allow_synthetic=True).run(
+        engine, b"1+2=", verify, **options)
+    assert engine.batches == draws and drawn == expected_drawn
+    assert calls == (raws[:drawn] if checker else [raws[index]])
+    assert actual.selected.raw == raws[index]
+    prefix = [(item["raw_sha256"], item["logprob"]) for item in full["candidates"][:drawn]]
+    assert actual.process["staged"]["proposal_sha256"] == replay.sha(replay.canonical(prefix))
+
+
+def test_staged_reference_rejects_checker_signals_and_selector_rejects_grades():
+    row = staged_rows(2)[0]
+    row["candidates"][0]["checker_pass"] = True
+    with pytest.raises(ValueError, match="staged replay signals"):
+        replay.validate_trace(row)
+    signals = [dict(logprob=-1.0, answer=None, checker_pass=None, passed=True)]
+    with pytest.raises(ValueError, match="reference-blind"):
+        staged_replay.decision(signals, staged_replay.policy(replay.DEFAULT_PROFILE, [1]), exhausted=True)

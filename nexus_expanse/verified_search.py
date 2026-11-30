@@ -459,7 +459,7 @@ class VerifiedByteSearch:
             return torch.stack([next(trace), *(trace.send(byte) for byte in observed)])
 
     def run(self, prompt, verifier, *, candidates=16, max_bytes=128, temperature=0.7, top_p=0.9,
-            seed=42, stop_bytes=b"\n", allow_think=False):
+            seed=42, stop_bytes=b"\n", allow_think=False, candidate_offset=None):
         if type(prompt) is not bytes or not 1 <= len(prompt) <= MAX_PROMPT:
             raise ValueError("expected a bounded raw-byte prompt")
         if (type(candidates) is not int or not 1 <= candidates <= 64 or type(max_bytes) is not int
@@ -469,11 +469,15 @@ class VerifiedByteSearch:
         if (not math.isfinite(temperature) or temperature < 0 or (candidates > 1 and temperature == 0)
                 or not math.isfinite(top_p) or not 0 < top_p <= 1):
             raise ValueError("sampling requires positive temperature and top-p in (0, 1]")
-        generators = [None, *(torch.Generator().manual_seed((seed + k) % 2**64)
-                              for k in range(1, candidates))]
+        offset = 0 if candidate_offset is None else candidate_offset
+        if type(offset) is not int or not 0 <= offset <= 64 - candidates:
+            raise ValueError("invalid candidate offset")
+        generators = [None if index == 0 else torch.Generator().manual_seed((seed + index) % 2**64)
+                      for index in range(offset, offset + candidates)]
         with forbid_donor_forward() as guard:
             rows = None
-            if self.batch_candidates and candidates > 1 and self.always_wake and self.no_episodic and not self.adapt:
+            if (candidate_offset is None and self.batch_candidates and candidates > 1
+                    and self.always_wake and self.no_episodic and not self.adapt):
                 try:
                     rows = self._batch(prompt, max_bytes, stop_bytes, temperature, top_p, generators, allow_think)
                 except torch.cuda.OutOfMemoryError:

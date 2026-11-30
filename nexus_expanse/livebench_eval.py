@@ -330,7 +330,7 @@ def evaluate_budgets(engine, suite, budgets, *, seed=42, max_bytes=MAX_OUTPUT, t
                 result = replay.run(active, task.prompt, task.verify, candidates=maximum,
                                     max_bytes=min(max_bytes, limit), stop_bytes=task.stop, seed=seed + 64*i,
                                     temperature=temperature, top_p=top_p, allow_think=allow_think,
-                                    process=process, math_task=task.category == "math")
+                                    process=process, math_task=task.category == "math", verifier_kind=task.mode)
         del active
         outputs.append((result, routing, process))
     scoreboards = {}

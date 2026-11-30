@@ -449,7 +449,8 @@ def search_verified_command(args):
             result = replay.run(engine, prompt, verifier, candidates=args.candidates,
                                 max_bytes=args.max_bytes, temperature=args.temperature, top_p=args.top_p,
                                 seed=args.seed, stop_bytes=stop, allow_think=allow_think,
-                                process=args.process_verify, math_task=args.verifier == "arithmetic")
+                                process=args.process_verify, math_task=args.verifier == "arithmetic",
+                                verifier_kind=args.verifier)
         selected = result.selected
         report = dict(command="search-verified", verified=selected.verification.passed,
                       candidates_tried=len(result.candidates), verified_count=sum(c.verification.passed for c in result.candidates),
@@ -459,6 +460,8 @@ def search_verified_command(args):
                       snapshot_sha256=engine.snapshot_sha256, device=device.type, always_wake=args.always_wake,
                       no_episodic=bool(args.no_episodic), adapt=bool(args.adapt), allow_think=allow_think,
                       donor_forward_calls=result.donor_forward_calls, wall_ms=(time.perf_counter() - start) * 1000)
+        if result.process is not None and "staged" in result.process:
+            report["staged_replay"] = result.process["staged"]
         if engram is not None:
             report["engram_index_sha256"] = engram.index_sha256
         if args.self_monitor:

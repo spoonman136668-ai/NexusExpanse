@@ -25,7 +25,7 @@ def criteria(heldout):
                                 > default["passed"] * policy["decoded_bytes"]))
 
 
-def main():
+def qualify(*, prior=PRIOR, protocol=PROTOCOL, benchmark=Path(__file__), stage_histories=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
@@ -35,14 +35,15 @@ def main():
     source = git(ROOT, "rev-parse", "HEAD")
     if (out.is_relative_to(ROOT) or out.is_relative_to(baseline)
             or any(path.exists() for path in (out, log, intent))
-            or git(ROOT, "status", "--porcelain") or git(ROOT, "rev-parse", "HEAD^") != PRIOR
+            or git(ROOT, "status", "--porcelain") or git(ROOT, "rev-parse", "HEAD^") != prior
             or git(ROOT, "rev-parse", "v3.4.0^{commit}") != BASE
             or git(baseline, "rev-parse", "HEAD") != BASE or git(baseline, "status", "--porcelain")):
-        parser.error("require the clean 002 freeze, exact v3.4.0 baseline, and fresh external output")
-    binding = dict(source_sha=source, baseline_sha=BASE, prior_sha=PRIOR,
-                   tree_sha=git(ROOT, "rev-parse", "HEAD^{tree}"), protocol_sha256=digest(PROTOCOL),
-                   fixture_sha256=digest(FIXTURES), benchmark_sha256=digest(Path(__file__)),
+        parser.error("require the clean direct-child freeze, exact v3.4.0 baseline, and fresh external output")
+    binding = dict(source_sha=source, baseline_sha=BASE, prior_sha=prior,
+                   tree_sha=git(ROOT, "rev-parse", "HEAD^{tree}"), protocol_sha256=digest(protocol),
+                   fixture_sha256=digest(FIXTURES), benchmark_sha256=digest(benchmark),
                    shared_harness_sha256=digest(ROOT / "benchmarks/phase39_dream_replay.py"),
+                   qualification_harness_sha256=digest(Path(__file__)),
                    torch=str(torch.__version__))
     objective = dict(name="accuracy_first", max_accuracy_drop=0.0)
     atomic(intent, dict(binding=binding, seeds=list(SEEDS), objective=objective))
@@ -53,8 +54,12 @@ def main():
         tests = subprocess.Popen(["pytest", "-q"], cwd=ROOT, stdout=output, stderr=subprocess.STDOUT)
         for seed in SEEDS:
             try:
-                row = check(Path(tmp) / str(seed), seed, baseline, source, objective="accuracy_first")
-                row["criteria"] = criteria(row["heldout"])
+                options = {} if stage_histories is None else {"histories_fn": stage_histories}
+                row = check(Path(tmp) / str(seed), seed, baseline, source, objective="accuracy_first", **options)
+                arms = row["heldout"]
+                if stage_histories is not None:
+                    arms = dict(arms, default=row["historical_default"]["heldout"])
+                row["criteria"] = criteria(arms)
                 row["all_criteria_met"] = all(row["criteria"].values())
             except (Exception, SystemExit) as exc:
                 row = dict(seed=seed, error=f"{type(exc).__name__}: {exc}")
@@ -76,6 +81,8 @@ def main():
                        "error" not in row and all(row[k] for k in (
                            "provenance", "heldout_label_isolation", "native_log_valid",
                            "policy_applied", "policy_replay_exact", "exact_int8"))
+                       and (stage_histories is None
+                            or row["staged_simulation_exact"] and row["runnable_baseline_in_grid"])
                        and row["prefix"]["max_diff"] == 0.0 and row["prefix"]["probes"] == 20
                        and row["donor_forward_calls"] == 0 and (
                            row["legacy"] is None or all(
@@ -95,4 +102,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(qualify())

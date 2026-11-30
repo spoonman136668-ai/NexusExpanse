@@ -263,7 +263,8 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
                                     max_bytes=task.max_bytes, stop_bytes=task.stop, seed=SEED + 64 * index,
                                     temperature=temperature, top_p=top_p, allow_think=allow_think,
                                     process=process, math_task=(suite in ("gsm8k", "math500")
-                                                               or suite == "livebench" and task.category == "math"))
+                                                               or suite == "livebench" and task.category == "math"),
+                                    verifier_kind=task.mode)
         del active
         if process and replay is None:
             result = grade_process(result, task.verify, task.stop)

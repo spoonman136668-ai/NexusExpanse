@@ -41,7 +41,7 @@ def invoke(*argv, fixed_clock=False):
     return out.getvalue().encode("utf-8")
 
 
-def check(directory, seed, baseline, source, *, objective="efficiency"):
+def check(directory, seed, baseline, source, *, objective="efficiency", histories_fn=histories):
     directory.mkdir()
     torch.manual_seed(seed)
     core = scaling.model_for(scaling.Geometry(seed, 32, 32, 1, 1, 1, 1),
@@ -51,7 +51,7 @@ def check(directory, seed, baseline, source, *, objective="efficiency"):
     snapshot, restored = directory / "native.pt", directory / "restored.pt"
     snapshot.write_bytes(raw)
     log, policy, repeat = (directory / name for name in ("synthetic.jsonl", "policy.json", "repeat.json"))
-    rows = histories(seed, source, replay.sha(raw))
+    rows = histories_fn(seed, source, replay.sha(raw))
     log.write_bytes(b"".join(replay.canonical(row) + b"\n" for row in rows))
     options = ("--objective", "efficiency") if objective == "efficiency" else ()
     first = invoke("dream-replay", "--replay-log", log, "--out-policy", policy, "--seed", seed, *options)
@@ -113,12 +113,42 @@ def check(directory, seed, baseline, source, *, objective="efficiency"):
         applied = all(report["search_policy_sha256"] == policy_sha for report in reports[:3])
         with patch.object(prior, "BASE", BASE):
             legacy = prior.parity(directory, baseline, snapshot) if seed == SEEDS.start else None
-    return dict(seed=seed, config=artifact["config"], train=training, heldout=heldout,
+    extra = _staged_receipt(directory, rows, snapshot, policy, artifact) if "waves" in artifact["config"] else {}
+    return dict(seed=seed, config=artifact["config"], train=training, heldout=heldout, **extra,
                 efficiency_win=win, provenance=provenance, heldout_label_isolation=isolated,
                 policy_sha256=policy_sha, replay_sha256=digest(log), native_replay_sha256=actual_sha,
                 native_log_valid=logged, policy_applied=applied, policy_replay_exact=a == b == c,
                 exact_int8=raw == restored.read_bytes(), prefix=prefix, legacy=legacy,
                 donor_forward_calls=guard.donor_forward_calls + sum(report["donor_forward_calls"] for report in reports))
+
+
+def _staged_receipt(directory, rows, snapshot, policy, artifact):
+    """Compare a staged CLI draw with the same complete native serial stream."""
+    from nexus_expanse import staged_replay
+
+    config = artifact["config"]
+    log = directory / "full-native.jsonl"
+    common = ("--snapshot", snapshot, "--prompt-text", "3+4=", "--verifier", "arithmetic",
+              "--max-bytes", 4, "--no-episodic", "--always-wake", "--seed", artifact["seed"], "--process-verify")
+    full = json.loads(invoke("search-verified", *common, "--replay-log", log,
+                             "--candidates", config["K"], "--temperature", config["temperature"],
+                             "--top-p", config["top_p"]))
+    live = json.loads(invoke("search-verified", *common, "--search-policy", policy, "--allow-synthetic-policy"))
+    trace, = replay.read_log(log)[0]
+    candidates = trace["candidates"]
+    index, drawn = staged_replay.replay(candidates, config)
+    decoded_bytes = sum(c["bytes"] for c in candidates[:drawn])
+    proposal_sha = replay.sha(replay.canonical([(c["raw_sha256"], c["logprob"]) for c in candidates[:drawn]]))
+    expected = dict(mode=trace["mode"], drawn=drawn, decoded_bytes=decoded_bytes, proposal_sha256=proposal_sha)
+    reference = replay._groups(rows)
+    train, heldout = replay.split_ids(reference, artifact["seed"])
+    return dict(staged_simulation_exact=(live["staged_replay"] == expected
+                                        and replay.sha(bytes.fromhex(live["selected_hex"])) == candidates[index]["raw_sha256"]
+                                        and live["selected_logprob"] == candidates[index]["logprob"]
+                                        and live["verified"] == candidates[index]["passed"]
+                                        and full["donor_forward_calls"] == live["donor_forward_calls"] == 0),
+                historical_default=dict(train=replay._stats(reference, train), heldout=replay._stats(reference, heldout)),
+                runnable_baseline_in_grid=artifact["train"]["policy"]["passed"] >= artifact["train"]["default"]["passed"])
 
 
 def git(root, *args):
