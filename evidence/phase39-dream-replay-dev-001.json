@@ -1,0 +1,350 @@
+{
+  "verdict": "PASS",
+  "engineering": "PASS",
+  "binding": {
+    "source_sha": "72b8026207d384873b67de49f4f35a78897380a3",
+    "baseline_sha": "e41639a2822961a3d417f062747e9cd4bc4a3f49",
+    "tree_sha": "2d25844f7d4ed2412606e018acc5735441228715",
+    "protocol_sha256": "b03915f599ee4fa96580c7b01cc84a7341d01d661f3c927ea92bbb6c5a502a0e",
+    "fixture_sha256": "a4ca0b635c2b4b966647cddf9ce771dbeba352f50b47f60b545705e654b7cef3",
+    "benchmark_sha256": "ea018408a4c68e8e18f925631cee2b4fe77ce46c048558c074c3513932dd1ff2",
+    "torch": "2.10.0+cpu"
+  },
+  "frozen_source_verified": true,
+  "policy_win_seeds": 5,
+  "seeds": [
+    {
+      "seed": 5001,
+      "config": {
+        "K": 1,
+        "consistency_weight": 0.0,
+        "loop_penalty": 0.0,
+        "repetition_penalty": 0.0,
+        "temperature": 1.0,
+        "top_p": 0.95
+      },
+      "train": {
+        "default": {
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5161086544535691,
+          "decoded_bytes": 47490,
+          "passed": 72,
+          "total": 72
+        },
+        "policy": {
+          "accuracy": 0.7083333333333334,
+          "correct_per_1000_bytes": 17.832167832167833,
+          "decoded_bytes": 2860,
+          "passed": 51,
+          "total": 72
+        }
+      },
+      "heldout": {
+        "default": {
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5242450223873487,
+          "decoded_bytes": 31491,
+          "passed": 48,
+          "total": 48
+        },
+        "policy": {
+          "accuracy": 0.6666666666666666,
+          "correct_per_1000_bytes": 17.066666666666666,
+          "decoded_bytes": 1875,
+          "passed": 32,
+          "total": 48
+        }
+      },
+      "efficiency_win": true,
+      "provenance": true,
+      "heldout_label_isolation": true,
+      "policy_sha256": "64b4870646837408a18493924dc84be85d881f1570688d83234ddc37fefdeea8",
+      "replay_sha256": "b57746b45def4578e876d6ed68728a40f0108a419543849b2179b7ef646f4162",
+      "native_replay_sha256": "d10379ef7484f7467ac2833f89ab404491015774b639e196584d138d2b7ac3e9",
+      "native_log_valid": true,
+      "policy_applied": true,
+      "policy_replay_exact": true,
+      "exact_int8": true,
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "legacy": {
+        "search-verified": {
+          "exact": true,
+          "donor_forward_calls": 0
+        },
+        "eval-livebench": {
+          "exact": true,
+          "donor_forward_calls": 0
+        },
+        "eval-ladder": {
+          "exact": true,
+          "donor_forward_calls": 0
+        }
+      },
+      "donor_forward_calls": 0
+    },
+    {
+      "seed": 5002,
+      "config": {
+        "K": 1,
+        "consistency_weight": 0.0,
+        "loop_penalty": 0.0,
+        "repetition_penalty": 0.0,
+        "temperature": 1.0,
+        "top_p": 0.95
+      },
+      "train": {
+        "default": {
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5266204439921125,
+          "decoded_bytes": 47163,
+          "passed": 72,
+          "total": 72
+        },
+        "policy": {
+          "accuracy": 0.6805555555555556,
+          "correct_per_1000_bytes": 17.320607988688582,
+          "decoded_bytes": 2829,
+          "passed": 49,
+          "total": 72
+        }
+      },
+      "heldout": {
+        "default": {
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.4811614774585737,
+          "decoded_bytes": 32407,
+          "passed": 48,
+          "total": 48
+        },
+        "policy": {
+          "accuracy": 0.4583333333333333,
+          "correct_per_1000_bytes": 10.816125860373647,
+          "decoded_bytes": 2034,
+          "passed": 22,
+          "total": 48
+        }
+      },
+      "efficiency_win": true,
+      "provenance": true,
+      "heldout_label_isolation": true,
+      "policy_sha256": "1e447ebd2f0a9136458ae66a317a444d55e2c8749d49a5bbb7fe4cb08e416c9f",
+      "replay_sha256": "ac69f485c8064fd091c2dd89349ab8800fcda0e7a098a7d3f01eeab040615f32",
+      "native_replay_sha256": "5b249a9f4db8c6045357abb6964dba824c517eb7faa56ec3e3b8549d58420d8c",
+      "native_log_valid": true,
+      "policy_applied": true,
+      "policy_replay_exact": true,
+      "exact_int8": true,
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "legacy": null,
+      "donor_forward_calls": 0
+    },
+    {
+      "seed": 5003,
+      "config": {
+        "K": 1,
+        "consistency_weight": 0.0,
+        "loop_penalty": 0.0,
+        "repetition_penalty": 0.0,
+        "temperature": 0.7,
+        "top_p": 0.9
+      },
+      "train": {
+        "default": {
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5530964861192003,
+          "decoded_bytes": 46359,
+          "passed": 72,
+          "total": 72
+        },
+        "policy": {
+          "accuracy": 0.6527777777777778,
+          "correct_per_1000_bytes": 16.439314445610353,
+          "decoded_bytes": 2859,
+          "passed": 47,
+          "total": 72
+        }
+      },
+      "heldout": {
+        "default": {
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5215875229823115,
+          "decoded_bytes": 31546,
+          "passed": 48,
+          "total": 48
+        },
+        "policy": {
+          "accuracy": 0.625,
+          "correct_per_1000_bytes": 14.691478942213516,
+          "decoded_bytes": 2042,
+          "passed": 30,
+          "total": 48
+        }
+      },
+      "efficiency_win": true,
+      "provenance": true,
+      "heldout_label_isolation": true,
+      "policy_sha256": "5543aca36994e319a485a00b6a89a760988afc1d9ec35295d226d6853f52eb71",
+      "replay_sha256": "3018debbc0ced41f137bae7aa967ded150256231261b2df37f21907f5cd36687",
+      "native_replay_sha256": "815f70a17d2c8363740a486f12f24891f75b9dfa60cbf2870e2c560a12cdbdeb",
+      "native_log_valid": true,
+      "policy_applied": true,
+      "policy_replay_exact": true,
+      "exact_int8": true,
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "legacy": null,
+      "donor_forward_calls": 0
+    },
+    {
+      "seed": 5004,
+      "config": {
+        "K": 1,
+        "consistency_weight": 0.0,
+        "loop_penalty": 0.0,
+        "repetition_penalty": 0.0,
+        "temperature": 0.7,
+        "top_p": 0.9
+      },
+      "train": {
+        "default": {
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.502535528704689,
+          "decoded_bytes": 47919,
+          "passed": 72,
+          "total": 72
+        },
+        "policy": {
+          "accuracy": 0.625,
+          "correct_per_1000_bytes": 15.614156835530881,
+          "decoded_bytes": 2882,
+          "passed": 45,
+          "total": 72
+        }
+      },
+      "heldout": {
+        "default": {
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5120967741935485,
+          "decoded_bytes": 31744,
+          "passed": 48,
+          "total": 48
+        },
+        "policy": {
+          "accuracy": 0.5416666666666666,
+          "correct_per_1000_bytes": 13.013013013013014,
+          "decoded_bytes": 1998,
+          "passed": 26,
+          "total": 48
+        }
+      },
+      "efficiency_win": true,
+      "provenance": true,
+      "heldout_label_isolation": true,
+      "policy_sha256": "c3f2241f83578b35aec40446d0e899a4d18b48790a410c78466e1622a48ce029",
+      "replay_sha256": "acf4ea87bcf87d65fe9fb883e0a06bbdcd6ac20bf3ee16e7ea754abc469b7d91",
+      "native_replay_sha256": "d3901f34235ba987eabd0d4b9a2e210601e8825fdd2dcdce1633c7c8985a6cd1",
+      "native_log_valid": true,
+      "policy_applied": true,
+      "policy_replay_exact": true,
+      "exact_int8": true,
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "legacy": null,
+      "donor_forward_calls": 0
+    },
+    {
+      "seed": 5005,
+      "config": {
+        "K": 1,
+        "consistency_weight": 0.0,
+        "loop_penalty": 0.0,
+        "repetition_penalty": 0.0,
+        "temperature": 0.7,
+        "top_p": 0.9
+      },
+      "train": {
+        "default": {
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.514705263600791,
+          "decoded_bytes": 47534,
+          "passed": 72,
+          "total": 72
+        },
+        "policy": {
+          "accuracy": 0.6527777777777778,
+          "correct_per_1000_bytes": 15.614617940199336,
+          "decoded_bytes": 3010,
+          "passed": 47,
+          "total": 72
+        }
+      },
+      "heldout": {
+        "default": {
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5097188148707303,
+          "decoded_bytes": 31794,
+          "passed": 48,
+          "total": 48
+        },
+        "policy": {
+          "accuracy": 0.6458333333333334,
+          "correct_per_1000_bytes": 16.639828234031132,
+          "decoded_bytes": 1863,
+          "passed": 31,
+          "total": 48
+        }
+      },
+      "efficiency_win": true,
+      "provenance": true,
+      "heldout_label_isolation": true,
+      "policy_sha256": "c31b5cbf737d059817bb574e8aae15bca9ac65529157d9add7542ca56fe7732a",
+      "replay_sha256": "3ad3a91692e5531600cea22b9c1bc0f2f0867636867681db150731ab39016235",
+      "native_replay_sha256": "2363ff43e51d3f209ac5665360e40b73d98a756d02ec1c769b2f56aed83f7cb6",
+      "native_log_valid": true,
+      "policy_applied": true,
+      "policy_replay_exact": true,
+      "exact_int8": true,
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "legacy": null,
+      "donor_forward_calls": 0
+    }
+  ],
+  "standalone_prefix": {
+    "source_sha": "72b8026207d384873b67de49f4f35a78897380a3",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": []
+  },
+  "pytest": {
+    "command": "pytest -q",
+    "exit_code": 0,
+    "summary": "1013 passed in 480.79s (0:08:00)",
+    "stdout_sha256": "ee465bc7f01cf94800dc4e6f7e7f7385f03df3d9490948f1226d0bc309cc9037"
+  },
+  "standalone_prefix_exact": {
+    "source_sha": "72b8026207d384873b67de49f4f35a78897380a3",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "measured_probes": 100,
+    "max_diff": 0.0
+  }
+}
