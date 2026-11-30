@@ -16,6 +16,7 @@ DEFAULT_PROFILE = (0.7, 0.9)
 BUDGETS = (1, 2, 4, 8, 16, 32, 64)
 WEIGHTS = (0.0, 1.0, 2.0)
 PENALTIES = (0.0, 1.0)
+OBJECTIVES = ("accuracy_first", "efficiency")
 MAX_ROWS = 20_000
 MAX_LINE = 128 * 1024
 MAX_LOG_BYTES = 128 * 1024 * 1024
@@ -158,32 +159,45 @@ def _stats(groups, ids, config=None):
                 accuracy=passed / len(ids), correct_per_1000_bytes=1000 * passed / cost)
 
 
-def _objective(stats):
-    return (Fraction(stats["passed"], stats["decoded_bytes"]), stats["passed"], -stats["decoded_bytes"])
+def _accuracy_first_key(stats, floor, config, profile_name):
+    correct, cost = stats["passed"], stats["decoded_bytes"]
+    tie_break = (config["K"], profile_name)
+    if Fraction(correct, stats["total"]) >= floor:
+        return (0, cost, -correct, *tie_break)
+    return (1, -correct, cost, *tie_break)
 
 
-def optimize(rows, *, replay_sha256, optimizer_source_sha, seed=42):
+def optimize(rows, *, replay_sha256, optimizer_source_sha, seed=42,
+             objective="accuracy_first", max_accuracy_drop=0.0):
     """Choose on train only; evaluate the frozen winner once on disjoint IDs."""
     if not _hex(replay_sha256) or not _hex(optimizer_source_sha, GIT):
         raise ValueError("missing replay/source SHA binding")
+    if objective not in OBJECTIVES or not _number(max_accuracy_drop, 0, 1):
+        raise ValueError("expected a replay objective and a maximum accuracy drop in [0, 1]")
     groups = _groups(rows)
     train, heldout = split_ids(groups, seed)
     profiles = sorted(set.intersection(*(set(groups[k]) for k in train)))
     if not 1 <= len(profiles) <= 8:
         raise ValueError("expected one to eight observed training profiles")
-    best = best_train = None
+    baseline_train = _stats(groups, train)
+    floor = Fraction(baseline_train["passed"], baseline_train["total"]) - Fraction(str(max_accuracy_drop))
+    best = best_train = best_key = None
     for profile in profiles:
+        profile_name = canonical(profile).decode("ascii")
         cap = min(len(groups[key][profile]["candidates"]) for key in train)
         for k, cw, lp, rp in itertools.product((k for k in BUDGETS if k <= cap), WEIGHTS, PENALTIES, PENALTIES):
             config = dict(K=k, temperature=profile[0], top_p=profile[1],
                           consistency_weight=cw, loop_penalty=lp, repetition_penalty=rp)
             stats = _stats(groups, train, config)
-            if best_train is None or _objective(stats) > _objective(best_train):
-                best, best_train = config, stats
+            if objective == "efficiency":
+                key = (-Fraction(stats["passed"], stats["decoded_bytes"]), -stats["passed"], stats["decoded_bytes"])
+            else:
+                key = _accuracy_first_key(stats, floor, config, profile_name)
+            if best_key is None or key < best_key:
+                best, best_train, best_key = config, stats, key
     if best is None:
         raise ValueError("no feasible training policy")
     # Held-out data cannot participate in grid construction, ranking or ties.
-    baseline_train = _stats(groups, train)
     baseline_heldout = _stats(groups, heldout)
     policy_heldout = _stats(groups, heldout, best)
     body = dict(schema=POLICY_SCHEMA, trace_kind=rows[0]["trace_kind"], config=best, seed=seed, replay_sha256=replay_sha256,

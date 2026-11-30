@@ -1,5 +1,6 @@
 """Offline policy, provenance, leakage and replay interface negative controls."""
 import copy
+from fractions import Fraction
 import json
 from pathlib import Path
 
@@ -13,18 +14,19 @@ SOURCE = "1" * 40
 SNAPSHOT = "2" * 64
 
 
-def train(rows, seed=5001):
+def train(rows, seed=5001, **options):
     return replay.optimize(rows, replay_sha256=replay.sha(replay.canonical(rows)),
-                           optimizer_source_sha=SOURCE, seed=seed)
+                           optimizer_source_sha=SOURCE, seed=seed, **options)
 
 
 def write_policy(path, policy):
     path.write_bytes(replay.canonical(policy) + b"\n")
 
 
-def test_task_split_and_heldout_label_isolation():
+@pytest.mark.parametrize("objective", ["accuracy_first", "efficiency"])
+def test_task_split_and_heldout_label_isolation(objective):
     rows = histories(5001, SOURCE, SNAPSHOT, count=20)
-    first = train(rows)
+    first = train(rows, objective=objective)
     groups = replay._groups(rows)
     train_ids, heldout_ids = replay.split_ids(groups, 5001)
     assert len(train_ids) == 12 and len(heldout_ids) == 8 and not set(train_ids) & set(heldout_ids)
@@ -33,10 +35,53 @@ def test_task_split_and_heldout_label_isolation():
         if row["task_id"] in heldout_ids:
             for c in row["candidates"]:
                 c["passed"] = not c["passed"]
-    second = train(changed)
+    second = train(changed, objective=objective)
     assert first["config"] == second["config"] and first["train"] == second["train"]
     assert first["split"] == second["split"]
     assert first["heldout"] != second["heldout"]
+
+
+def test_accuracy_floor_rejects_the_goodhart_policy():
+    rows = [row for row in histories(11, SOURCE, SNAPSHOT, count=10)
+            if replay._profile(row) == replay.DEFAULT_PROFILE]
+    train_ids, _ = replay.split_ids(replay._groups(rows), 5001)
+    easy = set(train_ids[:3])
+    for row in rows:
+        row["baseline_index"] = 1
+        row["candidates"] = [
+            dict(logprob=score, bytes=cost, consistency=0, loop=False, repetition=0.0, passed=passed)
+            for score, cost, passed in [(-1.0, 1, row["task_id"] in easy), (0.0, 9, True),
+                                         (-12.0, 50, False), (-12.0, 50, False)]
+        ]
+    default = train(rows)
+    efficient = train(rows, objective="efficiency")
+    assert default["config"]["K"] == 2
+    assert default["train"]["policy"]["accuracy"] == default["train"]["default"]["accuracy"] == 1.0
+    assert default["train"]["policy"]["decoded_bytes"] == 60 < default["train"]["default"]["decoded_bytes"]
+    assert efficient["config"]["K"] == 1 and efficient["train"]["policy"]["accuracy"] == 0.5
+    assert train(rows, max_accuracy_drop=0.49)["config"] == default["config"]
+    assert train(rows, max_accuracy_drop=0.5)["config"] == efficient["config"]
+
+
+@pytest.mark.parametrize(("floor", "first", "second"), [
+    (0.8, (8, 10, 8, "a"), (10, 11, 1, "a")),
+    (0.8, (10, 10, 8, "a"), (9, 10, 1, "a")),
+    (0.8, (9, 10, 1, "b"), (9, 10, 2, "a")),
+    (0.8, (9, 10, 2, "a"), (9, 10, 2, "b")),
+    (0.9, (8, 100, 4, "b"), (7, 10, 1, "a")),
+])
+def test_accuracy_policy_tie_order_and_floor_fallback(floor, first, second):
+    def key(candidate):
+        correct, cost, budget, profile = candidate
+        return replay._accuracy_first_key(dict(passed=correct, total=10, decoded_bytes=cost),
+                                          Fraction(str(floor)), dict(K=budget), profile)
+    assert key(first) < key(second)
+
+
+@pytest.mark.parametrize("drop", [-0.01, 1.01, float("nan"), float("inf")])
+def test_invalid_accuracy_drop_is_rejected(drop):
+    with pytest.raises(ValueError, match="maximum accuracy drop"):
+        train([], max_accuracy_drop=drop)
 
 
 def test_duplicate_and_missing_profile_fail_closed():
@@ -95,6 +140,13 @@ def test_dream_cli_is_deterministic_and_no_overwrite(tmp_path, monkeypatch, caps
         cli.main(["dream-replay", "--replay-log", str(log), "--out-policy", str(out), "--seed", "5005"])
         assert json.loads(capsys.readouterr().out) == replay.load_policy(out)[0]
     assert first.read_bytes() == second.read_bytes()
+    efficiency = tmp_path / "efficiency.json"
+    cli.main(["dream-replay", "--replay-log", str(log), "--out-policy", str(efficiency),
+              "--seed", "5005", "--objective", "efficiency", "--max-accuracy-drop", "0.5"])
+    assert replay.load_policy(efficiency)[0] == replay.optimize(
+        rows, replay_sha256=replay.sha(log.read_bytes()), optimizer_source_sha=SOURCE, seed=5005,
+        objective="efficiency",
+    )
     with pytest.raises(SystemExit):
         cli.main(["dream-replay", "--replay-log", str(log), "--out-policy", str(first)])
 

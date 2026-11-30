@@ -41,7 +41,7 @@ def invoke(*argv, fixed_clock=False):
     return out.getvalue().encode("utf-8")
 
 
-def check(directory, seed, baseline, source):
+def check(directory, seed, baseline, source, *, objective="efficiency"):
     directory.mkdir()
     torch.manual_seed(seed)
     core = scaling.model_for(scaling.Geometry(seed, 32, 32, 1, 1, 1, 1),
@@ -53,8 +53,9 @@ def check(directory, seed, baseline, source):
     log, policy, repeat = (directory / name for name in ("synthetic.jsonl", "policy.json", "repeat.json"))
     rows = histories(seed, source, replay.sha(raw))
     log.write_bytes(b"".join(replay.canonical(row) + b"\n" for row in rows))
-    first = invoke("dream-replay", "--replay-log", log, "--out-policy", policy, "--seed", seed)
-    second = invoke("dream-replay", "--replay-log", log, "--out-policy", repeat, "--seed", seed)
+    options = ("--objective", "efficiency") if objective == "efficiency" else ()
+    first = invoke("dream-replay", "--replay-log", log, "--out-policy", policy, "--seed", seed, *options)
+    second = invoke("dream-replay", "--replay-log", log, "--out-policy", repeat, "--seed", seed, *options)
     artifact, policy_sha = replay.load_policy(policy)
     training, heldout = artifact["train"], artifact["heldout"]
     d, p = heldout["default"], heldout["policy"]
@@ -74,7 +75,7 @@ def check(directory, seed, baseline, source):
             for c in row["candidates"]:
                 c["passed"] = not c["passed"]
     negative = replay.optimize(changed, replay_sha256=replay.sha(replay.canonical(changed)),
-                               optimizer_source_sha=source, seed=seed)
+                               optimizer_source_sha=source, seed=seed, objective=objective)
     isolated = negative["config"] == artifact["config"] and negative["train"] == training
 
     ladder, live, actual_log = (directory / name for name in ("ladder.jsonl", "live.jsonl", "native.jsonl"))

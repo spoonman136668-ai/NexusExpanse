@@ -389,7 +389,8 @@ def dream_replay_command(args):
     if scaling.git("status", "--porcelain", "--untracked-files=no"):
         raise ValueError("dream-replay requires a clean tracked source")
     rows, digest = read_log(args.replay_log)
-    policy = optimize(rows, replay_sha256=digest, optimizer_source_sha=source_sha, seed=args.seed)
+    policy = optimize(rows, replay_sha256=digest, optimizer_source_sha=source_sha, seed=args.seed,
+                      objective=args.objective, max_accuracy_drop=args.max_accuracy_drop)
     atomic_bytes(args.out_policy, canonical(policy) + b"\n")
     emit(policy)
 
@@ -1328,6 +1329,9 @@ def parser():
     dream.add_argument("--replay-log", type=Path, required=True)
     dream.add_argument("--out-policy", type=Path, required=True)
     dream.add_argument("--seed", type=int, default=42)
+    dream.add_argument("--objective", choices=("accuracy_first", "efficiency"), default="accuracy_first")
+    dream.add_argument("--max-accuracy-drop", type=float, default=0.0,
+                       help="maximum training accuracy drop as a fraction (accuracy_first only)")
     dream.set_defaults(handler=dream_replay_command)
 
     harvest = sub.add_parser("harvest-verified", help="write independently re-verified byte traces")
