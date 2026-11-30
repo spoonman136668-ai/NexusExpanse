@@ -1,0 +1,1410 @@
+{
+  "verdict": "PASS",
+  "binding": {
+    "source_sha": "1c15dd5ef1a979732f42a5d21461a45382a8539a",
+    "baseline_sha": "36f09b33ac0e749f2dea512990c78f4e7e3d84e1",
+    "prereg_sha256": "3fe5e23c321ed2d5d3cfa5d7d2767f0655fb01d8e64f02b2af8bfe300a83eb3b",
+    "benchmark_sha256": "b34f5b1c43b7e8e66ff0aaedfd995660cd44eed5e863692b18a0841f5b54d4ac",
+    "python": "3.12.14",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "torch": "2.10.0+cpu",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0"
+  },
+  "seeds": [
+    {
+      "seed": 4601,
+      "packing": {
+        "base": {
+          "train_bytes": 639633,
+          "eval_bytes": 160316,
+          "ratio": "639633/160316",
+          "train_eval_windows": 0,
+          "excluded_windows": {
+            "train": [
+              0,
+              0
+            ],
+            "eval": [
+              0,
+              0
+            ]
+          },
+          "files_verified": true,
+          "donor_forward_calls": 0,
+          "manifest": {
+            "schema": "nexus-distill-corpus-v1",
+            "seed": 4601,
+            "size_cap_bytes": 800000,
+            "files": {
+              "stream-train.bin": {
+                "bytes": 639633,
+                "sha256": "3ae2643bc7603d17e5e702e72023fd4cec9f28726871766274741d4a5ece41f7",
+                "records": 1383
+              },
+              "stream-eval.bin": {
+                "bytes": 160316,
+                "sha256": "827685653e983ef954a7c065d4f214638f86631c696247ae6508a7d1644903a4",
+                "records": 335
+              }
+            },
+            "source": {
+              "sha256": "d39449fa98078351caaa73ed8517eabacd9e2ef629eb456015aa7217b5eb91f2",
+              "hub": null,
+              "rows_scanned": 2203
+            },
+            "exclusion": {
+              "sha256": "f861316d9cb049d449ac2f7e511512aa668341c3995785b3ce525f3daef6d150",
+              "rows": 2
+            },
+            "fields": {
+              "prompt": "prompt",
+              "think": "reasoning",
+              "answer": "answer"
+            },
+            "rejected": {
+              "contaminated": 2,
+              "oversized": 0,
+              "duplicate": 1,
+              "unselected": 482
+            },
+            "shared_32_byte_windows": {
+              "train_eval": 0,
+              "train_excluded": 0,
+              "eval_excluded": 0
+            },
+            "donor_forward_calls": 0
+          }
+        },
+        "capped": {
+          "train_bytes": 737217,
+          "eval_bytes": 31691,
+          "ratio": "737217/31691",
+          "train_eval_windows": 0,
+          "excluded_windows": {
+            "train": [
+              0,
+              0
+            ],
+            "eval": [
+              0,
+              0
+            ]
+          },
+          "files_verified": true,
+          "donor_forward_calls": 0,
+          "manifest": {
+            "schema": "nexus-distill-corpus-v1",
+            "seed": 4601,
+            "size_cap_bytes": 800000,
+            "files": {
+              "stream-train.bin": {
+                "bytes": 737217,
+                "sha256": "667bc5c9af89fdf64e7ef5ba440f51514d51a4b42ad54346aec08595005fde7a",
+                "records": 1594
+              },
+              "stream-eval.bin": {
+                "bytes": 31691,
+                "sha256": "0e72c59ce06631f47bbef4fd7d682a12f1d678912a83fcaa27b15ae9c9eb5c21",
+                "records": 67
+              }
+            },
+            "source": {
+              "sha256": "d39449fa98078351caaa73ed8517eabacd9e2ef629eb456015aa7217b5eb91f2",
+              "hub": null,
+              "rows_scanned": 2203
+            },
+            "exclusion": {
+              "sha256": "8bc46b99cd4ae1d4e3b6e565020cc70865c6f702f59f55c5bfb08b1f4f691fa1",
+              "rows": 2
+            },
+            "fields": {
+              "prompt": "prompt",
+              "think": "reasoning",
+              "answer": "answer"
+            },
+            "rejected": {
+              "contaminated": 2,
+              "oversized": 0,
+              "duplicate": 1,
+              "unselected": 539
+            },
+            "shared_32_byte_windows": {
+              "train_eval": 0,
+              "train_excluded": 0,
+              "eval_excluded": 0
+            },
+            "donor_forward_calls": 0
+          }
+        },
+        "ratio_gain": "39395893524/6756869801",
+        "pass": true
+      },
+      "harvest": {
+        "unfiltered": {
+          "passing_harvested": 7,
+          "passing_eligible": 7,
+          "failing_rejected": 5,
+          "failing_total": 5,
+          "excluded_harvested": 2,
+          "excluded_reported": null,
+          "shared_windows": 80,
+          "output_sha256": "e5176af0dd56a2b1dcaaa18f9d80ddb754dbc019a3ab93d517a91cd9b9f0c0a1",
+          "accepted": 7,
+          "rejected": 5,
+          "donor_forward_calls": 0,
+          "counts": {
+            "gsm8k": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math500": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "humaneval": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "coding": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "reasoning": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "data_analysis": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "instruction_following": {
+              "accepted": 0,
+              "rejected": 0
+            }
+          },
+          "unsupported": [
+            {
+              "suite": "livebench",
+              "id": "uncovered",
+              "question_id": "uncovered",
+              "category": "math",
+              "reason": "uncovered math grading rule: unknown",
+              "task": "unknown",
+              "livebench_release_date": "2025-04-25"
+            }
+          ],
+          "exact": true
+        },
+        "filtered": {
+          "passing_harvested": 5,
+          "passing_eligible": 5,
+          "failing_rejected": 5,
+          "failing_total": 5,
+          "excluded_harvested": 0,
+          "excluded_reported": 2,
+          "shared_windows": 0,
+          "output_sha256": "2703af0da1a9ff99010500b07bf5b53321596bf144db4b8be50271bb3441d610",
+          "accepted": 5,
+          "rejected": 7,
+          "donor_forward_calls": 0,
+          "counts": {
+            "gsm8k": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "math500": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "humaneval": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "coding": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "reasoning": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "data_analysis": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "instruction_following": {
+              "accepted": 0,
+              "rejected": 0
+            }
+          },
+          "unsupported": [
+            {
+              "suite": "livebench",
+              "id": "uncovered",
+              "question_id": "uncovered",
+              "category": "math",
+              "reason": "uncovered math grading rule: unknown",
+              "task": "unknown",
+              "livebench_release_date": "2025-04-25"
+            }
+          ],
+          "exact": true
+        },
+        "pass": true
+      },
+      "runtime": {
+        "prefix": {
+          "probes": 20,
+          "max_diff": 0.0,
+          "failures": []
+        },
+        "int8": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "archive_byte_exact": true,
+        "snapshot_sha256": "21f96d42582f5c8f8b98b8563ed376ced971f34e1c5ed57cb1a6d17d51442be1",
+        "pass_": true
+      },
+      "guarded_donor_forward_calls": 0,
+      "pass_": true
+    },
+    {
+      "seed": 4602,
+      "packing": {
+        "base": {
+          "train_bytes": 639624,
+          "eval_bytes": 160118,
+          "ratio": "319812/80059",
+          "train_eval_windows": 0,
+          "excluded_windows": {
+            "train": [
+              0,
+              0
+            ],
+            "eval": [
+              0,
+              0
+            ]
+          },
+          "files_verified": true,
+          "donor_forward_calls": 0,
+          "manifest": {
+            "schema": "nexus-distill-corpus-v1",
+            "seed": 4602,
+            "size_cap_bytes": 800000,
+            "files": {
+              "stream-train.bin": {
+                "bytes": 639624,
+                "sha256": "8981deb21cd54d510170b430a0032d93f719416d9ec7bf42e9dcb0b02af184fc",
+                "records": 1383
+              },
+              "stream-eval.bin": {
+                "bytes": 160118,
+                "sha256": "af993049b16025367400135b6d202654793830b5c81cb153de272cbdab736f47",
+                "records": 334
+              }
+            },
+            "source": {
+              "sha256": "cbca02a75b81f985adfa712ecc2587dfa62bd86f41272e80d9023e92f5dff3ca",
+              "hub": null,
+              "rows_scanned": 2203
+            },
+            "exclusion": {
+              "sha256": "4b5bbdb0b0390500c9ae76410a476faeb39a62780ab2b1545b70e0541df4531e",
+              "rows": 2
+            },
+            "fields": {
+              "prompt": "prompt",
+              "think": "reasoning",
+              "answer": "answer"
+            },
+            "rejected": {
+              "contaminated": 2,
+              "oversized": 0,
+              "duplicate": 1,
+              "unselected": 483
+            },
+            "shared_32_byte_windows": {
+              "train_eval": 0,
+              "train_excluded": 0,
+              "eval_excluded": 0
+            },
+            "donor_forward_calls": 0
+          }
+        },
+        "capped": {
+          "train_bytes": 743232,
+          "eval_bytes": 32000,
+          "ratio": "11613/500",
+          "train_eval_windows": 0,
+          "excluded_windows": {
+            "train": [
+              0,
+              0
+            ],
+            "eval": [
+              0,
+              0
+            ]
+          },
+          "files_verified": true,
+          "donor_forward_calls": 0,
+          "manifest": {
+            "schema": "nexus-distill-corpus-v1",
+            "seed": 4602,
+            "size_cap_bytes": 800000,
+            "files": {
+              "stream-train.bin": {
+                "bytes": 743232,
+                "sha256": "0265ecb63f62994bb281397da0ba98cee12c0f3c8341c87cbc39ecad62964225",
+                "records": 1607
+              },
+              "stream-eval.bin": {
+                "bytes": 32000,
+                "sha256": "74f6bd8be5f19c850b43046a7216a96d3187e9dc174d848d99ad27b3bda35d03",
+                "records": 66
+              }
+            },
+            "source": {
+              "sha256": "cbca02a75b81f985adfa712ecc2587dfa62bd86f41272e80d9023e92f5dff3ca",
+              "hub": null,
+              "rows_scanned": 2203
+            },
+            "exclusion": {
+              "sha256": "115c8eae0376adde8b3c464aea63165161cc870d59a75ed7380d385b7223a7b9",
+              "rows": 2
+            },
+            "fields": {
+              "prompt": "prompt",
+              "think": "reasoning",
+              "answer": "answer"
+            },
+            "rejected": {
+              "contaminated": 2,
+              "oversized": 0,
+              "duplicate": 1,
+              "unselected": 527
+            },
+            "shared_32_byte_windows": {
+              "train_eval": 0,
+              "train_excluded": 0,
+              "eval_excluded": 0
+            },
+            "donor_forward_calls": 0
+          }
+        },
+        "ratio_gain": "309908389/53302000",
+        "pass": true
+      },
+      "harvest": {
+        "unfiltered": {
+          "passing_harvested": 7,
+          "passing_eligible": 7,
+          "failing_rejected": 5,
+          "failing_total": 5,
+          "excluded_harvested": 2,
+          "excluded_reported": null,
+          "shared_windows": 80,
+          "output_sha256": "c49b3e13621f01859528a58257bd3fead475de532058420ec3933df8af1a92ef",
+          "accepted": 7,
+          "rejected": 5,
+          "donor_forward_calls": 0,
+          "counts": {
+            "gsm8k": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math500": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "humaneval": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "coding": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "reasoning": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "data_analysis": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "instruction_following": {
+              "accepted": 0,
+              "rejected": 0
+            }
+          },
+          "unsupported": [
+            {
+              "suite": "livebench",
+              "id": "uncovered",
+              "question_id": "uncovered",
+              "category": "math",
+              "reason": "uncovered math grading rule: unknown",
+              "task": "unknown",
+              "livebench_release_date": "2025-04-25"
+            }
+          ],
+          "exact": true
+        },
+        "filtered": {
+          "passing_harvested": 5,
+          "passing_eligible": 5,
+          "failing_rejected": 5,
+          "failing_total": 5,
+          "excluded_harvested": 0,
+          "excluded_reported": 2,
+          "shared_windows": 0,
+          "output_sha256": "bebe47fee2a06c26d4076b5402e80a981d81af21dc6b1036b4873bb70caf59b4",
+          "accepted": 5,
+          "rejected": 7,
+          "donor_forward_calls": 0,
+          "counts": {
+            "gsm8k": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "math500": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "humaneval": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "coding": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "reasoning": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "data_analysis": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "instruction_following": {
+              "accepted": 0,
+              "rejected": 0
+            }
+          },
+          "unsupported": [
+            {
+              "suite": "livebench",
+              "id": "uncovered",
+              "question_id": "uncovered",
+              "category": "math",
+              "reason": "uncovered math grading rule: unknown",
+              "task": "unknown",
+              "livebench_release_date": "2025-04-25"
+            }
+          ],
+          "exact": true
+        },
+        "pass": true
+      },
+      "runtime": {
+        "prefix": {
+          "probes": 20,
+          "max_diff": 0.0,
+          "failures": []
+        },
+        "int8": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "archive_byte_exact": true,
+        "snapshot_sha256": "2aadc5f0043f73fada0f369814c5f3100b8d73bfd38c96a677f02725e58d9b74",
+        "pass_": true
+      },
+      "guarded_donor_forward_calls": 0,
+      "pass_": true
+    },
+    {
+      "seed": 4603,
+      "packing": {
+        "base": {
+          "train_bytes": 639629,
+          "eval_bytes": 160247,
+          "ratio": "639629/160247",
+          "train_eval_windows": 0,
+          "excluded_windows": {
+            "train": [
+              0,
+              0
+            ],
+            "eval": [
+              0,
+              0
+            ]
+          },
+          "files_verified": true,
+          "donor_forward_calls": 0,
+          "manifest": {
+            "schema": "nexus-distill-corpus-v1",
+            "seed": 4603,
+            "size_cap_bytes": 800000,
+            "files": {
+              "stream-train.bin": {
+                "bytes": 639629,
+                "sha256": "7a4ce9b1dd001b5dd0997879effc72963c52ca119d938836a3f16611661358fc",
+                "records": 1383
+              },
+              "stream-eval.bin": {
+                "bytes": 160247,
+                "sha256": "b7935291c99f8455cb784e281055feae5b7b3fb4baae19429fcdcfd1655a1a2b",
+                "records": 335
+              }
+            },
+            "source": {
+              "sha256": "84528ad9f289a086300e1f42f0f8dabfedbe6c965147221a01d9aab6fef7b13e",
+              "hub": null,
+              "rows_scanned": 2203
+            },
+            "exclusion": {
+              "sha256": "75e1326e2ef696aa1565f7d4ffaab1f7a8175e1b688d2ac877a73c6139f8c36e",
+              "rows": 2
+            },
+            "fields": {
+              "prompt": "prompt",
+              "think": "reasoning",
+              "answer": "answer"
+            },
+            "rejected": {
+              "contaminated": 2,
+              "oversized": 0,
+              "duplicate": 1,
+              "unselected": 482
+            },
+            "shared_32_byte_windows": {
+              "train_eval": 0,
+              "train_excluded": 0,
+              "eval_excluded": 0
+            },
+            "donor_forward_calls": 0
+          }
+        },
+        "capped": {
+          "train_bytes": 740453,
+          "eval_bytes": 31615,
+          "ratio": "740453/31615",
+          "train_eval_windows": 0,
+          "excluded_windows": {
+            "train": [
+              0,
+              0
+            ],
+            "eval": [
+              0,
+              0
+            ]
+          },
+          "files_verified": true,
+          "donor_forward_calls": 0,
+          "manifest": {
+            "schema": "nexus-distill-corpus-v1",
+            "seed": 4603,
+            "size_cap_bytes": 800000,
+            "files": {
+              "stream-train.bin": {
+                "bytes": 740453,
+                "sha256": "9238558f7c0d67851549038c661795696b2a489d7b26962b5f85216951fb9f26",
+                "records": 1601
+              },
+              "stream-eval.bin": {
+                "bytes": 31615,
+                "sha256": "a6529edefbc1aaf4810deffd69f96685ee232118c608794bc151f30b913065d6",
+                "records": 66
+              }
+            },
+            "source": {
+              "sha256": "84528ad9f289a086300e1f42f0f8dabfedbe6c965147221a01d9aab6fef7b13e",
+              "hub": null,
+              "rows_scanned": 2203
+            },
+            "exclusion": {
+              "sha256": "99ed12340b5992de6560cdaa1c18dcc1bdd469988446395155ba58e7ff11e491",
+              "rows": 2
+            },
+            "fields": {
+              "prompt": "prompt",
+              "think": "reasoning",
+              "answer": "answer"
+            },
+            "rejected": {
+              "contaminated": 2,
+              "oversized": 0,
+              "duplicate": 1,
+              "unselected": 533
+            },
+            "shared_32_byte_windows": {
+              "train_eval": 0,
+              "train_excluded": 0,
+              "eval_excluded": 0
+            },
+            "donor_forward_calls": 0
+          }
+        },
+        "ratio_gain": "118655371891/20221870835",
+        "pass": true
+      },
+      "harvest": {
+        "unfiltered": {
+          "passing_harvested": 7,
+          "passing_eligible": 7,
+          "failing_rejected": 5,
+          "failing_total": 5,
+          "excluded_harvested": 2,
+          "excluded_reported": null,
+          "shared_windows": 80,
+          "output_sha256": "13d38cc3668fae9bbbe5178c5d05644ad196c20b1aaedebbde387f2aebd8196f",
+          "accepted": 7,
+          "rejected": 5,
+          "donor_forward_calls": 0,
+          "counts": {
+            "gsm8k": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math500": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "humaneval": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "coding": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "reasoning": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "data_analysis": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "instruction_following": {
+              "accepted": 0,
+              "rejected": 0
+            }
+          },
+          "unsupported": [
+            {
+              "suite": "livebench",
+              "id": "uncovered",
+              "question_id": "uncovered",
+              "category": "math",
+              "reason": "uncovered math grading rule: unknown",
+              "task": "unknown",
+              "livebench_release_date": "2025-04-25"
+            }
+          ],
+          "exact": true
+        },
+        "filtered": {
+          "passing_harvested": 5,
+          "passing_eligible": 5,
+          "failing_rejected": 5,
+          "failing_total": 5,
+          "excluded_harvested": 0,
+          "excluded_reported": 2,
+          "shared_windows": 0,
+          "output_sha256": "67ca51f199031321b2855ef12e66c906f6a6c2c99e7e9b2e57745cb77b2bd621",
+          "accepted": 5,
+          "rejected": 7,
+          "donor_forward_calls": 0,
+          "counts": {
+            "gsm8k": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "math500": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "humaneval": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "coding": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "reasoning": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "data_analysis": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "instruction_following": {
+              "accepted": 0,
+              "rejected": 0
+            }
+          },
+          "unsupported": [
+            {
+              "suite": "livebench",
+              "id": "uncovered",
+              "question_id": "uncovered",
+              "category": "math",
+              "reason": "uncovered math grading rule: unknown",
+              "task": "unknown",
+              "livebench_release_date": "2025-04-25"
+            }
+          ],
+          "exact": true
+        },
+        "pass": true
+      },
+      "runtime": {
+        "prefix": {
+          "probes": 20,
+          "max_diff": 0.0,
+          "failures": []
+        },
+        "int8": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "archive_byte_exact": true,
+        "snapshot_sha256": "9820267bea44bd54ffa665003b61f398b5ea4b4d95d10481caca8e38a5ebda0c",
+        "pass_": true
+      },
+      "guarded_donor_forward_calls": 0,
+      "pass_": true
+    },
+    {
+      "seed": 4604,
+      "packing": {
+        "base": {
+          "train_bytes": 639179,
+          "eval_bytes": 160374,
+          "ratio": "639179/160374",
+          "train_eval_windows": 0,
+          "excluded_windows": {
+            "train": [
+              0,
+              0
+            ],
+            "eval": [
+              0,
+              0
+            ]
+          },
+          "files_verified": true,
+          "donor_forward_calls": 0,
+          "manifest": {
+            "schema": "nexus-distill-corpus-v1",
+            "seed": 4604,
+            "size_cap_bytes": 800000,
+            "files": {
+              "stream-train.bin": {
+                "bytes": 639179,
+                "sha256": "cebcde4fa70c2a7a8cbc13f0ea98a5f9a6279c733612f5142b7367ea03be1908",
+                "records": 1382
+              },
+              "stream-eval.bin": {
+                "bytes": 160374,
+                "sha256": "3b19d23039a5e6a7664a678fb84380c007076e968017a6280f41d1484ea616ed",
+                "records": 335
+              }
+            },
+            "source": {
+              "sha256": "0fb3b7154aba9d64dc0b9ee9afdc5a12d2317ac0a8eb06aab01fb4a86e6f5569",
+              "hub": null,
+              "rows_scanned": 2203
+            },
+            "exclusion": {
+              "sha256": "2586553742232fb858d884b4236605e296e0b0009dfb7096cbce1eae4a07cc83",
+              "rows": 2
+            },
+            "fields": {
+              "prompt": "prompt",
+              "think": "reasoning",
+              "answer": "answer"
+            },
+            "rejected": {
+              "contaminated": 2,
+              "oversized": 0,
+              "duplicate": 1,
+              "unselected": 483
+            },
+            "shared_32_byte_windows": {
+              "train_eval": 0,
+              "train_excluded": 0,
+              "eval_excluded": 0
+            },
+            "donor_forward_calls": 0
+          }
+        },
+        "capped": {
+          "train_bytes": 741852,
+          "eval_bytes": 31799,
+          "ratio": "741852/31799",
+          "train_eval_windows": 0,
+          "excluded_windows": {
+            "train": [
+              0,
+              0
+            ],
+            "eval": [
+              0,
+              0
+            ]
+          },
+          "files_verified": true,
+          "donor_forward_calls": 0,
+          "manifest": {
+            "schema": "nexus-distill-corpus-v1",
+            "seed": 4604,
+            "size_cap_bytes": 800000,
+            "files": {
+              "stream-train.bin": {
+                "bytes": 741852,
+                "sha256": "e1db4ddcb0a3168664d9dea54807d33dcb60d67785e2bd0922ac79e5ea4dba0c",
+                "records": 1604
+              },
+              "stream-eval.bin": {
+                "bytes": 31799,
+                "sha256": "8c92913e2a6910942647a5e3143062edb66f7414c6e2d189f6059f617f1175b0",
+                "records": 66
+              }
+            },
+            "source": {
+              "sha256": "0fb3b7154aba9d64dc0b9ee9afdc5a12d2317ac0a8eb06aab01fb4a86e6f5569",
+              "hub": null,
+              "rows_scanned": 2203
+            },
+            "exclusion": {
+              "sha256": "c13fb6f2414bc28ad9fd22d914bead839dfb14e7637f643fc122d50700be648c",
+              "rows": 2
+            },
+            "fields": {
+              "prompt": "prompt",
+              "think": "reasoning",
+              "answer": "answer"
+            },
+            "rejected": {
+              "contaminated": 2,
+              "oversized": 0,
+              "duplicate": 1,
+              "unselected": 530
+            },
+            "shared_32_byte_windows": {
+              "train_eval": 0,
+              "train_excluded": 0,
+              "eval_excluded": 0
+            },
+            "donor_forward_calls": 0
+          }
+        },
+        "ratio_gain": "118973772648/20325253021",
+        "pass": true
+      },
+      "harvest": {
+        "unfiltered": {
+          "passing_harvested": 7,
+          "passing_eligible": 7,
+          "failing_rejected": 5,
+          "failing_total": 5,
+          "excluded_harvested": 2,
+          "excluded_reported": null,
+          "shared_windows": 80,
+          "output_sha256": "fce4bf627035da0868c01bcf4d3a9896d256a24ba4a9b65b01e48c3e4e41c0cb",
+          "accepted": 7,
+          "rejected": 5,
+          "donor_forward_calls": 0,
+          "counts": {
+            "gsm8k": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math500": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "humaneval": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "coding": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "reasoning": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "data_analysis": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "instruction_following": {
+              "accepted": 0,
+              "rejected": 0
+            }
+          },
+          "unsupported": [
+            {
+              "suite": "livebench",
+              "id": "uncovered",
+              "question_id": "uncovered",
+              "category": "math",
+              "reason": "uncovered math grading rule: unknown",
+              "task": "unknown",
+              "livebench_release_date": "2025-04-25"
+            }
+          ],
+          "exact": true
+        },
+        "filtered": {
+          "passing_harvested": 5,
+          "passing_eligible": 5,
+          "failing_rejected": 5,
+          "failing_total": 5,
+          "excluded_harvested": 0,
+          "excluded_reported": 2,
+          "shared_windows": 0,
+          "output_sha256": "6816c6d29248e9e338f883c9db3f214e632a12a4899337479f97137f4e513a64",
+          "accepted": 5,
+          "rejected": 7,
+          "donor_forward_calls": 0,
+          "counts": {
+            "gsm8k": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "math500": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "humaneval": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "coding": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "reasoning": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "data_analysis": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "instruction_following": {
+              "accepted": 0,
+              "rejected": 0
+            }
+          },
+          "unsupported": [
+            {
+              "suite": "livebench",
+              "id": "uncovered",
+              "question_id": "uncovered",
+              "category": "math",
+              "reason": "uncovered math grading rule: unknown",
+              "task": "unknown",
+              "livebench_release_date": "2025-04-25"
+            }
+          ],
+          "exact": true
+        },
+        "pass": true
+      },
+      "runtime": {
+        "prefix": {
+          "probes": 20,
+          "max_diff": 0.0,
+          "failures": []
+        },
+        "int8": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "archive_byte_exact": true,
+        "snapshot_sha256": "a71c6a5aacdbb775dd4a532f628e8c35a267a297ac81017dd5c7430cdba600ae",
+        "pass_": true
+      },
+      "guarded_donor_forward_calls": 0,
+      "pass_": true
+    },
+    {
+      "seed": 4605,
+      "packing": {
+        "base": {
+          "train_bytes": 639624,
+          "eval_bytes": 160123,
+          "ratio": "639624/160123",
+          "train_eval_windows": 0,
+          "excluded_windows": {
+            "train": [
+              0,
+              0
+            ],
+            "eval": [
+              0,
+              0
+            ]
+          },
+          "files_verified": true,
+          "donor_forward_calls": 0,
+          "manifest": {
+            "schema": "nexus-distill-corpus-v1",
+            "seed": 4605,
+            "size_cap_bytes": 800000,
+            "files": {
+              "stream-train.bin": {
+                "bytes": 639624,
+                "sha256": "6cb1c82540e38266e600861a9dbe8ecfc77c79c8d9c0bc85330c8a4115a4e23b",
+                "records": 1383
+              },
+              "stream-eval.bin": {
+                "bytes": 160123,
+                "sha256": "caa4fe848c5ddcd75f6addcb4b8873740f95d65a4aa7db7e8e555ada86599f7e",
+                "records": 335
+              }
+            },
+            "source": {
+              "sha256": "fc3e7346ad868322de30db8f548febd299fbd32301a3369860c75315b0dca0c2",
+              "hub": null,
+              "rows_scanned": 2203
+            },
+            "exclusion": {
+              "sha256": "e2cf1612bbbe940f4cc66331be1136fb8441afc7f0d581e32cfeed87c3fa9e88",
+              "rows": 2
+            },
+            "fields": {
+              "prompt": "prompt",
+              "think": "reasoning",
+              "answer": "answer"
+            },
+            "rejected": {
+              "contaminated": 2,
+              "oversized": 0,
+              "duplicate": 1,
+              "unselected": 482
+            },
+            "shared_32_byte_windows": {
+              "train_eval": 0,
+              "train_excluded": 0,
+              "eval_excluded": 0
+            },
+            "donor_forward_calls": 0
+          }
+        },
+        "capped": {
+          "train_bytes": 740447,
+          "eval_bytes": 31619,
+          "ratio": "740447/31619",
+          "train_eval_windows": 0,
+          "excluded_windows": {
+            "train": [
+              0,
+              0
+            ],
+            "eval": [
+              0,
+              0
+            ]
+          },
+          "files_verified": true,
+          "donor_forward_calls": 0,
+          "manifest": {
+            "schema": "nexus-distill-corpus-v1",
+            "seed": 4605,
+            "size_cap_bytes": 800000,
+            "files": {
+              "stream-train.bin": {
+                "bytes": 740447,
+                "sha256": "0bde278e6b79ddf8dea76b87a81cb98531e4a250641eedf7bea0985f18bef5af",
+                "records": 1601
+              },
+              "stream-eval.bin": {
+                "bytes": 31619,
+                "sha256": "c924daa1b07a0ee8e689528c590c1d92c7e39d397410472eff473793a04001da",
+                "records": 66
+              }
+            },
+            "source": {
+              "sha256": "fc3e7346ad868322de30db8f548febd299fbd32301a3369860c75315b0dca0c2",
+              "hub": null,
+              "rows_scanned": 2203
+            },
+            "exclusion": {
+              "sha256": "0a521c47bb85324991ef79addbf11087111994e0771217b59e6a649131bc21ff",
+              "rows": 2
+            },
+            "fields": {
+              "prompt": "prompt",
+              "think": "reasoning",
+              "answer": "answer"
+            },
+            "rejected": {
+              "contaminated": 2,
+              "oversized": 0,
+              "duplicate": 1,
+              "unselected": 533
+            },
+            "shared_32_byte_windows": {
+              "train_eval": 0,
+              "train_excluded": 0,
+              "eval_excluded": 0
+            },
+            "donor_forward_calls": 0
+          }
+        },
+        "ratio_gain": "118562594981/20224271256",
+        "pass": true
+      },
+      "harvest": {
+        "unfiltered": {
+          "passing_harvested": 7,
+          "passing_eligible": 7,
+          "failing_rejected": 5,
+          "failing_total": 5,
+          "excluded_harvested": 2,
+          "excluded_reported": null,
+          "shared_windows": 80,
+          "output_sha256": "3ff8571d58611321dcbd74000e63fd40c2ed580ab85756d4db3b1dee4551116d",
+          "accepted": 7,
+          "rejected": 5,
+          "donor_forward_calls": 0,
+          "counts": {
+            "gsm8k": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math500": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "humaneval": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "coding": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "reasoning": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "data_analysis": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "instruction_following": {
+              "accepted": 0,
+              "rejected": 0
+            }
+          },
+          "unsupported": [
+            {
+              "suite": "livebench",
+              "id": "uncovered",
+              "question_id": "uncovered",
+              "category": "math",
+              "reason": "uncovered math grading rule: unknown",
+              "task": "unknown",
+              "livebench_release_date": "2025-04-25"
+            }
+          ],
+          "exact": true
+        },
+        "filtered": {
+          "passing_harvested": 5,
+          "passing_eligible": 5,
+          "failing_rejected": 5,
+          "failing_total": 5,
+          "excluded_harvested": 0,
+          "excluded_reported": 2,
+          "shared_windows": 0,
+          "output_sha256": "2b3004506c5dfa51796ca4f614d96fcfc5a5b77260a2d479f33ae7ae63940476",
+          "accepted": 5,
+          "rejected": 7,
+          "donor_forward_calls": 0,
+          "counts": {
+            "gsm8k": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "math500": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "humaneval": {
+              "accepted": 2,
+              "rejected": 1
+            },
+            "math": {
+              "accepted": 1,
+              "rejected": 2
+            },
+            "coding": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "reasoning": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "data_analysis": {
+              "accepted": 0,
+              "rejected": 0
+            },
+            "instruction_following": {
+              "accepted": 0,
+              "rejected": 0
+            }
+          },
+          "unsupported": [
+            {
+              "suite": "livebench",
+              "id": "uncovered",
+              "question_id": "uncovered",
+              "category": "math",
+              "reason": "uncovered math grading rule: unknown",
+              "task": "unknown",
+              "livebench_release_date": "2025-04-25"
+            }
+          ],
+          "exact": true
+        },
+        "pass": true
+      },
+      "runtime": {
+        "prefix": {
+          "probes": 20,
+          "max_diff": 0.0,
+          "failures": []
+        },
+        "int8": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "archive_byte_exact": true,
+        "snapshot_sha256": "ec6fd2923d58e98eab5e2f02919700ef2c7b5cf07a32daefed7030b5c0c4d2d6",
+        "pass_": true
+      },
+      "guarded_donor_forward_calls": 0,
+      "pass_": true
+    }
+  ],
+  "legacy_parity": {
+    "builtin": {
+      "exact": true,
+      "stdout_sha256": "2f9a6999b7885c66839378c0a77dd542822f0e16b9cfbd4dd1dbda5451d80390",
+      "payload_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "audit_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "donor_forward_calls": 0
+    },
+    "legacy_jsonl": {
+      "exact": true,
+      "stdout_sha256": "d6bd8360eb85c75fc85a20eced0c7a186ee51a3263bda9f68be7817c4b441180",
+      "payload_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "audit_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "donor_forward_calls": 0
+    },
+    "default_packer": {
+      "exact": true,
+      "stdout_sha256": "34047fbe1e665805ff55cba9e19ed464a3cd12b4446dcb96747593ac927f1a55",
+      "donor_forward_calls": 0
+    },
+    "pass": true
+  },
+  "pytest": {
+    "command": "pytest -q",
+    "exit_code": 0,
+    "summary": "968 passed in 480.23s (0:08:00)",
+    "stdout_sha256": "30a72befde4e3e9f6dfad31549bbf1f16d05b6783305e7d8b443f31c78477d0d"
+  },
+  "frozen_source_verified": true
+}

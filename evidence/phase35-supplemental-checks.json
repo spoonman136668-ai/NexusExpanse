@@ -1,0 +1,168 @@
+{
+  "metamathqa": {
+    "scope": "Supplementary pinned public dataset pack comparison using local evaluation fixtures",
+    "source_url": "https://huggingface.co/datasets/meta-math/MetaMathQA/blob/aa4f34d3d2d3231299b5b03d9b3e5a20da45aa18/MetaMathQA-395K.json",
+    "source_sha256": "fb39a5d8c05c042ece92eae37dfd5ea414a5979df2bf3ad3b86411bef8205725",
+    "normalization": "jq -c '.[] | {query, response}'",
+    "source_fields": {
+      "prompt": "query",
+      "answer": "response"
+    },
+    "holds": {
+      "ladder": "benchmarks/fixtures/phase30_eval_ladder.jsonl",
+      "livebench": "Phase 25 LiveBench-shaped fixtures via scripts/fetch_livebench_jsonl.py"
+    },
+    "holdout_sha256": {
+      "eval_ladder_pack.jsonl": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+      "livebench_official.jsonl": "16f1d18288675bac59df5a6eb457dff1ba24687d94d6b6a2e92cce8987658dfb"
+    },
+    "base_sha": "36f09b33ac0e749f2dea512990c78f4e7e3d84e1",
+    "capped_sha": "1c15dd5ef1a979732f42a5d21461a45382a8539a",
+    "size_cap_bytes": 64000000,
+    "seed": 42,
+    "cap_bytes": 2000000,
+    "max_rows": 500000,
+    "arms": {
+      "base": {
+        "manifest": {
+          "schema": "nexus-distill-corpus-v1",
+          "seed": 42,
+          "size_cap_bytes": 64000000,
+          "files": {
+            "stream-train.bin": {
+              "bytes": 1750375,
+              "sha256": "10d700dfe663f8b325e75f90908bb4f0c4cd63ff3282ebf75d8953110640ec00",
+              "records": 2996
+            },
+            "stream-eval.bin": {
+              "bytes": 12801359,
+              "sha256": "8c1c6f48c75fbe96f4e2f671a4cc4c4cf3db4cf1974da9aef454b52af198ef28",
+              "records": 17915
+            }
+          },
+          "source": {
+            "sha256": "2759d01933078f46b4d729189f1e8205762784dd4de0034486af05366942c323",
+            "hub": null,
+            "rows_scanned": 271656
+          },
+          "exclusion": {
+            "sha256": "708a4cfdc367402ac85966fdc987c7ce6daaa1b5b7920e106245c1903146c674",
+            "rows": 24
+          },
+          "fields": {
+            "prompt": "query",
+            "think": "reasoning",
+            "answer": "response"
+          },
+          "rejected": {
+            "contaminated": 0,
+            "oversized": 0,
+            "duplicate": 4727,
+            "unselected": 246018
+          },
+          "shared_32_byte_windows": {
+            "train_eval": 0,
+            "train_excluded": 0,
+            "eval_excluded": 0
+          },
+          "donor_forward_calls": 0
+        },
+        "measured_shared_32_byte_windows": {
+          "train_eval": 0,
+          "exclusions": {
+            "eval_ladder_pack.jsonl": {
+              "train": 0,
+              "eval": 0
+            },
+            "livebench_official.jsonl": {
+              "train": 0,
+              "eval": 0
+            }
+          }
+        },
+        "ratio": "1750375/12801359"
+      },
+      "capped": {
+        "manifest": {
+          "schema": "nexus-distill-corpus-v1",
+          "seed": 42,
+          "size_cap_bytes": 64000000,
+          "files": {
+            "stream-train.bin": {
+              "bytes": 21114515,
+              "sha256": "13f07281a1d8f64f5d6803fe8528db8e809e65cbe8e213f39b3723c298d04e01",
+              "records": 37060
+            },
+            "stream-eval.bin": {
+              "bytes": 1999995,
+              "sha256": "f1ae3b416a825e0d35b19efc433a90acf16dd521185f8300b4bab2320727febd",
+              "records": 2798
+            }
+          },
+          "source": {
+            "sha256": "2759d01933078f46b4d729189f1e8205762784dd4de0034486af05366942c323",
+            "hub": null,
+            "rows_scanned": 271656
+          },
+          "exclusion": {
+            "sha256": "5907b622e50e7258c6ae3ebd9e9b829914f388e131600e5a0d9d2cd57bd976e0",
+            "rows": 24
+          },
+          "fields": {
+            "prompt": "query",
+            "think": "reasoning",
+            "answer": "response"
+          },
+          "rejected": {
+            "contaminated": 0,
+            "oversized": 0,
+            "duplicate": 4727,
+            "unselected": 227071
+          },
+          "shared_32_byte_windows": {
+            "train_eval": 0,
+            "train_excluded": 0,
+            "eval_excluded": 0
+          },
+          "donor_forward_calls": 0
+        },
+        "measured_shared_32_byte_windows": {
+          "train_eval": 0,
+          "exclusions": {
+            "eval_ladder_pack.jsonl": {
+              "train": 0,
+              "eval": 0
+            },
+            "livebench_official.jsonl": {
+              "train": 0,
+              "eval": 0
+            }
+          }
+        },
+        "ratio": "4222903/399999"
+      }
+    },
+    "ratio_gain": "54058897325177/700148249625"
+  },
+  "legacy_nonempty_harvest": {
+    "scope": "Deterministic decoder proposals exercising nonempty v3.0.1 harvest parity",
+    "builtin": {
+      "report_sha256": "66838d993b898f4669dc913585b08ac7f5c78b99061b0c93576d8c442ffafeb0",
+      "payload_sha256": "fcb431497560ab0bc9470d86632ad558ad303e6dd01295fa1ccaa636587bd216",
+      "audit_sha256": "535f43228e2c3d59269285847ab52f593c9f55e493baca684a1728b617671e9b",
+      "exact": true,
+      "accepted": 24,
+      "output_bytes": 206,
+      "donor_forward_calls": 0
+    },
+    "legacy_jsonl": {
+      "report_sha256": "afc4259d2ad55f017865c8b2e314e6b78132ffda3ea3ad08fa0b121de96d2587",
+      "payload_sha256": "b76e0169312e0de9a32cc8bfecb2915195edf816b4700234df55de6c2ba17926",
+      "audit_sha256": "a0eabfdacc94c8b2ee77c7760a220963378698eb186bdbc2fa4ef3f08004e708",
+      "exact": true,
+      "accepted": 1,
+      "output_bytes": 8,
+      "donor_forward_calls": 0
+    }
+  }
+}
