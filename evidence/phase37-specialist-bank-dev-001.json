@@ -1,0 +1,58 @@
+{
+  "verdict": "FAIL",
+  "engineering": "FAIL",
+  "binding": {
+    "source_sha": "758389cffb373f63149a539155aba7a91546d999",
+    "baseline_sha": "87b756b944b7ded9de89de1573ddc45303470b7f",
+    "prereg_sha256": "cf8371c33fcbb1e0a4c336a5b45e4185c5636ca6fe0dc6dd9378a1ac27c110fb",
+    "benchmark_sha256": "ec6d727e5b6350ec3a95d7e0faebbd72c8de6225311ca69865a549c0ca1e17a6",
+    "torch": "2.10.0+cpu",
+    "numpy": "2.5.5",
+    "pytest": "9.2.0",
+    "python": "3.12.14"
+  },
+  "frozen_source_verified": true,
+  "routing_pass_seeds": 0,
+  "overall_routing": {
+    "correct": 0,
+    "total": 0,
+    "accuracy": null
+  },
+  "prefix": {
+    "probes": 0,
+    "max_difference": null
+  },
+  "seeds": [
+    {
+      "seed": 4801,
+      "error": "Traceback (most recent call last):\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 408, in <module>\n    worker(Path(directory), int(seed), Path(baseline), source)\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 344, in worker\n    row = seed_check(directory, seed, baseline, source)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 299, in seed_check\n    train, held, provenance = corpora(seed)\n                              ^^^^^^^^^^^^^\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 94, in corpora\n    raise ValueError(f\"held fixture exhausted for {domain}\")\nValueError: held fixture exhausted for prose\n",
+      "worker_exit": 1
+    },
+    {
+      "seed": 4802,
+      "error": "Traceback (most recent call last):\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 408, in <module>\n    worker(Path(directory), int(seed), Path(baseline), source)\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 344, in worker\n    row = seed_check(directory, seed, baseline, source)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 299, in seed_check\n    train, held, provenance = corpora(seed)\n                              ^^^^^^^^^^^^^\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 94, in corpora\n    raise ValueError(f\"held fixture exhausted for {domain}\")\nValueError: held fixture exhausted for prose\n",
+      "worker_exit": 1
+    },
+    {
+      "seed": 4803,
+      "error": "Traceback (most recent call last):\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 408, in <module>\n    worker(Path(directory), int(seed), Path(baseline), source)\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 344, in worker\n    row = seed_check(directory, seed, baseline, source)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 299, in seed_check\n    train, held, provenance = corpora(seed)\n                              ^^^^^^^^^^^^^\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 94, in corpora\n    raise ValueError(f\"held fixture exhausted for {domain}\")\nValueError: held fixture exhausted for prose\n",
+      "worker_exit": 1
+    },
+    {
+      "seed": 4804,
+      "error": "Traceback (most recent call last):\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 408, in <module>\n    worker(Path(directory), int(seed), Path(baseline), source)\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 344, in worker\n    row = seed_check(directory, seed, baseline, source)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 299, in seed_check\n    train, held, provenance = corpora(seed)\n                              ^^^^^^^^^^^^^\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 94, in corpora\n    raise ValueError(f\"held fixture exhausted for {domain}\")\nValueError: held fixture exhausted for prose\n",
+      "worker_exit": 1
+    },
+    {
+      "seed": 4805,
+      "error": "Traceback (most recent call last):\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 408, in <module>\n    worker(Path(directory), int(seed), Path(baseline), source)\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 344, in worker\n    row = seed_check(directory, seed, baseline, source)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 299, in seed_check\n    train, held, provenance = corpora(seed)\n                              ^^^^^^^^^^^^^\n  File \"/workspace/work/phase37-dev/benchmarks/phase37_specialist_bank.py\", line 94, in corpora\n    raise ValueError(f\"held fixture exhausted for {domain}\")\nValueError: held fixture exhausted for prose\n",
+      "worker_exit": 1
+    }
+  ],
+  "pytest": {
+    "command": "pytest -q",
+    "exit_code": 1,
+    "summary": "8 failed, 968 passed in 522.74s (0:08:42)",
+    "stdout_sha256": "1c97b9a7e7f197723f1b29406b1012789786414718b7822ade35db13478e37ec"
+  }
+}
