@@ -1,0 +1,501 @@
+{
+  "verdict": "FAIL",
+  "engineering": "PASS",
+  "scientific": "FAIL",
+  "objective": {
+    "name": "accuracy_first",
+    "max_accuracy_drop": 0.0
+  },
+  "binding": {
+    "source_sha": "cef55ba7b7f759c78b595fd6adacc5a812cf3d7c",
+    "baseline_sha": "e41639a2822961a3d417f062747e9cd4bc4a3f49",
+    "prior_sha": "525fbc85b2d889c0d947928cff49f04c8b32043c",
+    "tree_sha": "af241dbdaf286626c94af3ae1a67c9444fcd753e",
+    "protocol_sha256": "7c8cb150dba099e9c61ba224e2b9ddddf3b84f1dad18f56476acd8c89a7cc187",
+    "fixture_sha256": "a4ca0b635c2b4b966647cddf9ce771dbeba352f50b47f60b545705e654b7cef3",
+    "benchmark_sha256": "b146c9c90f76d410850bca3764d19fd69e6fa92b411df63e942af68b3faf59b7",
+    "shared_harness_sha256": "097ff5e9a7bdc576ae5047e8426b2083313cd88c2dd548028002147e432499cd",
+    "qualification_harness_sha256": "f94c6d329578f658897f7aa5d53ccb657d3bbf734bf531aeb9e760698fb4ba28",
+    "torch": "2.10.0+cpu"
+  },
+  "frozen_source_verified": true,
+  "all_criteria_seeds": 0,
+  "seeds": [
+    {
+      "seed": 5001,
+      "config": {
+        "K": 16,
+        "consensus_share": 0.67,
+        "min_agree": 2,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "waves": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ]
+      },
+      "train": {
+        "default": {
+          "accuracy": 0.75,
+          "correct_per_1000_bytes": 1.137081490840177,
+          "decoded_bytes": 47490,
+          "passed": 54,
+          "total": 72
+        },
+        "policy": {
+          "accuracy": 0.8888888888888888,
+          "correct_per_1000_bytes": 2.973977695167286,
+          "decoded_bytes": 21520,
+          "passed": 64,
+          "total": 72
+        }
+      },
+      "heldout": {
+        "default": {
+          "accuracy": 0.7708333333333334,
+          "correct_per_1000_bytes": 1.1749388714235813,
+          "decoded_bytes": 31491,
+          "passed": 37,
+          "total": 48
+        },
+        "policy": {
+          "accuracy": 0.8333333333333334,
+          "correct_per_1000_bytes": 2.641310089804543,
+          "decoded_bytes": 15144,
+          "passed": 40,
+          "total": 48
+        }
+      },
+      "staged_simulation_exact": true,
+      "historical_default": {
+        "train": {
+          "passed": 72,
+          "total": 72,
+          "decoded_bytes": 47490,
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5161086544535691
+        },
+        "heldout": {
+          "passed": 48,
+          "total": 48,
+          "decoded_bytes": 31491,
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5242450223873487
+        }
+      },
+      "runnable_baseline_in_grid": true,
+      "efficiency_win": true,
+      "provenance": true,
+      "heldout_label_isolation": true,
+      "policy_sha256": "6457115ceed386e51fa250af53c7c805bca75ac18cfaed8277510f29cb3e1dd1",
+      "replay_sha256": "17d36a857d0550820486cbcc3636538fa92d5a623491103141076aee76328999",
+      "native_replay_sha256": "840adb633032578735b19d4e9d0e03b642492b683a1905ec50854652546922ff",
+      "native_log_valid": true,
+      "policy_applied": true,
+      "policy_replay_exact": true,
+      "exact_int8": true,
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "legacy": {
+        "search-verified": {
+          "exact": true,
+          "donor_forward_calls": 0
+        },
+        "eval-livebench": {
+          "exact": true,
+          "donor_forward_calls": 0
+        },
+        "eval-ladder": {
+          "exact": true,
+          "donor_forward_calls": 0
+        }
+      },
+      "donor_forward_calls": 0,
+      "criteria": {
+        "accuracy_preserved": false,
+        "byte_reduction": true,
+        "efficiency_win": true
+      },
+      "all_criteria_met": false
+    },
+    {
+      "seed": 5002,
+      "config": {
+        "K": 16,
+        "consensus_share": 0.67,
+        "min_agree": 2,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "waves": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ]
+      },
+      "train": {
+        "default": {
+          "accuracy": 0.75,
+          "correct_per_1000_bytes": 1.1449653329940843,
+          "decoded_bytes": 47163,
+          "passed": 54,
+          "total": 72
+        },
+        "policy": {
+          "accuracy": 0.8333333333333334,
+          "correct_per_1000_bytes": 2.8099096145740647,
+          "decoded_bytes": 21353,
+          "passed": 60,
+          "total": 72
+        }
+      },
+      "heldout": {
+        "default": {
+          "accuracy": 0.6875,
+          "correct_per_1000_bytes": 1.0182985157527695,
+          "decoded_bytes": 32407,
+          "passed": 33,
+          "total": 48
+        },
+        "policy": {
+          "accuracy": 0.7708333333333334,
+          "correct_per_1000_bytes": 1.8219420917864881,
+          "decoded_bytes": 20308,
+          "passed": 37,
+          "total": 48
+        }
+      },
+      "staged_simulation_exact": true,
+      "historical_default": {
+        "train": {
+          "passed": 72,
+          "total": 72,
+          "decoded_bytes": 47163,
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5266204439921125
+        },
+        "heldout": {
+          "passed": 48,
+          "total": 48,
+          "decoded_bytes": 32407,
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.4811614774585737
+        }
+      },
+      "runnable_baseline_in_grid": true,
+      "efficiency_win": true,
+      "provenance": true,
+      "heldout_label_isolation": true,
+      "policy_sha256": "ac432a8cd0c48e193ce3d88ddce3d2d38b3f32c60f7f1ebcba1a2a032412257d",
+      "replay_sha256": "10fdbbeaab3dc69e93e210ea145ce5e42961ff3a1d79767baa9aba3dea915207",
+      "native_replay_sha256": "aa962b38374ffb8527ba92b0ab07f8d7ea56e4e72e7d2ac6a6c620fd087c2b3b",
+      "native_log_valid": true,
+      "policy_applied": true,
+      "policy_replay_exact": true,
+      "exact_int8": true,
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "legacy": null,
+      "donor_forward_calls": 0,
+      "criteria": {
+        "accuracy_preserved": false,
+        "byte_reduction": true,
+        "efficiency_win": true
+      },
+      "all_criteria_met": false
+    },
+    {
+      "seed": 5003,
+      "config": {
+        "K": 16,
+        "consensus_share": 0.67,
+        "min_agree": 2,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "waves": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ]
+      },
+      "train": {
+        "default": {
+          "accuracy": 0.875,
+          "correct_per_1000_bytes": 1.3589594253543,
+          "decoded_bytes": 46359,
+          "passed": 63,
+          "total": 72
+        },
+        "policy": {
+          "accuracy": 0.9583333333333334,
+          "correct_per_1000_bytes": 3.5984354628422426,
+          "decoded_bytes": 19175,
+          "passed": 69,
+          "total": 72
+        }
+      },
+      "heldout": {
+        "default": {
+          "accuracy": 0.6041666666666666,
+          "correct_per_1000_bytes": 0.9192924618018132,
+          "decoded_bytes": 31546,
+          "passed": 29,
+          "total": 48
+        },
+        "policy": {
+          "accuracy": 0.7916666666666666,
+          "correct_per_1000_bytes": 2.5016458196181697,
+          "decoded_bytes": 15190,
+          "passed": 38,
+          "total": 48
+        }
+      },
+      "staged_simulation_exact": true,
+      "historical_default": {
+        "train": {
+          "passed": 72,
+          "total": 72,
+          "decoded_bytes": 46359,
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5530964861192003
+        },
+        "heldout": {
+          "passed": 48,
+          "total": 48,
+          "decoded_bytes": 31546,
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5215875229823115
+        }
+      },
+      "runnable_baseline_in_grid": true,
+      "efficiency_win": true,
+      "provenance": true,
+      "heldout_label_isolation": true,
+      "policy_sha256": "9313604284fac458405718c533be2222a4c3aa285332b0306b7b91b96bc6cdd1",
+      "replay_sha256": "8e64d30b6cc9ea92ffecab418fa0f95d09b07eba7d5664e90f70f1e245f58d3d",
+      "native_replay_sha256": "6d44ae59bec520b66fcd850df3c59b2a3ff8988f1b41223be1b3fd84a71c2b34",
+      "native_log_valid": true,
+      "policy_applied": true,
+      "policy_replay_exact": true,
+      "exact_int8": true,
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "legacy": null,
+      "donor_forward_calls": 0,
+      "criteria": {
+        "accuracy_preserved": false,
+        "byte_reduction": true,
+        "efficiency_win": true
+      },
+      "all_criteria_met": false
+    },
+    {
+      "seed": 5004,
+      "config": {
+        "K": 16,
+        "consensus_share": 0.67,
+        "min_agree": 2,
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "waves": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ]
+      },
+      "train": {
+        "default": {
+          "accuracy": 0.7222222222222222,
+          "correct_per_1000_bytes": 1.0851645485089423,
+          "decoded_bytes": 47919,
+          "passed": 52,
+          "total": 72
+        },
+        "policy": {
+          "accuracy": 0.8611111111111112,
+          "correct_per_1000_bytes": 2.7573938181009563,
+          "decoded_bytes": 22485,
+          "passed": 62,
+          "total": 72
+        }
+      },
+      "heldout": {
+        "default": {
+          "accuracy": 0.6875,
+          "correct_per_1000_bytes": 1.0395665322580645,
+          "decoded_bytes": 31744,
+          "passed": 33,
+          "total": 48
+        },
+        "policy": {
+          "accuracy": 0.8541666666666666,
+          "correct_per_1000_bytes": 2.9392788013477666,
+          "decoded_bytes": 13949,
+          "passed": 41,
+          "total": 48
+        }
+      },
+      "staged_simulation_exact": true,
+      "historical_default": {
+        "train": {
+          "passed": 72,
+          "total": 72,
+          "decoded_bytes": 47919,
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.502535528704689
+        },
+        "heldout": {
+          "passed": 48,
+          "total": 48,
+          "decoded_bytes": 31744,
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5120967741935485
+        }
+      },
+      "runnable_baseline_in_grid": true,
+      "efficiency_win": true,
+      "provenance": true,
+      "heldout_label_isolation": true,
+      "policy_sha256": "bff09f92d75a1149591a93b3993113b9fce82a2f0aff69033f932d68047226ee",
+      "replay_sha256": "f24857d7e0894ed48f82c53830265d97f3372ed53498416fcd5f9a7b1678ad73",
+      "native_replay_sha256": "537be0bf744d82d4150cc70aca0844ea7b8e10fb48c4a5da8b600fa9a6699380",
+      "native_log_valid": true,
+      "policy_applied": true,
+      "policy_replay_exact": true,
+      "exact_int8": true,
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "legacy": null,
+      "donor_forward_calls": 0,
+      "criteria": {
+        "accuracy_preserved": false,
+        "byte_reduction": true,
+        "efficiency_win": true
+      },
+      "all_criteria_met": false
+    },
+    {
+      "seed": 5005,
+      "config": {
+        "K": 16,
+        "consensus_share": 0.67,
+        "min_agree": 2,
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "waves": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ]
+      },
+      "train": {
+        "default": {
+          "accuracy": 0.625,
+          "correct_per_1000_bytes": 0.9466907897504944,
+          "decoded_bytes": 47534,
+          "passed": 45,
+          "total": 72
+        },
+        "policy": {
+          "accuracy": 0.875,
+          "correct_per_1000_bytes": 2.8146361077603537,
+          "decoded_bytes": 22383,
+          "passed": 63,
+          "total": 72
+        }
+      },
+      "heldout": {
+        "default": {
+          "accuracy": 0.8125,
+          "correct_per_1000_bytes": 1.2266465370824684,
+          "decoded_bytes": 31794,
+          "passed": 39,
+          "total": 48
+        },
+        "policy": {
+          "accuracy": 0.9375,
+          "correct_per_1000_bytes": 3.25003611151235,
+          "decoded_bytes": 13846,
+          "passed": 45,
+          "total": 48
+        }
+      },
+      "staged_simulation_exact": true,
+      "historical_default": {
+        "train": {
+          "passed": 72,
+          "total": 72,
+          "decoded_bytes": 47534,
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.514705263600791
+        },
+        "heldout": {
+          "passed": 48,
+          "total": 48,
+          "decoded_bytes": 31794,
+          "accuracy": 1.0,
+          "correct_per_1000_bytes": 1.5097188148707303
+        }
+      },
+      "runnable_baseline_in_grid": true,
+      "efficiency_win": true,
+      "provenance": true,
+      "heldout_label_isolation": true,
+      "policy_sha256": "bbc30fac7a1bb73ac12c8f19779b369df035526e3ea2dad4b4c3f4b6c71ffe16",
+      "replay_sha256": "3a409e0f2bc5df7fac4d2d096f73598c378fc9a355c915dbdc86a4ce964fff93",
+      "native_replay_sha256": "510b2f734a0224a361575112e18527dba747161f800008b68855d287e087298c",
+      "native_log_valid": true,
+      "policy_applied": true,
+      "policy_replay_exact": true,
+      "exact_int8": true,
+      "prefix": {
+        "probes": 20,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "legacy": null,
+      "donor_forward_calls": 0,
+      "criteria": {
+        "accuracy_preserved": false,
+        "byte_reduction": true,
+        "efficiency_win": true
+      },
+      "all_criteria_met": false
+    }
+  ],
+  "standalone_prefix": {
+    "source_sha": "cef55ba7b7f759c78b595fd6adacc5a812cf3d7c",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "pytest": {
+    "command": "pytest -q",
+    "exit_code": 0,
+    "summary": "1032 passed in 480.13s (0:08:00)",
+    "stdout_sha256": "a530eca502571133c11fe4d9f955400a6739547bb434efcb6387c8a62494a6a4"
+  }
+}
