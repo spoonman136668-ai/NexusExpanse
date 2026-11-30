@@ -44,7 +44,9 @@ from nexus_expanse.weight_editing import (
     SCHEMA as STANDALONE_SKILL_SCHEMA, SKILL_SNAPSHOT_LIMIT, apply_surgical_edit, exact_skill_receipt,
     inspect_fault_direction, restore_skill, restore_skill_payload, verify_skill,
 )
-from nexus_expanse.verified_search import MAX_CASE_BYTES, MAX_OUTPUT, VerifiedByteSearch, make_verifier
+from nexus_expanse.verified_search import (
+    MAX_CASE_BYTES, MAX_OUTPUT, VerifiedByteSearch, grade_process, make_verifier, ungraded_candidate,
+)
 
 VERSION = "2.3.0-dev"
 TRAIN_OPTIONS = ("device", "dtype", "epoch_limit", "seed", "dim", "context",
@@ -359,6 +361,8 @@ def read_verifier_json(value):
 
 def search_verified_command(args):
     prompt = args.prompt_text.encode("utf-8")
+    if args.process_verify and args.verifier != "arithmetic":
+        raise ValueError("--process-verify requires the arithmetic verifier for search-verified")
     if args.verifier == "arithmetic" and args.tests_json is not None:
         raise ValueError("arithmetic does not take test cases")
     verifier = make_verifier(args.verifier, prompt, read_verifier_json(args.tests_json),
@@ -379,8 +383,12 @@ def search_verified_command(args):
         engine = VerifiedByteSearch(data, expected_sha256=args.snapshot_sha256, device=device,
                                     always_wake=args.always_wake, no_episodic=args.no_episodic,
                                     engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt, **options)
-        result = engine.run(prompt, verifier, candidates=args.candidates, max_bytes=args.max_bytes,
-                            temperature=args.temperature, top_p=args.top_p, seed=args.seed, stop_bytes=stop, allow_think=args.allow_think)
+        allow_think = args.allow_think or args.process_verify
+        result = engine.run(prompt, ungraded_candidate if args.process_verify else verifier,
+                            candidates=args.candidates, max_bytes=args.max_bytes, temperature=args.temperature,
+                            top_p=args.top_p, seed=args.seed, stop_bytes=stop, allow_think=allow_think)
+        if args.process_verify:
+            result = grade_process(result, verifier, stop)
         selected = result.selected
         report = dict(command="search-verified", verified=selected.verification.passed,
                       candidates_tried=len(result.candidates), verified_count=sum(c.verification.passed for c in result.candidates),
@@ -388,13 +396,15 @@ def search_verified_command(args):
                       selected_logprob=selected.logprob, passed_tests=selected.verification.passed_tests,
                       total_tests=selected.verification.total_tests, error=selected.verification.error,
                       snapshot_sha256=engine.snapshot_sha256, device=device.type, always_wake=args.always_wake,
-                      no_episodic=bool(args.no_episodic), adapt=bool(args.adapt), allow_think=args.allow_think,
+                      no_episodic=bool(args.no_episodic), adapt=bool(args.adapt), allow_think=allow_think,
                       donor_forward_calls=result.donor_forward_calls, wall_ms=(time.perf_counter() - start) * 1000)
         if engram is not None:
             report["engram_index_sha256"] = engram.index_sha256
         if args.self_monitor:
             report.update(monitor_sha256=monitor_sha, self_monitor=selected.monitor,
                           candidate_monitors=[candidate.monitor for candidate in result.candidates])
+        if args.process_verify:
+            report["process_verification"] = result.process
         emit(report)
 
 
@@ -416,8 +426,10 @@ def eval_livebench_command(args):
             router = RoutedSearch(bank, args.route_mode or "prompt_bpb", **options)
         boards, _ = evaluate_budgets(engine, suite, (args.candidates,), seed=args.seed, max_bytes=args.max_bytes,
                                      temperature=args.temperature, top_p=args.top_p, allow_think=args.allow_think,
-                                     router=router)
+                                     router=router, process_verify=args.process_verify)
         report = boards[args.candidates]
+        if args.process_verify:
+            report["process_verify"] = True
         if engram is not None:
             report["engram_index_sha256"] = engram.index_sha256
         emit(dict(command="eval-livebench", scope="local_objective", device=device.type,
@@ -515,7 +527,7 @@ def eval_ladder_command(args):
         agent_options["agent_scripts"] = scripts
         agent_fields.update(agent_policy="scripted", agent_script_sha256=script_sha)
     scores = eval_ladder.evaluate(engine, pack, candidates=args.candidates, allow_think=args.allow_think,
-                                  router=router, **agent_options)
+                                  router=router, process_verify=args.process_verify, **agent_options)
     wall = time.perf_counter() - started
     summary = dict(command="eval-ladder", schema=eval_ladder.SCHEMA, git_commit_sha=git_sha,
                    git_dirty=git_dirty, tasks_sha256=tasks_sha256, device=device.type, seed=eval_ladder.SEED,
@@ -525,6 +537,8 @@ def eval_ladder_command(args):
     if bank is not None:
         summary["routing"] = [dict(suite=task["suite"], id=task["id"], **task["routing"])
                               for task in scores["tasks"] if "routing" in task]
+    if args.process_verify:
+        summary["process_verify"] = True
     if args.ledger_jsonl is not None:
         row = (json.dumps(summary, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
         with args.ledger_jsonl.open("ab") as ledger:
@@ -1118,6 +1132,7 @@ def parser():
     add_search_runtime_arguments(search, max_bytes=128)
     add_monitor_arguments(search)
     search.add_argument("--allow-think", action="store_true", help="grade the answer after a leading scratchpad")
+    search.add_argument("--process-verify", action="store_true", help="select arithmetic answers by scratchpad consistency")
     search.add_argument("--verifier", choices=tuple(VERIFIERS.values()), required=True)
     search.add_argument("--prompt-text", required=True)
     search.add_argument("--tests-json", help="bounded Python test list as JSON or a local file")
@@ -1128,6 +1143,7 @@ def parser():
     livebench = sub.add_parser("eval-livebench", help="score local tasks with deterministic verifiers")
     add_search_runtime_arguments(livebench, max_bytes=MAX_OUTPUT, bank=True)
     livebench.add_argument("--allow-think", action="store_true", help="grade the answer after a leading scratchpad")
+    livebench.add_argument("--process-verify", action="store_true", help="select math answers by scratchpad consistency")
     tasks = livebench.add_mutually_exclusive_group(required=True)
     tasks.add_argument("--tasks-jsonl", type=Path, help="local LiveBench-shaped task rows")
     tasks.add_argument("--builtin-dev-suite", action="store_true", help="use the deterministic offline suite")
@@ -1220,6 +1236,7 @@ def parser():
     ladder.add_argument("--always-wake", action="store_true")
     ladder.add_argument("--no-episodic", action="store_true")
     ladder.add_argument("--allow-think", action="store_true", help="grade the answer after a leading scratchpad")
+    ladder.add_argument("--process-verify", action="store_true", help="select math answers by scratchpad consistency")
     ladder.add_argument("--ledger-jsonl", type=Path, help="append one compact summary row")
     ladder.add_argument("--agent-script-jsonl", type=Path, help="explicit Tier 3 policies for fixture qualification")
     add_agent_monitor_arguments(ladder)

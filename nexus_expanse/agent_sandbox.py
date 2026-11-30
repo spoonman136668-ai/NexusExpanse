@@ -140,6 +140,8 @@ NODES = {
 class _Python:
     """Interpret an allowlisted subset using plain data and explicit capabilities."""
 
+    _value = staticmethod(_value)
+
     def __init__(self, files):
         self.variables = {}
         self.output = []
@@ -170,7 +172,7 @@ class _Python:
         if node.keywords or len(args) > 8:
             raise ValueError("unsupported Python call arguments")
         if isinstance(node.func, ast.Name) and node.func.id in self.functions:
-            return _value(self.functions[node.func.id](*args))
+            return self._value(self.functions[node.func.id](*args))
         if isinstance(node.func, ast.Attribute) and node.func.attr in TEXT_METHODS:
             value = self._eval(node.func.value)
             if type(value) is str:
@@ -184,13 +186,13 @@ class _Python:
                         raise ValueError("replace requires string arguments")
                     if len(value) + (len(value) + 1) * len(args[1]) > MAX_FILE * 4:
                         raise ValueError("Python replace exceeds its size limit")
-                return _value(getattr(value, node.func.attr)(*args))
+                return self._value(getattr(value, node.func.attr)(*args))
         raise ValueError("unsupported Python call")
 
     def _eval(self, node):
         self._budget()
         if type(node) is ast.Constant:
-            return _value(node.value)
+            return self._value(node.value)
         if type(node) is ast.Name and node.id in self.variables:
             return self.variables[node.id]
         if type(node) in (ast.List, ast.Tuple):
@@ -207,10 +209,10 @@ class _Python:
                 if type(sequence) in (str, list, tuple) and type(times) is int:
                     if len(sequence) * max(times, 0) > (MAX_FILE if type(sequence) is str else MAX_ITEMS):
                         raise ValueError("Python repetition exceeds its size limit")
-            return _value(BINARY[type(node.op)](left, right))
+            return self._value(BINARY[type(node.op)](left, right))
         if type(node) is ast.UnaryOp:
             value = self._eval(node.operand)
-            return _value({ast.UAdd: operator.pos, ast.USub: operator.neg, ast.Not: operator.not_}[type(node.op)](value))
+            return self._value({ast.UAdd: operator.pos, ast.USub: operator.neg, ast.Not: operator.not_}[type(node.op)](value))
         if type(node) is ast.Compare:
             left = self._eval(node.left)
             for op, part in zip(node.ops, node.comparators, strict=True):
@@ -228,7 +230,7 @@ class _Python:
         if type(node) is ast.IfExp:
             return self._eval(node.body if self._eval(node.test) else node.orelse)
         if type(node) is ast.Subscript:
-            return _value(self._eval(node.value)[self._eval(node.slice)])
+            return self._value(self._eval(node.value)[self._eval(node.slice)])
         if type(node) is ast.Slice:
             return slice(*(None if part is None else self._eval(part) for part in (node.lower, node.upper, node.step)))
         if type(node) is ast.Call:

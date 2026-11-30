@@ -14,7 +14,9 @@ from nexus_expanse.agentic_eval import AGENT_SUITES, AgentTask, evaluate_task, m
 from nexus_expanse.bounded_agent import SearchPolicy
 from nexus_expanse.livebench_eval import Task, UnsupportedTask, iter_jsonl, suite_from_rows
 from nexus_expanse.structured_verifiers import THINK_OPEN
-from nexus_expanse.verified_search import MAX_OUTPUT, MAX_PROMPT, Verification, make_verifier, scratchpad_verifier
+from nexus_expanse.verified_search import (
+    MAX_OUTPUT, MAX_PROMPT, Verification, grade_process, make_verifier, scratchpad_verifier, ungraded_candidate,
+)
 
 TIERS = {
     "tier1": ("gsm8k", "math500", "humaneval"),
@@ -238,7 +240,7 @@ def _routing_labels(suite, category=None):
 
 
 def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
-             agent_scripts=None, agent_monitor=False, tool_timeout=2.0, router=None):
+             agent_scripts=None, agent_monitor=False, tool_timeout=2.0, router=None, process_verify=False):
     """Use the engine's verifier-first selection and report equally weighted suite scores."""
     tiers = {**TIERS, "tier3": AGENT_SUITES} if pack.agent_tasks else TIERS
     suites = (*SUITES, *AGENT_SUITES) if pack.agent_tasks else SUITES
@@ -247,12 +249,16 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         counts[item["suite"]]["unsupported"] += 1
     tasks, decoded, donor_calls = [], 0, 0
     for index, (suite, task) in enumerate(pack.tasks):
+        process = process_verify and (suite in ("gsm8k", "math500") or suite == "livebench" and task.category == "math")
         session = (nullcontext((engine, None)) if router is None
                    else router.session(task.prompt, _routing_labels(suite, task.category)))
         with session as (active, routing):
-            result = active.run(task.prompt, task.verify, candidates=candidates, max_bytes=task.max_bytes,
-                                stop_bytes=task.stop, seed=SEED + 64 * index, allow_think=allow_think)
+            result = active.run(task.prompt, ungraded_candidate if process else task.verify, candidates=candidates,
+                                max_bytes=task.max_bytes, stop_bytes=task.stop, seed=SEED + 64 * index,
+                                allow_think=allow_think or process)
         del active
+        if process:
+            result = grade_process(result, task.verify, task.stop)
         selected = result.selected
         decoded += sum(len(candidate.raw) for candidate in result.candidates)
         donor_calls += result.donor_forward_calls
@@ -267,6 +273,8 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
                           proposals_sha256=proposal_sha, **selected.verification._asdict()))
         if routing is not None:
             tasks[-1]["routing"] = routing
+        if process:
+            tasks[-1]["process_verification"] = result.process
     for index, task in enumerate(pack.agent_tasks, len(pack.tasks)):
         with _agent_policy(task, index, engine, agent_engine, agent_scripts, candidates, router,
                            agent_monitor) as (policy, routing):

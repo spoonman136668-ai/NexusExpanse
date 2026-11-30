@@ -1,6 +1,6 @@
 """Bounded test-time byte search with a pure, deterministic AST interpreter."""
 from contextlib import closing, nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import ast
 import hashlib
 import math
@@ -177,14 +177,26 @@ def _function(code):
     return (fn.name, names), fn.body[0].value
 
 
-def _cases(rows, arity):
+def _function_case_value(value, depth=0):
+    if depth > 3:
+        raise ValueError("test value nesting too deep")
+    if type(value) is float and math.isfinite(value) and abs(value) <= MAX_VALUE:
+        return value
+    if type(value) is list and len(value) <= 32:
+        return [_function_case_value(item, depth + 1) for item in value]
+    if type(value) is dict and len(value) <= 32 and all(type(k) is str and len(k) <= 128 for k in value):
+        return {key: _function_case_value(item, depth + 1) for key, item in value.items()}
+    return _value(value, depth)
+
+
+def _cases(rows, arity, *, convert=_value):
     if type(rows) is not list or not 1 <= len(rows) <= MAX_CASES:
         raise ValueError(f"expected 1..{MAX_CASES} verifier test cases")
     verified = []
     for row in rows:
         if type(row) is not dict or set(row) != {"args", "expected"} or type(row["args"]) is not list or len(row["args"]) != arity:
             raise ValueError("each test requires args matching the signature and an expected value")
-        verified.append((tuple(_value(value) for value in row["args"]), _value(row["expected"])))
+        verified.append((tuple(convert(value) for value in row["args"]), convert(row["expected"])))
     return tuple(verified)
 
 
@@ -235,13 +247,21 @@ def _make_verifier(kind, prompt, tests, *, spec):
         return verify
     if kind not in ("python_fn", "python_expr"):
         raise ValueError("unsupported verifier")
-    match = SIGNATURE.search(prompt.decode("ascii", errors="replace"))
+    prompt_text = prompt.decode("ascii", errors="replace")
+    match = SIGNATURE.search(prompt_text)
     if not match:
         raise ValueError("Python verifier prompt must end in a plain def signature")
     header = match[1]
     signature, _ = _function(header + "\n    return None")
     names = signature[1]
-    cases = _cases(tests, len(names))
+    extended_cases = False
+    try:
+        cases = _cases(tests, len(names))
+    except ValueError:
+        if kind != "python_fn":
+            raise
+        cases = _cases(tests, len(names), convert=_function_case_value)
+        extended_cases = True
 
     def verify(candidate):
         total = len(cases)
@@ -251,13 +271,24 @@ def _make_verifier(kind, prompt, tests, *, spec):
             code = candidate.decode("ascii")
             if kind == "python_expr":
                 expression = _parse(code.strip(), "eval").body
+                _validate(expression, names, False)
             else:
-                code = textwrap.dedent(code).strip()
-                source = code if code.startswith("def ") else header + "\n" + textwrap.indent(code, "    ")
-                actual, expression = _function(source)
+                body = textwrap.dedent(code).strip()
+                full = body.startswith("def ")
+                source = body if full else header + "\n" + textwrap.indent(body, "    ")
+                alternative = None if full else header + prompt_text[match.end(1):] + code
+                try:
+                    actual, expression = _function(source)
+                except ValueError as exc:
+                    return _verify_function(source, alternative, signature, cases, legacy_error=str(exc))
                 if actual != signature:
                     raise ValueError("candidate signature does not match the task")
-            _validate(expression, names, False)
+                try:
+                    _validate(expression, names, False)
+                except ValueError as exc:
+                    return _verify_function(source, alternative, signature, cases, legacy_error=str(exc))
+                if extended_cases:
+                    return _verify_function(source, alternative, signature, cases)
         except (UnicodeError, ValueError) as exc:
             return Verification(False, 0, total, str(exc))
         passed, error = 0, None
@@ -270,6 +301,15 @@ def _make_verifier(kind, prompt, tests, *, spec):
         return Verification(passed == total, passed, total, error)
 
     return verify
+
+
+def _verify_function(source, alternative, signature, cases, *, legacy_error=None):
+    from nexus_expanse.python_fn_sandbox import REJECTED, run_function
+
+    passed, error = run_function(source, alternative, signature, cases)
+    if error == REJECTED and legacy_error is not None:
+        error = legacy_error
+    return Verification(passed == len(cases), passed, len(cases), error)
 
 
 @dataclass(frozen=True)
@@ -285,9 +325,12 @@ class ByteCandidate:
 class SearchResult:
     candidates: tuple[ByteCandidate, ...]
     donor_forward_calls: int
+    process: dict | None = None
 
     @property
     def selected(self):
+        if self.process is not None:
+            return self.candidates[self.process["selected_index"]]
         return max(self.candidates, key=lambda c: (c.verification.passed, c.logprob))
 
 
@@ -299,6 +342,24 @@ def _after_leading_stop(raw, stop):
 
 def verification_input(raw, stop):
     return _after_leading_stop(raw, stop) if not stop.strip(STOP_WHITESPACE) else raw
+
+
+def ungraded_candidate(_raw):
+    return Verification(False, 0, 0, None)
+
+
+def grade_process(result, verify, stop):
+    from nexus_expanse.process_verifier import select_process
+
+    proposals = [(verification_input(candidate.raw, stop), candidate.logprob) for candidate in result.candidates]
+    index, report = select_process(proposals)
+    answer = (final_answer(proposals[index][0].lstrip())
+              if report["candidates"][index]["answer"] is not None else None)
+    # The reference grader runs once, after the choice is fixed.
+    selected = verify(answer if answer is not None else b"")
+    candidates = list(result.candidates)
+    candidates[index] = replace(candidates[index], verification=selected)
+    return SearchResult(tuple(candidates), result.donor_forward_calls, report)
 
 
 class _Continuation:

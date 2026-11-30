@@ -14,7 +14,10 @@ import time
 from typing import Callable
 
 from nexus_expanse.structured_verifiers import THINK_OPEN, ifeval_instructions, parse_table, strict_json
-from nexus_expanse.verified_search import MAX_OUTPUT, MAX_PROMPT, SearchResult, Verification, make_verifier, scratchpad_verifier
+from nexus_expanse.verified_search import (
+    MAX_OUTPUT, MAX_PROMPT, SearchResult, Verification, grade_process, make_verifier,
+    scratchpad_verifier, ungraded_candidate,
+)
 
 VERIFIERS = {"math": "arithmetic", "coding": "python_fn", "reasoning": "logic_csp",
              "data_analysis": "table_format", "instruction_following": "instruction_constraints"}
@@ -305,28 +308,34 @@ def load_tasks_jsonl(path, *, allow_think=False):
 
 
 def evaluate_budgets(engine, suite, budgets, *, seed=42, max_bytes=MAX_OUTPUT, temperature=0.7,
-                     top_p=0.9, allow_think=False, router=None):
+                     top_p=0.9, allow_think=False, router=None, process_verify=False):
     """Score nested greedy/nucleus budgets on the same raw proposals."""
     started = time.perf_counter()
     maximum = max(budgets)
-    options = {"allow_think": True} if allow_think else {}
     outputs = []
     for i, task in enumerate(suite.tasks):
+        process = process_verify and task.category == "math"
+        options = {"allow_think": True} if allow_think or process else {}
+        limit = max(task.max_bytes, SCRATCHPAD_MIN_BYTES) if process else task.max_bytes
         session = nullcontext((engine, None)) if router is None else router.session(task.prompt, (task.category,))
         with session as (active, routing):
-            result = active.run(task.prompt, task.verify, candidates=maximum, max_bytes=min(max_bytes, task.max_bytes),
+            result = active.run(task.prompt, ungraded_candidate if process else task.verify,
+                                candidates=maximum, max_bytes=min(max_bytes, limit),
                                 stop_bytes=task.stop, seed=seed + 64*i, temperature=temperature, top_p=top_p,
                                 **options)
         del active
-        outputs.append((result, routing))
+        outputs.append((result, routing, process))
     scoreboards = {}
     for budget in budgets:
         counts = {c: dict(passed=0, total=0,
                           unsupported=sum(u["category"] == c for u in suite.unsupported)) for c in CATEGORIES}
         tasks, decoded, elapsed = [], 0, 0.0
-        for task, (result, routing) in zip(suite.tasks, outputs, strict=True):
+        for task, (result, routing, process) in zip(suite.tasks, outputs, strict=True):
             raced = result.candidates[:budget]
-            selected = SearchResult(raced, result.donor_forward_calls).selected
+            ranked = SearchResult(raced, result.donor_forward_calls)
+            if process:
+                ranked = grade_process(ranked, task.verify, task.stop)
+            selected = ranked.selected
             decoded += sum(len(c.raw) for c in raced)
             elapsed += sum(c.seconds for c in raced)
             group = counts[task.category]
@@ -337,13 +346,15 @@ def evaluate_budgets(engine, suite, budgets, *, seed=42, max_bytes=MAX_OUTPUT, t
                               **selected.verification._asdict()))
             if routing is not None:
                 tasks[-1]["routing"] = routing
+            if process:
+                tasks[-1]["process_verification"] = ranked.process
         scores = {c: v["passed"] / v["total"] if v["total"] else None for c, v in counts.items()}
         populated = [v for v in scores.values() if v is not None]
         source = dict(snapshot_sha256=engine.snapshot_sha256) if router is None else router.source()
         scoreboards[budget] = dict(**scores, overall_score=mean(populated) if populated else None, counts=counts,
                                    graded_categories=len(populated), candidates=budget, tasks=tasks, decoded_bytes=decoded,
                                    candidate_seconds=elapsed,
-                                   donor_forward_calls=sum(result.donor_forward_calls for result, _ in outputs),
+                                   donor_forward_calls=sum(result.donor_forward_calls for result, _, _ in outputs),
                                    unsupported=list(suite.unsupported), **source)
     return scoreboards, time.perf_counter() - started
 
