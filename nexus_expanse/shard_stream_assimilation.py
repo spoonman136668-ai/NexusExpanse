@@ -1,19 +1,26 @@
 """One-shard-at-a-time checkpoint transport into a native raw-byte skill."""
 
 from contextlib import contextmanager, nullcontext
+from functools import partial
+import gc
 import hashlib
 import json
 import math
 from pathlib import Path
 import re
+import sys
 from tempfile import TemporaryDirectory
+import traceback
 
 import torch
 from torch.nn import functional as F
 
+from benchmarks.gate_custody import peak_rss
 from nexus_expanse.checkpoint_transport import CorrectedLinear, ImportedSkill
 from nexus_expanse.deepseek_engram import engram_rows
-from nexus_expanse.donor_assimilation import forbid_donor_forward, graft_dense_to_monarch
+from nexus_expanse.donor_assimilation import (
+    forbid_donor_forward, graft_dense_to_monarch, graft_dense_to_monarch_blockwise,
+)
 from nexus_expanse.donor_cache_io import _decoder_types, token_bytes
 from nexus_expanse.snapshot_quant import SNAPSHOT_QUANTS
 from nexus_expanse.weight_editing import exact_skill_receipt, verify_skill
@@ -150,10 +157,11 @@ class _ScaledWeight:
 class ShardStream:
     """Map checkpoint keys and expose tensors only within the open shard's lifetime."""
 
-    def __init__(self, directory, *, mock_pt=False, hf_repo=None):
+    def __init__(self, directory, *, mock_pt=False, hf_repo=None, evict_shards=False):
         self.root = Path(directory).resolve(strict=True)
         self.mock_pt = mock_pt
         self.hf_repo = hf_repo
+        self.evict_shards = evict_shards
         if hf_repo is not None:
             self.download, self.revision = _hf_source(hf_repo)
             for name in (HF_INDEX, HF_TOKENIZER):
@@ -186,19 +194,53 @@ class ShardStream:
         self.peak_disk = 0
         self.visits = 0
         self.files = {}
+        self.staged_bytes_freed = 0
+        self.peak_staged_bytes = 0
 
     @contextmanager
-    def _shard_path(self, name):
+    def _shard_path(self, name, index, total):
         if self.hf_repo is None:
             yield self.paths[name]
             return
         # local_dir bypasses the Hub blob cache. Each lease also removes its download metadata.
-        with TemporaryDirectory(dir=self.root, prefix="shard-") as directory:
-            path = self.download(name, Path(directory))
-            self.peak_disk = max(self.peak_disk, sum(1 for _ in self.root.glob("shard-*/*.safetensors")))
-            if self.peak_disk != 1:
-                raise RuntimeError("expected exactly one downloaded donor shard on disk")
-            yield path
+        progress = f"shard {index}/{total} {name}"
+        if self.evict_shards:
+            print(f"{progress} downloading", file=sys.stderr, flush=True)
+        directory, size, complete = None, 0, False
+        try:
+            with TemporaryDirectory(dir=self.root, prefix="shard-") as directory:
+                try:
+                    path = self.download(name, Path(directory))
+                    self.peak_disk = max(self.peak_disk, sum(1 for _ in self.root.glob("shard-*/*.safetensors")))
+                    if self.peak_disk != 1:
+                        raise RuntimeError("expected exactly one downloaded donor shard on disk")
+                    if self.evict_shards:
+                        size = path.stat().st_size
+                        self.peak_staged_bytes = max(self.peak_staged_bytes, size)
+                    yield path
+                except BaseException as exc:
+                    if self.evict_shards:
+                        # A failed transform's traceback can own a mapped tensor on Windows.
+                        traceback.clear_frames(exc.__traceback__)
+                        if not size:
+                            try:
+                                size = sum(file.stat().st_size for file in Path(directory).rglob("*")
+                                           if file.suffix in (".safetensors", ".incomplete") and file.is_file())
+                            except OSError:
+                                # Cleanup still has to run if a failed download removed its partial.
+                                pass
+                    raise
+                finally:
+                    if self.evict_shards:
+                        gc.collect()
+            complete = True
+        finally:
+            if self.evict_shards:
+                freed = size if directory is not None and not Path(directory).exists() else 0
+                self.staged_bytes_freed += freed
+                status = "evicted" if complete else "failed"
+                print(f"{progress} {status} staged_bytes_freed={freed} peak_rss_bytes={peak_rss()}",
+                      file=sys.stderr, flush=True)
 
     @contextmanager
     def _open(self, name, path):
@@ -224,12 +266,12 @@ class ShardStream:
         finally:
             self.live -= 1
 
-    def consume(self, transforms, *, read_config):
+    def consume(self, transforms, *, read_config, after_shard=None):
         grouped = {}
         for key, transform in transforms.items():
             grouped.setdefault(self.weight_map[key], []).append((key, transform))
-        for name, entries in grouped.items():
-            with self._shard_path(name) as path, self._open(name, path) as read:
+        for index, (name, entries) in enumerate(grouped.items(), 1):
+            with self._shard_path(name, index, len(grouped)) as path, self._open(name, path) as read:
                 try:
                     for key, transform in entries:
                         raw = read(key)
@@ -251,6 +293,8 @@ class ShardStream:
                 finally:
                     # Release the getter before closing the shard and deleting its backing file.
                     del read
+            if after_shard is not None:
+                after_shard()
 
     def receipt(self):
         receipt = dict(
@@ -260,6 +304,10 @@ class ShardStream:
         )
         if self.hf_repo is not None:
             receipt.update(hf_repo=self.hf_repo, hf_revision=self.revision, peak_disk_shards=self.peak_disk)
+        if self.evict_shards:
+            receipt.update(evict_shards=True, peak_staged_bytes=self.peak_staged_bytes,
+                           staged_bytes_freed=self.staged_bytes_freed, peak_rss_bytes=peak_rss(),
+                           leftover_staged_shards=sum(1 for _ in self.root.glob("shard-*/*.safetensors")))
         return receipt
 
 
@@ -364,17 +412,34 @@ def _finite(x):
     return x
 
 
-def _right_project(weight, projection):
+def _join_projections(chunks, *, axis, shape):
+    if shape is None:
+        return torch.cat(list(chunks), dim=axis)
+    result = torch.empty(shape, dtype=torch.float32)
+    start = 0
+    for chunk in chunks:
+        length = chunk.shape[axis]
+        result.narrow(axis, start, length).copy_(chunk)
+        start += length
+        del chunk
+    return result
+
+
+def _right_project(weight, projection, *, bounded=False):
     if weight.ndim != 2 or weight.shape[1] != projection.shape[0]:
         raise ValueError("donor matrix has an invalid input width")
-    return torch.cat([_finite(weight[i:i + ROW_CHUNK]) @ projection for i in range(0, weight.shape[0], ROW_CHUNK)])
+    chunks = (_finite(weight[i:i + ROW_CHUNK]) @ projection for i in range(0, weight.shape[0], ROW_CHUNK))
+    shape = (weight.shape[0], projection.shape[1]) if bounded else None
+    return _join_projections(chunks, axis=0, shape=shape)
 
 
-def _left_project(weight, projection, *, row_start=0):
+def _left_project(weight, projection, *, row_start=0, bounded=False):
     if weight.ndim != 2 or weight.shape[0] != row_start + projection.shape[0]:
         raise ValueError("donor matrix has an invalid output width")
-    return torch.cat([projection.T @ _finite(weight[row_start:, i:i + ROW_CHUNK])
-                      for i in range(0, weight.shape[1], ROW_CHUNK)], dim=1)
+    chunks = (projection.T @ _finite(weight[row_start:, i:i + ROW_CHUNK])
+              for i in range(0, weight.shape[1], ROW_CHUNK))
+    shape = (projection.shape[1], weight.shape[1]) if bounded else None
+    return _join_projections(chunks, axis=1, shape=shape)
 
 
 def _aligned_basis(weight, ids, anchors, reference):
@@ -428,9 +493,9 @@ def _mla_projections(factors, width):
     return projections
 
 
-def _attention_project(weight, basis, read_config):
+def _attention_project(weight, basis, read_config, *, bounded=False):
     query_width, _ = basis.shape
-    result = _right_project(weight, basis)
+    result = _right_project(weight, basis, bounded=bounded)
     if result.shape[0] != query_width:
         config = read_config()
         heads = config.get("num_attention_heads")
@@ -464,8 +529,9 @@ def make_student(seed, *, student_dim=32, student_layers=2):
     return student
 
 
-def _spectral_weighted_monarch(module, weight, *, scaled=False):
-    graft_dense_to_monarch(weight, module)
+def _spectral_weighted_monarch(module, weight, *, scaled=False, bounded=False):
+    graft = graft_dense_to_monarch_blockwise if bounded else graft_dense_to_monarch
+    graft(weight, module)
     return CorrectedLinear(module, weight, "spectral4", approximate_spectral=scaled)
 
 
@@ -520,6 +586,9 @@ def _transport(student, stream, directory, *, shuffle_seed, use_engram, scratch=
         return config
 
     width = student.readout.in_features
+    bounded = stream.evict_shards
+    right_project = partial(_right_project, bounded=bounded)
+    left_project = partial(_left_project, bounded=bounded)
     transforms = {}
     reduced = {}
     projected_layers = {}
@@ -543,7 +612,7 @@ def _transport(student, stream, directory, *, shuffle_seed, use_engram, scratch=
         if scratch is not None and rng is None:
             singleton_rows = torch.searchsorted(ids, singles)
             for chunk_index, group in enumerate(ids.split(ROW_CHUNK)):
-                projection = _right_project(weight[group], basis)
+                projection = right_project(weight[group], basis)
                 base = chunk_index * ROW_CHUNK
                 local_rows = singleton_rows - base
                 selected = (local_rows >= 0) & (local_rows < len(group))
@@ -553,7 +622,7 @@ def _transport(student, stream, directory, *, shuffle_seed, use_engram, scratch=
                 torch.save(projection, path)
                 head_chunks.append(path)
             return
-        projected = torch.cat([_right_project(weight[group], basis) for group in ids.split(ROW_CHUNK)])
+        projected = torch.cat([right_project(weight[group], basis) for group in ids.split(ROW_CHUNK)])
         reduced["head"] = _shuffle(projected, rng)
 
     transforms[head_key or embed_key] = read_head
@@ -565,7 +634,7 @@ def _transport(student, stream, directory, *, shuffle_seed, use_engram, scratch=
         final_norm = _find((key for key in keys if not LAYER_NUMBER.search(key)), "norm.weight")
         engram_key = _find(keys, "engram.weight")
     if pos:
-        transforms[pos] = lambda weight: reduced.update(pos=_right_project(weight[:student.core.max_seq_len], basis))
+        transforms[pos] = lambda weight: reduced.update(pos=right_project(weight[:student.core.max_seq_len], basis))
     if final_norm:
         transforms[final_norm] = lambda weight: reduced.update(norm=basis.square().T @ _finite(weight))
     # None preserves the legacy explicit byte table when older callers omit the option.
@@ -605,7 +674,7 @@ def _transport(student, stream, directory, *, shuffle_seed, use_engram, scratch=
         copies = text.get("hc_mult")
         if type(copies) is not int or copies < 1:
             raise ValueError("DeepSeek Engram config requires a positive hc_mult")
-        reduced[index, "engram_value"] = _left_project(weight, basis, row_start=copies * basis.shape[0])
+        reduced[index, "engram_value"] = left_project(weight, basis, row_start=copies * basis.shape[0])
 
     for index, embed_name, value_name in engram_layers:
         transforms[embed_name] = lambda weight, index=index: read_lookup(weight, index)
@@ -615,9 +684,9 @@ def _transport(student, stream, directory, *, shuffle_seed, use_engram, scratch=
 
     def project(weight, name, index):
         if name in ("wkv", "wq_a"):
-            return _right_project(weight, basis)
+            return right_project(weight, basis)
         if name == "wo_b":
-            return _left_project(weight, basis)
+            return left_project(weight, basis)
         if name in ("wq_b", "wo_a"):
             head_dim = kv_rows.get(index)
             if head_dim is None:
@@ -630,13 +699,13 @@ def _transport(student, stream, directory, *, shuffle_seed, use_engram, scratch=
             # Each output group consumes replicated values from its local heads.
             return _sum_heads(weight, head_dim, 1)
         if name in ("q_proj", "k_proj", "v_proj"):
-            matrix = _attention_project(weight, basis, read_config)
+            matrix = _attention_project(weight, basis, read_config, bounded=bounded)
         elif name == "o_proj":
-            matrix = basis.T @ _right_project(weight, basis)
+            matrix = basis.T @ right_project(weight, basis)
         elif name == "up_proj":
-            matrix = _right_project(weight, basis)
+            matrix = right_project(weight, basis)
         elif name == "down_proj":
-            matrix = _left_project(weight, basis)
+            matrix = left_project(weight, basis)
         else:
             return basis.square().T @ _finite(weight)
         return _shuffle(matrix, rng)
@@ -654,31 +723,11 @@ def _transport(student, stream, directory, *, shuffle_seed, use_engram, scratch=
                     torch.save(projected, path)
                     projected_layers[index, name] = path
             transforms[key] = collect
-    if stream.hf_repo is None:
-        stream.consume({embed_key: embed}, read_config=read_config)
-        stream.consume(transforms, read_config=read_config)
-    else:
-        def embed_first(weight):
-            embed(weight)
-            if head_key is None:
-                read_head(weight)
 
-        if head_key is None:
-            del transforms[embed_key]
-        stream.consume({embed_key: embed_first, **transforms}, read_config=read_config)
-
-    student.core.emb.weight.copy_(embedded["input"])
-    if "pos" in reduced:
-        student.core.pos_emb.weight[:len(reduced["pos"])].copy_(reduced["pos"])
-    else:
-        student.core.pos_emb.weight.zero_()
-    if "norm" in reduced:
-        student.core.out_norm.weight.copy_(reduced["norm"])
-    # The row positions are tokenizer IDs in ascending order, even across vocab gaps.
-    if "head" in reduced:
-        student.readout.weight.copy_(reduced["head"][torch.searchsorted(ids, singles)])
     transport = torch.zeros(width, width)
-    for index, layer in enumerate(student.core.layers):
+
+    def apply_layer(index):
+        layer = student.core.layers[index]
         layer_weights = {}
         for name in layers[index]:
             value = projected_layers.pop((index, name))
@@ -703,10 +752,50 @@ def _transport(student, stream, directory, *, shuffle_seed, use_engram, scratch=
 
         mined_up, mined_down = _mlp_kv_mine(layer_weights.pop("up_proj"), layer_weights.pop("down_proj"),
                                             layer.ffn.fc1.out_dim)
-        layer.ffn.fc1 = _spectral_weighted_monarch(layer.ffn.fc1, mined_up, scaled=scratch is not None)
-        layer.ffn.fc2 = _spectral_weighted_monarch(layer.ffn.fc2, mined_down, scaled=scratch is not None)
-        transport += layer_weights["o_proj"] @ layer_weights["v_proj"] + mined_down @ mined_up
+        layer.ffn.fc1 = _spectral_weighted_monarch(
+            layer.ffn.fc1, mined_up, scaled=scratch is not None, bounded=bounded)
+        layer.ffn.fc2 = _spectral_weighted_monarch(
+            layer.ffn.fc2, mined_down, scaled=scratch is not None, bounded=bounded)
+        transport.add_(layer_weights["o_proj"] @ layer_weights["v_proj"] + mined_down @ mined_up)
         del layer_weights, mined_up, mined_down
+
+    layer_index = 0
+
+    def apply_ready_layers():
+        nonlocal layer_index
+        while layer_index < len(layers) and all((layer_index, name) in projected_layers
+                                               for name in layers[layer_index]):
+            apply_layer(layer_index)
+            layer_index += 1
+
+    if stream.hf_repo is None:
+        stream.consume({embed_key: embed}, read_config=read_config)
+        stream.consume(transforms, read_config=read_config)
+    else:
+        def embed_first(weight):
+            embed(weight)
+            if head_key is None:
+                read_head(weight)
+
+        if head_key is None:
+            del transforms[embed_key]
+        # Finish layers in their original order after the donor mapping closes.
+        # Shuffled experiments keep their historical order of random draws.
+        stream.consume({embed_key: embed_first, **transforms}, read_config=read_config,
+                       after_shard=apply_ready_layers if bounded and rng is None else None)
+
+    student.core.emb.weight.copy_(embedded["input"])
+    if "pos" in reduced:
+        student.core.pos_emb.weight[:len(reduced["pos"])].copy_(reduced["pos"])
+    else:
+        student.core.pos_emb.weight.zero_()
+    if "norm" in reduced:
+        student.core.out_norm.weight.copy_(reduced["norm"])
+    # The row positions are tokenizer IDs in ascending order, even across vocab gaps.
+    if "head" in reduced:
+        student.readout.weight.copy_(reduced["head"][torch.searchsorted(ids, singles)])
+    for index in range(layer_index, len(layers)):
+        apply_layer(index)
     engram_value = None
     if engram_layers:
         values = []
@@ -717,9 +806,14 @@ def _transport(student, stream, directory, *, shuffle_seed, use_engram, scratch=
                 raise ValueError(f"invalid DeepSeek Engram value geometry in layer {index}")
             values.append(_shuffle(selected @ projection.T, rng))
         engram_value = torch.stack(values).mean(0)
-    head = reduced["head"] if "head" in reduced else (
-        torch.load(path, map_location="cpu", weights_only=True) for path in head_chunks
-    )
+    def read_projected_head():
+        for path in head_chunks:
+            chunk = torch.load(path, map_location="cpu", weights_only=True)
+            if bounded:
+                path.unlink()
+            yield chunk
+
+    head = reduced["head"] if "head" in reduced else read_projected_head()
     student.static_byte_prior = _static_ov_readout(
         embedded["input"], head, leading, transport / (2 * len(layers)), reduced.get("engram"),
         engram_value=engram_value,
@@ -735,20 +829,29 @@ def _transport(student, stream, directory, *, shuffle_seed, use_engram, scratch=
 
 
 def assimilate_zero_exec(directory=None, *, hf_repo=None, mock_pt=False, seed=0, shuffle_seed=None,
-                         student_dim=32, student_layers=2, use_engram=None, snapshot_quant="fp32"):
+                         student_dim=32, student_layers=2, use_engram=None, snapshot_quant="fp32",
+                         evict_shards=False, staging_dir=None):
     """Initialize and verify a standalone skill from local or streamed HF tensor shards."""
     if (directory is None) == (hf_repo is None) or (hf_repo is not None and mock_pt):
         raise ValueError("choose one donor directory or HF repo; mock PT requires a local directory")
     if snapshot_quant not in SNAPSHOT_QUANTS:
         raise ValueError("unsupported standalone snapshot quantization")
+    if evict_shards and hf_repo is None:
+        raise ValueError("--evict-shards requires --hf-repo")
+    if staging_dir is not None:
+        if not evict_shards:
+            raise ValueError("--staging-dir requires --evict-shards")
+        staging_dir = Path(staging_dir)
+        staging_dir.mkdir(parents=True, exist_ok=True)
     skill = make_student(seed, student_dim=student_dim, student_layers=student_layers)
-    source = TemporaryDirectory(prefix="nexus-hf-") if hf_repo is not None else nullcontext(directory)
     scaled = student_dim >= 512 or student_layers > 6
-    projections = TemporaryDirectory(prefix="nexus-projected-") if scaled else nullcontext(None)
-    with source as root, projections as scratch, forbid_donor_forward() as guard:
-        stream = ShardStream(root, mock_pt=mock_pt, hf_repo=hf_repo)
-        details = _transport(skill, stream, stream.root, shuffle_seed=shuffle_seed, use_engram=use_engram,
-                             scratch=Path(scratch) if scratch is not None else None)
+    source = TemporaryDirectory(prefix="nexus-hf-", dir=staging_dir) if hf_repo is not None else nullcontext(directory)
+    with source as root, forbid_donor_forward() as guard:
+        projections = TemporaryDirectory(prefix="nexus-projected-", dir=staging_dir) if scaled else nullcontext(None)
+        stream = ShardStream(root, mock_pt=mock_pt, hf_repo=hf_repo, evict_shards=evict_shards)
+        with projections as scratch:
+            details = _transport(skill, stream, stream.root, shuffle_seed=shuffle_seed, use_engram=use_engram,
+                                 scratch=Path(scratch) if scratch is not None else None)
         skill.eval()
         archive, checks = verify_skill(skill, snapshot_quant=snapshot_quant)
         receipt = dict(**details, **stream.receipt(), **checks, prior_alpha=skill.prior_alpha,
@@ -758,6 +861,7 @@ def assimilate_zero_exec(directory=None, *, hf_repo=None, mock_pt=False, seed=0,
         if snapshot_quant != "fp32":
             receipt["snapshot_quant"] = snapshot_quant
         if (stream.live or receipt["peak_loaded_shards"] != 1 or receipt.get("peak_disk_shards", 0) > 1
+                or receipt.get("leftover_staged_shards", 0)
                 or guard.donor_forward_calls or not exact_skill_receipt(receipt)):
             raise ValueError("shard-stream skill failed exact qualification")
     return archive, receipt

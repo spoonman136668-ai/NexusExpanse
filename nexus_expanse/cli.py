@@ -931,6 +931,7 @@ def assimilate_zero_exec_command(args):
         args.donor_dir, hf_repo=args.hf_repo, mock_pt=args.mock_pt, seed=args.seed,
         student_dim=args.student_dim, student_layers=args.student_layers, use_engram=args.use_engram,
         snapshot_quant=args.snapshot_quant,
+        evict_shards=args.evict_shards, staging_dir=args.staging_dir,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     atomic_bytes(args.out, archive)
@@ -1272,6 +1273,10 @@ def parser():
                            help="storage precision of the verified standalone skill")
     zero_exec.add_argument("--use-engram", action="store_true", default=None,
                            help="include static DeepSeek Engram lookup shards when indexed")
+    zero_exec.add_argument("--evict-shards", action="store_true",
+                           help="use bounded projection and report each HF shard eviction")
+    zero_exec.add_argument("--staging-dir", type=Path,
+                           help="parent for private HF staging and projection scratch (default: system temp)")
     zero_exec.set_defaults(handler=assimilate_zero_exec_command)
 
     edit = sub.add_parser("weight-edit", help="inspect or ablate one attention projection")

@@ -192,6 +192,12 @@ class GraftError:
     relative_error: float
 
 
+def _rank_one_blocks(blocks):
+    left, singular, right = torch.linalg.svd(blocks, full_matrices=False)
+    root = singular[..., :1].sqrt()
+    return left[..., :, 0] * root, right[..., 0, :] * root
+
+
 @torch.no_grad()
 def graft_dense_to_monarch(weight: Tensor, target: DirectMonarchLinear, n_iters: int = 8) -> GraftError:
     """Fit one rank-1 block per group pair with a closed-form SVD.
@@ -215,11 +221,27 @@ def graft_dense_to_monarch(weight: Tensor, target: DirectMonarchLinear, n_iters:
         return float(torch.linalg.vector_norm(blocks - actual)) / scale
 
     initial = relative_error()
-    left, singular, right = torch.linalg.svd(blocks, full_matrices=False)
-    root = singular[..., :1].sqrt()
-    target.b1.copy_((right[..., 0, :] * root).permute(1, 2, 0))
-    target.b2.copy_(left[..., :, 0] * root)
+    left, right = _rank_one_blocks(blocks)
+    target.b1.copy_(right.permute(1, 2, 0))
+    target.b2.copy_(left)
     return GraftError(initial, relative_error())
+
+
+@torch.no_grad()
+def graft_dense_to_monarch_blockwise(weight: Tensor, target: DirectMonarchLinear):
+    """Fit the same rank-one factors with one output group's SVD workspace."""
+    if tuple(weight.shape) != (target.out_dim, target.in_dim):
+        raise ValueError("donor weight must have the target's dense shape")
+    groups, rows, columns = target.n_blocks, target.b_out, target.b_in
+    for index, group in enumerate(weight.detach().split(rows)):
+        if not torch.isfinite(group).all():
+            raise ValueError("donor weight must be finite")
+        # Keep LAPACK's historical precision for the active block batch only.
+        blocks = group.to(device=target.b1.device, dtype=torch.float64).reshape(rows, groups, columns)
+        left, right = _rank_one_blocks(blocks.transpose(0, 1))
+        target.b1[:, :, index].copy_(right)
+        target.b2[index].copy_(left)
+        del left, right, blocks
 
 
 def fit_static_embedding_bridge(
