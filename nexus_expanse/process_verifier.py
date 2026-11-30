@@ -6,7 +6,7 @@ import math
 import operator
 import re
 
-from nexus_expanse.structured_verifiers import THINK_CLOSE, THINK_OPEN
+from nexus_expanse.structured_verifiers import MAX_TEXT, THINK_CLOSE, THINK_OPEN
 
 NUMBER = r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?|\.[0-9]+"
 SPAN = r"[0-9.()+*/% \t-]+"
@@ -71,6 +71,8 @@ def _answer_key(raw):
 
 
 def inspect_candidate(raw):
+    if not 1 <= len(raw) <= MAX_TEXT:
+        return dict(correct_equations=0, false_equations=0, answer=None)
     raw = raw.lstrip()
     scratch = b""
     if raw.startswith(THINK_OPEN):
@@ -86,8 +88,11 @@ def inspect_candidate(raw):
     for line in text.splitlines():
         line = GROUPED.sub(lambda match: match[0].replace(",", ""), line)
         line = re.sub(r"^\s*[-*]\s+", "", line)
-        for match in EQUATION.finditer(MULTIPLICATION.sub("*", line)):
+        line = MULTIPLICATION.sub("*", line)
+        start = 0
+        while match := EQUATION.search(line, start):
             left, right = match.groups()
+            start = match.start(2) if line[match.end():].startswith("=") else match.end()
             right = right.rstrip().removesuffix(".")
             if not left.strip() or not right.strip():
                 continue

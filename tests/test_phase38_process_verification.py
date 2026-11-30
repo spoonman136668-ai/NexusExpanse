@@ -1,5 +1,8 @@
 """Regression checks for bounded functions and reference-blind arithmetic voting."""
 
+import json
+import subprocess
+import sys
 import pytest
 
 from nexus_expanse import process_verifier, python_fn_sandbox
@@ -30,12 +33,24 @@ def test_python_function_has_hard_wall_timeout(monkeypatch):
     assert verify(b"x = x + 0\nreturn x") == (False, 0, 1, "Python sandbox timed out")
 
 
+def test_python_function_replays_string_set_iteration():
+    words = ["jade", "ivory", "pearl", "amber", "silver"]
+    expected = json.loads(subprocess.check_output(
+        [sys.executable, "-P", "-S", "-c", "import json; print(json.dumps(list(set(" + repr(words) + "))))"],
+        env={"PYTHONHASHSEED": "0"},
+    ))
+    verify = make_verifier("python_fn", b"def f(x):", [dict(args=[words], expected=expected)])
+    assert all(verify(b"words = {s for s in x}\nreturn list(words)").passed for _ in range(4))
+
+
 @pytest.mark.parametrize(("raw", "correct", "incorrect", "answer"), [
     (b"<think>26 + 26 = 52.\n70 x 2 = 140\n<<4*2=8>>\n1 / 3 + 1 / 6 = 0.5</think>\n\\boxed{52}",
      4, 0, "52"),
     (b"<think>- 26 + 26 = 48\n1 / 0 = 0</think>\n#### 52", 0, 2, "52"),
     (b"<think>26 + 26 = 52", 0, 0, None),
     (b"26 + 26 = 48\n52", 0, 0, "52"),
+    (b"<think>4*2=8=5</think>\n5", 1, 1, "5"),
+    (b"x" * 513, 0, 0, None),
 ])
 def test_only_own_scratchpad_equations_are_scored(raw, correct, incorrect, answer):
     assert process_verifier.inspect_candidate(raw) == dict(correct_equations=correct, false_equations=incorrect,

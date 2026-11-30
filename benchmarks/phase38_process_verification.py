@@ -24,6 +24,7 @@ from nexus_expanse.unified import NexusExpanseUnified
 from nexus_expanse.verified_search import VerifiedByteSearch, make_verifier
 
 BASE = "fafde935db10c2d499a0b691e114025b10885dac"
+INITIAL_FREEZE = "514e452d320565cd6e99a4836c527c35684b4764"
 SEEDS = range(4901, 4906)
 PROTOCOL = "docs/PHASE38_PROCESS_VERIFICATION_PREREG.md"
 
@@ -178,10 +179,12 @@ def main():
 
     source = git(ROOT, "rev-parse", "HEAD")
     if (out.is_relative_to(ROOT) or any(path.exists() for path in (out, log, intent))
-            or git(ROOT, "status", "--porcelain") or git(ROOT, "rev-parse", "HEAD^") != BASE
+            or git(ROOT, "status", "--porcelain") or git(ROOT, "rev-parse", "HEAD^") != INITIAL_FREEZE
+            or git(ROOT, "rev-parse", f"{INITIAL_FREEZE}^") != BASE
             or git(baseline, "rev-parse", "HEAD") != BASE or git(baseline, "status", "--porcelain")):
         parser.error("use a clean frozen direct child, a clean baseline, and fresh external output")
-    binding = dict(source_sha=source, baseline_sha=BASE, protocol_sha256=digest(ROOT / PROTOCOL),
+    binding = dict(source_sha=source, baseline_sha=BASE, initial_freeze_sha=INITIAL_FREEZE,
+                   protocol_sha256=digest(ROOT / PROTOCOL),
                    benchmark_sha256=digest(Path(__file__)), torch=str(torch.__version__))
     atomic(intent, dict(binding=binding, seeds=list(SEEDS)))
     torch.set_num_threads(1)

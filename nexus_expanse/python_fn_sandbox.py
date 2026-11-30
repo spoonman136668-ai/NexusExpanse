@@ -301,10 +301,13 @@ def run_function(source, alternative, signature, cases):
                          allow_nan=False, ensure_ascii=True).encode()
     if len(payload) > MAX_REQUEST:
         return 0, "Python test request exceeds the sandbox limit"
-    env = {key: os.environ[key] for key in ("SystemRoot",) if os.name == "nt" and key in os.environ}
+    env = {"PYTHONHASHSEED": "0"}
+    if os.name == "nt" and "SystemRoot" in os.environ:
+        env["SystemRoot"] = os.environ["SystemRoot"]
     try:
         with TemporaryDirectory(prefix="nexus-python-fn-") as cwd:
-            run = subprocess.run([sys.executable, "-I", "-S", "-B", str(Path(__file__).resolve())], input=payload,
+            run = subprocess.run([sys.executable, "-P", "-s", "-S", "-B", str(Path(__file__).resolve())],
+                                 input=payload,
                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=cwd, env=env,
                                  timeout=TIMEOUT, check=False, close_fds=True)
     except subprocess.TimeoutExpired:

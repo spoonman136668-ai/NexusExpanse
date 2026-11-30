@@ -62,3 +62,13 @@ the highest-logprob proposal supplies the failed grade. The selector
 receives proposal bytes and logprobs only. The ordinary reference grader
 evaluates exactly the chosen answer after selection. Process opt-in
 fixtures measure selection under known distractors.
+
+## Determinism and bounds correction
+
+Preserve the first freeze `514e452d320565cd6e99a4836c527c35684b4764` and its
+full receipt. This successor freezes a fixed worker hash seed for string-set
+iteration, explicit candidate byte bounds and checks for adjacent equations
+in a chain. The worker uses a sanitized environment, safe import paths and
+an empty working directory. Rerun the same five seeds, fixtures, thresholds
+and release comparison with a fresh output. The successor runner requires
+the first freeze as its parent.
