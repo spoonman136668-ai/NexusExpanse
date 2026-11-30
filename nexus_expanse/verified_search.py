@@ -349,14 +349,12 @@ def ungraded_candidate(_raw):
 
 
 def grade_process(result, verify, stop):
-    from nexus_expanse.process_verifier import select_process
+    from nexus_expanse.process_verifier import process_answer, select_process
 
     proposals = [(verification_input(candidate.raw, stop), candidate.logprob) for candidate in result.candidates]
     index, report = select_process(proposals)
-    answer = (final_answer(proposals[index][0].lstrip())
-              if report["candidates"][index]["answer"] is not None else None)
     # The reference grader runs once, after the choice is fixed.
-    selected = verify(answer if answer is not None else b"")
+    selected = verify(process_answer(proposals[index][0]))
     candidates = list(result.candidates)
     candidates[index] = replace(candidates[index], verification=selected)
     return SearchResult(tuple(candidates), result.donor_forward_calls, report)

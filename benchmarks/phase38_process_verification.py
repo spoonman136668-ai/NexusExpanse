@@ -25,6 +25,8 @@ from nexus_expanse.verified_search import VerifiedByteSearch, make_verifier
 
 BASE = "fafde935db10c2d499a0b691e114025b10885dac"
 INITIAL_FREEZE = "514e452d320565cd6e99a4836c527c35684b4764"
+DETERMINISTIC_FREEZE = "2dcc438e93dab5e7b3819cf3f82d7d629512fe18"
+LIVE_PARSER_PARENT = "d2cdcc63961ffdfde046de0a926cbdabc087f2f6"
 SEEDS = range(4901, 4906)
 PROTOCOL = "docs/PHASE38_PROCESS_VERIFICATION_PREREG.md"
 
@@ -179,11 +181,14 @@ def main():
 
     source = git(ROOT, "rev-parse", "HEAD")
     if (out.is_relative_to(ROOT) or any(path.exists() for path in (out, log, intent))
-            or git(ROOT, "status", "--porcelain") or git(ROOT, "rev-parse", "HEAD^") != INITIAL_FREEZE
+            or git(ROOT, "status", "--porcelain") or git(ROOT, "rev-parse", "HEAD^") != LIVE_PARSER_PARENT
+            or git(ROOT, "rev-parse", f"{LIVE_PARSER_PARENT}^") != DETERMINISTIC_FREEZE
+            or git(ROOT, "rev-parse", f"{DETERMINISTIC_FREEZE}^") != INITIAL_FREEZE
             or git(ROOT, "rev-parse", f"{INITIAL_FREEZE}^") != BASE
             or git(baseline, "rev-parse", "HEAD") != BASE or git(baseline, "status", "--porcelain")):
-        parser.error("use a clean frozen direct child, a clean baseline, and fresh external output")
+        parser.error("use the clean live-parser freeze, a clean baseline, and fresh external output")
     binding = dict(source_sha=source, baseline_sha=BASE, initial_freeze_sha=INITIAL_FREEZE,
+                   deterministic_freeze_sha=DETERMINISTIC_FREEZE, live_parser_parent_sha=LIVE_PARSER_PARENT,
                    protocol_sha256=digest(ROOT / PROTOCOL),
                    benchmark_sha256=digest(Path(__file__)), torch=str(torch.__version__))
     atomic(intent, dict(binding=binding, seeds=list(SEEDS)))

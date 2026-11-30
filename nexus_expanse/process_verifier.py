@@ -10,11 +10,17 @@ from nexus_expanse.structured_verifiers import MAX_TEXT, THINK_CLOSE, THINK_OPEN
 
 NUMBER = r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?|\.[0-9]+"
 SPAN = r"[0-9.()+*/% \t-]+"
-EQUATION = re.compile(rf"(?<![\w.])({SPAN})=({SPAN})(?!\w)")
+EQUATION = re.compile(rf"(?<![\w.^])({SPAN})=({SPAN})(?![\w^])")
 GROUPED = re.compile(r"(?<![\d,])\d{1,3}(?:,\d{3})+(?![\d,])")
-MULTIPLICATION = re.compile(r"(?<=[0-9)])\s*[xX]\s*(?=[0-9(])")
+MULTIPLICATION = re.compile(r"(?<=[0-9])[ \t]+[xX][ \t]+(?=[+-]?[0-9])")
+LATEX_MULTIPLICATION = re.compile(r"\\(?:cdot|times)(?![a-zA-Z])")
+ANSWER_MARKER = re.compile(r"\bthe\s+answer\s+is\s*:", re.I)
 FINAL_PREFIX = re.compile(r"^(?:####\s*|(?:final\s+)?answer\s*[:=]\s*|(?:the\s+)?answer\s+is\s+)", re.I)
 SCALAR = re.compile(rf"[+-]?(?:{NUMBER})(?:/[+-]?(?:{NUMBER}))?")
+FRACTION = re.compile(rf"\\(?:frac|dfrac|tfrac)\s*\{{\s*([+-]?(?:{NUMBER}))\s*\}}\s*\{{\s*([+-]?(?:{NUMBER}))\s*\}}")
+BOX = re.compile(r"\\(?:boxed|fbox)\s*\{")
+NUMERIC_BOX = re.compile(rf"\\(?:boxed|fbox)\s*\{{\s*([+-]?(?:{NUMBER}))\s*\}}")
+SYMBOLIC_LEFT = re.compile(r"(?<!\w)[a-zA-Z](?:_[0-9]+)?$|[})\]]$|\^\s*[+-]?[0-9]+$")
 BINARY = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
           ast.Div: operator.truediv, ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod}
 UNARY = {ast.UAdd: operator.pos, ast.USub: operator.neg}
@@ -28,7 +34,9 @@ def _arithmetic(source):
     if sum(1 for _ in ast.walk(root)) > 40:
         raise ValueError("equation has too many nodes")
 
-    def visit(node):
+    def visit(node, depth):
+        if depth > 12:
+            raise ValueError("equation has too many levels")
         kind = type(node)
         if kind is ast.Constant and type(node.value) in (int, float):
             token = ast.get_source_segment(source, node)
@@ -36,28 +44,47 @@ def _arithmetic(source):
                 raise ValueError("expected an ordinary decimal")
             value = Fraction(token)
         elif kind is ast.BinOp and type(node.op) in BINARY:
-            value = Fraction(BINARY[type(node.op)](visit(node.left), visit(node.right)))
+            value = Fraction(BINARY[type(node.op)](visit(node.left, depth + 1), visit(node.right, depth + 1)))
         elif kind is ast.UnaryOp and type(node.op) in UNARY:
-            value = UNARY[type(node.op)](visit(node.operand))
+            value = UNARY[type(node.op)](visit(node.operand, depth + 1))
         else:
             raise ValueError("unsupported arithmetic syntax")
         if max(value.numerator.bit_length(), value.denominator.bit_length()) > 128:
             raise ValueError("equation value exceeds its bounds")
         return value
 
-    return visit(root)
+    return visit(root, 0)
 
 
-def _answer_key(raw):
-    text = raw.decode("utf-8").strip()
+def _last_box(text):
+    for match in reversed(tuple(BOX.finditer(text))):
+        depth = 1
+        for end in range(match.end(), len(text)):
+            depth += (text[end] == "{") - (text[end] == "}")
+            if depth == 0:
+                return text[match.end():end]
+    return None
+
+
+def _final_text(text):
+    text = text.strip()
     if not text:
-        return None
-    text = FINAL_PREFIX.sub("", text.splitlines()[-1].strip())
-    text = text.strip("$ \t").removesuffix(".").strip()
-    boxed = re.fullmatch(r"\\(?:boxed|fbox)\{(.+)\}", text)
-    if boxed:
-        text = boxed[1]
-    fraction = re.fullmatch(r"\\(?:frac|dfrac|tfrac)\{([^{}]+)\}\{([^{}]+)\}", text)
+        return ""
+    markers = tuple(ANSWER_MARKER.finditer(text))
+    if markers:
+        text = text[markers[-1].end():].lstrip().partition("\n")[0]
+    elif "####" in text:
+        text = text.rpartition("####")[2].lstrip().partition("\n")[0]
+    else:
+        boxed = _last_box(text)
+        text = boxed if boxed is not None else FINAL_PREFIX.sub("", text.splitlines()[-1].strip())
+    return text.strip().removesuffix(".").strip("$ \t").strip().removesuffix(".").strip()
+
+
+def _answer_key(text):
+    if BOX.match(text):
+        text = _last_box(text) or text
+    fraction = FRACTION.fullmatch(text)
     if fraction:
         text = f"{fraction[1]}/{fraction[2]}"
     compact = "".join(text.replace("−", "-").split())
@@ -70,21 +97,35 @@ def _answer_key(raw):
     return compact or None
 
 
-def inspect_candidate(raw):
+def _candidate_text(raw):
     if not 1 <= len(raw) <= MAX_TEXT:
-        return dict(correct_equations=0, false_equations=0, answer=None)
+        return "", ""
     raw = raw.lstrip()
     scratch = b""
     if raw.startswith(THINK_OPEN):
         scratch, close, raw = raw[len(THINK_OPEN):].partition(THINK_CLOSE)
         if not close or THINK_OPEN in scratch or THINK_OPEN in raw or THINK_CLOSE in raw:
-            return dict(correct_equations=0, false_equations=0, answer=None)
+            return "", ""
     try:
-        answer = _answer_key(raw)
-        text = scratch.decode("utf-8").replace("×", "*").replace("−", "-")
+        text = raw.decode("utf-8")
+        return scratch.decode("utf-8") + "\n" + text, _final_text(text)
     except UnicodeDecodeError:
-        return dict(correct_equations=0, false_equations=0, answer=None)
+        return "", ""
+
+
+def process_answer(raw):
+    """Return the chosen surface answer for the downstream reference grader."""
+    return _candidate_text(raw)[1].encode("utf-8")
+
+
+def inspect_candidate(raw):
+    text, answer = _candidate_text(raw)
+    text = text.replace("×", "*").replace("−", "-").replace("$", " ")
+    text = LATEX_MULTIPLICATION.sub("*", text)
+    text = FRACTION.sub(r"(\1/\2)", text)
+    text = NUMERIC_BOX.sub(r"\1", text)
     true = false = 0
+    seen = set()
     for line in text.splitlines():
         line = GROUPED.sub(lambda match: match[0].replace(",", ""), line)
         line = re.sub(r"^\s*[-*]\s+", "", line)
@@ -93,16 +134,28 @@ def inspect_candidate(raw):
         while match := EQUATION.search(line, start):
             left, right = match.groups()
             start = match.start(2) if line[match.end():].startswith("=") else match.end()
-            right = right.rstrip().removesuffix(".")
-            if not left.strip() or not right.strip():
+            preceding = line[:match.start(1)]
+            left, right = left.strip(), right.strip().removesuffix(".")
+            if not left or not right or preceding.endswith(("^", "\\")):
                 continue
+            if left[0] in "+-*/%" and SYMBOLIC_LEFT.search(preceding.rstrip()):
+                continue
+            trailing = line[match.end():]
+            if trailing.startswith(("^", ".")):
+                continue
+            equation = ("".join(left.split()), "".join(right.split()))
+            if equation in seen:
+                continue
+            seen.add(equation)
             try:
                 equal = _arithmetic(left) == _arithmetic(right)
-            except (ArithmeticError, SyntaxError, ValueError):
+            except (SyntaxError, ValueError):
+                continue
+            except ArithmeticError:
                 equal = False
             true += int(equal)
             false += int(not equal)
-    return dict(correct_equations=true, false_equations=false, answer=answer)
+    return dict(correct_equations=true, false_equations=false, answer=_answer_key(answer))
 
 
 def select_process(proposals):

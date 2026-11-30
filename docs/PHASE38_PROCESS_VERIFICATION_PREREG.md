@@ -72,3 +72,14 @@ in a chain. The worker uses a sanitized environment, safe import paths and
 an empty working directory. Rerun the same five seeds, fixtures, thresholds
 and release comparison with a fresh output. The successor runner requires
 the first freeze as its parent.
+
+## Live-parser correction
+
+Keep the first two receipts. Freeze the live-parser change as a direct child
+of the published Phase 38 evidence tip `d2cdcc63961ffdfde046de0a926cbdabc087f2f6`.
+Update only the runner's checkout binding for this successor. Reuse the
+same fixtures, seeds, thresholds, and flag-off release comparison.
+The opt-in selector now extracts numeric equations from plain prose as
+well as tagged scratchpads. Regression cases cover calculator tags, inline
+arithmetic, basic numeric LaTeX, symbolic assignments, deduplication, and
+final-answer markers inside a line.

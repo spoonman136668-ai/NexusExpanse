@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+import math
 import pytest
 
 from nexus_expanse import process_verifier, python_fn_sandbox
@@ -48,13 +49,60 @@ def test_python_function_replays_string_set_iteration():
      4, 0, "52"),
     (b"<think>- 26 + 26 = 48\n1 / 0 = 0</think>\n#### 52", 0, 2, "52"),
     (b"<think>26 + 26 = 52", 0, 0, None),
-    (b"26 + 26 = 48\n52", 0, 0, "52"),
+    (b"26 + 26 = 48\n52", 0, 1, "52"),
     (b"<think>4*2=8=5</think>\n5", 1, 1, "5"),
     (b"x" * 513, 0, 0, None),
 ])
-def test_only_own_scratchpad_equations_are_scored(raw, correct, incorrect, answer):
+def test_candidate_equations_are_scored(raw, correct, incorrect, answer):
     assert process_verifier.inspect_candidate(raw) == dict(correct_equations=correct, false_equations=incorrect,
                                                             answer=answer)
+
+
+@pytest.mark.parametrize(("reasoning", "correct", "incorrect"), [
+    ("<<26*12=38>> and <<38*8=264>> and $<<38+64=156>>", 0, 3),
+    ("<<26*12=312>>", 1, 0),
+    ("16 + 12 = 24, 24/2 = 12 and 30*1/3 = 10, while 70*1/3 = 10", 2, 2),
+    ("4 + 7 = 13. Then $26 x 12 = $38.", 0, 2),
+    (r"$4872 - 4872 = \boxed{1468}$", 0, 1),
+    (r"$\frac{350}{350} = \boxed{85}$", 0, 1),
+    (r"$3 \cdot 7 = \boxed{19}$ and $3 \times 7 = \boxed{21}$", 1, 1),
+    (r"x = 20, r = \frac{1}{2}, a^2 + b^2 = c^2, a^2 + 2 = 3, and x + 2 = 3", 0, 0),
+    ("We compute <<26*12=312>> and confirm that 26 * 12 = 312.", 1, 0),
+    ("<think>26 + 26 = 52</think>Then 16 + 12 = 24.", 1, 1),
+])
+def test_live_arithmetic_formats(reasoning, correct, incorrect):
+    scores = process_verifier.inspect_candidate((reasoning + "\nThe answer is: 12").encode())
+    assert scores == dict(correct_equations=correct, false_equations=incorrect, answer="12")
+
+
+@pytest.mark.parametrize(("completion", "answer"), [
+    (r"The answer is: 99. " "\n" r"Therefore $\boxed{12}$.THE ANSWER IS: $12$. ", "12"),
+    (r"The result is \boxed{44}." "\n#### 14\n#### 12\n", "12"),
+    (r"Earlier \boxed{8}; so $\boxed{\frac{12}{24}}$. Done.", "1/2"),
+    ("some reasoning\n\n $12$.\n", "12"),
+])
+def test_final_answer_marker_precedence(completion, answer):
+    assert process_verifier.inspect_candidate(completion.encode())["answer"] == answer
+
+
+def test_live_prose_answers_share_a_vote_bucket_and_grade_once():
+    proposals = [
+        (b"#### 12\nThe answer is: 12", -0.4),
+        (rb"Therefore ... $\boxed{12}$.The answer is: 12", -0.5),
+        (b"The answer is: 13", -0.1),
+    ]
+    pool = SearchResult(tuple(ByteCandidate(raw, logprob, ungraded_candidate(raw), 0.)
+                              for raw, logprob in proposals), 0)
+    calls = []
+
+    def verify(raw):
+        calls.append(raw)
+        return Verification(raw == b"12", int(raw == b"12"), 1, None)
+
+    result = grade_process(pool, verify, b"\n\n")
+    assert result.selected.raw == proposals[0][0]
+    assert calls == [b"12"]
+    assert result.process["answers"] == pytest.approx({"12": math.exp(-0.3) + math.exp(-0.4), "13": 1.0})
 
 
 def test_reference_runs_once_after_weighted_vote():
