@@ -1,0 +1,39 @@
+{
+  "verdict": "BLOCKED_BEFORE_SCORING",
+  "source_sha": "db33998dc59f623f7aa4ee790efa95676209f03d",
+  "original_freeze_sha": "2c26ebf2698c5f6d3faae70e7cce0740d08163b5",
+  "frozen_required_baseline_sha": "d2cdcc63961ffdfde046de0a926cbdabc087f2f6",
+  "v3_4_0_commit_sha": "e41639a2822961a3d417f062747e9cd4bc4a3f49",
+  "protocol_sha256": "620e02091be6bd0c271a91937e83d1b949eafe5e91cee905d4fa15474659a95d",
+  "benchmark_sha256": "a8704846509ed3f076198a0d852c74a708e64b86fb111df4d01e0074ac7030b3",
+  "preflight": {
+    "exit_code": 2,
+    "diagnostic": "usage: phase39_dream_replay.py [-h] --baseline BASELINE --out OUT\nphase39_dream_replay.py: error: require clean frozen direct child, exact v3.4.0 tag/baseline, fresh external output",
+    "reason": "The frozen gate requires the tag, baseline and direct parent to resolve to the original Phase 38 tip.",
+    "requested_seeds": [
+      5001,
+      5002,
+      5003,
+      5004,
+      5005
+    ],
+    "scored_seeds": [],
+    "intent_created": false
+  },
+  "independent_engineering": {
+    "pytest": {
+      "command": "pytest -q",
+      "exit_code": 0,
+      "summary": "1013 passed in 483.96s (0:08:03)",
+      "stdout_sha256": "8979e174dfbd9fd26826075ccf420f0e8e9188f6664baf45258957cfd4df6b7e"
+    },
+    "standalone_prefix": {
+      "source_sha": "db33998dc59f623f7aa4ee790efa95676209f03d",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "measured_probes": 100,
+      "max_diff": 0.0
+    }
+  }
+}
