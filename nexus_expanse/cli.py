@@ -359,14 +359,56 @@ def read_verifier_json(value):
         raise ValueError("invalid verifier JSON") from exc
 
 
+def replay_context(args, *sources, grading_sha=None):
+    log, policy = getattr(args, "replay_log", None), getattr(args, "search_policy", None)
+    allow_synthetic = getattr(args, "allow_synthetic_policy", False)
+    if log is None and policy is None:
+        if allow_synthetic:
+            raise ValueError("--allow-synthetic-policy requires --search-policy")
+        return None
+    from nexus_expanse.dream_replay import ReplayContext
+    if log is not None:
+        for source in (*sources, policy):
+            if source is None:
+                continue
+            source = Path(source)
+            if (source.resolve() == log.resolve()
+                    or (source.exists() and log.exists() and source.samefile(log))):
+                raise ValueError("replay log must not overwrite an input or another output")
+    source_sha = scaling.git("rev-parse", "--verify", "HEAD").decode("ascii").strip()
+    if scaling.git("status", "--porcelain", "--untracked-files=no"):
+        raise ValueError("replay requires a clean tracked source")
+    return ReplayContext(source_sha=source_sha, log=log, policy=policy,
+                         grading_sha=grading_sha, allow_synthetic=allow_synthetic)
+
+
+def dream_replay_command(args):
+    from nexus_expanse.dream_replay import canonical, optimize, read_log
+
+    source_sha = scaling.git("rev-parse", "--verify", "HEAD").decode("ascii").strip()
+    if scaling.git("status", "--porcelain", "--untracked-files=no"):
+        raise ValueError("dream-replay requires a clean tracked source")
+    rows, digest = read_log(args.replay_log)
+    policy = optimize(rows, replay_sha256=digest, optimizer_source_sha=source_sha, seed=args.seed)
+    atomic_bytes(args.out_policy, canonical(policy) + b"\n")
+    emit(policy)
+
+
+def add_replay_arguments(parser, *, record=False):
+    parser.add_argument("--search-policy", type=Path, help="apply a SHA-bound offline replay policy")
+    parser.add_argument("--allow-synthetic-policy", action="store_true", help="explicit DEV fixture-only policy use")
+    if record:
+        parser.add_argument("--replay-log", type=Path, help="append baseline candidate features and grades")
+
+
 def search_verified_command(args):
     prompt = args.prompt_text.encode("utf-8")
     if args.process_verify and args.verifier != "arithmetic":
         raise ValueError("--process-verify requires the arithmetic verifier for search-verified")
     if args.verifier == "arithmetic" and args.tests_json is not None:
         raise ValueError("arithmetic does not take test cases")
-    verifier = make_verifier(args.verifier, prompt, read_verifier_json(args.tests_json),
-                             spec=read_verifier_json(args.spec_json), allow_think=args.allow_think)
+    tests, spec = read_verifier_json(args.tests_json), read_verifier_json(args.spec_json)
+    verifier = make_verifier(args.verifier, prompt, tests, spec=spec, allow_think=args.allow_think)
     stop = (args.stop_text.encode("utf-8") if args.stop_text is not None else
             b"\n" if args.verifier == "arithmetic" else b"\n\n")
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -374,6 +416,18 @@ def search_verified_command(args):
     data = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
     start = time.perf_counter()
     artifact, monitor_sha = decode_monitor_options(args, data)
+    grading_sha = None
+    references = ()
+    if getattr(args, "replay_log", None) is not None:
+        from nexus_expanse.dream_replay import canonical, sha
+
+        grading_sha = sha(canonical(dict(verifier=args.verifier, tests=tests, spec=spec)))
+        references = tuple(Path(value) for value in (args.tests_json, args.spec_json)
+                           if value is not None and not value.lstrip().startswith(("[", "{")))
+    replay = replay_context(args, args.snapshot, getattr(args, "engram_index", None), args.monitor,
+                            *references, grading_sha=grading_sha)
+    if replay is not None and args.monitor is not None:
+        raise ValueError("replay does not yet support a calibrated monitor artifact")
     options = {}
     if args.self_monitor:
         from nexus_expanse.self_monitor import DecodeMonitor
@@ -384,11 +438,17 @@ def search_verified_command(args):
                                     always_wake=args.always_wake, no_episodic=args.no_episodic,
                                     engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt, **options)
         allow_think = args.allow_think or args.process_verify
-        result = engine.run(prompt, ungraded_candidate if args.process_verify else verifier,
-                            candidates=args.candidates, max_bytes=args.max_bytes, temperature=args.temperature,
-                            top_p=args.top_p, seed=args.seed, stop_bytes=stop, allow_think=allow_think)
-        if args.process_verify:
-            result = grade_process(result, verifier, stop)
+        if replay is None:
+            result = engine.run(prompt, ungraded_candidate if args.process_verify else verifier,
+                                candidates=args.candidates, max_bytes=args.max_bytes, temperature=args.temperature,
+                                top_p=args.top_p, seed=args.seed, stop_bytes=stop, allow_think=allow_think)
+            if args.process_verify:
+                result = grade_process(result, verifier, stop)
+        else:
+            result = replay.run(engine, prompt, verifier, candidates=args.candidates,
+                                max_bytes=args.max_bytes, temperature=args.temperature, top_p=args.top_p,
+                                seed=args.seed, stop_bytes=stop, allow_think=allow_think,
+                                process=args.process_verify, math_task=args.verifier == "arithmetic")
         selected = result.selected
         report = dict(command="search-verified", verified=selected.verification.passed,
                       candidates_tried=len(result.candidates), verified_count=sum(c.verification.passed for c in result.candidates),
@@ -405,8 +465,9 @@ def search_verified_command(args):
                           candidate_monitors=[candidate.monitor for candidate in result.candidates])
         if args.process_verify:
             report["process_verification"] = result.process
+        if replay is not None and replay.config is not None:
+            report["search_policy_sha256"] = replay.policy_sha
         emit(report)
-
 
 def eval_livebench_command(args):
     started = time.perf_counter()
@@ -415,6 +476,7 @@ def eval_livebench_command(args):
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     device = scaling.device_for(args.device, "fp32")
     bank = selected_bank(args)
+    replay = replay_context(args)
     with open_engram(args) as engram:
         options = dict(device=device, always_wake=args.always_wake, no_episodic=args.no_episodic,
                        engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt)
@@ -426,8 +488,12 @@ def eval_livebench_command(args):
             router = RoutedSearch(bank, args.route_mode or "prompt_bpb", **options)
         boards, _ = evaluate_budgets(engine, suite, (args.candidates,), seed=args.seed, max_bytes=args.max_bytes,
                                      temperature=args.temperature, top_p=args.top_p, allow_think=args.allow_think,
-                                     router=router, process_verify=args.process_verify)
+                                     router=router, process_verify=args.process_verify,
+                                     **({} if replay is None else {"replay": replay}))
         report = boards[args.candidates]
+        if replay is not None:
+            report["search_policy_sha256"] = replay.policy_sha
+            report["candidates"] = replay.config["K"]
         if args.process_verify:
             report["process_verify"] = True
         if engram is not None:
@@ -526,8 +592,17 @@ def eval_ladder_command(args):
                 NexusExpanseUnified.restore(snapshot)
         agent_options["agent_scripts"] = scripts
         agent_fields.update(agent_policy="scripted", agent_script_sha256=script_sha)
+    bank_sources = () if bank is None else (args.specialist_bank, *(m.path for m in bank.members.values()))
+    replay = replay_context(args, args.tasks_jsonl, args.snapshot, args.agent_script_jsonl,
+                            args.ledger_jsonl, *bank_sources, grading_sha=tasks_sha256)
+    if replay is None and (args.replay_temperature, args.replay_top_p) != (0.7, 0.9):
+        raise ValueError("replay sampling profiles require --replay-log or --search-policy")
+    if replay is not None and pack.agent_tasks:
+        raise ValueError("Phase 39 policies are single-turn only; agentic tiers remain isolated")
     scores = eval_ladder.evaluate(engine, pack, candidates=args.candidates, allow_think=args.allow_think,
-                                  router=router, process_verify=args.process_verify, **agent_options)
+                                  router=router, process_verify=args.process_verify, **agent_options,
+                                  **({} if replay is None else dict(replay=replay,
+                                      temperature=args.replay_temperature, top_p=args.replay_top_p)))
     wall = time.perf_counter() - started
     summary = dict(command="eval-ladder", schema=eval_ladder.SCHEMA, git_commit_sha=git_sha,
                    git_dirty=git_dirty, tasks_sha256=tasks_sha256, device=device.type, seed=eval_ladder.SEED,
@@ -539,6 +614,8 @@ def eval_ladder_command(args):
                               for task in scores["tasks"] if "routing" in task]
     if args.process_verify:
         summary["process_verify"] = True
+    if replay is not None and replay.config is not None:
+        summary.update(search_policy_sha256=replay.policy_sha, candidates=replay.config["K"])
     if args.ledger_jsonl is not None:
         row = (json.dumps(summary, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
         with args.ledger_jsonl.open("ab") as ledger:
@@ -1138,6 +1215,7 @@ def parser():
     search.add_argument("--tests-json", help="bounded Python test list as JSON or a local file")
     search.add_argument("--spec-json", help="structured verifier specification as JSON or a local file")
     search.add_argument("--stop-text", help="stop after emitting this exact UTF-8 delimiter")
+    add_replay_arguments(search, record=True)
     search.set_defaults(handler=search_verified_command)
 
     livebench = sub.add_parser("eval-livebench", help="score local tasks with deterministic verifiers")
@@ -1147,6 +1225,7 @@ def parser():
     tasks = livebench.add_mutually_exclusive_group(required=True)
     tasks.add_argument("--tasks-jsonl", type=Path, help="local LiveBench-shaped task rows")
     tasks.add_argument("--builtin-dev-suite", action="store_true", help="use the deterministic offline suite")
+    add_replay_arguments(livebench)
     livebench.set_defaults(handler=eval_livebench_command)
 
     fit_sae = sub.add_parser("fit-sae", help="fit a deterministic top-k dictionary on causal residuals")
@@ -1240,7 +1319,16 @@ def parser():
     ladder.add_argument("--ledger-jsonl", type=Path, help="append one compact summary row")
     ladder.add_argument("--agent-script-jsonl", type=Path, help="explicit Tier 3 policies for fixture qualification")
     add_agent_monitor_arguments(ladder)
+    add_replay_arguments(ladder, record=True)
+    ladder.add_argument("--replay-temperature", type=float, default=0.7)
+    ladder.add_argument("--replay-top-p", type=float, default=0.9)
     ladder.set_defaults(handler=eval_ladder_command)
+
+    dream = sub.add_parser("dream-replay", help="optimize a weight-free policy on logged task histories")
+    dream.add_argument("--replay-log", type=Path, required=True)
+    dream.add_argument("--out-policy", type=Path, required=True)
+    dream.add_argument("--seed", type=int, default=42)
+    dream.set_defaults(handler=dream_replay_command)
 
     harvest = sub.add_parser("harvest-verified", help="write independently re-verified byte traces")
     add_search_runtime_arguments(harvest, max_bytes=MAX_OUTPUT)

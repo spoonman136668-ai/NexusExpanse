@@ -308,10 +308,12 @@ def load_tasks_jsonl(path, *, allow_think=False):
 
 
 def evaluate_budgets(engine, suite, budgets, *, seed=42, max_bytes=MAX_OUTPUT, temperature=0.7,
-                     top_p=0.9, allow_think=False, router=None, process_verify=False):
+                     top_p=0.9, allow_think=False, router=None, process_verify=False, replay=None):
     """Score nested greedy/nucleus budgets on the same raw proposals."""
     started = time.perf_counter()
     maximum = max(budgets)
+    if replay is not None and len(budgets) != 1:
+        raise ValueError("search policy requires a single reported budget")
     outputs = []
     for i, task in enumerate(suite.tasks):
         process = process_verify and task.category == "math"
@@ -319,10 +321,16 @@ def evaluate_budgets(engine, suite, budgets, *, seed=42, max_bytes=MAX_OUTPUT, t
         limit = max(task.max_bytes, SCRATCHPAD_MIN_BYTES) if process else task.max_bytes
         session = nullcontext((engine, None)) if router is None else router.session(task.prompt, (task.category,))
         with session as (active, routing):
-            result = active.run(task.prompt, ungraded_candidate if process else task.verify,
-                                candidates=maximum, max_bytes=min(max_bytes, limit),
-                                stop_bytes=task.stop, seed=seed + 64*i, temperature=temperature, top_p=top_p,
-                                **options)
+            if replay is None:
+                result = active.run(task.prompt, ungraded_candidate if process else task.verify,
+                                    candidates=maximum, max_bytes=min(max_bytes, limit),
+                                    stop_bytes=task.stop, seed=seed + 64*i, temperature=temperature, top_p=top_p,
+                                    **options)
+            else:
+                result = replay.run(active, task.prompt, task.verify, candidates=maximum,
+                                    max_bytes=min(max_bytes, limit), stop_bytes=task.stop, seed=seed + 64*i,
+                                    temperature=temperature, top_p=top_p, allow_think=allow_think,
+                                    process=process, math_task=task.category == "math")
         del active
         outputs.append((result, routing, process))
     scoreboards = {}
@@ -331,9 +339,9 @@ def evaluate_budgets(engine, suite, budgets, *, seed=42, max_bytes=MAX_OUTPUT, t
                           unsupported=sum(u["category"] == c for u in suite.unsupported)) for c in CATEGORIES}
         tasks, decoded, elapsed = [], 0, 0.0
         for task, (result, routing, process) in zip(suite.tasks, outputs, strict=True):
-            raced = result.candidates[:budget]
-            ranked = SearchResult(raced, result.donor_forward_calls)
-            if process:
+            raced = result.candidates[:budget] if replay is None else result.candidates
+            ranked = SearchResult(raced, result.donor_forward_calls) if replay is None else result
+            if process and replay is None:
                 ranked = grade_process(ranked, task.verify, task.stop)
             selected = ranked.selected
             decoded += sum(len(c.raw) for c in raced)
