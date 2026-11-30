@@ -240,7 +240,8 @@ def _routing_labels(suite, category=None):
 
 
 def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
-             agent_scripts=None, agent_monitor=False, tool_timeout=2.0, router=None, process_verify=False):
+             agent_scripts=None, agent_monitor=False, tool_timeout=2.0, router=None, process_verify=False,
+             replay=None, temperature=0.7, top_p=0.9):
     """Use the engine's verifier-first selection and report equally weighted suite scores."""
     tiers = {**TIERS, "tier3": AGENT_SUITES} if pack.agent_tasks else TIERS
     suites = (*SUITES, *AGENT_SUITES) if pack.agent_tasks else SUITES
@@ -253,11 +254,18 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         session = (nullcontext((engine, None)) if router is None
                    else router.session(task.prompt, _routing_labels(suite, task.category)))
         with session as (active, routing):
-            result = active.run(task.prompt, ungraded_candidate if process else task.verify, candidates=candidates,
-                                max_bytes=task.max_bytes, stop_bytes=task.stop, seed=SEED + 64 * index,
-                                allow_think=allow_think or process)
+            if replay is None:
+                result = active.run(task.prompt, ungraded_candidate if process else task.verify, candidates=candidates,
+                                    max_bytes=task.max_bytes, stop_bytes=task.stop, seed=SEED + 64 * index,
+                                    allow_think=allow_think or process)
+            else:
+                result = replay.run(active, task.prompt, task.verify, candidates=candidates,
+                                    max_bytes=task.max_bytes, stop_bytes=task.stop, seed=SEED + 64 * index,
+                                    temperature=temperature, top_p=top_p, allow_think=allow_think,
+                                    process=process, math_task=(suite in ("gsm8k", "math500")
+                                                               or suite == "livebench" and task.category == "math"))
         del active
-        if process:
+        if process and replay is None:
             result = grade_process(result, task.verify, task.stop)
         selected = result.selected
         decoded += sum(len(candidate.raw) for candidate in result.candidates)
