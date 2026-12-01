@@ -37,7 +37,7 @@ SEED = 42
 SCHEMA = "nexus-eval-ladder-v1"
 NUMBER = r"[+-]?(?:(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]{1,3})?"
 BOX = re.compile(r"\\(?:boxed|fbox)\s*\{")
-ANSWER_PREFIX = re.compile(r"^(?:(?:final\s+)?answer\s*[:=]|(?:the\s+)?answer\s+is\b)\s*", re.I)
+ANSWER_PREFIX = re.compile(r"^(?:(?:final\s+)?answer\s*[:=]|(?:the\s+)?answer\s+is\b(?:\s*[:=])?)\s*", re.I)
 
 
 @dataclass(frozen=True)

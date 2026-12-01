@@ -141,3 +141,16 @@ def test_reference_runs_once_after_weighted_vote():
         assert called == [b"52"] and result.selected.raw == proposals[2][0]
         assert result.selected.verification.passed is passes
         assert result.process["eligible_indices"] == [1, 2, 3]
+
+
+def test_eval_ladder_accepts_answer_is_colon_prefix():
+    from fractions import Fraction
+    from nexus_expanse import eval_ladder
+
+    assert eval_ladder._gsm_answer("Step 1: 4 + 4 = 8.\n#### 8\nThe answer is: 8") == Fraction(8)
+    assert eval_ladder._gsm_answer("The answer is: $72.") == Fraction(72)
+    assert eval_ladder._gsm_answer("The answer is = -5") == Fraction(-5)
+    assert eval_ladder._gsm_answer("Answer is: 12") == Fraction(12)
+    assert eval_ladder._normalized_math(r"The answer is: \frac{1}{2}") == Fraction(1, 2)
+    assert eval_ladder.option_letter("The answer is: B", "ABCD") == "B"
+    assert eval_ladder._gsm_answer("The answer is:") is None
