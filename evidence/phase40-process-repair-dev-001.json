@@ -1,0 +1,1014 @@
+{
+  "schema": "nexus-phase40-process-repair-dev-v1",
+  "source_sha": "594fb4b11bc2e56553c2029b323e006a599c3127",
+  "tree_sha": "20a9c5cf1de95ee86728e2bdf740edc73c81de2e",
+  "baseline_sha": "a9e2156fb935f4c42087b59595fc7dcfdaeb46dd",
+  "python": "3.12.14",
+  "torch": "2.10.0+cpu",
+  "platform": "linux",
+  "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728",
+  "K": 8,
+  "max_repairs": 2,
+  "max_bytes": 128,
+  "seeds": [
+    {
+      "seed": 5201,
+      "verify_only_correct": 2,
+      "repaired_correct": 5,
+      "verify_only_false_equations": 24,
+      "repaired_false_equations": 0,
+      "clean_tasks": 2,
+      "clean_tasks_preserved": 2,
+      "donor_forward_calls": 0,
+      "max_candidate_bytes": 51,
+      "max_repairs_applied": 1,
+      "bounds": true,
+      "passed": true,
+      "cases": [
+        {
+          "id": "case-0",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-1",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-2",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-3",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "case-4",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 5202,
+      "verify_only_correct": 2,
+      "repaired_correct": 5,
+      "verify_only_false_equations": 24,
+      "repaired_false_equations": 0,
+      "clean_tasks": 2,
+      "clean_tasks_preserved": 2,
+      "donor_forward_calls": 0,
+      "max_candidate_bytes": 51,
+      "max_repairs_applied": 1,
+      "bounds": true,
+      "passed": true,
+      "cases": [
+        {
+          "id": "case-0",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-1",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-2",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-3",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "case-4",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 5203,
+      "verify_only_correct": 2,
+      "repaired_correct": 5,
+      "verify_only_false_equations": 24,
+      "repaired_false_equations": 0,
+      "clean_tasks": 2,
+      "clean_tasks_preserved": 2,
+      "donor_forward_calls": 0,
+      "max_candidate_bytes": 51,
+      "max_repairs_applied": 1,
+      "bounds": true,
+      "passed": true,
+      "cases": [
+        {
+          "id": "case-0",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-1",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-2",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-3",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "case-4",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 5204,
+      "verify_only_correct": 2,
+      "repaired_correct": 5,
+      "verify_only_false_equations": 24,
+      "repaired_false_equations": 0,
+      "clean_tasks": 2,
+      "clean_tasks_preserved": 2,
+      "donor_forward_calls": 0,
+      "max_candidate_bytes": 51,
+      "max_repairs_applied": 1,
+      "bounds": true,
+      "passed": true,
+      "cases": [
+        {
+          "id": "case-0",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-1",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-2",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-3",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "case-4",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 5205,
+      "verify_only_correct": 2,
+      "repaired_correct": 5,
+      "verify_only_false_equations": 24,
+      "repaired_false_equations": 0,
+      "clean_tasks": 2,
+      "clean_tasks_preserved": 2,
+      "donor_forward_calls": 0,
+      "max_candidate_bytes": 51,
+      "max_repairs_applied": 1,
+      "bounds": true,
+      "passed": true,
+      "cases": [
+        {
+          "id": "case-0",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-1",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-2",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-3",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            47,
+            47,
+            47,
+            47,
+            47,
+            47,
+            47,
+            47
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "case-4",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "seeds_passed": 5,
+  "flag_off": {
+    "eval-ladder/.ledger": {
+      "literal_equal": false,
+      "stable_equal": true,
+      "differing_fields": [
+        "bytes_per_second",
+        "git_commit_sha",
+        "wall_seconds"
+      ],
+      "baseline_sha256": "2051032bbb0e4f42277dd77e53d4d8b6bf7ea439ffb4c1189db62c7b2711cf21",
+      "candidate_sha256": "3104c3bc50364db3f9275ca7167b74c341f8562708a0ded12081230ebf87c475"
+    },
+    "eval-ladder/stdout": {
+      "literal_equal": false,
+      "stable_equal": true,
+      "differing_fields": [
+        "bytes_per_second",
+        "git_commit_sha",
+        "wall_seconds"
+      ],
+      "baseline_sha256": "9cd90c7cf85bbb70dd97873bc212e17f2744ce7c89b3559080d18ec2753cce69",
+      "candidate_sha256": "aa36bb3be9b7c617d9caa41b7aec02125180d159dffa665b8799e576304d3089"
+    },
+    "search-verified/.ledger": {
+      "literal_equal": false,
+      "stable_equal": true,
+      "differing_fields": [
+        "bytes_per_second",
+        "git_commit_sha",
+        "wall_seconds"
+      ],
+      "baseline_sha256": "2051032bbb0e4f42277dd77e53d4d8b6bf7ea439ffb4c1189db62c7b2711cf21",
+      "candidate_sha256": "3104c3bc50364db3f9275ca7167b74c341f8562708a0ded12081230ebf87c475"
+    },
+    "search-verified/stdout": {
+      "literal_equal": false,
+      "stable_equal": true,
+      "differing_fields": [
+        "wall_ms"
+      ],
+      "baseline_sha256": "b2918360408d60978e68266837efe1759b8dfb076a68d54a858a263907c1368e",
+      "candidate_sha256": "c9e79f8416cab6db9148e7d3c168b9dca7ab314712f8028a93a5ef7f527225ff"
+    },
+    "harvest-verified/.ledger": {
+      "literal_equal": false,
+      "stable_equal": true,
+      "differing_fields": [
+        "bytes_per_second",
+        "git_commit_sha",
+        "wall_seconds"
+      ],
+      "baseline_sha256": "2051032bbb0e4f42277dd77e53d4d8b6bf7ea439ffb4c1189db62c7b2711cf21",
+      "candidate_sha256": "3104c3bc50364db3f9275ca7167b74c341f8562708a0ded12081230ebf87c475"
+    },
+    "harvest-verified/stdout": {
+      "literal_equal": false,
+      "stable_equal": true,
+      "differing_fields": [
+        "wall_seconds"
+      ],
+      "baseline_sha256": "dcf11560d4da9ca8541651cb111e77ee71a8a15c59fab2b25f5fed97557117e3",
+      "candidate_sha256": "47782d74a728ac296e4ed11c319a5e5164c7c3bc0dbfe3f1b1a8781f790fd66a"
+    },
+    "harvest-verified/.audit": {
+      "literal_equal": true,
+      "stable_equal": true,
+      "differing_fields": [],
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "harvest-verified/.bin": {
+      "literal_equal": true,
+      "stable_equal": true,
+      "differing_fields": [],
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "int8_replay": {
+    "forecast_bit_exact": true,
+    "raw_logprob_bit_exact": true,
+    "byte_alphabet": 256,
+    "donor_forward_calls": 0
+  },
+  "prefix": {
+    "source_sha": "594fb4b11bc2e56553c2029b323e006a599c3127",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "elapsed_seconds": 23.361477277999995,
+  "custody": {
+    "repository": "spoonman136668-ai/NexusExpanse",
+    "ref": "refs/heads/dev/v3.6-phase40-process-repair",
+    "baseline_ref": "refs/tags/v3.5.1",
+    "annotated_tag_object": "7996fa13f14eb24b86338e27750a2ee243db961e",
+    "baseline_tree": "631fbf01375d17b16a28b6550b66ade57706aeec",
+    "protected_branches": {
+      "dev/v2.6-phase28-rope-long-context": "ec3861a20b97a1109e97a4f1e47fd329e6cd0655",
+      "dev/v2.11-phase33-entity-slot-binding": "d20dc9e1e945c04cfbb19cd0de8e6233e59dd9ed"
+    },
+    "preregistration": "docs/PHASE40_PROCESS_REPAIR_PREREG.md"
+  },
+  "environment": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "dependencies": [
+      "filelock==4.2.4",
+      "fsspec==2026.9.0",
+      "iniconfig==2.3.1",
+      "Jinja2==3.1.6",
+      "MarkupSafe==3.0.3",
+      "mpmath==1.3.0",
+      "networkx==3.7",
+      "numpy==2.5.5",
+      "packaging==26.4",
+      "pluggy==1.7.0",
+      "Pygments==2.21.0",
+      "pytest==9.2.0",
+      "setuptools==78.1.0",
+      "sympy==1.14.0",
+      "torch==2.10.0+cpu",
+      "typing_extensions==4.16.0"
+    ],
+    "dependency_manifest_sha256": "36051770cbeedfb4dae58208d45dbe7bdb5433e0e1776d71029414b6f685913d",
+    "thread_limits": {
+      "OMP_NUM_THREADS": 1,
+      "MKL_NUM_THREADS": 1,
+      "OPENBLAS_NUM_THREADS": 1
+    },
+    "fixture_and_tests_local": true,
+    "network_namespace_isolation": false
+  },
+  "pytest": {
+    "command": "pytest -q",
+    "source_sha": "594fb4b11bc2e56553c2029b323e006a599c3127",
+    "status": 0,
+    "elapsed_seconds": 488.06226314900005,
+    "user_cpu_seconds": 450.775888,
+    "system_cpu_seconds": 35.671976,
+    "max_rss_kib": 1850268,
+    "output_sha256": "7ec670af0b2adac85cd3842a414ea84eab7c982661b5f05f0bd2de3513fa817e",
+    "result": "1052 passed in 486.71s (0:08:06)"
+  },
+  "gate_resources": {
+    "elapsed_seconds": 25.58788526500001,
+    "user_cpu_seconds": 23.502774,
+    "system_cpu_seconds": 1.850171,
+    "max_rss_kib": 339704
+  },
+  "int8_replay_all_seeds": {
+    "source_sha": "594fb4b11bc2e56553c2029b323e006a599c3127",
+    "kind": "native_cold_replay",
+    "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728",
+    "seeds": [
+      {
+        "seed": 5201,
+        "exact": true,
+        "checksums": [
+          "c5fad9f8966b3dafad6aca64638a80ed02b7f878905802374d404ef89ec2ac1b",
+          "c5fad9f8966b3dafad6aca64638a80ed02b7f878905802374d404ef89ec2ac1b"
+        ],
+        "donor_forward_calls": 0
+      },
+      {
+        "seed": 5202,
+        "exact": true,
+        "checksums": [
+          "01f6246f4208b8fec55be4a82bce8297423275d2e0284d2c0534ece7de4a6ed3",
+          "01f6246f4208b8fec55be4a82bce8297423275d2e0284d2c0534ece7de4a6ed3"
+        ],
+        "donor_forward_calls": 0
+      },
+      {
+        "seed": 5203,
+        "exact": true,
+        "checksums": [
+          "d9e095374cf107fe71e4f284d907b67bb797d65121e4bef26fc5dd179ee43f94",
+          "d9e095374cf107fe71e4f284d907b67bb797d65121e4bef26fc5dd179ee43f94"
+        ],
+        "donor_forward_calls": 0
+      },
+      {
+        "seed": 5204,
+        "exact": true,
+        "checksums": [
+          "bbe45fa44e07f96498df330a5c1fbf0c61a79f103d633d163de6bdec73ea9cf6",
+          "bbe45fa44e07f96498df330a5c1fbf0c61a79f103d633d163de6bdec73ea9cf6"
+        ],
+        "donor_forward_calls": 0
+      },
+      {
+        "seed": 5205,
+        "exact": true,
+        "checksums": [
+          "a45b17474acb9958726730d7c063d17b17a02b2a49331f71cd5d10f442e3f54f",
+          "a45b17474acb9958726730d7c063d17b17a02b2a49331f71cd5d10f442e3f54f"
+        ],
+        "donor_forward_calls": 0
+      }
+    ]
+  },
+  "flag_off_scope": {
+    "mode": "paired CLI on the same native INT8 snapshot",
+    "literal_parity": false,
+    "stable_field_parity": true,
+    "literal_difference": "Current source SHA and measured timing/throughput fields differ by design.",
+    "artifact_scope": "The benchmark re-observed the eval-ladder ledger files during subsequent CLI runs. Only eval-ladder/.ledger is a distinct ledger comparison. Harvest binary and audit outputs used the native fixture snapshot; byte equality here does not establish parity for every possible report or training receipt."
+  },
+  "verdicts": {
+    "engineering": "LOCAL_TESTS_PASS",
+    "scientific_gate": "FAIL_LITERAL_PARITY",
+    "fixture_gate": "PASS",
+    "live_specialist_science": "UNVERIFIED",
+    "deployment": "DEV_ONLY"
+  },
+  "paid_api_cost": 0,
+  "github_ci": "No workflow for this development branch at the qualified source."
+}
