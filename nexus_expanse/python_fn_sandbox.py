@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import time
 
 # Isolated Python does not add the script directory to its import path.
 if __name__ == "__main__":
@@ -16,7 +17,9 @@ if __name__ == "__main__":
 else:
     from nexus_expanse.agent_sandbox import BINARY, MAX_FILE, MAX_INT, MAX_ITEMS, NODES, _Python
 
-TIMEOUT = 1.0
+EXEC_TIMEOUT = 1.0
+WINDOWS_TIMEOUT = 5.0
+TIMEOUT = WINDOWS_TIMEOUT if os.name == "nt" else EXEC_TIMEOUT
 MAX_STEPS = 12_000
 MAX_REQUEST = 512 * 1024
 REJECTED = "Python syntax is outside the bounded function subset"
@@ -45,6 +48,10 @@ class _Break(Exception):
 
 
 class _Continue(Exception):
+    pass
+
+
+class _Timeout(Exception):
     pass
 
 
@@ -94,10 +101,16 @@ def _equal(a, b):
 class _Function(_Python):
     _value = staticmethod(_bounded)
 
-    def __init__(self, bindings):
+    def __init__(self, bindings, *, deadline=None):
         # A function receives only its plain-data arguments and pure builtins.
         self.variables = bindings
         self.remaining = MAX_STEPS
+        self.deadline = deadline
+
+    def _budget(self):
+        if self.deadline is not None and time.monotonic() > self.deadline:
+            raise _Timeout()
+        super()._budget()
 
     @staticmethod
     def _iterate(value):
@@ -280,14 +293,17 @@ def _definition(source, alternative, signature):
     return fn.body
 
 
-def _worker(request):
+def _worker(request, *, exec_timeout=EXEC_TIMEOUT):
     source, signature, cases = request["source"], request["signature"], request["cases"]
     body = _definition(source, request["alternative"], signature)
+    deadline = None if exec_timeout is None else time.monotonic() + exec_timeout
     passed, error = 0, None
     for args, expected in cases:
         try:
-            function = _Function(dict(zip(signature[1], args, strict=True)))
+            function = _Function(dict(zip(signature[1], args, strict=True)), deadline=deadline)
             passed += _equal(function.call(body), expected)
+        except _Timeout:
+            return 0, "Python sandbox timed out"
         except (ArithmeticError, IndexError, KeyError, RecursionError, TypeError, ValueError, _Break, _Continue) as exc:
             error = error or ("Python instruction budget exhausted" if str(exc) == "Python instruction budget exhausted"
                               else "bounded Python execution failed")

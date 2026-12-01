@@ -1,9 +1,10 @@
 """Regression checks for bounded functions and reference-blind arithmetic voting."""
 
 import json
+import math
+import os
 import subprocess
 import sys
-import math
 import pytest
 
 from nexus_expanse import process_verifier, python_fn_sandbox
@@ -32,6 +33,20 @@ def test_python_function_has_hard_wall_timeout(monkeypatch):
     monkeypatch.setattr(python_fn_sandbox, "TIMEOUT", 0.001)
     verify = make_verifier("python_fn", b"def f(x):", [dict(args=[0], expected=0)])
     assert verify(b"x = x + 0\nreturn x") == (False, 0, 1, "Python sandbox timed out")
+
+
+def test_python_function_windows_startup_headroom_and_worker_deadline():
+    expected_timeout = python_fn_sandbox.WINDOWS_TIMEOUT if os.name == "nt" else python_fn_sandbox.EXEC_TIMEOUT
+    assert python_fn_sandbox.EXEC_TIMEOUT == 1.0
+    assert python_fn_sandbox.TIMEOUT == expected_timeout
+    request = dict(source="def f(x):\n    return x\n", alternative=None, signature=("f", ["x"]), cases=[([0], 0)])
+    assert python_fn_sandbox._worker(request, exec_timeout=-1.0) == (0, "Python sandbox timed out")
+    verify_loop = make_verifier("python_fn", b"def f(x):\n    ", [dict(args=[0], expected=0)])
+    assert verify_loop(b"while True:\n        x += 1\n    return x") == (False, 0, 1, "Python instruction budget exhausted")
+    verify_he = make_verifier("python_fn", b"def get_positive(l):\n    ",
+                              [dict(args=[[-1, 2, -4, 5, 6]], expected=[2, 5, 6])])
+    body = b'"""Return positives."""\n    out = []\n    for num in l:\n        if num > 0:\n            out.append(num)\n    return out\n'
+    assert verify_he(body) == (True, 1, 1, None)
 
 
 def test_python_function_replays_string_set_iteration():
