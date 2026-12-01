@@ -59,6 +59,8 @@ class Geometry:
     n_heads: int = 4
     grad_accum: int = 1
     grad_checkpoint: bool = False
+    fast_weight_layers: int = 0
+    fast_weight_dim: int = 32
 
 
 SMOKE = Geometry(seed=42, dim=32, context=32, epochs=2, steps_per_epoch=2,
@@ -189,6 +191,10 @@ def selected_backbone(*, use_sdpa=False, skill_backbone=False):
 def model_for(geometry, backbone, device, *, use_sdpa=False, snapshot_architecture=None):
     torch.manual_seed(geometry.seed)
     common = dict(dim=geometry.dim, n_heads=geometry.n_heads, ffn_mult=2, max_seq_len=geometry.context)
+    if geometry.fast_weight_layers and (snapshot_architecture is not None or backbone == "hybrid"):
+        raise ValueError("fast-weight flags require a fresh transformer")
+    fast_weights = (dict(fast_weight_layers=geometry.fast_weight_layers, fast_weight_dim=geometry.fast_weight_dim)
+                    if geometry.fast_weight_layers else {})
     if snapshot_architecture is not None:
         kind, config = snapshot_architecture["kind"], snapshot_architecture["config"]
         if kind == "attention":
@@ -205,7 +211,7 @@ def model_for(geometry, backbone, device, *, use_sdpa=False, snapshot_architectu
         skill_shape = backbone == "causal_attention_skill"
         model = NexusExpanseByteCore(
             **common, n_layers=geometry.layers, dropout=0.0, enable_skip=False, use_sdpa=use_sdpa,
-            ffn_kind="dense" if skill_shape else "monarch", untied_readout=skill_shape,
+            ffn_kind="dense" if skill_shape else "monarch", untied_readout=skill_shape, **fast_weights,
         )
     model.grad_checkpoint = geometry.grad_checkpoint
     return model.to(device)
@@ -454,7 +460,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
     )
     identity = dict(source_sha=git("rev-parse", "HEAD").decode().strip(),
                 tree=git("rev-parse", "HEAD^{tree}").decode().strip(), gate15_sha256=digest(GATE15),
-                backbone=backbone, corpora=manifest, geometry=asdict(geometry), smoke=args.smoke,
+                backbone=backbone, corpora=manifest, geometry={k: v for k, v in asdict(geometry).items()
+                                            if geometry.fast_weight_layers or not k.startswith("fast_weight_")}, smoke=args.smoke,
                 dtype=args.dtype, device=device.type, cuda=cuda, threads=torch.get_num_threads(),
                 platform=platform.platform(), torch=str(torch.__version__), numpy=np.__version__,
                 python=sys.version)
@@ -590,6 +597,11 @@ def emit_smoke(spec, args, device, dest):
                           parity=report["fresh_evaluation"]["parity"])))
 
 
+def add_fast_weight_arguments(parser):
+    parser.add_argument("--fast-weight-layers", type=int, choices=range(17), default=0)
+    parser.add_argument("--fast-weight-dim", type=int, choices=range(1, 65), default=32)
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     p = argparse.ArgumentParser(description=__doc__)
@@ -607,6 +619,7 @@ def main(argv=None):
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--dim", type=int, choices=TRAIN_DIMS, metavar="{32,64,...,1024}")
     p.add_argument("--context", type=int)
+    add_fast_weight_arguments(p)
     p.add_argument("--epochs", type=int, default=20)
     p.add_argument("--steps-per-epoch", type=int, default=32)
     p.add_argument("--batch-per-domain", type=int, default=2)
@@ -645,6 +658,7 @@ def main(argv=None):
         args.seed, args.dim or 64, args.context if args.context is not None else 128,
         args.epochs, args.steps_per_epoch, args.batch_per_domain,
         args.eval_blocks, args.layers or 2, args.n_heads or 4, args.grad_accum, args.grad_checkpoint,
+        args.fast_weight_layers, args.fast_weight_dim,
     )
     max_context = 4096 if args.use_sdpa else 512
     if not ((args.init_snapshot or 8 <= geometry.context <= max_context) and 1 <= geometry.epochs <= 5000
@@ -663,7 +677,9 @@ def main(argv=None):
         raise RuntimeError("bounded slices ended without a final receipt")
     with forbid_donor_forward() as guard:
         try:
-            if args.smoke and (args.init_skill or args.init_snapshot or args.layers or args.skill_backbone):
+            if args.fast_weight_layers and (args.init_skill or args.init_snapshot or args.dtype != "fp32"):
+                raise ValueError("fast-weight training requires fresh FP32 transformer weights")
+            if args.smoke and (args.init_skill or args.init_snapshot or args.layers or args.skill_backbone or args.fast_weight_layers):
                 raise ValueError("the frozen smoke profile uses its original training architecture")
             device = device_for(args.device, args.dtype)
             train, evaluation, manifest = load_corpora(args)

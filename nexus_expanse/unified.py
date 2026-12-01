@@ -191,6 +191,8 @@ class NexusExpanseUnified:
                 shape["ffn_kind"] = "dense"
             if model.readout is not None:
                 shape["untied_readout"] = True
+            if model.fast_weight_layers:
+                shape.update(fast_weight_layers=model.fast_weight_layers, fast_weight_dim=model.fast_weight_dim)
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)
         if isinstance(model, HybridDeltaAttentionCore):
             return "hybrid", dict(dim=model.dim, n_heads=model.n_heads, ffn_mult=model.ffn_mult,
@@ -229,6 +231,8 @@ class NexusExpanseUnified:
             preceding_forecast=self._previous,
             delta_state=self.stream.states if kind == "delta" else None,
         )
+        if kind == "attention" and config.get("fast_weight_layers"):
+            payload["fast_weight_cursor"] = self.stream.export_state()
         if self.sleep_budget:
             payload["sleep_budget"] = True
         if snapshot_quant != "fp32":
@@ -313,7 +317,12 @@ class NexusExpanseUnified:
             # Keep the snapshot and relational runtime on their portable CPU representation.
             restored.stream = _stream_for(deepcopy(backbone).to(device), fast_decode=fast_decode)
             restored.reader.cache = restored.stream
-        if saved["kind"] in ("attention", "hybrid"):
+        if saved["kind"] == "attention" and getattr(backbone, "fast_weight_layers", 0):
+            state = saved.get("fast_weight_cursor")
+            if not isinstance(state, (tuple, list)) or len(state) != 5 or state[1] != len(events):
+                raise ValueError("invalid fast-weight snapshot cursor")
+            restored.stream.restore_state(state)
+        elif saved["kind"] in ("attention", "hybrid"):
             if events and getattr(restored.stream, "batched", False):
                 restored.stream.rebuild(events)
             else:

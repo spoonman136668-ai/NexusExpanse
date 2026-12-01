@@ -11,6 +11,7 @@ import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
 from nexus_expanse.arbitration import ReliabilityArbitrator
+from nexus_expanse.fast_weight_memory import FastWeightMemory, FastWeightStream
 from nexus_expanse.memory import EpisodicByteMemory, HebbianFastWeightAdapter
 from nexus_expanse.substrate import (
     CausalGatedMonarchFFN,
@@ -79,12 +80,16 @@ class NexusLayer(nn.Module):
         *,
         probe=None,
         probe_index=0,
+        memory=None,
+        memory_reset_interval=0,
     ) -> Tuple[torch.Tensor, torch.Tensor, float]:
         before = x
         x = self.attention_residual(x, causal_mask)
         if probe is not None and probe.decompose:
             context = self.sdpa_context(self.attn_norm(before))[0, probe.position]
             x = probe.attention(probe_index, before, x, context, self.attn.out_proj, self.attn.num_heads)
+        if memory is not None:
+            x = memory(x, reset_interval=memory_reset_interval)
         h_ffn = self.ffn_norm(x)
         delta, scores, deep = self.ffn(h_ffn, valid_length=valid_length)
         skip_rate = float((~deep[:, :valid_length]).float().mean().item())
@@ -131,9 +136,18 @@ class NexusExpanseByteCore(nn.Module):
         fixed_eval_geometry: bool = False,
         use_sdpa: bool = False,
         untied_readout: bool = False,
+        fast_weight_layers: int = 0,
+        fast_weight_dim: int = 32,
     ) -> None:
         super().__init__()
+        if type(fast_weight_layers) is not int or not 0 <= fast_weight_layers <= n_layers:
+            raise ValueError("fast-weight layer count must fit the transformer")
+        if type(fast_weight_dim) is not int or not 1 <= fast_weight_dim <= 64:
+            raise ValueError("fast-weight rank must be in 1..64")
         self.dim = dim
+        self.n_heads = n_heads
+        self.fast_weight_layers = fast_weight_layers
+        self.fast_weight_dim = fast_weight_dim
         self.fixed_eval_geometry = fixed_eval_geometry
         self.use_sdpa = use_sdpa
         self.grad_checkpoint = False
@@ -165,9 +179,15 @@ class NexusExpanseByteCore(nn.Module):
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
         self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
+        if fast_weight_layers:
+            self.fast_weight_memory = nn.ModuleList(
+                FastWeightMemory(dim, fast_weight_dim) for _ in range(fast_weight_layers)
+            )
 
     def new_kv_cache(self, *, batched=False):
         """Create an independent inference stream for frozen weights."""
+        if self.fast_weight_layers:
+            return FastWeightStream(self)
         from nexus_expanse.kv_cache import CausalKVCache
         return CausalKVCache(self, batched=batched)
 
@@ -192,11 +212,25 @@ class NexusExpanseByteCore(nn.Module):
         return x, mask
 
     def forward_neural(
-        self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None
+        self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None,
+        memory_reset_interval=0
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, List[float]]:
         """Run the tokenless Monarch neural backbone; returns (logits, hidden, aux_loss, skip_rates)."""
         length = tokens.shape[1]
-        x, mask = self._backbone_inputs(tokens)
+        if self.fast_weight_layers:
+            if probe is not None:
+                raise ValueError("decomposition probes are unavailable for fast-weight memory")
+            if not self.training and not memory_reset_interval:
+                stream = FastWeightStream(self, batch=tokens.size(0))
+                rows, hidden = zip(*(stream.step(byte) for byte in tokens.unbind(1)), strict=True)
+                return (torch.stack(rows, dim=1), torch.stack(hidden, dim=1),
+                        self.emb.weight.new_zeros(()), [0.0] * len(self.layers))
+            positions = torch.arange(length, device=tokens.device)
+            distance = positions[:, None] - positions[None, :]
+            mask = (distance < 0) | (distance >= self.max_seq_len)
+            x = self.drop(self.emb(tokens) + self.pos_emb(positions % self.max_seq_len))
+        else:
+            x, mask = self._backbone_inputs(tokens)
         if probe is not None:
             probe.begin(x, length if probe_length is None else probe_length)
 
@@ -208,13 +242,18 @@ class NexusExpanseByteCore(nn.Module):
                 # Always-on FFNs also keep the same matrix shapes for a short prefix.
                 valid_length = x.shape[1]
             args = (x, mask, self.out_norm, self.readout_weight, targets, valid_length)
+            memory_index = index - len(self.layers) + self.fast_weight_layers
+            options = {}
+            if self.fast_weight_layers and memory_index >= 0:
+                options = dict(memory=self.fast_weight_memory[memory_index],
+                               memory_reset_interval=memory_reset_interval)
             if probe is not None:
                 x, aux, sk = layer(*args, probe=probe, probe_index=index)
                 x = probe.residual(index, x)
             elif self.training and self.grad_checkpoint:
-                x, aux, sk = checkpoint(layer, *args, use_reentrant=False)
+                x, aux, sk = checkpoint(layer, *args, use_reentrant=False, **options)
             else:
-                x, aux, sk = layer(*args)
+                x, aux, sk = layer(*args, **options)
             total_aux = total_aux + aux
             skips.append(sk)
 
@@ -227,6 +266,8 @@ class NexusExpanseByteCore(nn.Module):
         self, train_batches: List[Tuple[torch.Tensor, torch.Tensor]], max_batches: int = 16
     ) -> None:
         """Between-epoch train-only calibration of causal skip thresholds (zero val leakage)."""
+        if self.fast_weight_layers and any(layer.ffn.enable_skip for layer in self.layers):
+            raise ValueError("fast-weight gate calibration requires always-on FFNs")
         was_training = self.training
         self.eval()
         try:
