@@ -11,6 +11,7 @@ import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
 from nexus_expanse.arbitration import ReliabilityArbitrator
+from nexus_expanse.byte_patches import PATCH_SIZES, BytePatchLayers, BytePatchStream, forward_patched
 from nexus_expanse.memory import EpisodicByteMemory, HebbianFastWeightAdapter
 from nexus_expanse.substrate import (
     CausalGatedMonarchFFN,
@@ -131,8 +132,13 @@ class NexusExpanseByteCore(nn.Module):
         fixed_eval_geometry: bool = False,
         use_sdpa: bool = False,
         untied_readout: bool = False,
+        patch_size: int = 1,
     ) -> None:
         super().__init__()
+        if type(patch_size) is not int or patch_size not in PATCH_SIZES or (
+                patch_size > 1 and (max_seq_len < patch_size or max_seq_len % patch_size)):
+            raise ValueError("patch size must be a supported power of two dividing the raw byte context")
+        self.patch_size = patch_size
         self.dim = dim
         self.fixed_eval_geometry = fixed_eval_geometry
         self.use_sdpa = use_sdpa
@@ -141,7 +147,7 @@ class NexusExpanseByteCore(nn.Module):
         self.n_blocks = rank_safe_blocks(dim, dim * ffn_mult)
 
         self.emb = nn.Embedding(256, dim)
-        self.pos_emb = nn.Embedding(max_seq_len, dim)
+        self.pos_emb = nn.Embedding(max_seq_len // patch_size, dim)
         self.drop = nn.Dropout(dropout)
         self.layers = nn.ModuleList(
             [
@@ -165,9 +171,13 @@ class NexusExpanseByteCore(nn.Module):
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
         self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
+        if patch_size > 1:
+            self.byte_patches = BytePatchLayers(dim, patch_size, dropout)
 
     def new_kv_cache(self, *, batched=False):
         """Create an independent inference stream for frozen weights."""
+        if self.patch_size > 1:
+            return BytePatchStream(self)
         from nexus_expanse.kv_cache import CausalKVCache
         return CausalKVCache(self, batched=batched)
 
@@ -195,6 +205,18 @@ class NexusExpanseByteCore(nn.Module):
         self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, List[float]]:
         """Run the tokenless Monarch neural backbone; returns (logits, hidden, aux_loss, skip_rates)."""
+        if self.patch_size > 1:
+            if probe is not None:
+                raise ValueError("layer probes require the flat byte backbone")
+            if self.training:
+                logits, hidden = forward_patched(self, tokens)
+            else:
+                def forward_row(row):
+                    stream = self.new_kv_cache()
+                    logits, hidden = zip(*(stream.step(int(byte)) for byte in row), strict=True)
+                    return torch.stack(logits), torch.stack(hidden)
+                logits, hidden = (torch.stack(rows) for rows in zip(*(forward_row(row) for row in tokens), strict=True))
+            return logits, hidden, logits.new_zeros(()), [0.0] * len(self.layers)
         length = tokens.shape[1]
         x, mask = self._backbone_inputs(tokens)
         if probe is not None:
@@ -227,6 +249,8 @@ class NexusExpanseByteCore(nn.Module):
         self, train_batches: List[Tuple[torch.Tensor, torch.Tensor]], max_batches: int = 16
     ) -> None:
         """Between-epoch train-only calibration of causal skip thresholds (zero val leakage)."""
+        if self.patch_size > 1:
+            return
         was_training = self.training
         self.eval()
         try:

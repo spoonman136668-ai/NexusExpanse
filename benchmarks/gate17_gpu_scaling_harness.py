@@ -59,6 +59,7 @@ class Geometry:
     n_heads: int = 4
     grad_accum: int = 1
     grad_checkpoint: bool = False
+    patch_size: int = 1
 
 
 SMOKE = Geometry(seed=42, dim=32, context=32, epochs=2, steps_per_epoch=2,
@@ -189,6 +190,8 @@ def selected_backbone(*, use_sdpa=False, skill_backbone=False):
 def model_for(geometry, backbone, device, *, use_sdpa=False, snapshot_architecture=None):
     torch.manual_seed(geometry.seed)
     common = dict(dim=geometry.dim, n_heads=geometry.n_heads, ffn_mult=2, max_seq_len=geometry.context)
+    if geometry.patch_size > 1 and (backbone == "hybrid" or snapshot_architecture is not None):
+        raise ValueError("explicit byte patching requires a fresh attention model")
     if snapshot_architecture is not None:
         kind, config = snapshot_architecture["kind"], snapshot_architecture["config"]
         if kind == "attention":
@@ -205,7 +208,7 @@ def model_for(geometry, backbone, device, *, use_sdpa=False, snapshot_architectu
         skill_shape = backbone == "causal_attention_skill"
         model = NexusExpanseByteCore(
             **common, n_layers=geometry.layers, dropout=0.0, enable_skip=False, use_sdpa=use_sdpa,
-            ffn_kind="dense" if skill_shape else "monarch", untied_readout=skill_shape,
+            ffn_kind="dense" if skill_shape else "monarch", untied_readout=skill_shape, patch_size=geometry.patch_size,
         )
     model.grad_checkpoint = geometry.grad_checkpoint
     return model.to(device)
@@ -454,7 +457,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
     )
     identity = dict(source_sha=git("rev-parse", "HEAD").decode().strip(),
                 tree=git("rev-parse", "HEAD^{tree}").decode().strip(), gate15_sha256=digest(GATE15),
-                backbone=backbone, corpora=manifest, geometry=asdict(geometry), smoke=args.smoke,
+                backbone=backbone, corpora=manifest, geometry={key: value for key, value in asdict(geometry).items()
+                          if key != "patch_size" or geometry.patch_size > 1}, smoke=args.smoke,
                 dtype=args.dtype, device=device.type, cuda=cuda, threads=torch.get_num_threads(),
                 platform=platform.platform(), torch=str(torch.__version__), numpy=np.__version__,
                 python=sys.version)
@@ -590,6 +594,13 @@ def emit_smoke(spec, args, device, dest):
                           parity=report["fresh_evaluation"]["parity"])))
 
 
+def add_patch_argument(parser):
+    from nexus_expanse.byte_patches import PATCH_SIZES
+
+    parser.add_argument("--patch-size", type=int, choices=PATCH_SIZES, default=1,
+                        help="fixed raw byte stride (1 disables patching)")
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     p = argparse.ArgumentParser(description=__doc__)
@@ -607,6 +618,7 @@ def main(argv=None):
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--dim", type=int, choices=TRAIN_DIMS, metavar="{32,64,...,1024}")
     p.add_argument("--context", type=int)
+    add_patch_argument(p)
     p.add_argument("--epochs", type=int, default=20)
     p.add_argument("--steps-per-epoch", type=int, default=32)
     p.add_argument("--batch-per-domain", type=int, default=2)
@@ -644,9 +656,9 @@ def main(argv=None):
     geometry = SMOKE if args.smoke else Geometry(
         args.seed, args.dim or 64, args.context if args.context is not None else 128,
         args.epochs, args.steps_per_epoch, args.batch_per_domain,
-        args.eval_blocks, args.layers or 2, args.n_heads or 4, args.grad_accum, args.grad_checkpoint,
+        args.eval_blocks, args.layers or 2, args.n_heads or 4, args.grad_accum, args.grad_checkpoint, args.patch_size,
     )
-    max_context = 4096 if args.use_sdpa else 512
+    max_context = 4096 if args.use_sdpa else min(4096, 512 * args.patch_size)
     if not ((args.init_snapshot or 8 <= geometry.context <= max_context) and 1 <= geometry.epochs <= 5000
             and 1 <= geometry.steps_per_epoch <= MAX_STEPS_PER_EPOCH
             and 1 <= geometry.batch_per_domain <= MAX_BATCH_PER_DOMAIN
@@ -663,6 +675,8 @@ def main(argv=None):
         raise RuntimeError("bounded slices ended without a final receipt")
     with forbid_donor_forward() as guard:
         try:
+            if args.patch_size > 1 and (args.smoke or args.init_skill or args.init_snapshot or args.dtype != "fp32"):
+                raise ValueError("explicit byte patching requires fresh FP32 attention weights")
             if args.smoke and (args.init_skill or args.init_snapshot or args.layers or args.skill_backbone):
                 raise ValueError("the frozen smoke profile uses its original training architecture")
             device = device_for(args.device, args.dtype)

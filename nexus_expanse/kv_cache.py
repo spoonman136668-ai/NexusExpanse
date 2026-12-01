@@ -11,7 +11,7 @@ class CausalKVCache:
     Fully open gates (tau=-inf) give always-on evaluation in the same numerical
     geometry. Learned absolute positions require a rebuild when the window rolls.
     """
-    def __init__(self, model, *, batched=False):
+    def __init__(self, model, *, batched=False, patches=False):
         weight = model.emb.weight
         if model.training or weight.dtype != torch.float32:
             raise ValueError('cache requires a frozen FP32 eval model')
@@ -19,11 +19,12 @@ class CausalKVCache:
         self.batched = batched
         self.probe = None
         if not torch.backends.mha.get_fastpath_enabled() or any(
-            not l.ffn.enable_skip or l.attn.num_heads % 2 for l in model.layers
+            (not patches and not l.ffn.enable_skip) or l.attn.num_heads % 2 for l in model.layers
         ):
             raise ValueError('cache requires fixed evaluation geometry and native self-attention')
         self.model = model
-        self.limit = model.max_seq_len
+        self.patches = patches
+        self.limit = model.max_seq_len // (model.patch_size if patches else 1)
         self.history = deque(maxlen=self.limit)
         self.mask = torch.ones(self.limit,self.limit,dtype=torch.bool,device=self.device).triu(1)
         self.kv = []
@@ -48,6 +49,15 @@ class CausalKVCache:
     def append(self, byte):
         if not isinstance(byte,int) or not 0 <= byte <= 255:
             raise ValueError('expected raw byte')
+        return self._append(byte)
+
+    @torch.inference_mode()
+    def append_patch(self, patch):
+        if not self.patches or patch is not None and (type(patch) is not bytes or len(patch) != self.model.patch_size):
+            raise ValueError("expected a completed raw byte patch")
+        return self._append(patch)
+
+    def _append(self, byte):
         if len(self.history) == self.limit:
             retained = list(self.history)[1:]
             if self.batched:
@@ -71,9 +81,15 @@ class CausalKVCache:
         length = len(events)
         if not 1 <= length <= self.limit:
             raise ValueError("expected a nonempty cache window")
-        tokens = torch.tensor([list(events)], device=self.device)
         m = self.model
-        x, mask = m._backbone_inputs(tokens)
+        if self.patches:
+            x = m.emb.weight.new_zeros(1, self.limit, m.dim)
+            x[0, :length] = torch.stack([self._patch_embedding(event) for event in events])
+            x = x + m.pos_emb.weight
+            mask = self.mask
+        else:
+            tokens = torch.tensor([list(events)], device=self.device)
+            x, mask = m._backbone_inputs(tokens)
         if self.probe is not None:
             self.probe.begin(x, length)
         self.reset()
@@ -103,7 +119,16 @@ class CausalKVCache:
             if self.probe is not None:
                 x = self.probe.addition(i, "mlp", x, mlp)
                 x = self.probe.residual(i, x)
+        if self.patches:
+            return m.byte_patches.global_norm(x)[0, length - 1].clone()
         return F.linear(m.out_norm(x), m.readout_weight)[0, length - 1].clone()
+
+    def _patch_embedding(self, event):
+        patches = self.model.byte_patches
+        if event is None:
+            return patches.bos
+        ids = torch.tensor(list(event), device=self.device)
+        return patches.embed(self.model.emb, ids)
 
     @torch.inference_mode()
     def fork_candidates(self, count, *, max_appends=None):
@@ -122,7 +147,8 @@ class CausalKVCache:
         pos = len(self.history)
         self.history.append(byte)
         m = self.model
-        x = m.emb.weight[byte] + m.pos_emb.weight[pos]
+        embedded = self._patch_embedding(byte) if self.patches else m.emb.weight[byte]
+        x = embedded + m.pos_emb.weight[pos]
         # Preserve the reference BLAS geometry at discrete gates. Scratch rows
         # are zeros; historical projected keys and values come only from cache.
         scratch = x.new_zeros(self.limit,m.dim)
@@ -147,13 +173,15 @@ class CausalKVCache:
             x = x + attn.out_proj(scratch)[pos]
             scratch.zero_()
             scratch[pos] = layer.ffn_norm(x)
-            if layer.ffn.gate_scores(scratch)[pos] >= layer.ffn.tau_eval:
+            if (self.patches and not layer.ffn.enable_skip) or layer.ffn.gate_scores(scratch)[pos] >= layer.ffn.tau_eval:
                 slot = self.active[i] % 32
                 tile = x.new_zeros(32,m.dim)
                 tile[slot] = scratch[pos]
                 x = x + layer.ffn.fc2(F.silu(layer.ffn.fc1(tile)))[slot]
                 self.active[i] += 1
         scratch.zero_()
+        if self.patches:
+            return m.byte_patches.global_norm(x)
         scratch[pos] = m.out_norm(x)
         return F.linear(scratch,m.readout_weight)[pos].clone()
 

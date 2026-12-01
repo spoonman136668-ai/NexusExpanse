@@ -121,6 +121,8 @@ class NexusExpanseUnified:
         self.stream = _stream_for(backbone, fast_decode=fast_decode)
         # The reader calls the runtime without retaining the active model in a cycle.
         self.reader = _PrefillPatchReader(proxy(self), counts, kv_cache=self.stream)
+        if getattr(self.stream, "observe_every_byte", False):
+            self.reader.minimum_probability = 2.0
         self._history = deque(maxlen=self.episodic.max_order)
         self._previous = None
 
@@ -191,6 +193,8 @@ class NexusExpanseUnified:
                 shape["ffn_kind"] = "dense"
             if model.readout is not None:
                 shape["untied_readout"] = True
+            if model.patch_size > 1:
+                shape["patch_size"] = model.patch_size
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)
         if isinstance(model, HybridDeltaAttentionCore):
             return "hybrid", dict(dim=model.dim, n_heads=model.n_heads, ffn_mult=model.ffn_mult,
@@ -229,6 +233,8 @@ class NexusExpanseUnified:
             preceding_forecast=self._previous,
             delta_state=self.stream.states if kind == "delta" else None,
         )
+        if config.get("patch_size", 1) > 1:
+            payload["byte_patch_cursor"] = self.stream.snapshot()
         if self.sleep_budget:
             payload["sleep_budget"] = True
         if snapshot_quant != "fp32":
@@ -313,7 +319,14 @@ class NexusExpanseUnified:
             # Keep the snapshot and relational runtime on their portable CPU representation.
             restored.stream = _stream_for(deepcopy(backbone).to(device), fast_decode=fast_decode)
             restored.reader.cache = restored.stream
-        if saved["kind"] in ("attention", "hybrid"):
+        if saved["kind"] == "attention" and saved["config"].get("patch_size", 1) > 1:
+            cursor = saved.get("byte_patch_cursor")
+            if not isinstance(cursor, (list, tuple)) or len(cursor) != 2:
+                raise ValueError("invalid byte patch cursor")
+            replayed = restored.stream.restore(cursor)
+            if replayed[-restored.max_seq_len:] != events or pending is not None:
+                raise ValueError("byte patch cursor does not match the reader")
+        elif saved["kind"] in ("attention", "hybrid"):
             if events and getattr(restored.stream, "batched", False):
                 restored.stream.rebuild(events)
             else:

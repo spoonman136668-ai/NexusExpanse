@@ -25,7 +25,7 @@ class BytePatchReader:
     @torch.inference_mode()
     def forecast(self, observed):
         # Surprise belongs to the byte already observed, before the next target.
-        wake = self.previous is None or (
+        wake = getattr(self.cache, "observe_every_byte", False) or self.previous is None or (
             (self.counts[self.previous, observed] + 1.) / self.totals[self.previous]
             < self.minimum_probability)
         self.previous = observed
