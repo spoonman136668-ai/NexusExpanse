@@ -1,0 +1,411 @@
+{
+  "schema": "nexus-phase43-code-repair-dev-v1",
+  "source_sha": "69b1fd021675dade2f237bc36b882108ef377c4e",
+  "source_tree": "26903b0b118acf5ad87f79676288df46de316d38",
+  "baseline_sha": "cf773b8f737ebd7bafa0506680fc5bf1b1e0901a",
+  "seeds": [
+    {
+      "seed": 5501,
+      "baseline_correct": 2,
+      "repaired_correct": 6,
+      "clean_tasks_preserved": 2,
+      "unsafe_rejected": 3,
+      "unsafe_total": 3,
+      "donor_forward_calls": 0,
+      "max_repairs": 1,
+      "passed": true,
+      "cases": [
+        {
+          "task": 0,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 1,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 2,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 3,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 4,
+          "baseline": true,
+          "repaired": true,
+          "repairs": 0,
+          "doctests": 1
+        },
+        {
+          "task": 5,
+          "baseline": true,
+          "repaired": true,
+          "repairs": 0,
+          "doctests": 1
+        }
+      ]
+    },
+    {
+      "seed": 5502,
+      "baseline_correct": 2,
+      "repaired_correct": 6,
+      "clean_tasks_preserved": 2,
+      "unsafe_rejected": 3,
+      "unsafe_total": 3,
+      "donor_forward_calls": 0,
+      "max_repairs": 1,
+      "passed": true,
+      "cases": [
+        {
+          "task": 0,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 1,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 2,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 3,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 4,
+          "baseline": true,
+          "repaired": true,
+          "repairs": 0,
+          "doctests": 1
+        },
+        {
+          "task": 5,
+          "baseline": true,
+          "repaired": true,
+          "repairs": 0,
+          "doctests": 1
+        }
+      ]
+    },
+    {
+      "seed": 5503,
+      "baseline_correct": 2,
+      "repaired_correct": 6,
+      "clean_tasks_preserved": 2,
+      "unsafe_rejected": 3,
+      "unsafe_total": 3,
+      "donor_forward_calls": 0,
+      "max_repairs": 1,
+      "passed": true,
+      "cases": [
+        {
+          "task": 0,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 1,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 2,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 3,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 4,
+          "baseline": true,
+          "repaired": true,
+          "repairs": 0,
+          "doctests": 1
+        },
+        {
+          "task": 5,
+          "baseline": true,
+          "repaired": true,
+          "repairs": 0,
+          "doctests": 1
+        }
+      ]
+    },
+    {
+      "seed": 5504,
+      "baseline_correct": 2,
+      "repaired_correct": 6,
+      "clean_tasks_preserved": 2,
+      "unsafe_rejected": 3,
+      "unsafe_total": 3,
+      "donor_forward_calls": 0,
+      "max_repairs": 1,
+      "passed": true,
+      "cases": [
+        {
+          "task": 0,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 1,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 2,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 3,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 4,
+          "baseline": true,
+          "repaired": true,
+          "repairs": 0,
+          "doctests": 1
+        },
+        {
+          "task": 5,
+          "baseline": true,
+          "repaired": true,
+          "repairs": 0,
+          "doctests": 1
+        }
+      ]
+    },
+    {
+      "seed": 5505,
+      "baseline_correct": 2,
+      "repaired_correct": 6,
+      "clean_tasks_preserved": 2,
+      "unsafe_rejected": 3,
+      "unsafe_total": 3,
+      "donor_forward_calls": 0,
+      "max_repairs": 1,
+      "passed": true,
+      "cases": [
+        {
+          "task": 0,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 1,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 2,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 3,
+          "baseline": false,
+          "repaired": true,
+          "repairs": 1,
+          "doctests": 1
+        },
+        {
+          "task": 4,
+          "baseline": true,
+          "repaired": true,
+          "repairs": 0,
+          "doctests": 1
+        },
+        {
+          "task": 5,
+          "baseline": true,
+          "repaired": true,
+          "repairs": 0,
+          "doctests": 1
+        }
+      ]
+    }
+  ],
+  "seeds_passed": 5,
+  "int8": [
+    {
+      "seed": 5501,
+      "exact": true,
+      "donor_forward_calls": 0,
+      "byte_alphabet": 256
+    },
+    {
+      "seed": 5502,
+      "exact": true,
+      "donor_forward_calls": 0,
+      "byte_alphabet": 256
+    },
+    {
+      "seed": 5503,
+      "exact": true,
+      "donor_forward_calls": 0,
+      "byte_alphabet": 256
+    },
+    {
+      "seed": 5504,
+      "exact": true,
+      "donor_forward_calls": 0,
+      "byte_alphabet": 256
+    },
+    {
+      "seed": 5505,
+      "exact": true,
+      "donor_forward_calls": 0,
+      "byte_alphabet": 256
+    }
+  ],
+  "prefix": {
+    "source_sha": "69b1fd021675dade2f237bc36b882108ef377c4e",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "flag_off": {
+    "verify_stdout": {
+      "exact": true,
+      "bytes": 376,
+      "sha256": "1928755fe5fa2a06fb1bb7ac49160421902f729734ad9e0457407fd86c4c1ef8"
+    },
+    "int8_snapshot": {
+      "exact": true,
+      "bytes": 79550,
+      "sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728"
+    },
+    "search_stdout": {
+      "exact": true,
+      "bytes": 598,
+      "sha256": "f7478576d2394b96129efe6755aeb7da65f06652bfee0fb90b471c48d04e2f2d"
+    },
+    "harvest_stdout": {
+      "exact": true,
+      "bytes": 849,
+      "sha256": "9c95229493c55833fcd95b4e5fef2f199f4d412586c59b3331f530bded7c3607"
+    },
+    "harvest_output": {
+      "exact": true,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "harvest_audit": {
+      "exact": true,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logits": {
+      "exact": true,
+      "bytes": 32768,
+      "sha256": "ea90cdfd28d760dbbb07250032f1fd8a4f1231968fd9a934997c19c526ae7fb6"
+    },
+    "ladder_stdout": {
+      "exact": true,
+      "bytes": 1646,
+      "sha256": "778434243e24ced437383425330a11452178994e99fd94c9a789219bf7810702"
+    },
+    "ledger": {
+      "exact": true,
+      "bytes": 1075,
+      "sha256": "ae3907c7c0119a868c88465a4aec3701f905cf46dbdebe5e4782bb6575d826ad"
+    }
+  },
+  "K": 8,
+  "torch": "2.10.0+cpu",
+  "pytest": {
+    "command": "pytest -q",
+    "summary": "1061 passed in 483.54s (0:08:03)",
+    "source_sha": "69b1fd021675dade2f237bc36b882108ef377c4e",
+    "output_sha256": "34404574577a187740dda1b80a8b9d704d47f7c3b037a7f55a9606253c4de5c0",
+    "status": 0,
+    "elapsed_seconds": 484.6427166329995,
+    "user_cpu_seconds": 446.806139,
+    "system_cpu_seconds": 36.16902,
+    "max_rss_kib": 1790768
+  },
+  "gate_cost": {
+    "status": 0,
+    "elapsed_seconds": 55.94014629599951,
+    "user_cpu_seconds": 47.712987,
+    "system_cpu_seconds": 7.447283,
+    "max_rss_kib": 305232
+  },
+  "preregistration": "docs/PHASE43_CODE_REPAIR_PREREG.md",
+  "engineering": "PASS",
+  "scientific_gate": "PASS",
+  "qualification": "LINUX_CPU_SCRIPTED_FIXTURES",
+  "deployment": "DEVELOPMENT_BRANCH_ONLY",
+  "protected_refs": {
+    "dev/v2.6-phase28-rope-long-context": "ec3861a20b97a1109e97a4f1e47fd329e6cd0655",
+    "dev/v2.11-phase33-entity-slot-binding": "d20dc9e1e945c04cfbb19cd0de8e6233e59dd9ed",
+    "dev/v3.7-phase41-fast-weight-memory": "c2abb7ee6a396edaa93aaee13a6eb45f04b1ad29",
+    "dev/v3.7-phase42-latent-depth-recurrence": "2fb2e536dbfd580ce5dc011bb45b27e3f7950405"
+  },
+  "flag_off_control": "Same snapshot paths and Python fixture with the CLI logical clock and Git source SHA held constant.",
+  "limitations": "The backend fixture supplies the corrected candidate after a diagnostic prompt. Native INT8 replay is a separate runtime invariant and does not establish live model repair accuracy.",
+  "native_replay_smoke": {
+    "public_rejected": true,
+    "hidden_test_file_absent": true,
+    "hidden_tests_executed": 0,
+    "public_checker_logged": true,
+    "donor_forward_calls": 0
+  },
+  "dependency_manifest_sha256": "36051770cbeedfb4dae58208d45dbe7bdb5433e0e1776d71029414b6f685913d"
+}
