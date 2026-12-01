@@ -1,0 +1,899 @@
+{
+  "schema": "nexus-phase40-process-repair-dev-v1",
+  "source_sha": "8d17efcf2894e35dbff3cae5321132099f7d7f03",
+  "tree_sha": "495e50d1faa153e20f2aae619fecfdb34fc6b533",
+  "baseline_sha": "31284aa39666e731610dedc59ea47aa7192ef0d5",
+  "python": "3.12.14",
+  "torch": "2.10.0+cpu",
+  "platform": "linux",
+  "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728",
+  "K": 8,
+  "max_repairs": 2,
+  "max_bytes": 128,
+  "seeds": [
+    {
+      "seed": 5201,
+      "verify_only_correct": 2,
+      "repaired_correct": 5,
+      "verify_only_false_equations": 24,
+      "repaired_false_equations": 0,
+      "clean_tasks": 2,
+      "clean_tasks_preserved": 2,
+      "donor_forward_calls": 0,
+      "max_candidate_bytes": 51,
+      "max_repairs_applied": 1,
+      "bounds": true,
+      "passed": true,
+      "cases": [
+        {
+          "id": "case-0",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-1",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-2",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-3",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "case-4",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 5202,
+      "verify_only_correct": 2,
+      "repaired_correct": 5,
+      "verify_only_false_equations": 24,
+      "repaired_false_equations": 0,
+      "clean_tasks": 2,
+      "clean_tasks_preserved": 2,
+      "donor_forward_calls": 0,
+      "max_candidate_bytes": 51,
+      "max_repairs_applied": 1,
+      "bounds": true,
+      "passed": true,
+      "cases": [
+        {
+          "id": "case-0",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-1",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-2",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-3",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "case-4",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 5203,
+      "verify_only_correct": 2,
+      "repaired_correct": 5,
+      "verify_only_false_equations": 24,
+      "repaired_false_equations": 0,
+      "clean_tasks": 2,
+      "clean_tasks_preserved": 2,
+      "donor_forward_calls": 0,
+      "max_candidate_bytes": 51,
+      "max_repairs_applied": 1,
+      "bounds": true,
+      "passed": true,
+      "cases": [
+        {
+          "id": "case-0",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-1",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-2",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-3",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "case-4",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 5204,
+      "verify_only_correct": 2,
+      "repaired_correct": 5,
+      "verify_only_false_equations": 24,
+      "repaired_false_equations": 0,
+      "clean_tasks": 2,
+      "clean_tasks_preserved": 2,
+      "donor_forward_calls": 0,
+      "max_candidate_bytes": 51,
+      "max_repairs_applied": 1,
+      "bounds": true,
+      "passed": true,
+      "cases": [
+        {
+          "id": "case-0",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-1",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-2",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-3",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "case-4",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 5205,
+      "verify_only_correct": 2,
+      "repaired_correct": 5,
+      "verify_only_false_equations": 24,
+      "repaired_false_equations": 0,
+      "clean_tasks": 2,
+      "clean_tasks_preserved": 2,
+      "donor_forward_calls": 0,
+      "max_candidate_bytes": 51,
+      "max_repairs_applied": 1,
+      "bounds": true,
+      "passed": true,
+      "cases": [
+        {
+          "id": "case-0",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-1",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49,
+            49
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-2",
+          "clean": false,
+          "verify_only_correct": false,
+          "verify_only_false_equations": 8,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "case-3",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            47,
+            47,
+            47,
+            47,
+            47,
+            47,
+            47,
+            47
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "case-4",
+          "clean": true,
+          "verify_only_correct": true,
+          "verify_only_false_equations": 0,
+          "repaired_correct": true,
+          "repaired_false_equations": 0,
+          "candidate_bytes": [
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51,
+            51
+          ],
+          "repairs_applied": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "seeds_passed": 5,
+  "flag_off": {
+    "eval-ladder/ledger.jsonl": {
+      "exact": true,
+      "bytes": 1097,
+      "baseline_sha256": "4bb670895aa97ad542f20fa744335349896f97c1626557688591ca0cd5e9b241",
+      "candidate_sha256": "4bb670895aa97ad542f20fa744335349896f97c1626557688591ca0cd5e9b241"
+    },
+    "eval-ladder/stdout": {
+      "exact": true,
+      "bytes": 1906,
+      "baseline_sha256": "787d98b8b13b86de757163c5bafb50b31354497f8a2bfdfd6119afdc5646619e",
+      "candidate_sha256": "787d98b8b13b86de757163c5bafb50b31354497f8a2bfdfd6119afdc5646619e"
+    },
+    "search-verified/stdout": {
+      "exact": true,
+      "bytes": 775,
+      "baseline_sha256": "6dded5214cf8e3d7c5cbe8de9393a9be167a43cce568f7c7f629044fa5386af3",
+      "candidate_sha256": "6dded5214cf8e3d7c5cbe8de9393a9be167a43cce568f7c7f629044fa5386af3"
+    },
+    "harvest-verified/stdout": {
+      "exact": true,
+      "bytes": 848,
+      "baseline_sha256": "c74732b916f88c3b4512cee00f953febb9eecb5bee8b58f0c6e9a5ae9f2281e3",
+      "candidate_sha256": "c74732b916f88c3b4512cee00f953febb9eecb5bee8b58f0c6e9a5ae9f2281e3"
+    },
+    "harvest-verified/train.bin": {
+      "exact": true,
+      "bytes": 0,
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "harvest-verified/audit.jsonl": {
+      "exact": true,
+      "bytes": 0,
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "int8_replay": {
+    "forecast_bit_exact": true,
+    "raw_logprob_bit_exact": true,
+    "byte_alphabet": 256,
+    "donor_forward_calls": 0
+  },
+  "prefix": {
+    "source_sha": "8d17efcf2894e35dbff3cae5321132099f7d7f03",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "elapsed_seconds": 18.60403721700095,
+  "supersedes_gate_verdict_only": "evidence/phase40-process-repair-dev-001.json",
+  "prior_receipt_sha256": "9c9619ea0d1d519924899a6599c7ab2dc00e28b0e4942168c6bdffc06939014c",
+  "controlled_parity": {
+    "baseline": "v3.5.2",
+    "clock": "cli.time.perf_counter uses monotonically increasing integer seconds",
+    "git_commit_sha": "31284aa39666e731610dedc59ea47aa7192ef0d5",
+    "hold_other_git_calls_real": true,
+    "method": "Compare raw emitted stdout and raw artifact bytes with identical absolute paths and the same native INT8 snapshot.",
+    "grading_fixture": "The answer is: 5",
+    "harvest_fixture_note": "Harvest emitted empty trace and audit files in both runs."
+  },
+  "int8_replay_all_five": {
+    "source": "8d17efcf2894e35dbff3cae5321132099f7d7f03",
+    "rows": [
+      {
+        "seed": 5201,
+        "exact": true,
+        "donor_forward_calls": 0
+      },
+      {
+        "seed": 5202,
+        "exact": true,
+        "donor_forward_calls": 0
+      },
+      {
+        "seed": 5203,
+        "exact": true,
+        "donor_forward_calls": 0
+      },
+      {
+        "seed": 5204,
+        "exact": true,
+        "donor_forward_calls": 0
+      },
+      {
+        "seed": 5205,
+        "exact": true,
+        "donor_forward_calls": 0
+      }
+    ]
+  },
+  "pytest": {
+    "command": "pytest -q",
+    "source_sha": "8d17efcf2894e35dbff3cae5321132099f7d7f03",
+    "status": 0,
+    "count": 1053,
+    "result": "1053 passed in 483.61s (0:08:03)",
+    "log_sha256": "50c7303429bf2dbeb903edf0fa6f2977d3ff3639de170ae0cdd95b47f9be8148"
+  },
+  "status": "PASS",
+  "qualification": "PHASE40_SYNTHETIC_CPU_AND_PORTABLE_ENGINEERING"
+}
