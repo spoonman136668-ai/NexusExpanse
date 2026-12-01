@@ -1,0 +1,239 @@
+{
+  "schema": "nexus-phase42-latent-depth-recurrence-dev-v1",
+  "source_sha": "e92972d140b93aae77880b7931bcabf2452b09ee",
+  "source_tree": "85ad12df5de0c195c73edc683280b3cb2d4752d3",
+  "baseline_sha": "cf773b8f737ebd7bafa0506680fc5bf1b1e0901a",
+  "prefix": {
+    "source_sha": "e92972d140b93aae77880b7931bcabf2452b09ee",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "flag_off": {
+    "verify_stdout": {
+      "exact": true,
+      "bytes": 376,
+      "sha256": "1928755fe5fa2a06fb1bb7ac49160421902f729734ad9e0457407fd86c4c1ef8"
+    },
+    "int8_snapshot": {
+      "exact": true,
+      "bytes": 79550,
+      "sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728"
+    },
+    "logits": {
+      "exact": true,
+      "bytes": 32768,
+      "sha256": "ea90cdfd28d760dbbb07250032f1fd8a4f1231968fd9a934997c19c526ae7fb6"
+    },
+    "ladder_stdout": {
+      "exact": true,
+      "bytes": 1644,
+      "sha256": "5d8bd8fb3438f1d9dec8733f5184b051fe885401e0909def2927786ebf3700f4"
+    },
+    "ledger": {
+      "exact": true,
+      "bytes": 1075,
+      "sha256": "4c74201af8cdbab2d2c44a2d550a3faac43bf7e6e3a66c50f594b6795c7d9c24"
+    }
+  },
+  "donor_forward_calls": 0,
+  "seeds": [
+    {
+      "seed": 5401,
+      "single": {
+        "total": 120,
+        "correct": 15,
+        "accuracy": 0.125,
+        "bpb": 3.533805011195098
+      },
+      "recurrent": {
+        "total": 120,
+        "correct": 19,
+        "accuracy": 0.15833333333333333,
+        "bpb": 3.835696683592819
+      },
+      "params": {
+        "single": 45316,
+        "recurrent": 45316
+      },
+      "parameter_ratio": 1.0,
+      "accuracy_delta": 0.033333333333333326,
+      "bpb_delta": 0.30189167239772097,
+      "passed": false,
+      "cache_exact": true,
+      "int8_exact": true,
+      "byte_alphabet": 256,
+      "snapshot_sha256": "53fdc02508d426f65cabc905376f7018dcfc83b2d53b95c18f046ee79f4c4866",
+      "input_sha256": "a6e39be92cbcec99d8f8782922d0ddf74716a5d20bee45dc259aade637785217",
+      "wall_seconds": 15.343541685000673
+    },
+    {
+      "seed": 5402,
+      "single": {
+        "total": 120,
+        "correct": 18,
+        "accuracy": 0.15,
+        "bpb": 3.1161546370170945
+      },
+      "recurrent": {
+        "total": 120,
+        "correct": 22,
+        "accuracy": 0.18333333333333332,
+        "bpb": 3.1033667179605597
+      },
+      "params": {
+        "single": 45316,
+        "recurrent": 45316
+      },
+      "parameter_ratio": 1.0,
+      "accuracy_delta": 0.033333333333333326,
+      "bpb_delta": -0.012787919056534758,
+      "passed": false,
+      "cache_exact": true,
+      "int8_exact": true,
+      "byte_alphabet": 256,
+      "snapshot_sha256": "a24c147e319c649b1f682a70dfd2be123e0d5b57bf3a3bb5a3b70aa7e5f726d0",
+      "input_sha256": "00b2267aa7bfadb9c5626cf5659716c29fd41926eae1dde2bfe83fca6b19bfa6",
+      "wall_seconds": 11.054927449999013
+    },
+    {
+      "seed": 5403,
+      "single": {
+        "total": 120,
+        "correct": 13,
+        "accuracy": 0.10833333333333334,
+        "bpb": 3.070696549637359
+      },
+      "recurrent": {
+        "total": 120,
+        "correct": 13,
+        "accuracy": 0.10833333333333334,
+        "bpb": 3.4217047702260093
+      },
+      "params": {
+        "single": 45316,
+        "recurrent": 45316
+      },
+      "parameter_ratio": 1.0,
+      "accuracy_delta": 0.0,
+      "bpb_delta": 0.3510082205886502,
+      "passed": false,
+      "cache_exact": true,
+      "int8_exact": true,
+      "byte_alphabet": 256,
+      "snapshot_sha256": "c218fe30306013f488e9872fa0f52defea8961bf89e775b51a1a2f1a8810d776",
+      "input_sha256": "47690dfa8646597a204a140754890303284b8eaa25bac577957db0ce1ee2d6a9",
+      "wall_seconds": 9.8995442309988
+    },
+    {
+      "seed": 5404,
+      "single": {
+        "total": 120,
+        "correct": 21,
+        "accuracy": 0.175,
+        "bpb": 2.9202382613226745
+      },
+      "recurrent": {
+        "total": 120,
+        "correct": 21,
+        "accuracy": 0.175,
+        "bpb": 2.943500611747358
+      },
+      "params": {
+        "single": 45316,
+        "recurrent": 45316
+      },
+      "parameter_ratio": 1.0,
+      "accuracy_delta": 0.0,
+      "bpb_delta": 0.023262350424683387,
+      "passed": false,
+      "cache_exact": true,
+      "int8_exact": true,
+      "byte_alphabet": 256,
+      "snapshot_sha256": "d65b31826a4b5df3b079c0816b22348572a76961b4f4c0d4989343fef611ddc1",
+      "input_sha256": "c8994074a52b9faf8d893f760c577a965a498218e4d896672f435ddc53af3f37",
+      "wall_seconds": 10.61274635800146
+    },
+    {
+      "seed": 5405,
+      "single": {
+        "total": 120,
+        "correct": 17,
+        "accuracy": 0.14166666666666666,
+        "bpb": 3.0716565567944754
+      },
+      "recurrent": {
+        "total": 120,
+        "correct": 17,
+        "accuracy": 0.14166666666666666,
+        "bpb": 3.169706778290917
+      },
+      "params": {
+        "single": 45316,
+        "recurrent": 45316
+      },
+      "parameter_ratio": 1.0,
+      "accuracy_delta": 0.0,
+      "bpb_delta": 0.09805022149644183,
+      "passed": false,
+      "cache_exact": true,
+      "int8_exact": true,
+      "byte_alphabet": 256,
+      "snapshot_sha256": "8907d8519d2001a114ec5bc2bb3a69997e75a2aaf8675a3a82e15a1229b7c5b9",
+      "input_sha256": "0395465415d58f232a36d49507d87b9c1f9044aeda52014eb620f787ee5a9aad",
+      "wall_seconds": 10.391495279000083
+    }
+  ],
+  "seeds_passed": 0,
+  "train_steps": 120,
+  "batch_size": 12,
+  "holdout": 120,
+  "context": 86,
+  "torch": "2.10.0+cpu",
+  "python": "3.12.14",
+  "pytest": {
+    "command": "pytest -q",
+    "summary": "1060 passed in 477.82s (0:07:57)",
+    "source_sha": "e92972d140b93aae77880b7931bcabf2452b09ee",
+    "output_sha256": "86cfedb407e014b4e4bf1c73f34fd56363425bc17cc4d4410295e640ef536de6",
+    "status": 0,
+    "elapsed_seconds": 478.9150733389997,
+    "user_cpu_seconds": 435.975204,
+    "system_cpu_seconds": 35.752613,
+    "max_rss_kib": 1793588
+  },
+  "gate_cost": {
+    "status": 0,
+    "elapsed_seconds": 72.33357264199913,
+    "user_cpu_seconds": 64.308276,
+    "system_cpu_seconds": 2.090714,
+    "max_rss_kib": 323748
+  },
+  "preregistration": "docs/PHASE42_LATENT_DEPTH_RECURRENCE_PREREG.md",
+  "engineering": "PASS",
+  "scientific_gate": "FAIL",
+  "deployment": "DEVELOPMENT_BRANCH_ONLY",
+  "qualification": "LINUX_CPU_SYNTHETIC_ONLY",
+  "compute": {
+    "single_layer_passes": 4,
+    "recurrent_layer_passes": 8,
+    "same_training_steps": true,
+    "same_examples": true,
+    "tied_parameter_counts": true
+  },
+  "protected_refs": {
+    "dev/v2.6-phase28-rope-long-context": "ec3861a20b97a1109e97a4f1e47fd329e6cd0655",
+    "dev/v2.11-phase33-entity-slot-binding": "d20dc9e1e945c04cfbb19cd0de8e6233e59dd9ed",
+    "dev/v3.7-phase41-fast-weight-memory": "c2abb7ee6a396edaa93aaee13a6eb45f04b1ad29"
+  },
+  "flag_off_control": "Same snapshot paths and fixture. CLI monotonic logical clock and Git source SHA are held constant.",
+  "dependency_manifest_sha256": "36051770cbeedfb4dae58208d45dbe7bdb5433e0e1776d71029414b6f685913d",
+  "cli_smoke": {
+    "snapshot_quant": "int8",
+    "exact_state": true,
+    "generated_bytes": 4,
+    "searched_candidates": 2,
+    "donor_forward_calls": 0
+  }
+}
