@@ -346,7 +346,8 @@ class ReplayContext:
 
     def run(self, engine, prompt, verify, *, candidates, max_bytes, stop_bytes, seed,
             temperature=0.7, top_p=0.9, allow_think=False, process=False, math_task=False,
-            verifier_kind=None, process_repair=False, max_repairs=2):
+            verifier_kind=None, process_repair=False, max_repairs=2,
+            code_repair=False, max_code_repairs=2):
         from nexus_expanse.self_monitor import DecodeMonitor
         from nexus_expanse.process_verifier import inspect_candidate
         from nexus_expanse.verified_search import SearchResult, grade_process, ungraded_candidate, verification_input
@@ -360,6 +361,14 @@ class ReplayContext:
             candidates, temperature, top_p = config["K"], config["temperature"], config["top_p"]
         if not _number(temperature, 0.01, 5) or not _number(top_p, 0.01, 1):
             raise ValueError("replay sampling profile outside supported bounds")
+        if code_repair:
+            if verifier_kind != "python_fn" or process:
+                raise ValueError("code repair requires a Python function")
+            waves = None if config is None else config.get("waves")
+            return self._run_code(engine, prompt, verify, candidates=candidates, max_bytes=max_bytes,
+                                  stop_bytes=stop_bytes, seed=seed, allow_think=allow_think,
+                                  temperature=temperature, top_p=top_p, waves=waves,
+                                  max_code_repairs=max_code_repairs)
         if self.log is not None or config is not None and "waves" in config:
             if config is None:
                 if type(candidates) is not int or not 1 <= candidates <= 64:
@@ -401,6 +410,44 @@ class ReplayContext:
         if process:
             result = grade_process(result, verify, stop_bytes)
         return result
+
+    def _run_code(self, engine, prompt, verify, *, allow_think, **options):
+        from nexus_expanse.code_repair import PublicPython, grade_selected, select_and_repair
+        from nexus_expanse.self_monitor import DecodeMonitor
+
+        old = engine.monitor_factory
+        try:
+            if self.log is not None and old is None:
+                engine.monitor_factory = DecodeMonitor
+            result = select_and_repair(engine, prompt, PublicPython(prompt, allow_think), **options)
+        finally:
+            engine.monitor_factory = old
+        if result.donor_forward_calls:
+            raise ValueError("replay forbids donor forwards")
+        if self.log is not None:
+            # Phase 43 replay records the public checker, without any hidden labels.
+            pool = result.candidates
+            index = result.process["selected_index"]
+            if len(pool) > 64:
+                pool = (*pool[:63], pool[index]) if index >= 63 else pool[:64]
+                index = min(index, 63)
+            rows = [dict(**candidate_features(c, math_task=False), answer=None,
+                         checker_pass=c.verification.passed, passed=c.verification.passed,
+                         raw_sha256=sha(c.raw)) for c in pool]
+            context = dict(code_repair=True, seed=options["seed"], max_bytes=options["max_bytes"],
+                           max_code_repairs=options["max_code_repairs"], allow_think=allow_think,
+                           stop=options["stop_bytes"].hex(), device=str(engine.device),
+                           always_wake=engine.always_wake, no_episodic=engine.no_episodic,
+                           adapt=engine.adapt, engram=None if engine.engram is None else engine.engram.index_sha256,
+                           engram_alpha=engine.engram_alpha)
+            row = dict(schema=STAGED_TRACE_SCHEMA, trace_kind="native", mode="checker",
+                       task_id=sha(prompt), source_sha=self.source_sha,
+                       snapshot_sha256=engine.snapshot_sha256, context_sha256=sha(canonical(context)),
+                       temperature=options["temperature"], top_p=options["top_p"],
+                       baseline_index=index, candidates=rows)
+            self._append_trace(validate_trace(row))
+        result.process["policy_sha256"] = self.policy_sha
+        return grade_selected(result, verify, options["stop_bytes"])
 
     def _run_staged(self, engine, prompt, verify, config, *, max_bytes, stop_bytes, seed,
                     allow_think, process, math_task, verifier_kind, repair):

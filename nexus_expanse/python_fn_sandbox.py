@@ -296,6 +296,12 @@ def _definition(source, alternative, signature):
 def _worker(request, *, exec_timeout=EXEC_TIMEOUT):
     source, signature, cases = request["source"], request["signature"], request["cases"]
     body = _definition(source, request["alternative"], signature)
+    if not cases:
+        for root in body:
+            for node in ast.walk(root):
+                if (type(node) is ast.While and type(node.test) is ast.Constant and node.test.value is True
+                        and not any(type(child) in (ast.Break, ast.Return) for child in ast.walk(node))):
+                    return 0, "Python instruction budget exhausted"
     deadline = None if exec_timeout is None else time.monotonic() + exec_timeout
     passed, error = 0, None
     for args, expected in cases:

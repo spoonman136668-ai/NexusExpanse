@@ -415,6 +415,16 @@ def process_repair_options(args):
     return dict(process_repair=True, max_repairs=args.max_repairs)
 
 
+def add_code_repair_arguments(parser):
+    parser.add_argument("--code-repair", action="store_true", help="use prompt-only Python execution feedback")
+    parser.add_argument("--max-code-repairs", type=int, choices=range(5), default=2)
+
+
+def code_repair_options(args):
+    return (dict(code_repair=True, max_code_repairs=args.max_code_repairs)
+            if getattr(args, "code_repair", False) else {})
+
+
 def search_verified_command(args):
     prompt = args.prompt_text.encode("utf-8")
     repair = process_repair_options(args)
@@ -423,8 +433,18 @@ def search_verified_command(args):
         raise ValueError("--process-verify requires the arithmetic verifier for search-verified")
     if args.verifier == "arithmetic" and args.tests_json is not None:
         raise ValueError("arithmetic does not take test cases")
-    tests, spec = read_verifier_json(args.tests_json), read_verifier_json(args.spec_json)
-    verifier = make_verifier(args.verifier, prompt, tests, spec=spec, allow_think=args.allow_think)
+    code_options = code_repair_options(args)
+    tests = spec = None
+    if code_options:
+        from nexus_expanse.code_repair import PublicPython
+        if args.verifier != "python_fn" or args.spec_json is not None:
+            raise ValueError("--code-repair requires the python_fn verifier without a structured spec")
+        public = PublicPython(prompt, args.allow_think)
+        public.signature
+        verifier = public.bind_hidden(lambda: read_verifier_json(args.tests_json))
+    else:
+        tests, spec = read_verifier_json(args.tests_json), read_verifier_json(args.spec_json)
+        verifier = make_verifier(args.verifier, prompt, tests, spec=spec, allow_think=args.allow_think)
     stop = (args.stop_text.encode("utf-8") if args.stop_text is not None else
             b"\n" if args.verifier == "arithmetic" else b"\n\n")
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -437,7 +457,8 @@ def search_verified_command(args):
     if getattr(args, "replay_log", None) is not None:
         from nexus_expanse.dream_replay import canonical, sha
 
-        grading_sha = sha(canonical(dict(verifier=args.verifier, tests=tests, spec=spec)))
+        grading_sha = (sha(prompt) if code_options else
+                       sha(canonical(dict(verifier=args.verifier, tests=tests, spec=spec))))
         references = tuple(Path(value) for value in (args.tests_json, args.spec_json)
                            if value is not None and not value.lstrip().startswith(("[", "{")))
     replay = replay_context(args, args.snapshot, getattr(args, "engram_index", None), args.monitor,
@@ -454,7 +475,13 @@ def search_verified_command(args):
                                     always_wake=args.always_wake, no_episodic=args.no_episodic,
                                     engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt, **options)
         allow_think = args.allow_think or process
-        if replay is None:
+        if replay is None and code_options:
+            from nexus_expanse.code_repair import run
+
+            result = run(engine, prompt, verifier, candidates=args.candidates, max_bytes=args.max_bytes,
+                         seed=args.seed, stop_bytes=stop, temperature=args.temperature, top_p=args.top_p,
+                         allow_think=allow_think, max_code_repairs=code_options["max_code_repairs"])
+        elif replay is None:
             result = engine.run(prompt, ungraded_candidate if process and not repair else verifier,
                                 candidates=args.candidates, max_bytes=args.max_bytes, temperature=args.temperature,
                                 top_p=args.top_p, seed=args.seed, stop_bytes=stop, allow_think=allow_think, **repair)
@@ -465,7 +492,7 @@ def search_verified_command(args):
                                 max_bytes=args.max_bytes, temperature=args.temperature, top_p=args.top_p,
                                 seed=args.seed, stop_bytes=stop, allow_think=allow_think,
                                 process=process, math_task=args.verifier == "arithmetic",
-                                verifier_kind=args.verifier, **repair)
+                                verifier_kind=args.verifier, **repair, **code_options)
         selected = result.selected
         report = dict(command="search-verified", verified=selected.verification.passed,
                       candidates_tried=len(result.candidates), verified_count=sum(c.verification.passed for c in result.candidates),
@@ -482,6 +509,8 @@ def search_verified_command(args):
         if args.self_monitor:
             report.update(monitor_sha256=monitor_sha, self_monitor=selected.monitor,
                           candidate_monitors=[candidate.monitor for candidate in result.candidates])
+        if code_options:
+            report["code_repair"] = result.process
         if process:
             report["process_verification"] = result.process
         if replay is not None and replay.config is not None:
@@ -579,7 +608,9 @@ def eval_ladder_command(args):
                     raise ValueError("ledger path must differ from its task pack, script, bank and snapshots")
                 raise ValueError("ledger path must differ from the task pack, snapshot and script")
     tasks_sha256 = digest(args.tasks_jsonl)
-    pack = eval_ladder.load_pack(args.tasks_jsonl, allow_think=args.allow_think)
+    code_options = code_repair_options(args)
+    pack = eval_ladder.load_pack(args.tasks_jsonl, allow_think=args.allow_think,
+                                 **({"code_repair": True} if code_options else {}))
     if digest(args.tasks_jsonl) != tasks_sha256:
         raise ValueError("task pack changed while loading")
     try:
@@ -620,7 +651,7 @@ def eval_ladder_command(args):
         raise ValueError("Phase 39 policies are single-turn only; agentic tiers remain isolated")
     scores = eval_ladder.evaluate(engine, pack, candidates=args.candidates, allow_think=args.allow_think,
                                   router=router, process_verify=args.process_verify, **agent_options,
-                                  **process_repair_options(args),
+                                  **process_repair_options(args), **code_options,
                                   **({} if replay is None else dict(replay=replay,
                                       temperature=args.replay_temperature, top_p=args.replay_top_p)))
     wall = time.perf_counter() - started
@@ -806,7 +837,9 @@ def harvest_verified_command(args):
 
     started = time.perf_counter()
     tasks_sha256 = digest(args.tasks_jsonl) if args.tasks_jsonl is not None else None
-    suite = builtin_train_suite() if args.builtin_train_suite else load_harvest_tasks(args.tasks_jsonl)
+    code_options = code_repair_options(args)
+    suite = builtin_train_suite() if args.builtin_train_suite else load_harvest_tasks(
+        args.tasks_jsonl, **({"code_repair": True} if code_options else {}))
     repair = process_repair_options(args)
     if getattr(args, "replay_log", None) is not None and tasks_sha256 is None:
         raise ValueError("harvest replay recording requires a JSONL task pack")
@@ -823,7 +856,7 @@ def harvest_verified_command(args):
                                     engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt)
         harvest = harvest_verified_traces(engine, suite, candidates=args.candidates, max_bytes=args.max_bytes,
                                           temperature=args.temperature, top_p=args.top_p, seed=args.seed, blocked=blocked,
-                                          process_verify=getattr(args, "process_verify", False), replay=replay, **repair)
+                                          process_verify=getattr(args, "process_verify", False), replay=replay, **repair, **code_options)
         if tasks_sha256 is not None and digest(args.tasks_jsonl) != tasks_sha256:
             raise ValueError("task pack changed during harvesting")
         exclusion = exclusion_receipt(exclusions)
@@ -1243,6 +1276,7 @@ def parser():
     search.add_argument("--stop-text", help="stop after emitting this exact UTF-8 delimiter")
     add_replay_arguments(search, record=True)
     add_process_repair_arguments(search)
+    add_code_repair_arguments(search)
     search.set_defaults(handler=search_verified_command)
 
     livebench = sub.add_parser("eval-livebench", help="score local tasks with deterministic verifiers")
@@ -1350,6 +1384,7 @@ def parser():
     ladder.add_argument("--replay-temperature", type=float, default=0.7)
     ladder.add_argument("--replay-top-p", type=float, default=0.9)
     add_process_repair_arguments(ladder)
+    add_code_repair_arguments(ladder)
     ladder.set_defaults(handler=eval_ladder_command)
 
     dream = sub.add_parser("dream-replay", help="optimize a weight-free policy on logged task histories")
@@ -1374,6 +1409,7 @@ def parser():
     harvest.add_argument("--process-verify", action="store_true", help="select math answers by scratchpad consistency")
     add_replay_arguments(harvest, record=True)
     add_process_repair_arguments(harvest)
+    add_code_repair_arguments(harvest)
     harvest.set_defaults(handler=harvest_verified_command)
 
     engram = sub.add_parser("build-engram", help="index raw-byte suffix counts in a new immutable SQLite file")

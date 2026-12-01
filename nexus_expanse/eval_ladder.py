@@ -150,14 +150,21 @@ def _scalar_grader(answer, normalize):
     return verify
 
 
-def _task(suite, key, row, *, allow_think):
+def _task(suite, key, row, *, allow_think, code_repair=False):
     prompt = row.get("prompt")
     if type(prompt) is not str or not 1 <= len(raw := prompt.encode("utf-8")) <= MAX_PROMPT:
         raise UnsupportedTask("prompt outside the local byte limit")
     if suite == "humaneval":
         mode = "python_fn"
         try:
-            verify = make_verifier(mode, raw, row.get("tests"))
+            if code_repair:
+                from nexus_expanse.code_repair import PublicPython
+
+                public = PublicPython(raw, allow_think)
+                public.signature
+                verify = public.bind_hidden(lambda: row.get("tests"))
+            else:
+                verify = make_verifier(mode, raw, row.get("tests"))
         except (ValueError, RecursionError) as exc:
             raise UnsupportedTask(str(exc)) from exc
     else:
@@ -182,12 +189,12 @@ def _task(suite, key, row, *, allow_think):
     if (type(limit) is not int or not 1 <= limit <= MAX_OUTPUT or type(stop) is not str
             or not 1 <= len(stop.encode("utf-8")) <= 16):
         raise ValueError("invalid search limits in task row")
-    if allow_think:
+    if allow_think and not (code_repair and suite == "humaneval"):
         verify = scratchpad_verifier(verify)
     return Task(key, suite, raw, verify, limit, stop.encode("utf-8"), mode)
 
 
-def pack_from_rows(rows, *, allow_think=False):
+def pack_from_rows(rows, *, allow_think=False, code_repair=False):
     tasks, unsupported, agent_tasks, seen = [], [], [], set()
     for index, row in enumerate(rows, 1):
         suite = row.get("suite")
@@ -209,7 +216,7 @@ def pack_from_rows(rows, *, allow_think=False):
                 else:
                     task, = existing.tasks
             else:
-                task = _task(suite, key, row, allow_think=allow_think)
+                task = _task(suite, key, row, allow_think=allow_think, code_repair=code_repair)
             if outcome is None:
                 tasks.append((suite, task))
             else:
@@ -223,8 +230,8 @@ def pack_from_rows(rows, *, allow_think=False):
     return LadderPack(tuple(tasks), tuple(unsupported), tuple(agent_tasks))
 
 
-def load_pack(path, *, allow_think=False):
-    return pack_from_rows(iter_jsonl(path), allow_think=allow_think)
+def load_pack(path, *, allow_think=False, code_repair=False):
+    return pack_from_rows(iter_jsonl(path), allow_think=allow_think, code_repair=code_repair)
 
 
 def _aggregate(groups):
@@ -241,7 +248,7 @@ def _routing_labels(suite, category=None):
 
 def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
              agent_scripts=None, agent_monitor=False, tool_timeout=2.0, router=None, process_verify=False,
-             replay=None, temperature=0.7, top_p=0.9, process_repair=False, max_repairs=2):
+             replay=None, temperature=0.7, top_p=0.9, process_repair=False, max_repairs=2, code_repair=False, max_code_repairs=2):
     """Use the engine's verifier-first selection and report equally weighted suite scores."""
     tiers = {**TIERS, "tier3": AGENT_SUITES} if pack.agent_tasks else TIERS
     suites = (*SUITES, *AGENT_SUITES) if pack.agent_tasks else SUITES
@@ -254,10 +261,18 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         repair = process_repair and math_task
         process = (process_verify or repair) and math_task
         repair_options = dict(process_repair=True, max_repairs=max_repairs) if repair else {}
+        code = code_repair and task.mode == "python_fn"
+        code_options = dict(code_repair=True, max_code_repairs=max_code_repairs) if code else {}
         session = (nullcontext((engine, None)) if router is None
                    else router.session(task.prompt, _routing_labels(suite, task.category)))
         with session as (active, routing):
-            if replay is None:
+            if code and replay is None:
+                from nexus_expanse.code_repair import run
+
+                result = run(active, task.prompt, task.verify, candidates=candidates, max_bytes=task.max_bytes,
+                             stop_bytes=task.stop, seed=SEED + 64 * index, temperature=temperature,
+                             top_p=top_p, allow_think=allow_think, max_code_repairs=max_code_repairs)
+            elif replay is None:
                 result = active.run(task.prompt, ungraded_candidate if process and not repair else task.verify, candidates=candidates,
                                     max_bytes=task.max_bytes, stop_bytes=task.stop, seed=SEED + 64 * index,
                                     allow_think=allow_think or process, **repair_options)
@@ -265,7 +280,7 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
                 result = replay.run(active, task.prompt, task.verify, candidates=candidates,
                                     max_bytes=task.max_bytes, stop_bytes=task.stop, seed=SEED + 64 * index,
                                     temperature=temperature, top_p=top_p, allow_think=allow_think,
-                                    process=process, math_task=math_task, verifier_kind=task.mode, **repair_options)
+                                    process=process, math_task=math_task, verifier_kind=task.mode, **repair_options, **code_options)
         del active
         if process and not repair and replay is None:
             result = grade_process(result, task.verify, task.stop)
@@ -283,6 +298,8 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
                           proposals_sha256=proposal_sha, **selected.verification._asdict()))
         if routing is not None:
             tasks[-1]["routing"] = routing
+        if code:
+            tasks[-1]["code_repair"] = result.process
         if process:
             tasks[-1]["process_verification"] = result.process
     for index, task in enumerate(pack.agent_tasks, len(pack.tasks)):

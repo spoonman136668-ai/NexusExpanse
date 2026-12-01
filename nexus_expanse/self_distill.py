@@ -67,13 +67,13 @@ def builtin_train_suite():
     return suite_from_rows(train_task_rows(fit))
 
 
-def load_harvest_tasks(path):
+def load_harvest_tasks(path, *, code_repair=False):
     with closing(iter_jsonl(path)) as source:
         first = next(source, None)
         rows = source if first is None else chain((first,), source)
         if first is None or "suite" not in first:
             return suite_from_rows(rows)
-        pack = pack_from_rows(rows, allow_think=True)
+        pack = pack_from_rows(rows, allow_think=True, code_repair=code_repair)
     tasks, unsupported = [], list(pack.unsupported)
     for suite, task in chain(pack.tasks, ((task.suite, task) for task in pack.agent_tasks)):
         if suite in HARVEST_SUITES:
@@ -93,6 +93,7 @@ class Harvest:
     snapshot_sha256: str
     donor_forward_calls: int
     process: tuple[dict, ...] = ()
+    code_repair: tuple[dict, ...] = ()
 
     def report(self):
         report = dict(snapshot_sha256=self.snapshot_sha256, output_sha256=_sha(self.payload),
@@ -100,13 +101,17 @@ class Harvest:
                     unsupported=list(self.unsupported), counts=self.counts, donor_forward_calls=self.donor_forward_calls)
         if self.process:
             report["process_verification"] = list(self.process)
+        if self.code_repair:
+            report["code_repair"] = list(self.code_repair)
         return report
 
 
 def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPUT, seed=42, temperature=0.7,
-                            top_p=0.9, blocked=None, process_verify=False, process_repair=False, max_repairs=2, replay=None):
+                            top_p=0.9, blocked=None, process_verify=False, process_repair=False, max_repairs=2, replay=None,
+                            code_repair=False, max_code_repairs=2):
     """Independently re-verify exact bytes before appending an eligible trace."""
     payload, records, rejected, process_reports = bytearray(), [], [], []
+    code_reports = []
     ladder = isinstance(suite, LadderPack)
     tasks = suite.tasks if ladder else ((None, task) for task in suite.tasks)
     categories = (*HARVEST_SUITES[:3], *CATEGORIES) if ladder else CATEGORIES
@@ -127,19 +132,27 @@ def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPU
                        stop_bytes=task.stop, seed=seed + 64 * index, temperature=temperature, top_p=top_p)
         if repair:
             options.update(process_repair=True, max_repairs=max_repairs)
-        if replay is None:
+        code = code_repair and task.mode == "python_fn"
+        code_options = dict(code_repair=True, max_code_repairs=max_code_repairs) if code else {}
+        if code and replay is None:
+            from nexus_expanse.code_repair import run
+
+            result = run(engine, task.prompt, verify, **options, allow_think=ladder, max_code_repairs=max_code_repairs)
+        elif replay is None:
             result = engine.run(task.prompt, ungraded_candidate if process and not repair else verify,
                                 **options, **({"allow_think": True} if process else decode))
             if process and not repair:
                 result = grade_process(result, verify, task.stop)
         else:
             result = replay.run(engine, task.prompt, verify, **options, allow_think=ladder,
-                                process=process, math_task=math_task, verifier_kind=task.mode)
+                                process=process, math_task=math_task, verifier_kind=task.mode, **code_options)
         donor_calls += result.donor_forward_calls
         if donor_calls:
             raise RuntimeError("verified harvesting cannot write results after a donor forward")
         if process:
             process_reports.append(dict(question_id=task.id, **result.process))
+        if code:
+            code_reports.append(dict(question_id=task.id, **result.process))
         if result.process is not None:
             proposals = ((result.process["selected_index"], result.selected),)
         else:
@@ -174,7 +187,7 @@ def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPU
             payload.extend(trace)
             counts[task.category]["accepted"] += 1
     return Harvest(bytes(payload), tuple(records), counts, tuple(rejected), suite.unsupported,
-                   engine.snapshot_sha256, donor_calls, tuple(process_reports))
+                   engine.snapshot_sha256, donor_calls, tuple(process_reports), tuple(code_reports))
 
 
 def write_harvest(harvest, out_bin, *, out_jsonl=None, evaluation=None):
