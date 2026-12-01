@@ -1,5 +1,6 @@
 """Single-stream and batched inference caches for the attention backbone."""
 from collections import deque
+from copy import copy
 
 import torch
 import torch.nn.functional as F
@@ -23,11 +24,12 @@ class CausalKVCache:
         ):
             raise ValueError('cache requires fixed evaluation geometry and native self-attention')
         self.model = model
+        self.layers = model.execution_layers()
         self.limit = model.max_seq_len
         self.history = deque(maxlen=self.limit)
         self.mask = torch.ones(self.limit,self.limit,dtype=torch.bool,device=self.device).triu(1)
         self.kv = []
-        for layer in model.layers:
+        for layer in self.layers:
             heads = layer.attn.num_heads
             shape = (heads,self.limit,model.dim//heads)
             self.kv.append((weight.new_zeros(shape), weight.new_zeros(shape)))
@@ -74,11 +76,13 @@ class CausalKVCache:
         tokens = torch.tensor([list(events)], device=self.device)
         m = self.model
         x, mask = m._backbone_inputs(tokens)
+        if self.probe is not None and m.recur_layers:
+            raise ValueError("layer probes require single-pass attention")
         if self.probe is not None:
             self.probe.begin(x, length)
         self.reset()
         self.history.extend(events)
-        for i, layer in enumerate(m.layers):
+        for i, layer in enumerate(self.layers):
             weight = layer.attn.in_proj_weight
             packed = F.linear(layer.attn_norm(x), weight)
             q, k, v = self._project(packed, layer.attn)
@@ -116,6 +120,8 @@ class CausalKVCache:
             raise ValueError("candidate batches require fully open FFN gates")
         room = self.limit - len(self.history)
         capacity = room if max_appends is None else min(room, max_appends)
+        if self.model.recur_layers:
+            return RecurrentCandidateCache(self, count, capacity)
         return CandidateKVCache(self, count, capacity)
 
     def _step(self, byte):
@@ -126,7 +132,7 @@ class CausalKVCache:
         # Preserve the reference BLAS geometry at discrete gates. Scratch rows
         # are zeros; historical projected keys and values come only from cache.
         scratch = x.new_zeros(self.limit,m.dim)
-        for i,layer in enumerate(m.layers):
+        for i,layer in enumerate(self.layers):
             attn = layer.attn
             scratch.zero_()
             scratch[pos] = layer.attn_norm(x)
@@ -158,11 +164,36 @@ class CausalKVCache:
         return F.linear(scratch,m.readout_weight)[pos].clone()
 
 
+class RecurrentCandidateCache:
+    """Independent scalar lanes preserve the recurrent model's exact kernel geometry."""
+
+    def __init__(self, source, count, capacity):
+        self.remaining = capacity
+        self.lanes = []
+        for _ in range(count):
+            lane = copy(source)
+            lane.history = source.history.copy()
+            lane.active = source.active.copy()
+            lane.kv = [(keys.clone(), values.clone()) for keys, values in source.kv]
+            lane.probe = None
+            self.lanes.append(lane)
+
+    def append(self, observed):
+        if len(observed) != len(self.lanes) or any(type(byte) is not int or not 0 <= byte <= 255 for byte in observed):
+            raise ValueError("expected one raw byte per candidate lane")
+        if len(self.lanes[0].history) < self.lanes[0].limit:
+            if self.remaining == 0:
+                raise ValueError("candidate cache append budget exhausted")
+            self.remaining -= 1
+        return torch.stack([lane.append(byte) for lane, byte in zip(self.lanes, observed, strict=True)])
+
+
 class CandidateKVCache:
     """Always-on attention for a fixed batch of independent candidate streams."""
 
     def __init__(self, source, count, capacity):
         self.model, self.device, self.limit = source.model, source.device, source.limit
+        self.layers = source.layers
         prompt = torch.tensor(list(source.history), device=self.device)
         self.tokens = prompt.expand(count, -1).clone()
         self.prompt_length = len(source.history)
@@ -196,14 +227,14 @@ class CandidateKVCache:
             self.tokens = torch.cat((self.tokens[:, 1:], byte[:, None]), dim=1)
             # A full window must rebase absolute positions after each append.
             x = model.emb(self.tokens) + model.pos_emb.weight
-            for layer in model.layers:
+            for layer in self.layers:
                 x = x + layer.attn.out_proj(layer.sdpa_context(layer.attn_norm(x)))
                 x = self._feed_forward(layer, x)
             return F.linear(model.out_norm(x[:, -1]), model.readout_weight)
 
         self.tokens = torch.cat((self.tokens, byte[:, None]), dim=1)
         x = model.emb(byte) + model.pos_emb.weight[pos]
-        for layer, (prefix_k, prefix_v, keys, values) in zip(model.layers, self.kv, strict=True):
+        for layer, (prefix_k, prefix_v, keys, values) in zip(self.layers, self.kv, strict=True):
             attn = layer.attn
             packed = F.linear(layer.attn_norm(x), attn.in_proj_weight)[:, None]
             q, k, v = self._project(packed, attn)

@@ -68,14 +68,16 @@ def parsed_hex(text, limit):
     return data
 
 
-def default_model():
-    geometry = scaling.Geometry(42, 32, 32, 1, 1, 1, 1)
+def default_model(*, recur_layers=0, recur_steps=1):
+    geometry = scaling.Geometry(42, 32, 32, 1, 1, 1, 1, recur_layers=recur_layers, recur_steps=recur_steps)
     model = scaling.model_for(geometry, "causal_attention_monarch", torch.device("cpu"))
     counts = CompactBigram.from_dense(np.zeros((256, 256), dtype="<u4"))
     return NexusExpanseUnified(model, counts)
 
 
 def verify_command(args):
+    if args.snapshot and args.recur_layers and args.recur_steps > 1:
+        raise ValueError("existing snapshots supply their own recurrence geometry")
     if args.snapshot_sha256 is not None and not args.snapshot:
         raise ValueError("--snapshot-sha256 requires --snapshot")
     if args.snapshot_quant is not None and not args.save_snapshot:
@@ -107,7 +109,7 @@ def verify_command(args):
             del saved
         else:
             raw = None
-            model = default_model()
+            model = default_model(recur_layers=args.recur_layers, recur_steps=args.recur_steps)
         snapshot, report = snapshot_checks(model, snapshot_quant=args.snapshot_quant)
         if raw is not None and report["snapshot_quant"] == model.snapshot_quant:
             snapshot = raw
@@ -935,6 +937,8 @@ def train_command(args):
         value = getattr(args, name)
         if value is not None:
             command.extend(("--" + name.replace("_", "-"), str(value)))
+    if args.recur_layers and args.recur_steps > 1:
+        command.extend(("--recur-layers", str(args.recur_layers), "--recur-steps", str(args.recur_steps)))
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
     if args.use_sdpa:
@@ -1191,6 +1195,7 @@ def parser():
     train.add_argument("--save-snapshot", type=Path, help="export an exact checked unified snapshot on completion")
     train.add_argument("--snapshot-quant", choices=SNAPSHOT_QUANTS, default="fp32",
                        help="storage precision for the exported neural weights")
+    scaling.add_recurrence_arguments(train)
     train.set_defaults(handler=train_command)
 
     stream = sub.add_parser("stream", help="forecast after observing raw hex byte chunks")
@@ -1399,6 +1404,7 @@ def parser():
     verify.add_argument("--save-snapshot", type=Path)
     verify.add_argument("--snapshot-quant", choices=SNAPSHOT_QUANTS,
                         help="re-export the verified snapshot with this neural weight precision")
+    scaling.add_recurrence_arguments(verify)
     verify.set_defaults(handler=verify_command)
 
     imp = sub.add_parser("import-skill", help="convert a static donor checkpoint into a verified Nexus skill")

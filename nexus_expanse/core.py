@@ -131,8 +131,17 @@ class NexusExpanseByteCore(nn.Module):
         fixed_eval_geometry: bool = False,
         use_sdpa: bool = False,
         untied_readout: bool = False,
+        recur_layers: int = 0,
+        recur_steps: int = 1,
     ) -> None:
         super().__init__()
+        if type(recur_layers) is not int or not 0 <= recur_layers <= n_layers:
+            raise ValueError("recur_layers must be between zero and the model depth")
+        if type(recur_steps) is not int or not 1 <= recur_steps <= 4:
+            raise ValueError("recur_steps must be in 1..4")
+        enabled = recur_layers > 0 and recur_steps > 1
+        self.recur_layers = recur_layers if enabled else 0
+        self.recur_steps = recur_steps if enabled else 1
         self.dim = dim
         self.fixed_eval_geometry = fixed_eval_geometry
         self.use_sdpa = use_sdpa
@@ -165,6 +174,14 @@ class NexusExpanseByteCore(nn.Module):
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
         self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
+
+    def execution_layers(self):
+        """Physical layers in execution order, sharing weights across passes."""
+        if not self.recur_layers:
+            return self.layers
+        split = len(self.layers) - self.recur_layers
+        layers = tuple(self.layers)
+        return layers[:split] + layers[split:] * self.recur_steps
 
     def new_kv_cache(self, *, batched=False):
         """Create an independent inference stream for frozen weights."""
@@ -202,7 +219,10 @@ class NexusExpanseByteCore(nn.Module):
 
         total_aux = torch.zeros((), device=tokens.device)
         skips: List[float] = []
-        for index, layer in enumerate(self.layers):
+        layers = self.execution_layers()
+        if probe is not None and self.recur_layers:
+            raise ValueError("layer probes require single-pass attention")
+        for index, layer in enumerate(layers):
             valid_length = length
             if (self.fixed_eval_geometry or self.use_sdpa) and not self.training and not layer.ffn.enable_skip:
                 # Always-on FFNs also keep the same matrix shapes for a short prefix.
@@ -220,7 +240,7 @@ class NexusExpanseByteCore(nn.Module):
 
         h_out = self.out_norm(x)
         logits = F.linear(h_out, self.readout_weight)
-        return logits[:, :length], h_out[:, :length], total_aux / float(len(self.layers)), skips
+        return logits[:, :length], h_out[:, :length], total_aux / float(len(layers)), skips
 
     @torch.inference_mode()
     def calibrate_gates(
@@ -230,6 +250,8 @@ class NexusExpanseByteCore(nn.Module):
         was_training = self.training
         self.eval()
         try:
+            if self.recur_layers and any(layer.ffn.enable_skip for layer in self.layers):
+                raise ValueError("recurrent training uses always-open FFN gates")
             for layer_idx, layer in enumerate(self.layers):
                 if not layer.ffn.enable_skip:
                     continue

@@ -546,6 +546,8 @@ class VerifiedByteSearch:
         model = self._restore()
         if not isinstance(model.stream, CausalKVCache):
             return None
+        if model.stream.model.recur_layers and self.monitor_factory is not None:
+            return None
         if self.monitor_factory is None:
             return self._batch_decode(model, prompt, length, stop_bytes, temperature, top_p, generators, allow_think, start)
 
