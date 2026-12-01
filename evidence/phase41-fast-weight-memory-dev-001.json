@@ -1,0 +1,287 @@
+{
+  "schema": "nexus-phase41-fast-weight-memory-dev-v1",
+  "source_sha": "a70fb93994b6ad7ebb6588a70abdae7662b0d915",
+  "tree_sha": "e3c99b1f6d2ee2b1362f9061534aa76032a3f245",
+  "baseline_sha": "cf773b8f737ebd7bafa0506680fc5bf1b1e0901a",
+  "prefix_probes": 100,
+  "prefix_max_diff": 0.0,
+  "donor_forward_calls": 0,
+  "footprint": {
+    "512": {
+      "memory_bytes": 1024,
+      "total_cache_bytes": 9216
+    },
+    "2048": {
+      "memory_bytes": 1024,
+      "total_cache_bytes": 9216
+    },
+    "4096": {
+      "memory_bytes": 1024,
+      "total_cache_bytes": 9216
+    }
+  },
+  "flag_off_cli_exact": true,
+  "flag_off_snapshot_exact": true,
+  "flag_off_logits_exact": true,
+  "int8_exact": true,
+  "byte_alphabet": 256,
+  "parameter_matched": true,
+  "window": 64,
+  "length": 256,
+  "steps": 80,
+  "batch": 8,
+  "holdout_per_condition": 96,
+  "seeds": [
+    {
+      "seed": 5301,
+      "fast": {
+        "out": {
+          "correct": 13,
+          "total": 96,
+          "accuracy": 0.13541666666666666,
+          "bpb": 5.33172080999019
+        },
+        "in": {
+          "correct": 14,
+          "total": 96,
+          "accuracy": 0.14583333333333334,
+          "bpb": 5.980150094225953
+        }
+      },
+      "control": {
+        "out": {
+          "correct": 13,
+          "total": 96,
+          "accuracy": 0.13541666666666666,
+          "bpb": 5.447785337052992
+        },
+        "in": {
+          "correct": 14,
+          "total": 96,
+          "accuracy": 0.14583333333333334,
+          "bpb": 6.034128884327282
+        }
+      },
+      "delta_accuracy": 0.0,
+      "delta_out_bpb": -0.11606452706280201,
+      "delta_in_bpb": -0.05397879010132822,
+      "pass_gate": false,
+      "int8_replay_exact": true,
+      "int8_snapshot_sha256": "4b90d20ebf7d697ca8c226ea553ae08ecfbe339c94f03ad42a0e4557ccebc0b4",
+      "input_sha256": "69db754701691f0ce4cd803d067c935d808d53492405962d8f98b2a40c62168d",
+      "train_parameters": 8500,
+      "elapsed_seconds": 17.88081292499919
+    },
+    {
+      "seed": 5302,
+      "fast": {
+        "out": {
+          "correct": 8,
+          "total": 96,
+          "accuracy": 0.08333333333333333,
+          "bpb": 4.039036403773981
+        },
+        "in": {
+          "correct": 10,
+          "total": 96,
+          "accuracy": 0.10416666666666667,
+          "bpb": 3.947139480749699
+        }
+      },
+      "control": {
+        "out": {
+          "correct": 8,
+          "total": 96,
+          "accuracy": 0.08333333333333333,
+          "bpb": 4.079534018485901
+        },
+        "in": {
+          "correct": 10,
+          "total": 96,
+          "accuracy": 0.10416666666666667,
+          "bpb": 3.944596430618941
+        }
+      },
+      "delta_accuracy": 0.0,
+      "delta_out_bpb": -0.040497614711919816,
+      "delta_in_bpb": 0.002543050130757951,
+      "pass_gate": false,
+      "int8_replay_exact": true,
+      "int8_snapshot_sha256": "172f03745062df93f36e4ac3c6cb65c2ca6e0ca9da4616047ba98a05b56309e4",
+      "input_sha256": "dfa0b4629e109f10da25ab8e2a8ba1ce861ccacf64a85e6a4aced6fc5e1452e1",
+      "train_parameters": 8500,
+      "elapsed_seconds": 19.430674466999335
+    },
+    {
+      "seed": 5303,
+      "fast": {
+        "out": {
+          "correct": 10,
+          "total": 96,
+          "accuracy": 0.10416666666666667,
+          "bpb": 6.411633869995087
+        },
+        "in": {
+          "correct": 9,
+          "total": 96,
+          "accuracy": 0.09375,
+          "bpb": 6.518324081379759
+        }
+      },
+      "control": {
+        "out": {
+          "correct": 10,
+          "total": 96,
+          "accuracy": 0.10416666666666667,
+          "bpb": 6.397977874241077
+        },
+        "in": {
+          "correct": 10,
+          "total": 96,
+          "accuracy": 0.10416666666666667,
+          "bpb": 6.50814654939455
+        }
+      },
+      "delta_accuracy": 0.0,
+      "delta_out_bpb": 0.013655995754009886,
+      "delta_in_bpb": 0.010177531985208432,
+      "pass_gate": false,
+      "int8_replay_exact": true,
+      "int8_snapshot_sha256": "40508469f584078afd8e89efef2e2f70df1912dbe9f05adc830e5c8a1f77d531",
+      "input_sha256": "b7a317a5f6a5c43544499f97938b765e96378d015028796ea74bb792bd94156a",
+      "train_parameters": 8500,
+      "elapsed_seconds": 15.125316109999403
+    },
+    {
+      "seed": 5304,
+      "fast": {
+        "out": {
+          "correct": 7,
+          "total": 96,
+          "accuracy": 0.07291666666666667,
+          "bpb": 3.3945828998057634
+        },
+        "in": {
+          "correct": 15,
+          "total": 96,
+          "accuracy": 0.15625,
+          "bpb": 3.3198452877973423
+        }
+      },
+      "control": {
+        "out": {
+          "correct": 12,
+          "total": 96,
+          "accuracy": 0.125,
+          "bpb": 3.411293737395724
+        },
+        "in": {
+          "correct": 16,
+          "total": 96,
+          "accuracy": 0.16666666666666666,
+          "bpb": 3.3205918071571876
+        }
+      },
+      "delta_accuracy": -0.05208333333333333,
+      "delta_out_bpb": -0.016710837589960725,
+      "delta_in_bpb": -0.0007465193598452657,
+      "pass_gate": false,
+      "int8_replay_exact": true,
+      "int8_snapshot_sha256": "1fdeadaf0190837d3fd578f6cf990390a00e5a04bf8603774c899cad94444243",
+      "input_sha256": "5657f5b1f9a553668253cf5c3e7e9184eb8514ba98ce12c30b37b4e57ad10452",
+      "train_parameters": 8500,
+      "elapsed_seconds": 17.938664997998785
+    },
+    {
+      "seed": 5305,
+      "fast": {
+        "out": {
+          "correct": 15,
+          "total": 96,
+          "accuracy": 0.15625,
+          "bpb": 4.995901265876264
+        },
+        "in": {
+          "correct": 10,
+          "total": 96,
+          "accuracy": 0.10416666666666667,
+          "bpb": 5.25099350087262
+        }
+      },
+      "control": {
+        "out": {
+          "correct": 14,
+          "total": 96,
+          "accuracy": 0.14583333333333334,
+          "bpb": 5.014357297415855
+        },
+        "in": {
+          "correct": 9,
+          "total": 96,
+          "accuracy": 0.09375,
+          "bpb": 5.248328285732199
+        }
+      },
+      "delta_accuracy": 0.010416666666666657,
+      "delta_out_bpb": -0.018456031539590967,
+      "delta_in_bpb": 0.0026652151404213953,
+      "pass_gate": false,
+      "int8_replay_exact": true,
+      "int8_snapshot_sha256": "d97759f87ce0390ab623fb44bd00b12b6f6e43fbd0ab345c4a1bff134abe2317",
+      "input_sha256": "866f0c93fd6a069e677c616e503bb5f0aa45ff31b7de828f4e4938b9544be2c1",
+      "train_parameters": 8500,
+      "elapsed_seconds": 15.366022602000157
+    }
+  ],
+  "seeds_passed": 0,
+  "torch": "2.10.0+cpu",
+  "python": "3.12.14",
+  "legacy_prefix": {
+    "source_sha": "a70fb93994b6ad7ebb6588a70abdae7662b0d915",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "cli_smoke": {
+    "snapshot_sha256": "fbb456805e4cb29637c7cb788b0e266f854a359c386af73cd8d290572917270c",
+    "snapshot_quant": "int8",
+    "exact_train_export": true,
+    "generated_bytes": 4,
+    "search_candidates": 2,
+    "donor_forward_calls": 0
+  },
+  "pytest": {
+    "command": "pytest -q",
+    "source_sha": "a70fb93994b6ad7ebb6588a70abdae7662b0d915",
+    "result": "1062 passed in 525.31s (0:08:45)",
+    "sha256": "096d100389c315ad897a8e4ce0e51cfe0e5d17c2531ce98a4c93bcb230dd5a09",
+    "status": 0,
+    "elapsed_seconds": 526.6387074930008,
+    "user_cpu_seconds": 477.7617,
+    "system_cpu_seconds": 38.746354,
+    "max_rss_kib": 1793944
+  },
+  "gate_cost": {
+    "status": 0,
+    "elapsed_seconds": 113.08591868199983,
+    "user_cpu_seconds": 102.660506,
+    "system_cpu_seconds": 2.352521,
+    "max_rss_kib": 332576
+  },
+  "preregistration": "docs/PHASE41_FAST_WEIGHT_MEMORY_PREREG.md",
+  "branch": "dev/v3.7-phase41-fast-weight-memory",
+  "linux_cpu_only": true,
+  "dependencies_sha256": "36051770cbeedfb4dae58208d45dbe7bdb5433e0e1776d71029414b6f685913d",
+  "engineering": "PASS",
+  "scientific_gate": "FAIL",
+  "qualification": "SYNTHETIC_DEVELOPMENT_ONLY",
+  "deployment": "DEVELOPMENT_BRANCH_ONLY",
+  "details": {
+    "flag_off": "Verified CLI bytes, raw native logits and INT8 archive bytes against v3.6.0.",
+    "control": "Same transformer and memory parameters with state reset every 64 bytes.",
+    "compute_match": "Same initial weights, input batches, recurrence shape, optimizer and update count. Reset clears the control state.",
+    "window": "Fixed attention and bounded associative state. Training retains autodiff intermediates.",
+    "limitations": "Engineering exercised Linux CPU only. This synthetic protocol does not measure transfer or live model benefit."
+  }
+}
