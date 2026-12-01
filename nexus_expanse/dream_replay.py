@@ -316,7 +316,8 @@ def candidate_features(candidate, *, math_task):
     loop = any(a["kind"] in ("repeating_bytes", "joint_hidden_entropy_collapse") for a in alerts)
     chunks = [raw[i:i+4] for i in range(max(0, len(raw)-3))]
     repetition = 1 - len(set(chunks)) / len(chunks) if chunks else 0.0
-    consistency = inspect_candidate(raw) if math_task else {"correct_equations": 0, "false_equations": 0}
+    consistency = (inspect_candidate(raw, repair=candidate.repairs_applied is not None)
+                   if math_task else {"correct_equations": 0, "false_equations": 0})
     return dict(logprob=candidate.logprob, bytes=len(raw),
                 consistency=int(bool(consistency["correct_equations"])) - consistency["false_equations"],
                 loop=loop, repetition=repetition)
@@ -345,11 +346,13 @@ class ReplayContext:
 
     def run(self, engine, prompt, verify, *, candidates, max_bytes, stop_bytes, seed,
             temperature=0.7, top_p=0.9, allow_think=False, process=False, math_task=False,
-            verifier_kind=None):
+            verifier_kind=None, process_repair=False, max_repairs=2):
         from nexus_expanse.self_monitor import DecodeMonitor
         from nexus_expanse.process_verifier import inspect_candidate
         from nexus_expanse.verified_search import SearchResult, grade_process, ungraded_candidate, verification_input
 
+        process = process or process_repair
+        repair = dict(process_repair=True, max_repairs=max_repairs) if process_repair else {}
         config = self.config
         if config is not None:
             if engine.snapshot_sha256 not in self.policy["snapshot_sha256s"]:
@@ -364,7 +367,7 @@ class ReplayContext:
                 config = staged_replay.policy((temperature, top_p), [candidates])
             return self._run_staged(engine, prompt, verify, config, max_bytes=max_bytes,
                                     stop_bytes=stop_bytes, seed=seed, allow_think=allow_think,
-                                    process=process, math_task=math_task, verifier_kind=verifier_kind)
+                                    process=process, math_task=math_task, verifier_kind=verifier_kind, repair=repair)
         # The monitor observes actual decode; never invent loop flags or unobserved bytes.
         old = engine.monitor_factory
         try:
@@ -373,7 +376,7 @@ class ReplayContext:
             result = engine.run(prompt, ungraded_candidate if process or config is not None else verify,
                                 candidates=candidates, max_bytes=max_bytes, stop_bytes=stop_bytes,
                                 seed=seed, temperature=temperature, top_p=top_p,
-                                allow_think=allow_think or process)
+                                allow_think=allow_think or process, **repair)
         finally:
             engine.monitor_factory = old
         if result.donor_forward_calls:
@@ -387,6 +390,8 @@ class ReplayContext:
                 raw = answer if answer is not None else b""
             return verify(raw)
 
+        if repair:
+            return grade_process(result, verify, stop_bytes)
         if config is not None:
             index = choose(features, config)
             pool = list(result.candidates)
@@ -398,13 +403,14 @@ class ReplayContext:
         return result
 
     def _run_staged(self, engine, prompt, verify, config, *, max_bytes, stop_bytes, seed,
-                    allow_think, process, math_task, verifier_kind):
+                    allow_think, process, math_task, verifier_kind, repair):
         from nexus_expanse.process_verifier import inspect_candidate, process_answer
         from nexus_expanse.self_monitor import DecodeMonitor
-        from nexus_expanse.verified_search import SearchResult, ungraded_candidate, verification_input
+        from nexus_expanse.verified_search import SearchResult, process_selection, ungraded_candidate, verification_input
 
         checker = not process and verifier_kind in staged_replay.CHECKERS
         pool, features, signals = [], [], []
+        report = {}
         old = engine.monitor_factory
         try:
             if old is None:
@@ -414,12 +420,12 @@ class ReplayContext:
                 result = engine.run(prompt, verify if checker else ungraded_candidate,
                                     candidates=end - offset, candidate_offset=offset, max_bytes=max_bytes,
                                     stop_bytes=stop_bytes, seed=seed, temperature=config["temperature"],
-                                    top_p=config["top_p"], allow_think=allow_think or process)
+                                    top_p=config["top_p"], allow_think=allow_think or process, **repair)
                 if result.donor_forward_calls:
                     raise ValueError("replay forbids donor forwards")
                 for candidate in result.candidates:
                     feature = candidate_features(candidate, math_task=math_task)
-                    evidence = inspect_candidate(verification_input(candidate.raw, stop_bytes))
+                    evidence = inspect_candidate(verification_input(candidate.raw, stop_bytes), repair=bool(repair))
                     answer = evidence["answer"]
                     clean = answer is not None and not (evidence["false_equations"] or feature["loop"])
                     signals.append(dict(logprob=feature["logprob"],
@@ -427,8 +433,15 @@ class ReplayContext:
                                         checker_pass=candidate.verification.passed if checker else None))
                     features.append(feature)
                     pool.append(candidate)
-                index = staged_replay.decision(signals, config, exhausted=end == config["K"])
-                if index is not None:
+                exhausted = end == config["K"]
+                index = staged_replay.decision(signals, config, exhausted=exhausted)
+                if repair and (exhausted or index is not None):
+                    report = process_selection(pool, stop_bytes)
+                    process_index = report["selected_index"]
+                    if exhausted or index == process_index:
+                        index = process_index
+                        break
+                elif index is not None:
                     break
         finally:
             engine.monitor_factory = old
@@ -445,6 +458,7 @@ class ReplayContext:
                            no_episodic=engine.no_episodic, adapt=engine.adapt,
                            engram=None if engine.engram is None else engine.engram.index_sha256,
                            engram_alpha=engine.engram_alpha)
+            context.update(repair)
             rows = [dict(**f, answer=s["answer"], checker_pass=s["checker_pass"],
                          raw_sha256=sha(c.raw), passed=c.verification.passed)
                     for f, s, c in zip(features, signals, pool, strict=True)]
@@ -455,10 +469,10 @@ class ReplayContext:
                                       baseline_index=index, candidates=rows))
             self._append_trace(row)
         digest = sha(canonical([(sha(candidate.raw), candidate.logprob) for candidate in pool]))
-        return SearchResult(tuple(pool), 0, dict(selected_index=index, policy_sha256=self.policy_sha,
-                                                staged=dict(mode=mode, drawn=len(pool),
-                                                            decoded_bytes=sum(f["bytes"] for f in features),
-                                                            proposal_sha256=digest)))
+        report.update(selected_index=index, policy_sha256=self.policy_sha,
+                      staged=dict(mode=mode, drawn=len(pool), decoded_bytes=sum(f["bytes"] for f in features),
+                                  proposal_sha256=digest))
+        return SearchResult(tuple(pool), 0, report)
 
     def _append_trace(self, row):
         line = canonical(row) + b"\n"

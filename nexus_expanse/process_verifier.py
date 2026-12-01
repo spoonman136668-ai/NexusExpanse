@@ -20,6 +20,10 @@ SCALAR = re.compile(rf"[+-]?(?:{NUMBER})(?:/[+-]?(?:{NUMBER}))?")
 FRACTION = re.compile(rf"\\(?:frac|dfrac|tfrac)\s*\{{\s*([+-]?(?:{NUMBER}))\s*\}}\s*\{{\s*([+-]?(?:{NUMBER}))\s*\}}")
 BOX = re.compile(r"\\(?:boxed|fbox)\s*\{")
 NUMERIC_BOX = re.compile(rf"\\(?:boxed|fbox)\s*\{{\s*([+-]?(?:{NUMBER}))\s*\}}")
+REPAIR_BOX = re.compile(rf"\\(?:boxed|fbox)\s*\{{\s*({SCALAR.pattern})\s*\}}")
+IMPLICIT_MULTIPLICATION = re.compile(r"\)[ \t]*\(")
+REPAIR_SYMBOLS = re.compile(r"[×−$]")
+BULLET = re.compile(r"^\s*[-*]\s+")
 SYMBOLIC_LEFT = re.compile(r"(?<!\w)[a-zA-Z](?:_[0-9]+)?$|[})\]]$|\^\s*[+-]?[0-9]+$")
 SYMBOLIC_RIGHT = re.compile(r"^[ \t]+[a-zA-Z](?!\w)")
 ATTACHED_X = re.compile(r"[0-9][xX]$")
@@ -120,35 +124,130 @@ def process_answer(raw):
     return _candidate_text(raw)[1].encode("utf-8")
 
 
-def inspect_candidate(raw):
+def _equations(line):
+    start = 0
+    while match := EQUATION.search(line, start):
+        left, right = match.groups()
+        start = match.start(2) if line[match.end():].startswith("=") else match.end()
+        preceding = line[:match.start(1)]
+        before = preceding.rstrip()
+        left, right = left.strip(), right.strip().removesuffix(".")
+        begin = match.start(2) + len(match[2]) - len(match[2].lstrip())
+        if not left or not right or before.endswith(("^", "\\")) or ATTACHED_X.search(before):
+            continue
+        if left[0] in "+-*/%" and (
+            SYMBOLIC_LEFT.search(before)
+            or (preceding[-1:].isalnum() or left[1:2].isspace() and before[-1:].isalnum())
+        ):
+            continue
+        trailing = line[match.end():]
+        if trailing.startswith(("^", ".")) or SYMBOLIC_RIGHT.match(trailing):
+            continue
+        yield begin, begin + len(right), left, right
+
+
+def _mapped_sub(pattern, replacement, text, spans):
+    """Keep the original source span of every normalized character."""
+    pieces, mapped = [], []
+    offset = 0
+    for match in pattern.finditer(text):
+        start, end = match.span()
+        pieces.append(text[offset:start])
+        mapped.extend(spans[offset:start])
+        value = replacement(match)
+        pieces.append(value)
+        mapped.extend([(spans[start][0], spans[end - 1][1])] * len(value))
+        offset = end
+    pieces.append(text[offset:])
+    mapped.extend(spans[offset:])
+    return "".join(pieces), mapped
+
+
+def first_false_rhs(raw):
+    """Return the RHS byte start, byte end, replacement, and required closing bytes."""
+    if not 1 <= len(raw) <= MAX_TEXT:
+        return None
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    # Keep think delimiters from affecting equation boundaries while preserving offsets.
+    text_for_scan = text
+    for marker in (THINK_OPEN, THINK_CLOSE):
+        text_for_scan = text_for_scan.replace(marker.decode("ascii"), " " * len(marker))
+    offset = 0
+    for line in text_for_scan.splitlines(keepends=True):
+        original = text[offset:offset + len(line)]
+        spans = [(i, i + 1) for i in range(len(line))]
+        for pattern, replacement in (
+            (REPAIR_SYMBOLS, lambda m: {"×": "*", "−": "-", "$": " "}[m[0]]),
+            (LATEX_MULTIPLICATION, lambda _: "*"),
+            (FRACTION, lambda m: f"({m[1]}/{m[2]})"),
+            (GROUPED, lambda m: m[0].replace(",", "")),
+            (BULLET, lambda _: ""),
+            (MULTIPLICATION, lambda _: "*"),
+            (IMPLICIT_MULTIPLICATION, lambda _: ")*("),
+        ):
+            line, spans = _mapped_sub(pattern, replacement, line, spans)
+        boxes = {}
+        for match in REPAIR_BOX.finditer(line):
+            start, end = match.span(1)
+            boxes[spans[start][0]] = (spans[end - 1][1], spans[match.end() - 1][1])
+        # Unwrap boxes with the scalar's original span instead of the wrapper span.
+        for match in reversed(tuple(REPAIR_BOX.finditer(line))):
+            start, end = match.span(1)
+            spans[match.start():match.end()] = spans[start:end]
+            line = line[:match.start()] + match[1] + line[match.end():]
+        for start, end, left, right in _equations(line):
+            if not SCALAR.fullmatch(right) or end <= start:
+                continue
+            begin, finish = spans[start][0], spans[end - 1][1]
+            before, after = original[:begin], original[finish:]
+            # Avoid partial matches against symbolic or unsupported suffixes.
+            if re.match(r"\s*(?:[$]?[A-Za-z](?![\w])|[_^]|[*/%]|[.,][0-9])", after):
+                continue
+            opener = before.rfind("<<")
+            in_marker = opener > before.rfind(">>")
+            marker = re.match(r"[ \t]*>>", after) if in_marker else None
+            if begin in boxes and not in_marker:
+                boxed_end, close_end = boxes[begin]
+                if finish != boxed_end:
+                    continue
+                close = original[finish:close_end].encode("utf-8")
+            elif in_marker:
+                if not marker or "=" in before[opener:before.rfind("=")]:
+                    continue
+                close = marker[0].encode("utf-8")
+            else:
+                close = b""
+            try:
+                value = _arithmetic(left)
+                equal = value == _arithmetic(right)
+            except (SyntaxError, ValueError, ArithmeticError):
+                continue
+            if not equal:
+                byte_start = len(text[:offset + begin].encode("utf-8"))
+                byte_end = len(text[:offset + finish].encode("utf-8"))
+                return byte_start, byte_end, str(value).encode("ascii"), close
+        offset += len(original)
+    return None
+
+
+def inspect_candidate(raw, *, repair=False):
     text, answer = _candidate_text(raw)
     text = text.replace("×", "*").replace("−", "-").replace("$", " ")
     text = LATEX_MULTIPLICATION.sub("*", text)
     text = FRACTION.sub(r"(\1/\2)", text)
-    text = NUMERIC_BOX.sub(r"\1", text)
+    text = (REPAIR_BOX if repair else NUMERIC_BOX).sub(r"\1", text)
+    if repair:
+        text = IMPLICIT_MULTIPLICATION.sub(")*(", text)
     true = false = 0
     seen = set()
     for line in text.splitlines():
         line = GROUPED.sub(lambda match: match[0].replace(",", ""), line)
         line = re.sub(r"^\s*[-*]\s+", "", line)
         line = MULTIPLICATION.sub("*", line)
-        start = 0
-        while match := EQUATION.search(line, start):
-            left, right = match.groups()
-            start = match.start(2) if line[match.end():].startswith("=") else match.end()
-            preceding = line[:match.start(1)]
-            before = preceding.rstrip()
-            left, right = left.strip(), right.strip().removesuffix(".")
-            if not left or not right or before.endswith(("^", "\\")) or ATTACHED_X.search(before):
-                continue
-            if left[0] in "+-*/%" and (
-                SYMBOLIC_LEFT.search(before)
-                or (preceding[-1:].isalnum() or left[1:2].isspace() and before[-1:].isalnum())
-            ):
-                continue
-            trailing = line[match.end():]
-            if trailing.startswith(("^", ".")) or SYMBOLIC_RIGHT.match(trailing):
-                continue
+        for _, _, left, right in _equations(line):
             equation = ("".join(left.split()), "".join(right.split()))
             if equation in seen:
                 continue
@@ -164,9 +263,9 @@ def inspect_candidate(raw):
     return dict(correct_equations=true, false_equations=false, answer=_answer_key(answer))
 
 
-def select_process(proposals):
+def select_process(proposals, *, repair=False):
     """Return an index and receipt without receiving any reference grader or answer."""
-    scores = [inspect_candidate(raw) for raw, _ in proposals]
+    scores = [inspect_candidate(raw, repair=repair) for raw, _ in proposals]
     eligible = [i for i, score in enumerate(scores) if score["answer"] is not None]
     if not eligible:
         choice = max(range(len(proposals)), key=lambda i: proposals[i][1])

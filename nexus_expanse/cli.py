@@ -402,9 +402,24 @@ def add_replay_arguments(parser, *, record=False):
         parser.add_argument("--replay-log", type=Path, help="append baseline candidate features and grades")
 
 
+def add_process_repair_arguments(parser):
+    parser.add_argument("--process-repair", action="store_true", help="repair arithmetic steps before process voting")
+    parser.add_argument("--max-repairs", type=int, default=2, help="maximum repairs per candidate (default: 2)")
+
+
+def process_repair_options(args):
+    if not getattr(args, "process_repair", False):
+        return {}
+    if args.max_repairs < 0:
+        raise ValueError("--max-repairs must be nonnegative")
+    return dict(process_repair=True, max_repairs=args.max_repairs)
+
+
 def search_verified_command(args):
     prompt = args.prompt_text.encode("utf-8")
-    if args.process_verify and args.verifier != "arithmetic":
+    repair = process_repair_options(args)
+    process = args.process_verify or bool(repair)
+    if process and args.verifier != "arithmetic":
         raise ValueError("--process-verify requires the arithmetic verifier for search-verified")
     if args.verifier == "arithmetic" and args.tests_json is not None:
         raise ValueError("arithmetic does not take test cases")
@@ -438,19 +453,19 @@ def search_verified_command(args):
         engine = VerifiedByteSearch(data, expected_sha256=args.snapshot_sha256, device=device,
                                     always_wake=args.always_wake, no_episodic=args.no_episodic,
                                     engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt, **options)
-        allow_think = args.allow_think or args.process_verify
+        allow_think = args.allow_think or process
         if replay is None:
-            result = engine.run(prompt, ungraded_candidate if args.process_verify else verifier,
+            result = engine.run(prompt, ungraded_candidate if process and not repair else verifier,
                                 candidates=args.candidates, max_bytes=args.max_bytes, temperature=args.temperature,
-                                top_p=args.top_p, seed=args.seed, stop_bytes=stop, allow_think=allow_think)
-            if args.process_verify:
+                                top_p=args.top_p, seed=args.seed, stop_bytes=stop, allow_think=allow_think, **repair)
+            if process and not repair:
                 result = grade_process(result, verifier, stop)
         else:
             result = replay.run(engine, prompt, verifier, candidates=args.candidates,
                                 max_bytes=args.max_bytes, temperature=args.temperature, top_p=args.top_p,
                                 seed=args.seed, stop_bytes=stop, allow_think=allow_think,
-                                process=args.process_verify, math_task=args.verifier == "arithmetic",
-                                verifier_kind=args.verifier)
+                                process=process, math_task=args.verifier == "arithmetic",
+                                verifier_kind=args.verifier, **repair)
         selected = result.selected
         report = dict(command="search-verified", verified=selected.verification.passed,
                       candidates_tried=len(result.candidates), verified_count=sum(c.verification.passed for c in result.candidates),
@@ -467,7 +482,7 @@ def search_verified_command(args):
         if args.self_monitor:
             report.update(monitor_sha256=monitor_sha, self_monitor=selected.monitor,
                           candidate_monitors=[candidate.monitor for candidate in result.candidates])
-        if args.process_verify:
+        if process:
             report["process_verification"] = result.process
         if replay is not None and replay.config is not None:
             report["search_policy_sha256"] = replay.policy_sha
@@ -605,6 +620,7 @@ def eval_ladder_command(args):
         raise ValueError("Phase 39 policies are single-turn only; agentic tiers remain isolated")
     scores = eval_ladder.evaluate(engine, pack, candidates=args.candidates, allow_think=args.allow_think,
                                   router=router, process_verify=args.process_verify, **agent_options,
+                                  **process_repair_options(args),
                                   **({} if replay is None else dict(replay=replay,
                                       temperature=args.replay_temperature, top_p=args.replay_top_p)))
     wall = time.perf_counter() - started
@@ -616,7 +632,7 @@ def eval_ladder_command(args):
     if bank is not None:
         summary["routing"] = [dict(suite=task["suite"], id=task["id"], **task["routing"])
                               for task in scores["tasks"] if "routing" in task]
-    if args.process_verify:
+    if args.process_verify or getattr(args, "process_repair", False):
         summary["process_verify"] = True
     if replay is not None and replay.config is not None:
         summary.update(search_policy_sha256=replay.policy_sha, candidates=replay.config["K"])
@@ -791,6 +807,11 @@ def harvest_verified_command(args):
     started = time.perf_counter()
     tasks_sha256 = digest(args.tasks_jsonl) if args.tasks_jsonl is not None else None
     suite = builtin_train_suite() if args.builtin_train_suite else load_harvest_tasks(args.tasks_jsonl)
+    repair = process_repair_options(args)
+    if getattr(args, "replay_log", None) is not None and tasks_sha256 is None:
+        raise ValueError("harvest replay recording requires a JSONL task pack")
+    replay = replay_context(args, args.snapshot, args.tasks_jsonl, args.out_bin, args.out_jsonl,
+                            args.eval_file, *args.exclude_jsonl, grading_sha=tasks_sha256)
     blocked, exclusions = load_exclusions(args.exclude_jsonl)
     evaluation = args.eval_file.read_bytes() if args.eval_file is not None else None
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -801,7 +822,8 @@ def harvest_verified_command(args):
                                     always_wake=args.always_wake, no_episodic=args.no_episodic,
                                     engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt)
         harvest = harvest_verified_traces(engine, suite, candidates=args.candidates, max_bytes=args.max_bytes,
-                                          temperature=args.temperature, top_p=args.top_p, seed=args.seed, blocked=blocked)
+                                          temperature=args.temperature, top_p=args.top_p, seed=args.seed, blocked=blocked,
+                                          process_verify=getattr(args, "process_verify", False), replay=replay, **repair)
         if tasks_sha256 is not None and digest(args.tasks_jsonl) != tasks_sha256:
             raise ValueError("task pack changed during harvesting")
         exclusion = exclusion_receipt(exclusions)
@@ -1220,6 +1242,7 @@ def parser():
     search.add_argument("--spec-json", help="structured verifier specification as JSON or a local file")
     search.add_argument("--stop-text", help="stop after emitting this exact UTF-8 delimiter")
     add_replay_arguments(search, record=True)
+    add_process_repair_arguments(search)
     search.set_defaults(handler=search_verified_command)
 
     livebench = sub.add_parser("eval-livebench", help="score local tasks with deterministic verifiers")
@@ -1326,6 +1349,7 @@ def parser():
     add_replay_arguments(ladder, record=True)
     ladder.add_argument("--replay-temperature", type=float, default=0.7)
     ladder.add_argument("--replay-top-p", type=float, default=0.9)
+    add_process_repair_arguments(ladder)
     ladder.set_defaults(handler=eval_ladder_command)
 
     dream = sub.add_parser("dream-replay", help="optimize a weight-free policy on logged task histories")
@@ -1347,6 +1371,9 @@ def parser():
     harvest.add_argument("--eval-file", type=Path, help="reject any shared 32-byte window with this held stream")
     harvest.add_argument("--exclude-jsonl", type=Path, default=[], action="append",
                          help="skip traces sharing a 32-byte window with held-out JSONL (repeatable)")
+    harvest.add_argument("--process-verify", action="store_true", help="select math answers by scratchpad consistency")
+    add_replay_arguments(harvest, record=True)
+    add_process_repair_arguments(harvest)
     harvest.set_defaults(handler=harvest_verified_command)
 
     engram = sub.add_parser("build-engram", help="index raw-byte suffix counts in a new immutable SQLite file")

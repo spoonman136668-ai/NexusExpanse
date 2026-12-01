@@ -241,7 +241,7 @@ def _routing_labels(suite, category=None):
 
 def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
              agent_scripts=None, agent_monitor=False, tool_timeout=2.0, router=None, process_verify=False,
-             replay=None, temperature=0.7, top_p=0.9):
+             replay=None, temperature=0.7, top_p=0.9, process_repair=False, max_repairs=2):
     """Use the engine's verifier-first selection and report equally weighted suite scores."""
     tiers = {**TIERS, "tier3": AGENT_SUITES} if pack.agent_tasks else TIERS
     suites = (*SUITES, *AGENT_SUITES) if pack.agent_tasks else SUITES
@@ -250,23 +250,24 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         counts[item["suite"]]["unsupported"] += 1
     tasks, decoded, donor_calls = [], 0, 0
     for index, (suite, task) in enumerate(pack.tasks):
-        process = process_verify and (suite in ("gsm8k", "math500") or suite == "livebench" and task.category == "math")
+        math_task = suite in ("gsm8k", "math500") or suite == "livebench" and task.category == "math"
+        repair = process_repair and math_task
+        process = (process_verify or repair) and math_task
+        repair_options = dict(process_repair=True, max_repairs=max_repairs) if repair else {}
         session = (nullcontext((engine, None)) if router is None
                    else router.session(task.prompt, _routing_labels(suite, task.category)))
         with session as (active, routing):
             if replay is None:
-                result = active.run(task.prompt, ungraded_candidate if process else task.verify, candidates=candidates,
+                result = active.run(task.prompt, ungraded_candidate if process and not repair else task.verify, candidates=candidates,
                                     max_bytes=task.max_bytes, stop_bytes=task.stop, seed=SEED + 64 * index,
-                                    allow_think=allow_think or process)
+                                    allow_think=allow_think or process, **repair_options)
             else:
                 result = replay.run(active, task.prompt, task.verify, candidates=candidates,
                                     max_bytes=task.max_bytes, stop_bytes=task.stop, seed=SEED + 64 * index,
                                     temperature=temperature, top_p=top_p, allow_think=allow_think,
-                                    process=process, math_task=(suite in ("gsm8k", "math500")
-                                                               or suite == "livebench" and task.category == "math"),
-                                    verifier_kind=task.mode)
+                                    process=process, math_task=math_task, verifier_kind=task.mode, **repair_options)
         del active
-        if process and replay is None:
+        if process and not repair and replay is None:
             result = grade_process(result, task.verify, task.stop)
         selected = result.selected
         decoded += sum(len(candidate.raw) for candidate in result.candidates)

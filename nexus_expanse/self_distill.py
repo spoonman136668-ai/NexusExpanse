@@ -11,7 +11,9 @@ from pathlib import Path
 from benchmarks.dev_artifacts import atomic_bytes
 from nexus_expanse.eval_ladder import LadderPack, pack_from_rows
 from nexus_expanse.livebench_eval import CATEGORIES, dev_records, iter_jsonl, suite_from_rows
-from nexus_expanse.verified_search import MAX_OUTPUT, Verification, verification_input
+from nexus_expanse.process_verifier import process_answer
+from nexus_expanse.structured_verifiers import final_answer
+from nexus_expanse.verified_search import MAX_OUTPUT, Verification, grade_process, ungraded_candidate, verification_input
 from scripts.prepare_gpu_corpus import GRAM_BYTES, assert_disjoint, grams
 
 DELIMITER = b"\n\n"
@@ -90,17 +92,21 @@ class Harvest:
     unsupported: tuple[dict, ...]
     snapshot_sha256: str
     donor_forward_calls: int
+    process: tuple[dict, ...] = ()
 
     def report(self):
-        return dict(snapshot_sha256=self.snapshot_sha256, output_sha256=_sha(self.payload),
+        report = dict(snapshot_sha256=self.snapshot_sha256, output_sha256=_sha(self.payload),
                     output_bytes=len(self.payload), accepted=len(self.records), rejected=len(self.rejected),
                     unsupported=list(self.unsupported), counts=self.counts, donor_forward_calls=self.donor_forward_calls)
+        if self.process:
+            report["process_verification"] = list(self.process)
+        return report
 
 
 def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPUT, seed=42, temperature=0.7,
-                            top_p=0.9, blocked=None):
+                            top_p=0.9, blocked=None, process_verify=False, process_repair=False, max_repairs=2, replay=None):
     """Independently re-verify exact bytes before appending an eligible trace."""
-    payload, records, rejected = bytearray(), [], []
+    payload, records, rejected, process_reports = bytearray(), [], [], []
     ladder = isinstance(suite, LadderPack)
     tasks = suite.tasks if ladder else ((None, task) for task in suite.tasks)
     categories = (*HARVEST_SUITES[:3], *CATEGORIES) if ladder else CATEGORIES
@@ -114,19 +120,43 @@ def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPU
             return task.verify(raw)
 
         verify = task.verify if ladder else verify_legacy
-        result = engine.run(task.prompt, verify, candidates=candidates, max_bytes=min(max_bytes, task.max_bytes),
-                            stop_bytes=task.stop, seed=seed+64*index, temperature=temperature, top_p=top_p, **decode)
+        math_task = suite_name in ("gsm8k", "math500") or task.category == "math"
+        repair = process_repair and math_task
+        process = (process_verify or repair) and math_task
+        options = dict(candidates=candidates, max_bytes=min(max_bytes, task.max_bytes),
+                       stop_bytes=task.stop, seed=seed + 64 * index, temperature=temperature, top_p=top_p)
+        if repair:
+            options.update(process_repair=True, max_repairs=max_repairs)
+        if replay is None:
+            result = engine.run(task.prompt, ungraded_candidate if process and not repair else verify,
+                                **options, **({"allow_think": True} if process else decode))
+            if process and not repair:
+                result = grade_process(result, verify, task.stop)
+        else:
+            result = replay.run(engine, task.prompt, verify, **options, allow_think=ladder,
+                                process=process, math_task=math_task, verifier_kind=task.mode)
         donor_calls += result.donor_forward_calls
         if donor_calls:
             raise RuntimeError("verified harvesting cannot write results after a donor forward")
-        proposals = result.candidates if ladder else (result.selected,)
-        for candidate_index, candidate in enumerate(proposals):
+        if process:
+            process_reports.append(dict(question_id=task.id, **result.process))
+        if result.process is not None:
+            proposals = ((result.process["selected_index"], result.selected),)
+        else:
+            proposals = enumerate(result.candidates if ladder else (result.selected,))
+        for candidate_index, candidate in proposals:
             identity = dict(question_id=task.id, category=task.category)
             if ladder:
                 identity.update(suite=suite_name, candidate=candidate_index)
             check = candidate.verification
             raw = candidate.raw
             answer = verification_input(raw, task.stop) if ladder else raw
+            if process:
+                answer = process_answer(verification_input(raw, task.stop))
+                if not ladder:
+                    tail = final_answer(raw.lstrip())
+                    if tail is None or tail.strip().partition(b"\n")[2].strip():
+                        answer = b""
             if (check.passed is not True or check.total_tests <= 0 or check.passed_tests != check.total_tests
                     or verify(answer) != check):
                 counts[task.category]["rejected"] += 1
@@ -144,7 +174,7 @@ def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPU
             payload.extend(trace)
             counts[task.category]["accepted"] += 1
     return Harvest(bytes(payload), tuple(records), counts, tuple(rejected), suite.unsupported,
-                   engine.snapshot_sha256, donor_calls)
+                   engine.snapshot_sha256, donor_calls, tuple(process_reports))
 
 
 def write_harvest(harvest, out_bin, *, out_jsonl=None, evaluation=None):

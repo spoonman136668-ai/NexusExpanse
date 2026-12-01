@@ -319,6 +319,7 @@ class ByteCandidate:
     verification: Verification
     seconds: float
     monitor: dict | None = None
+    repairs_applied: int | None = None
 
 
 @dataclass(frozen=True)
@@ -348,13 +349,24 @@ def ungraded_candidate(_raw):
     return Verification(False, 0, 0, None)
 
 
-def grade_process(result, verify, stop):
-    from nexus_expanse.process_verifier import process_answer, select_process
+def process_selection(candidates, stop):
+    from nexus_expanse.process_verifier import select_process
 
-    proposals = [(verification_input(candidate.raw, stop), candidate.logprob) for candidate in result.candidates]
-    index, report = select_process(proposals)
+    proposals = [(verification_input(candidate.raw, stop), candidate.logprob) for candidate in candidates]
+    _, report = select_process(proposals, repair=candidates[0].repairs_applied is not None)
+    for candidate, evidence in zip(candidates, report["candidates"], strict=True):
+        if candidate.repairs_applied is not None:
+            evidence["repairs_applied"] = candidate.repairs_applied
+    return report
+
+
+def grade_process(result, verify, stop):
+    from nexus_expanse.process_verifier import process_answer
+
+    report = process_selection(result.candidates, stop)
+    index = report["selected_index"]
     # The reference grader runs once, after the choice is fixed.
-    selected = verify(process_answer(proposals[index][0]))
+    selected = verify(process_answer(verification_input(result.candidates[index].raw, stop)))
     candidates = list(result.candidates)
     candidates[index] = replace(candidates[index], verification=selected)
     return SearchResult(tuple(candidates), result.donor_forward_calls, report)
@@ -459,7 +471,8 @@ class VerifiedByteSearch:
             return torch.stack([next(trace), *(trace.send(byte) for byte in observed)])
 
     def run(self, prompt, verifier, *, candidates=16, max_bytes=128, temperature=0.7, top_p=0.9,
-            seed=42, stop_bytes=b"\n", allow_think=False, candidate_offset=None):
+            seed=42, stop_bytes=b"\n", allow_think=False, candidate_offset=None,
+            process_repair=False, max_repairs=2):
         if type(prompt) is not bytes or not 1 <= len(prompt) <= MAX_PROMPT:
             raise ValueError("expected a bounded raw-byte prompt")
         if (type(candidates) is not int or not 1 <= candidates <= 64 or type(max_bytes) is not int
@@ -469,6 +482,9 @@ class VerifiedByteSearch:
         if (not math.isfinite(temperature) or temperature < 0 or (candidates > 1 and temperature == 0)
                 or not math.isfinite(top_p) or not 0 < top_p <= 1):
             raise ValueError("sampling requires positive temperature and top-p in (0, 1]")
+        if process_repair and (type(max_repairs) is not int or max_repairs < 0):
+            raise ValueError("max_repairs must be a nonnegative integer")
+        allow_think = allow_think or process_repair
         offset = 0 if candidate_offset is None else candidate_offset
         if type(offset) is not int or not 0 <= offset <= 64 - candidates:
             raise ValueError("invalid candidate offset")
@@ -495,10 +511,35 @@ class VerifiedByteSearch:
             proposals = []
             for raw, logprob, seconds, *telemetry in rows:
                 start = time.perf_counter()
-                verification = verifier(verification_input(raw, stop_bytes))
+                monitor_report = telemetry[0] if telemetry else None
+                count = None
+                if process_repair:
+                    raw, logprob, monitor_report, count = self._repair(
+                        prompt, raw, logprob, monitor_report, max_bytes, stop_bytes, max_repairs, allow_think)
+                verification = ungraded_candidate(raw) if process_repair else verifier(verification_input(raw, stop_bytes))
                 proposals.append(ByteCandidate(raw, logprob, verification, seconds + (time.perf_counter() - start),
-                                               telemetry[0] if telemetry else None))
-        return SearchResult(tuple(proposals), guard.donor_forward_calls)
+                                               monitor_report, count))
+        result = SearchResult(tuple(proposals), guard.donor_forward_calls)
+        return grade_process(result, verifier, stop_bytes) if process_repair else result
+
+    def _repair(self, prompt, raw, logprob, monitor_report, length, stop, limit, allow_think):
+        from nexus_expanse.process_verifier import first_false_rhs
+
+        count = 0
+        while count < limit:
+            patch = first_false_rhs(raw)
+            if patch is None:
+                break
+            start, _, replacement, close = patch
+            prefix = raw[:start] + replacement + close
+            if len(prefix) > length:
+                break
+            monitor = None if self.monitor_factory is None else self.monitor_factory()
+            raw, logprob = self._proposal(prompt, length, stop, 0, 1, None, allow_think=allow_think,
+                                          monitor=monitor, prefix=prefix)
+            monitor_report = None if monitor is None else monitor.report()
+            count += 1
+        return raw, logprob, monitor_report, count
 
     def _batch(self, prompt, length, stop_bytes, temperature, top_p, generators, allow_think):
         start = time.perf_counter()
@@ -559,7 +600,7 @@ class VerifiedByteSearch:
                     hidden[offset:] = tap.rows.unbind()
         raise AssertionError("candidate batch exceeded the byte budget")
 
-    def _proposal(self, prompt, length, stop_bytes, temperature, top_p, generator, *, allow_think=False, monitor=None):
+    def _proposal(self, prompt, length, stop_bytes, temperature, top_p, generator, *, allow_think=False, monitor=None, prefix=b""):
         draft = _Continuation(stop_bytes, allow_think)
         if monitor is None:
             forecasts = self._forecasts(prompt)
@@ -571,10 +612,14 @@ class VerifiedByteSearch:
         with closing(forecasts) as trace:
             probs = next(trace)
             for pos in range(length):
-                byte = _sample(probs, temperature, top_p, generator)
+                forced = pos < len(prefix)
+                byte = prefix[pos] if forced else _sample(probs, temperature, top_p, generator)
                 if monitor is not None:
                     monitor.observe(byte, probs, tap.current())
-                if draft.observe(byte, probs[byte]) or pos + 1 == length:
+                # A forced byte may have zero model probability after softmax underflow.
+                probability = max(float(probs[byte]), math.ulp(0.0)) if forced else probs[byte]
+                stopped = draft.observe(byte, probability)
+                if (stopped and pos + 1 >= len(prefix)) or pos + 1 == length:
                     break
                 probs = trace.send(byte)
         return draft.finish()
