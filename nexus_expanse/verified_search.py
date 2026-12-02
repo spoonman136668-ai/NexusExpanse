@@ -324,6 +324,7 @@ class ByteCandidate:
     seconds: float
     monitor: dict | None = None
     repairs_applied: int | None = None
+    inline: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -425,7 +426,8 @@ class VerifiedByteSearch:
 
     def __init__(self, snapshot, *, expected_sha256=None, device="cpu", always_wake=False,
                  no_episodic=False, engram=None, engram_alpha=0.35, adapt=False, batch_candidates=True,
-                 monitor_factory=None, fast_kv_cache=False, kv_evict_stride=1, fast_bf16_decode=False):
+                 monitor_factory=None, fast_kv_cache=False, kv_evict_stride=1, fast_bf16_decode=False,
+                 inline_tools=False, max_inline_tools=3):
         if type(snapshot) is not bytes or not 1 <= len(snapshot) <= NexusExpanseUnified.SNAPSHOT_LIMIT:
             raise ValueError("expected a bounded unified snapshot")
         self.snapshot_sha256 = hashlib.sha256(snapshot).hexdigest()
@@ -440,6 +442,9 @@ class VerifiedByteSearch:
         self.adapt = adapt
         self.batch_candidates = batch_candidates
         self.monitor_factory = monitor_factory
+        if type(max_inline_tools) is not int or max_inline_tools < 0:
+            raise ValueError("max_inline_tools must be a nonnegative integer")
+        self.inline_tools, self.max_inline_tools = inline_tools, max_inline_tools
         if type(kv_evict_stride) is not int or kv_evict_stride < 1:
             raise ValueError("KV eviction stride must be a positive integer")
         self.decode_options = (dict(fast_kv_cache=fast_kv_cache, kv_evict_stride=kv_evict_stride,
@@ -502,8 +507,9 @@ class VerifiedByteSearch:
                       for index in range(offset, offset + candidates)]
         with forbid_donor_forward() as guard:
             rows = None
+            inline_states = []
             if (candidate_offset is None and self.batch_candidates and candidates > 1
-                    and self.always_wake and self.no_episodic and not self.adapt):
+                    and self.always_wake and self.no_episodic and not self.adapt and not self.inline_tools):
                 try:
                     rows = self._batch(prompt, max_bytes, stop_bytes, temperature, top_p, generators, allow_think)
                 except torch.cuda.OutOfMemoryError:
@@ -515,25 +521,34 @@ class VerifiedByteSearch:
                     start = time.perf_counter()
                     monitor = None if self.monitor_factory is None else self.monitor_factory()
                     options = {} if monitor is None else {"monitor": monitor}
+                    if self.inline_tools:
+                        from nexus_expanse.inline_tools import InlineTools
+                        state = InlineTools(self.max_inline_tools)
+                        inline_states.append(state)
+                        options["inline_state"] = state
                     raw, logprob = self._proposal(prompt, max_bytes, stop_bytes, temperature, top_p, generator,
                                                   allow_think=allow_think, **options)
                     rows.append((raw, logprob, time.perf_counter() - start, None if monitor is None else monitor.report()))
             proposals = []
-            for raw, logprob, seconds, *telemetry in rows:
+            for index, (raw, logprob, seconds, *telemetry) in enumerate(rows):
                 start = time.perf_counter()
                 monitor_report = telemetry[0] if telemetry else None
                 count = None
                 if process_repair:
                     raw, logprob, monitor_report, count = self._repair(
-                        prompt, raw, logprob, monitor_report, max_bytes, stop_bytes, max_repairs, allow_think)
+                        prompt, raw, logprob, monitor_report, max_bytes, stop_bytes, max_repairs, allow_think,
+                        inline_states[index] if self.inline_tools else None)
                 verification = (ungraded_candidate(raw) if process_repair else
                                 verifier(raw if preserve_leading_indent else verification_input(raw, stop_bytes)))
                 proposals.append(ByteCandidate(raw, logprob, verification, seconds + (time.perf_counter() - start),
-                                               monitor_report, count))
+                                               monitor_report, count,
+                                               dict(inline_tool_calls=inline_states[index].calls,
+                                                    inline_tool_errors=inline_states[index].errors)
+                                               if self.inline_tools else None))
         result = SearchResult(tuple(proposals), guard.donor_forward_calls)
         return grade_process(result, verifier, stop_bytes) if process_repair else result
 
-    def _repair(self, prompt, raw, logprob, monitor_report, length, stop, limit, allow_think):
+    def _repair(self, prompt, raw, logprob, monitor_report, length, stop, limit, allow_think, inline_state=None):
         from nexus_expanse.process_verifier import first_false_rhs
 
         count = 0
@@ -547,7 +562,8 @@ class VerifiedByteSearch:
                 break
             monitor = None if self.monitor_factory is None else self.monitor_factory()
             raw, logprob = self._proposal(prompt, length, stop, 0, 1, None, allow_think=allow_think,
-                                          monitor=monitor, prefix=prefix)
+                                          monitor=monitor, prefix=prefix,
+                                          **({"inline_state": inline_state} if inline_state is not None else {}))
             monitor_report = None if monitor is None else monitor.report()
             count += 1
         return raw, logprob, monitor_report, count
@@ -611,7 +627,8 @@ class VerifiedByteSearch:
                     hidden[offset:] = tap.rows.unbind()
         raise AssertionError("candidate batch exceeded the byte budget")
 
-    def _proposal(self, prompt, length, stop_bytes, temperature, top_p, generator, *, allow_think=False, monitor=None, prefix=b""):
+    def _proposal(self, prompt, length, stop_bytes, temperature, top_p, generator, *, allow_think=False,
+                  monitor=None, prefix=b"", inline_state=None):
         draft = _Continuation(stop_bytes, allow_think)
         if monitor is None:
             forecasts = self._forecasts(prompt)
@@ -622,14 +639,20 @@ class VerifiedByteSearch:
             forecasts = self._forecasts(prompt, tap)
         with closing(forecasts) as trace:
             probs = next(trace)
+            pending = bytearray()
             for pos in range(length):
                 forced = pos < len(prefix)
-                byte = prefix[pos] if forced else _sample(probs, temperature, top_p, generator)
+                injected = bool(pending) and not forced
+                byte = prefix[pos] if forced else pending.pop(0) if injected else _sample(probs, temperature, top_p, generator)
                 if monitor is not None:
                     monitor.observe(byte, probs, tap.current())
                 # A forced byte may have zero model probability after softmax underflow.
-                probability = max(float(probs[byte]), math.ulp(0.0)) if forced else probs[byte]
+                probability = 1.0 if injected else max(float(probs[byte]), math.ulp(0.0)) if forced else probs[byte]
                 stopped = draft.observe(byte, probability)
+                if inline_state is not None and not forced and not injected:
+                    pending.extend(inline_state.trigger(bytes(draft.output), length - pos - 1))
+                    if pending or inline_state.in_block(bytes(draft.output)):
+                        stopped = False
                 if (stopped and pos + 1 >= len(prefix)) or pos + 1 == length:
                     break
                 probs = trace.send(byte)

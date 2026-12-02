@@ -311,6 +311,8 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         tasks.append(dict(suite=suite, id=task.id, category=task.category, mode=task.mode,
                           selected_hex=selected.raw.hex(), greedy_hex=result.candidates[0].raw.hex(),
                           proposals_sha256=proposal_sha, **selected.verification._asdict()))
+        if selected.inline is not None:
+            tasks[-1].update(selected.inline)
         if routing is not None:
             tasks[-1]["routing"] = routing
         if code:

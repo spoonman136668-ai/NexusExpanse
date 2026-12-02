@@ -184,6 +184,8 @@ def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPU
                                 prompt_bytes=len(task.prompt), solution_bytes=len(raw),
                                 trace_sha256=_sha(trace), solution_sha256=_sha(raw), logprob=candidate.logprob,
                                 passed_tests=check.passed_tests, total_tests=check.total_tests))
+            if candidate.inline is not None:
+                records[-1].update(candidate.inline)
             payload.extend(trace)
             counts[task.category]["accepted"] += 1
     return Harvest(bytes(payload), tuple(records), counts, tuple(rejected), suite.unsupported,

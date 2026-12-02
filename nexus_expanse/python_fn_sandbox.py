@@ -309,6 +309,15 @@ def _worker(request, *, exec_timeout=EXEC_TIMEOUT):
                         and not any(type(child) in (ast.Break, ast.Return) for child in ast.walk(node))):
                     return 0, "Python instruction budget exhausted"
     deadline = None if exec_timeout is None else time.monotonic() + exec_timeout
+    if request.get("inline", False):
+        try:
+            value = _Function({}, deadline=deadline).call(body)
+            text = str(_bounded(value))
+            if len(text.encode("utf-8")) > 64:
+                return None, "inline result exceeds byte limit"
+            return text, None
+        except (_Timeout, ArithmeticError, IndexError, KeyError, RecursionError, TypeError, ValueError, _Break, _Continue):
+            return None, "bounded inline execution failed"
     passed, error = 0, None
     for args, expected in cases:
         try:
@@ -324,8 +333,10 @@ def _worker(request, *, exec_timeout=EXEC_TIMEOUT):
     return passed, error
 
 
-def run_function(source, alternative, signature, cases, *, require_valid_syntax=False):
+def run_function(source, alternative, signature, cases, *, require_valid_syntax=False, inline=False):
     request = dict(source=source, alternative=alternative, signature=signature, cases=cases)
+    if inline:
+        request["inline"] = True
     if require_valid_syntax:
         request["require_valid_syntax"] = True
     payload = json.dumps(request, allow_nan=False, ensure_ascii=True).encode()
@@ -348,6 +359,10 @@ def run_function(source, alternative, signature, cases, *, require_valid_syntax=
         return 0, "Python sandbox worker failed"
     try:
         passed, error = json.loads(run.stdout)
+        if inline:
+            if error is None and type(passed) is str and len(passed.encode("utf-8")) <= 64:
+                return passed, None
+            return None, "inline sandbox failed"
         if type(passed) is int and 0 <= passed <= len(cases) and (error is None or type(error) is str):
             return passed, error
     except (TypeError, ValueError):

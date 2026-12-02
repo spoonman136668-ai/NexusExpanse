@@ -431,11 +431,19 @@ def add_kv_decode_arguments(parser):
     parser.add_argument("--fast-bf16-decode", action="store_true", help="keep active decode weights in BF16")
 
 
+def add_inline_arguments(parser):
+    parser.add_argument("--inline-tools", action="store_true")
+    parser.add_argument("--max-inline-tools", type=int, default=3)
+
+
 def kv_decode_options(args):
     options = dict(fast_kv_cache=getattr(args, "fast_kv_cache", False),
                    kv_evict_stride=getattr(args, "kv_evict_stride", 1),
                    fast_bf16_decode=getattr(args, "fast_bf16_decode", False))
-    return options if options["fast_kv_cache"] or options["kv_evict_stride"] != 1 or options["fast_bf16_decode"] else {}
+    options = options if options["fast_kv_cache"] or options["kv_evict_stride"] != 1 or options["fast_bf16_decode"] else {}
+    if getattr(args, "inline_tools", False):
+        options.update(inline_tools=True, max_inline_tools=args.max_inline_tools)
+    return options
 
 
 def search_verified_command(args):
@@ -521,6 +529,8 @@ def search_verified_command(args):
             report["staged_replay"] = result.process["staged"]
         if engram is not None:
             report["engram_index_sha256"] = engram.index_sha256
+        if args.inline_tools:
+            report.update(selected.inline or {})
         if args.self_monitor:
             report.update(monitor_sha256=monitor_sha, self_monitor=selected.monitor,
                           candidate_monitors=[candidate.monitor for candidate in result.candidates])
@@ -1346,6 +1356,7 @@ def parser():
     add_process_repair_arguments(search)
     add_code_repair_arguments(search)
     add_kv_decode_arguments(search)
+    add_inline_arguments(search)
     search.set_defaults(handler=search_verified_command)
 
     livebench = sub.add_parser("eval-livebench", help="score local tasks with deterministic verifiers")
@@ -1468,6 +1479,7 @@ def parser():
     add_process_repair_arguments(ladder)
     add_code_repair_arguments(ladder)
     add_kv_decode_arguments(ladder)
+    add_inline_arguments(ladder)
     ladder.set_defaults(handler=eval_ladder_command)
 
     dream = sub.add_parser("dream-replay", help="optimize a weight-free policy on logged task histories")
@@ -1494,6 +1506,7 @@ def parser():
     add_process_repair_arguments(harvest)
     add_code_repair_arguments(harvest)
     add_kv_decode_arguments(harvest)
+    add_inline_arguments(harvest)
     harvest.set_defaults(handler=harvest_verified_command)
 
     engram = sub.add_parser("build-engram", help="index raw-byte suffix counts in a new immutable SQLite file")
