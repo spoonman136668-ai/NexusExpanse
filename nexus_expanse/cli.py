@@ -895,7 +895,7 @@ def fit_monitor_command(args):
 
 
 def harvest_verified_command(args):
-    from nexus_expanse.corpus_firewall import exclusion_receipt, load_exclusions
+    from nexus_expanse.corpus_firewall import exact_exclusion_tasks, exclusion_receipt, load_exclusions
     from nexus_expanse.eval_ladder import LadderPack
 
     started = time.perf_counter()
@@ -907,10 +907,32 @@ def harvest_verified_command(args):
     repair = process_repair_options(args)
     if getattr(args, "replay_log", None) is not None and tasks_sha256 is None:
         raise ValueError("harvest replay recording requires a JSONL task pack")
+    pairs_out = args.pairs_out
+    if pairs_out is not None:
+        if args.eval_file is None and not args.exclude_jsonl:
+            raise ValueError("--pairs-out requires a held-out --eval-file or --exclude-jsonl")
+        reserved = (pairs_out.resolve(), pairs_out.resolve().with_suffix(pairs_out.suffix + ".partial"))
+        if any(os.path.lexists(path) for path in reserved):
+            raise FileExistsError(pairs_out)
+        if any(p is not None and p.resolve() in reserved for p in
+               (args.tasks_jsonl, args.snapshot, args.out_bin, args.out_jsonl, args.eval_file,
+                args.replay_log, args.search_policy, args.engram_index, *args.exclude_jsonl)):
+            raise ValueError("pair output and its staging path must be distinct from harvest inputs and outputs")
     replay = replay_context(args, args.snapshot, args.tasks_jsonl, args.out_bin, args.out_jsonl,
-                            args.eval_file, *args.exclude_jsonl, grading_sha=tasks_sha256)
+                            pairs_out, args.eval_file, *args.exclude_jsonl, grading_sha=tasks_sha256)
     blocked, exclusions = load_exclusions(args.exclude_jsonl)
     evaluation = args.eval_file.read_bytes() if args.eval_file is not None else None
+    pair_options = {}
+    if pairs_out is not None:
+        from scripts.prepare_gpu_corpus import grams
+
+        if evaluation is not None:
+            if not evaluation:
+                raise ValueError("--pairs-out requires a nonempty held-out evaluation stream")
+            blocked.update(grams(evaluation))
+        holdout_prompts, holdout_ids = exact_exclusion_tasks(args.exclude_jsonl)
+        pair_options = dict(max_pairs_per_task=args.max_pairs_per_task, pair_evaluation=evaluation,
+                            pair_holdout_prompts=holdout_prompts, pair_holdout_ids=holdout_ids)
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     device = scaling.device_for(args.device, "fp32")
     raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
@@ -920,12 +942,15 @@ def harvest_verified_command(args):
                                     engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt, **decode_options)
         harvest = harvest_verified_traces(engine, suite, candidates=args.candidates, max_bytes=args.max_bytes,
                                           temperature=args.temperature, top_p=args.top_p, seed=args.seed, blocked=blocked,
-                                          process_verify=getattr(args, "process_verify", False), replay=replay, **repair, **code_options)
+                                          process_verify=getattr(args, "process_verify", False), replay=replay,
+                                          **repair, **code_options, **pair_options)
         if tasks_sha256 is not None and digest(args.tasks_jsonl) != tasks_sha256:
             raise ValueError("task pack changed during harvesting")
         exclusion = exclusion_receipt(exclusions)
-        write_harvest(harvest, args.out_bin, out_jsonl=args.out_jsonl, evaluation=evaluation)
+        write_harvest(harvest, args.out_bin, out_jsonl=args.out_jsonl, evaluation=evaluation, pairs_out=pairs_out)
         report = harvest.report()
+        if pairs_out is not None:
+            report.update(preference_pairs=len(harvest.pairs), pairs_sha256=digest(pairs_out))
         if isinstance(suite, LadderPack):
             report["tasks_sha256"] = tasks_sha256
         if engram is not None:
@@ -1056,6 +1081,12 @@ def train_command(args):
         options = {} if args.init_snapshot is None else dict(init_snapshot=args.init_snapshot)
         export_trained_snapshot(args.directory.resolve(), paths, args.save_snapshot,
                                 snapshot_quant=args.snapshot_quant, focus_domain=args.focus_domain, **options)
+
+
+def train_dpo_command(args):
+    from nexus_expanse.dpo import train
+
+    emit(train(args))
 
 
 def solve_command(args):
@@ -1294,6 +1325,26 @@ def parser():
                        help="storage precision for the exported neural weights")
     train.set_defaults(handler=train_command)
 
+    dpo = sub.add_parser("train-dpo", help="train on verified same-prompt byte preferences")
+    dpo.add_argument("--init-snapshot", type=Path, required=True)
+    dpo.add_argument("--pairs-jsonl", "--pairs", type=Path, required=True)
+    dpo.add_argument("--directory", type=Path, required=True, help="resumable DPO checkpoint directory")
+    dpo.add_argument("--device", choices=("auto", "cpu", "cuda"), default="cpu")
+    dpo.add_argument("--seed", type=int, default=42)
+    dpo.add_argument("--beta", type=float, default=0.1)
+    dpo.add_argument("--sft-weight", type=float, default=0.1)
+    dpo.add_argument("--vicreg-weight", type=float, default=0.0)
+    dpo.add_argument("--lr", type=scaling.positive_lr, default=scaling.DEFAULT_LR)
+    dpo.add_argument("--epochs", type=int, help="default is the task repeat cap")
+    dpo.add_argument("--epoch-limit", type=int, choices=range(1, 65), metavar="1..64",
+                     help="stop this invocation after at most this many epochs")
+    dpo.add_argument("--batch-size", type=int, choices=range(1, 17), default=4, metavar="1..16")
+    dpo.add_argument("--max-repeat-per-task", type=int, choices=range(1, 65), default=3, metavar="1..64")
+    dpo.add_argument("--save-snapshot", type=Path)
+    dpo.add_argument("--snapshot-quant", choices=SNAPSHOT_QUANTS, default="fp32")
+    scaling.add_optimizer_arguments(dpo)
+    dpo.set_defaults(handler=train_dpo_command)
+
     stream = sub.add_parser("stream", help="forecast after observing raw hex byte chunks")
     stream.add_argument("--snapshot", type=Path, required=True)
     stream.add_argument("--snapshot-sha256")
@@ -1486,6 +1537,8 @@ def parser():
     train_tasks.add_argument("--builtin-train-suite", "--builtin-dev-suite", action="store_true")
     harvest.add_argument("--out-bin", "--out-train-bin", type=Path, required=True)
     harvest.add_argument("--out-jsonl", type=Path, help="write accepted trace offsets and verification counts")
+    harvest.add_argument("--pairs-out", type=Path, help="write verified same-prompt preference pairs")
+    harvest.add_argument("--max-pairs-per-task", type=int, choices=range(1, 65), default=2, metavar="1..64")
     harvest.add_argument("--eval-file", type=Path, help="reject any shared 32-byte window with this held stream")
     harvest.add_argument("--exclude-jsonl", type=Path, default=[], action="append",
                          help="skip traces sharing a 32-byte window with held-out JSONL (repeatable)")

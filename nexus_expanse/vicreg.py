@@ -29,7 +29,7 @@ class VICReg:
             return self.weight * (self.var_weight * variance_loss + self.cov_weight * covariance_loss)
 
 
-def forward_with_pre_norm(model, tokens):
+def forward_with_pre_norm(model, tokens, *, padded=False):
     """Capture the residual before the final layer norm for this forward only."""
     activations = []
 
@@ -38,6 +38,8 @@ def forward_with_pre_norm(model, tokens):
 
     with model.out_norm.register_forward_pre_hook(capture):
         outputs = model.forward_neural(tokens)
+    if padded and len(activations) == 1:
+        activations[0] = activations[0][:, :tokens.shape[1]]
     if len(activations) != 1 or activations[0].shape[:2] != tokens.shape:
         raise ValueError("expected one full pre-norm activation tensor")
     return outputs, activations[0]

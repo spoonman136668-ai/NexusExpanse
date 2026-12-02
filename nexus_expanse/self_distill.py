@@ -11,7 +11,7 @@ from pathlib import Path
 from benchmarks.dev_artifacts import atomic_bytes
 from nexus_expanse.eval_ladder import LadderPack, pack_from_rows
 from nexus_expanse.livebench_eval import CATEGORIES, dev_records, iter_jsonl, suite_from_rows
-from nexus_expanse.process_verifier import process_answer
+from nexus_expanse.process_verifier import inspect_candidate, process_answer
 from nexus_expanse.structured_verifiers import final_answer
 from nexus_expanse.verified_search import MAX_OUTPUT, Verification, grade_process, ungraded_candidate, verification_input
 from scripts.prepare_gpu_corpus import GRAM_BYTES, assert_disjoint, grams
@@ -94,6 +94,7 @@ class Harvest:
     donor_forward_calls: int
     process: tuple[dict, ...] = ()
     code_repair: tuple[dict, ...] = ()
+    pairs: tuple[dict, ...] = ()
 
     def report(self):
         report = dict(snapshot_sha256=self.snapshot_sha256, output_sha256=_sha(self.payload),
@@ -106,12 +107,51 @@ class Harvest:
         return report
 
 
+def preference_pairs(task, candidates, verify, *, count, blocked, heldout_prompts=(), evaluation=None,
+                     heldout_ids=(), math_task=False, process=False, repair=False, preserve_indent=False,
+                     suite_name=None):
+    """Compare independently re-graded responses to this training prompt."""
+    if (task.prompt in heldout_prompts or (None, task.id) in heldout_ids or (suite_name, task.id) in heldout_ids
+            or evaluation is not None and task.prompt in evaluation):
+        return ()
+    winners, losers, seen = [], [], set()
+    for candidate in candidates:
+        raw = candidate.raw
+        if not raw or raw in seen:
+            continue
+        seen.add(raw)
+        if blocked and any(gram in blocked for gram in grams(task.prompt + raw)):
+            continue
+        answer = raw if preserve_indent else verification_input(raw, task.stop)
+        check = verify(process_answer(answer) if process else answer)
+        if check.total_tests <= 0 or check.error in (
+            "Python sandbox unavailable", "Python sandbox worker failed", "invalid Python sandbox receipt",
+            "Python test request exceeds the sandbox limit",
+        ):
+            continue
+        false_equations = math_task and inspect_candidate(answer, repair=repair)["false_equations"]
+        if check.passed and check.passed_tests == check.total_tests and not false_equations:
+            winners.append(raw)
+        elif not check.passed or false_equations:
+            losers.append(raw)
+    task_id = task.id if suite_name is None else f"{suite_name}/{task.id}"
+    rows = []
+    for chosen in winners:
+        for rejected in losers:
+            rows.append(dict(task_id=task_id, prompt_hex=task.prompt.hex(),
+                             chosen_hex=chosen.hex(), rejected_hex=rejected.hex()))
+            if len(rows) == count:
+                return tuple(rows)
+    return tuple(rows)
+
+
 def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPUT, seed=42, temperature=0.7,
                             top_p=0.9, blocked=None, process_verify=False, process_repair=False, max_repairs=2, replay=None,
-                            code_repair=False, max_code_repairs=2):
+                            code_repair=False, max_code_repairs=2, max_pairs_per_task=0,
+                            pair_holdout_prompts=(), pair_holdout_ids=(), pair_evaluation=None):
     """Independently re-verify exact bytes before appending an eligible trace."""
     payload, records, rejected, process_reports = bytearray(), [], [], []
-    code_reports = []
+    code_reports, pairs = [], []
     ladder = isinstance(suite, LadderPack)
     tasks = suite.tasks if ladder else ((None, task) for task in suite.tasks)
     categories = (*HARVEST_SUITES[:3], *CATEGORIES) if ladder else CATEGORIES
@@ -153,6 +193,13 @@ def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPU
             process_reports.append(dict(question_id=task.id, **result.process))
         if code:
             code_reports.append(dict(question_id=task.id, **result.process))
+        if max_pairs_per_task:
+            pairs.extend(preference_pairs(
+                task, result.candidates, verify, count=max_pairs_per_task, blocked=blocked,
+                heldout_prompts=pair_holdout_prompts, evaluation=pair_evaluation, math_task=math_task,
+                heldout_ids=pair_holdout_ids, process=process, repair=repair, preserve_indent=code,
+                suite_name=suite_name,
+            ))
         if result.process is not None:
             proposals = ((result.process["selected_index"], result.selected),)
         else:
@@ -187,14 +234,15 @@ def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPU
             payload.extend(trace)
             counts[task.category]["accepted"] += 1
     return Harvest(bytes(payload), tuple(records), counts, tuple(rejected), suite.unsupported,
-                   engine.snapshot_sha256, donor_calls, tuple(process_reports), tuple(code_reports))
+                   engine.snapshot_sha256, donor_calls, tuple(process_reports), tuple(code_reports), tuple(pairs))
 
 
-def write_harvest(harvest, out_bin, *, out_jsonl=None, evaluation=None):
+def write_harvest(harvest, out_bin, *, out_jsonl=None, evaluation=None, pairs_out=None):
     """Check held byte windows before writing immutable artifacts."""
     out_bin = Path(out_bin)
     audit = Path(out_jsonl) if out_jsonl is not None else None
-    outputs = (out_bin,) if audit is None else (out_bin, audit)
+    pair_path = Path(pairs_out) if pairs_out is not None else None
+    outputs = tuple(p for p in (out_bin, audit, pair_path) if p is not None)
     resolved = [p.resolve() for p in outputs]
     reserved = {p.with_suffix(p.suffix + ".partial") for p in resolved}
     if len(set(resolved)) != len(outputs) or reserved.intersection(resolved):
@@ -208,18 +256,27 @@ def write_harvest(harvest, out_bin, *, out_jsonl=None, evaluation=None):
         raise ValueError("cannot write a harvest with donor forwards")
     if evaluation is not None:
         assert_disjoint((harvest.payload,), {"held-out evaluation": evaluation})
-    # Publish the binary last. The SHA-bound audit can only describe this exact payload.
-    if audit is None:
-        atomic_bytes(out_bin, harvest.payload)
-        return
-    digest = _sha(harvest.payload)
-    body = b"".join((json.dumps(dict(record, output_sha256=digest), allow_nan=False) + "\n").encode()
-                    for record in harvest.records)
-    atomic_bytes(audit, body)
-    published = audit.lstat()
+        if pair_path is not None:
+            assert_disjoint((bytes.fromhex(row["prompt_hex"] + row[field])
+                             for row in harvest.pairs for field in ("chosen_hex", "rejected_hex")),
+                            {"held-out evaluation": evaluation})
+    published = []
     try:
+        if audit is not None:
+            digest = _sha(harvest.payload)
+            body = b"".join((json.dumps(dict(record, output_sha256=digest), allow_nan=False) + "\n").encode()
+                            for record in harvest.records)
+            atomic_bytes(audit, body)
+            published.append((audit, audit.lstat()))
+        if pair_path is not None:
+            body = b"".join((json.dumps(row, separators=(",", ":"), allow_nan=False) + "\n").encode()
+                            for row in harvest.pairs)
+            atomic_bytes(pair_path, body)
+            published.append((pair_path, pair_path.lstat()))
+        # Publish the binary last, after its companion artifacts.
         atomic_bytes(out_bin, harvest.payload)
     except BaseException:
-        if audit.exists() and os.path.samestat(published, audit.lstat()):
-            audit.unlink(missing_ok=True)
+        for path, identity in published:
+            if path.exists() and os.path.samestat(identity, path.lstat()):
+                path.unlink(missing_ok=True)
         raise

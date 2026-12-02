@@ -75,6 +75,26 @@ def load_exclusions(paths):
     return blocked, sources
 
 
+def exact_exclusion_tasks(paths):
+    prompts, ids = set(), set()
+    for path in paths:
+        for row in iter_jsonl(path):
+            for field in ("id", "task_id", "question_id"):
+                if type(row.get(field)) in (str, int):
+                    suite = row.get("suite")
+                    ids.add((suite if type(suite) is str else None, str(row[field])))
+            for field in ("prompt", "task_prompt"):
+                if type(row.get(field)) is str:
+                    prompts.add(row[field].encode())
+            if type(row.get("prompt_hex")) is str:
+                prompts.add(bytes.fromhex(row["prompt_hex"]))
+            turns = row.get("turns", [])
+            if turns:
+                prompts.update(turn.encode() for turn in turns)
+                prompts.add("\n".join(turns).encode())
+    return prompts, ids
+
+
 def exclusion_receipt(sources):
     if not sources:
         return None
