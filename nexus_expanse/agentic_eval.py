@@ -97,7 +97,7 @@ def load_agent_scripts(path, tasks):
     return policies, sha
 
 
-def evaluate_task(task, policy, *, normalize, self_monitor=False, tool_timeout=2.0):
+def evaluate_task(task, policy, *, normalize, self_monitor=False, tool_timeout=2.0, data_firewall=False):
     with tempfile.TemporaryDirectory(prefix="nexus-tier3-") as directory:
         root = Path(directory)
         for path, content in task.files:
@@ -105,12 +105,14 @@ def evaluate_task(task, policy, *, normalize, self_monitor=False, tool_timeout=2
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content, encoding="utf-8", newline="")
         outcome = run_agent(task.prompt, root, policy, max_steps=task.max_steps, tool_timeout=tool_timeout,
-                            self_monitor=self_monitor)
+                            self_monitor=self_monitor, data_firewall=data_firewall)
         if task.suite == "terminal_sandbox":
             tests = [execute_tool(root, dict(tool="run_python", args=dict(code=code)), timeout=tool_timeout, grading=True)
                      for code in task.tests]
             passed_tests, total_tests = sum(result["ok"] for result in tests), len(tests)
             passed = passed_tests == total_tests
+            if outcome.get("abstained"):
+                passed, passed_tests = False, 0
         else:
             expected = normalize(task.answer)
             passed = bool(expected and outcome["status"] == "finished" and normalize(outcome["answer"]) == expected)

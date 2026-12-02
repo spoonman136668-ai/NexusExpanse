@@ -149,11 +149,12 @@ class _Python:
         self.assertions = 0
         self.remaining = 1_000_000
         self.functions = dict(
-            read_file=lambda path: files.read(path, limit=MAX_FILE)["text"],
-            write_file=files.write, list_dir=files.list,
             len=len, abs=abs, min=min, max=max, sum=sum, str=str,
             int=int, float=float, round=round, sorted=sorted, range=range, print=self._print,
         )
+        if files is not None:
+            self.functions.update(read_file=lambda path: files.read(path, limit=MAX_FILE)["text"],
+                                  write_file=files.write, list_dir=files.list)
 
     def _print(self, *items):
         line = " ".join(map(str, items)) + "\n"
@@ -310,7 +311,7 @@ def validate_action(action):
     return name, args
 
 
-def execute_tool(workdir, action, *, timeout=2.0, grading=False):
+def execute_tool(workdir, action, *, timeout=2.0, grading=False, data_firewall=False):
     """Execute exactly one bounded call. Tool failures are stable value results."""
     if type(timeout) not in (int, float) or not math.isfinite(timeout) or not 0.05 <= timeout <= 10.0:
         raise ValueError("tool timeout must be in 0.05..10 seconds")
@@ -328,7 +329,10 @@ def execute_tool(workdir, action, *, timeout=2.0, grading=False):
         return dict(ok=False, error="invalid_workspace")
     try:
         command = [sys.executable, "-I", "-S", "-B", str(Path(__file__).resolve()), str(root)]
-        payload = json.dumps(dict(tool=name, args=args, grading=grading), ensure_ascii=True).encode()
+        request = dict(tool=name, args=args, grading=grading)
+        if data_firewall:
+            request["data_firewall"] = True
+        payload = json.dumps(request, ensure_ascii=True).encode()
         result = subprocess.run(command, input=payload, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                 env={}, pass_fds=(root,), timeout=timeout, check=False)
     except subprocess.TimeoutExpired:
@@ -362,14 +366,17 @@ def _worker(root):
         elif name == "list_dir":
             data = dict(entries=files.list(**args))
         elif name == "run_python":
+            isolated = request.get("data_firewall", False)
             if "path" in args:
+                if isolated:
+                    raise ValueError("workspace scripts are untrusted data")
                 source = files.read(args["path"], limit=MAX_CODE)
                 if not source["eof"]:
                     raise ValueError("Python source exceeds its byte limit")
                 code = source["text"]
             else:
                 code = args["code"]
-            data = _Python(files).run(code, require_assert=grading)
+            data = _Python(None if isolated else files).run(code, require_assert=grading)
         else:
             raise ValueError("unknown sandbox operation")
         report = dict(ok=True, **data)

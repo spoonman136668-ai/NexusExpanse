@@ -427,7 +427,7 @@ class VerifiedByteSearch:
     def __init__(self, snapshot, *, expected_sha256=None, device="cpu", always_wake=False,
                  no_episodic=False, engram=None, engram_alpha=0.35, adapt=False, batch_candidates=True,
                  monitor_factory=None, fast_kv_cache=False, kv_evict_stride=1, fast_bf16_decode=False,
-                 inline_tools=False, max_inline_tools=3):
+                 inline_tools=False, max_inline_tools=3, data_firewall=False):
         if type(snapshot) is not bytes or not 1 <= len(snapshot) <= NexusExpanseUnified.SNAPSHOT_LIMIT:
             raise ValueError("expected a bounded unified snapshot")
         self.snapshot_sha256 = hashlib.sha256(snapshot).hexdigest()
@@ -445,6 +445,7 @@ class VerifiedByteSearch:
         if type(max_inline_tools) is not int or max_inline_tools < 0:
             raise ValueError("max_inline_tools must be a nonnegative integer")
         self.inline_tools, self.max_inline_tools = inline_tools, max_inline_tools
+        self.data_firewall = data_firewall
         if type(kv_evict_stride) is not int or kv_evict_stride < 1:
             raise ValueError("KV eviction stride must be a positive integer")
         self.decode_options = (dict(fast_kv_cache=fast_kv_cache, kv_evict_stride=kv_evict_stride,
@@ -523,7 +524,9 @@ class VerifiedByteSearch:
                     options = {} if monitor is None else {"monitor": monitor}
                     if self.inline_tools:
                         from nexus_expanse.inline_tools import InlineTools
-                        state = InlineTools(self.max_inline_tools)
+                        state = InlineTools(self.max_inline_tools, data_firewall=self.data_firewall)
+                        if self.data_firewall:
+                            state.prepare(prompt)
                         inline_states.append(state)
                         options["inline_state"] = state
                     raw, logprob = self._proposal(prompt, max_bytes, stop_bytes, temperature, top_p, generator,
@@ -538,12 +541,16 @@ class VerifiedByteSearch:
                     raw, logprob, monitor_report, count = self._repair(
                         prompt, raw, logprob, monitor_report, max_bytes, stop_bytes, max_repairs, allow_think,
                         inline_states[index] if self.inline_tools else None)
+                if self.inline_tools and self.data_firewall:
+                    inline_states[index].finish(raw)
                 verification = (ungraded_candidate(raw) if process_repair else
                                 verifier(raw if preserve_leading_indent else verification_input(raw, stop_bytes)))
                 proposals.append(ByteCandidate(raw, logprob, verification, seconds + (time.perf_counter() - start),
                                                monitor_report, count,
                                                dict(inline_tool_calls=inline_states[index].calls,
-                                                    inline_tool_errors=inline_states[index].errors)
+                                                    inline_tool_errors=inline_states[index].errors,
+                                                    **({"firewall_events": inline_states[index].firewall_events}
+                                                       if self.data_firewall else {}))
                                                if self.inline_tools else None))
         result = SearchResult(tuple(proposals), guard.donor_forward_calls)
         return grade_process(result, verifier, stop_bytes) if process_repair else result

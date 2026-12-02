@@ -434,6 +434,24 @@ def add_kv_decode_arguments(parser):
 def add_inline_arguments(parser):
     parser.add_argument("--inline-tools", action="store_true")
     parser.add_argument("--max-inline-tools", type=int, default=3)
+    add_data_firewall_argument(parser)
+
+
+def add_data_firewall_argument(parser):
+    parser.add_argument("--data-firewall", action="store_true", help="isolate untrusted data from tool control")
+
+
+def add_abstention_arguments(parser):
+    parser.add_argument("--abstain-max-bpb", type=float)
+    parser.add_argument("--abstain-min-consensus", type=float)
+
+
+def abstention_thresholds(args):
+    if args.abstain_max_bpb is None and args.abstain_min_consensus is None:
+        return None
+    from nexus_expanse.abstention import Thresholds
+
+    return Thresholds(args.abstain_max_bpb, args.abstain_min_consensus)
 
 
 def kv_decode_options(args):
@@ -443,11 +461,14 @@ def kv_decode_options(args):
     options = options if options["fast_kv_cache"] or options["kv_evict_stride"] != 1 or options["fast_bf16_decode"] else {}
     if getattr(args, "inline_tools", False):
         options.update(inline_tools=True, max_inline_tools=args.max_inline_tools)
+        if getattr(args, "data_firewall", False):
+            options["data_firewall"] = True
     return options
 
 
 def search_verified_command(args):
     prompt = args.prompt_text.encode("utf-8")
+    thresholds = abstention_thresholds(args)
     repair = process_repair_options(args)
     process = args.process_verify or bool(repair)
     if process and args.verifier != "arithmetic":
@@ -531,6 +552,27 @@ def search_verified_command(args):
             report["engram_index_sha256"] = engram.index_sha256
         if args.inline_tools:
             report.update(selected.inline or {})
+            if args.data_firewall:
+                from nexus_expanse.data_firewall import candidate_events
+
+                report["firewall_events"] = candidate_events(result.candidates)
+        if thresholds is not None:
+            from functools import partial
+            from nexus_expanse.abstention import REFUSAL, assess, canonical_answer, reference_blind_pool
+
+            pool = reference_blind_pool(engine, prompt, replay, result, candidates=args.candidates,
+                                        max_bytes=args.max_bytes, temperature=args.temperature, top_p=args.top_p,
+                                        seed=args.seed, stop_bytes=stop, allow_think=allow_think)
+            report.update(assess(engine, prompt, pool, thresholds,
+                                 partial(canonical_answer, math_task=args.verifier == "arithmetic",
+                                         allow_think=allow_think, code=args.verifier.startswith("python"),
+                                         numeric=args.verifier == "arithmetic")))
+            if report["abstained"]:
+                report.update(verified=False, selected_text=REFUSAL.decode("ascii"), selected_hex=REFUSAL.hex(),
+                              selected_logprob=None, passed_tests=0, error=report["abstention_reason"])
+                report.pop("staged_replay", None)
+                emit(report)
+                return
         if args.self_monitor:
             report.update(monitor_sha256=monitor_sha, self_monitor=selected.monitor,
                           candidate_monitors=[candidate.monitor for candidate in result.candidates])
@@ -596,23 +638,30 @@ def agent_run_command(args):
     device = scaling.device_for(args.device, "fp32")
     snapshot = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
     engine = _agent_engine(snapshot, device, args)
+    thresholds = abstention_thresholds(args)
     context = {}
     if args.epistemic_store is not None:
         from nexus_expanse.epistemic_memory import EpistemicStore, render_epistemic_context
 
         rows = EpistemicStore(args.epistemic_store).query(task=args.task)
         context["epistemic_context"] = render_epistemic_context(rows, max_bytes=1024)
+        if args.data_firewall:
+            from nexus_expanse.data_firewall import observation_events
+
+            context["epistemic_events"] = observation_events(rows, "epistemic_store")
     with forbid_donor_forward() as guard:
         if args.script_jsonl is None:
             source = {"policy": "model"}
-            policy = SearchPolicy(engine, candidates=args.candidates, seed=args.seed)
+            policy = SearchPolicy(engine, candidates=args.candidates, seed=args.seed, abstention=thresholds,
+                                  data_firewall=args.data_firewall)
         else:
             NexusExpanseUnified.restore(snapshot)
             actions, sha = script_rows(args.script_jsonl)
             source = {"policy": "scripted", "script_sha256": sha}
-            policy = ScriptedPolicy(actions)
+            policy = ScriptedPolicy(actions, confidence_engine=engine, abstention=thresholds)
         report = run_agent(args.task, args.workdir, policy, max_steps=args.max_steps,
-                           tool_timeout=args.tool_timeout, self_monitor=args.self_monitor, **context)
+                           tool_timeout=args.tool_timeout, self_monitor=args.self_monitor,
+                           data_firewall=args.data_firewall, **context)
         report["donor_forward_calls"] = guard.donor_forward_calls
     emit(dict(command="agent-run", snapshot_sha256=engine.snapshot_sha256, device=device.type,
               candidates=args.candidates, max_steps=args.max_steps, seed=args.seed, self_monitor=args.self_monitor,
@@ -631,8 +680,20 @@ def epistemic_query_command(args):
     from nexus_expanse.epistemic_memory import EpistemicStore, render_epistemic_context
 
     rows = EpistemicStore(args.store).query(entity=args.entity, attribute=args.attribute)
-    emit(dict(command="epistemic-query", claims=rows,
-              context=render_epistemic_context(rows, args.max_bytes).decode("utf-8")))
+    if not args.data_firewall:
+        emit(dict(command="epistemic-query", claims=rows,
+                  context=render_epistemic_context(rows, args.max_bytes).decode("utf-8")))
+        return
+    from nexus_expanse.data_firewall import frame, observation_events
+
+    remaining = args.max_bytes - len(frame(b""))
+    if not 0 <= remaining or args.max_bytes > 4096:
+        raise ValueError("data firewall context budget must fit a data frame and be at most 4096 bytes")
+    content = render_epistemic_context(rows, remaining)
+    while len(rendered := frame(content)) > args.max_bytes:
+        content = render_epistemic_context(rows, len(content) - 1)
+    emit(dict(command="epistemic-query", claim_count=len(rows), context=rendered.decode("utf-8"),
+              firewall_events=observation_events(rows, "epistemic_store")))
 
 
 def add_agent_monitor_arguments(parser):
@@ -682,6 +743,7 @@ def eval_ladder_command(args):
     from nexus_expanse import eval_ladder
 
     started = time.perf_counter()
+    thresholds = abstention_thresholds(args)
     bank = selected_bank(args)
     if args.ledger_jsonl is not None:
         bank_sources = () if bank is None else (args.specialist_bank, *(m.path for m in bank.members.values()))
@@ -745,6 +807,7 @@ def eval_ladder_command(args):
         raise ValueError("Phase 39 policies are single-turn only; agentic tiers remain isolated")
     scores = eval_ladder.evaluate(engine, pack, candidates=args.candidates, allow_think=args.allow_think,
                                   router=router, process_verify=args.process_verify, **agent_options,
+                                  abstention=thresholds, data_firewall=args.data_firewall,
                                   **process_repair_options(args), **code_options,
                                   **({} if replay is None else dict(replay=replay,
                                       temperature=args.replay_temperature, top_p=args.replay_top_p)))
@@ -1379,6 +1442,7 @@ def parser():
     add_code_repair_arguments(search)
     add_kv_decode_arguments(search)
     add_inline_arguments(search)
+    add_abstention_arguments(search)
     search.set_defaults(handler=search_verified_command)
 
     livebench = sub.add_parser("eval-livebench", help="score local tasks with deterministic verifiers")
@@ -1468,6 +1532,8 @@ def parser():
     agent.add_argument("--no-episodic", action="store_true")
     agent.add_argument("--script-jsonl", type=Path, help="replay explicit tool calls for deterministic testing")
     agent.add_argument("--epistemic-store", type=Path, help="read a local store of attributed claims")
+    add_data_firewall_argument(agent)
+    add_abstention_arguments(agent)
     add_agent_monitor_arguments(agent)
     agent.set_defaults(handler=agent_run_command)
 
@@ -1481,6 +1547,7 @@ def parser():
     query.add_argument("--entity")
     query.add_argument("--attribute")
     query.add_argument("--max-bytes", type=int, default=4096, help="byte limit for rendered context")
+    add_data_firewall_argument(query)
     query.set_defaults(handler=epistemic_query_command)
 
     perplexity = sub.add_parser("eval-perplexity", help="rate raw continuation bytes with strictly causal likelihood")
@@ -1515,6 +1582,7 @@ def parser():
     add_code_repair_arguments(ladder)
     add_kv_decode_arguments(ladder)
     add_inline_arguments(ladder)
+    add_abstention_arguments(ladder)
     ladder.set_defaults(handler=eval_ladder_command)
 
     dream = sub.add_parser("dream-replay", help="optimize a weight-free policy on logged task histories")

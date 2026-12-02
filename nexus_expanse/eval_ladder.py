@@ -1,6 +1,7 @@
 """Deterministic scoring for a unified, local evaluation pack."""
 
 from contextlib import contextmanager, nullcontext
+from functools import partial
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
@@ -11,7 +12,7 @@ from statistics import mean
 import unicodedata
 
 from nexus_expanse.agentic_eval import AGENT_SUITES, AgentTask, evaluate_task, make_task
-from nexus_expanse.bounded_agent import SearchPolicy
+from nexus_expanse.bounded_agent import ScriptedPolicy, SearchPolicy
 from nexus_expanse.livebench_eval import Task, UnsupportedTask, iter_jsonl, suite_from_rows
 from nexus_expanse.structured_verifiers import THINK_OPEN
 from nexus_expanse.verified_search import (
@@ -261,7 +262,8 @@ def _routing_labels(suite, category=None):
 
 def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
              agent_scripts=None, agent_monitor=False, tool_timeout=2.0, router=None, process_verify=False,
-             replay=None, temperature=0.7, top_p=0.9, process_repair=False, max_repairs=2, code_repair=False, max_code_repairs=2):
+             replay=None, temperature=0.7, top_p=0.9, process_repair=False, max_repairs=2,
+             code_repair=False, max_code_repairs=2, abstention=None, data_firewall=False):
     """Use the engine's verifier-first selection and report equally weighted suite scores."""
     tiers = {**TIERS, "tier3": AGENT_SUITES} if pack.agent_tasks else TIERS
     suites = (*SUITES, *AGENT_SUITES) if pack.agent_tasks else SUITES
@@ -296,6 +298,18 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
                                     max_bytes=task.max_bytes, stop_bytes=task.stop, seed=SEED + 64 * index,
                                     temperature=temperature, top_p=top_p, allow_think=allow_think,
                                     process=process, math_task=math_task, verifier_kind=task.mode, **repair_options, **code_options)
+            decision = {}
+            if abstention is not None:
+                from nexus_expanse.abstention import assess, canonical_answer, reference_blind_pool
+
+                pool = reference_blind_pool(active, task.prompt, replay, result, candidates=candidates,
+                                            max_bytes=task.max_bytes, stop_bytes=task.stop,
+                                            seed=SEED + 64 * index, temperature=temperature,
+                                            top_p=top_p, allow_think=allow_think or process)
+                decision = assess(active, task.prompt, pool, abstention,
+                                  partial(canonical_answer, math_task=math_task,
+                                          allow_think=allow_think or process, code=task.mode.startswith("python"),
+                                          numeric=suite == "gsm8k" or task.mode == "arithmetic"))
         del active
         if process and not repair and replay is None:
             result = grade_process(result, task.verify, task.stop)
@@ -303,7 +317,8 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         decoded += sum(len(candidate.raw) for candidate in result.candidates)
         donor_calls += result.donor_forward_calls
         counts[suite]["total"] += 1
-        counts[suite]["passed"] += int(selected.verification.passed)
+        refused = decision.get("abstained", False)
+        counts[suite]["passed"] += int(selected.verification.passed and not refused)
         # Include every proposal in a stable digest without bloating the scoreboard.
         proposals = [(candidate.raw.hex(), candidate.logprob.hex(), tuple(candidate.verification))
                      for candidate in result.candidates]
@@ -313,17 +328,30 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
                           proposals_sha256=proposal_sha, **selected.verification._asdict()))
         if selected.inline is not None:
             tasks[-1].update(selected.inline)
+        if data_firewall and selected.inline is not None:
+            from nexus_expanse.data_firewall import candidate_events
+
+            tasks[-1]["firewall_events"] = candidate_events(result.candidates)
         if routing is not None:
             tasks[-1]["routing"] = routing
+        if decision:
+            tasks[-1].update(decision)
+        if refused:
+            from nexus_expanse.abstention import REFUSAL
+
+            tasks[-1].update(selected_hex=REFUSAL.hex(), greedy_hex=None, passed=False, passed_tests=0,
+                             error=decision["abstention_reason"])
+            continue
         if code:
             tasks[-1]["code_repair"] = result.process
         if process:
             tasks[-1]["process_verification"] = result.process
     for index, task in enumerate(pack.agent_tasks, len(pack.tasks)):
         with _agent_policy(task, index, engine, agent_engine, agent_scripts, candidates, router,
-                           agent_monitor) as (policy, routing):
+                           agent_monitor, abstention, data_firewall) as (policy, routing):
             report = evaluate_task(task, policy, normalize=_short_answer,
-                                   self_monitor=agent_monitor, tool_timeout=tool_timeout)
+                                   self_monitor=agent_monitor, tool_timeout=tool_timeout,
+                                   data_firewall=data_firewall)
         del policy
         if routing is not None:
             report["routing"] = routing
@@ -345,6 +373,8 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
             for category in sorted({t["category"] for t in tasks if t.get("suite") == "data_analytics_proxy"})
         }
     source = dict(snapshot_sha256=engine.snapshot_sha256) if router is None else router.source()
+    if abstention is not None:
+        source["abstained_tasks"] = sum(bool(row.get("abstained", row.get("agent", {}).get("abstained"))) for row in tasks)
     return dict(overall=_aggregate(list(counts.values())),
                 tiers={tier: _aggregate([counts[suite] for suite in group]) for tier, group in tiers.items()},
                 suites=counts, tasks=tasks, unsupported=list(pack.unsupported),
@@ -352,16 +382,20 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
 
 
 @contextmanager
-def _agent_policy(task, index, engine, agent_engine, scripts, candidates, router, agent_monitor):
-    if scripts is not None:
+def _agent_policy(task, index, engine, agent_engine, scripts, candidates, router, agent_monitor,
+                  abstention=None, data_firewall=False):
+    if scripts is not None and abstention is None:
         yield scripts[task.suite, task.id], None
-        return
-    if router is None:
-        yield SearchPolicy(engine if agent_engine is None else agent_engine,
-                           candidates=candidates, seed=SEED + 2_048 * index), None
         return
     from nexus_expanse.self_monitor import DecodeMonitor
 
-    with router.session(task.prompt.encode("utf-8"), _routing_labels(task.suite),
-                        monitor_factory=DecodeMonitor if agent_monitor else None) as (active, routing):
-        yield SearchPolicy(active, candidates=candidates, seed=SEED + 2_048 * index), routing
+    session = (nullcontext((agent_engine or engine, None)) if router is None
+               else router.session(task.prompt.encode("utf-8"), _routing_labels(task.suite),
+                                   monitor_factory=DecodeMonitor if agent_monitor else None))
+    with session as (active, routing):
+        if scripts is not None:
+            yield ScriptedPolicy(scripts[task.suite, task.id].actions, confidence_engine=active,
+                                 abstention=abstention), routing
+        else:
+            yield SearchPolicy(active, candidates=candidates, seed=SEED + 2_048 * index,
+                               abstention=abstention, data_firewall=data_firewall), routing
