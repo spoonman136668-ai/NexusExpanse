@@ -22,6 +22,7 @@ from torch.nn import functional as F
 from benchmarks.dev_artifacts import atomic, digest
 from benchmarks.gate_custody import EpochRun, finish_update, peak_rss, prepare_directory, update
 from benchmarks.unified_checks import exactness
+from nexus_expanse.training_averages import ParameterEMA, validate_wsd, wsd_multiplier
 from nexus_expanse.core import NexusExpanseByteCore
 from nexus_expanse.deltanet import DeltaNetMonarchByteCore
 from nexus_expanse.donor_assimilation import forbid_donor_forward
@@ -39,7 +40,7 @@ FOCUS_DOMAINS = ("all", *DOMAINS)
 GATE15 = ROOT / "evidence/gate15-hybrid-dev-001.json"
 PHASE1 = "57eded620df922f250495dbb7eeaa280630b1881"
 DEFAULT_LR = 0.003
-LR_SCHEDULES = ("constant", "cosine")
+LR_SCHEDULES = ("constant", "cosine", "wsd")
 TRAIN_DIMS = range(32, 1025, 32)
 TRAIN_LAYERS = (2, 4, 6, 8, 12, 16)
 TRAIN_HEADS = (4, 8, 16)
@@ -80,6 +81,10 @@ def positive_lr(text):
 def add_lr_arguments(parser):
     parser.add_argument("--lr", type=positive_lr, default=DEFAULT_LR, help="positive base learning rate")
     parser.add_argument("--lr-schedule", choices=LR_SCHEDULES, default="constant")
+    parser.add_argument("--wsd-warmup-frac", type=float, default=0.05)
+    parser.add_argument("--wsd-decay-frac", type=float, default=0.20)
+    parser.add_argument("--min-lr-ratio", type=float, default=0.1)
+    parser.add_argument("--ema-decay", type=float, default=0.0)
 
 
 def muon_momentum(text):
@@ -484,6 +489,11 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
     # The legacy identity already means a constant rate of 0.003.
     if args.lr != DEFAULT_LR or args.lr_schedule != "constant":
         identity.update(lr=args.lr, lr_schedule=args.lr_schedule)
+    if args.lr_schedule == "wsd":
+        identity.update(wsd_warmup_frac=args.wsd_warmup_frac, wsd_decay_frac=args.wsd_decay_frac,
+                        min_lr_ratio=args.min_lr_ratio)
+    if args.ema_decay:
+        identity["ema_decay"] = args.ema_decay
     if args.optimizer == "muon":
         identity.update(optimizer="muon", muon_lr=args.muon_lr, muon_momentum=args.muon_momentum)
     if args.focus_domain != "all":
@@ -516,7 +526,8 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     else:
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
         optimizer_rates = ((optimizer, args.lr),)
-    scheduled = args.lr_schedule == "cosine"
+    scheduled = args.lr_schedule != "constant"
+    ema = ParameterEMA(model, args.ema_decay) if args.ema_decay else None
     total_steps = geometry.epochs * geometry.steps_per_epoch
     epoch_trace = {}
     cold_report = {}
@@ -536,7 +547,11 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             optimizer.zero_grad(set_to_none=True)
             if scheduled:
                 for part, base_lr in optimizer_rates:
-                    lr = cosine_lr(index + 1, total_steps, base_lr)
+                    if args.lr_schedule == "wsd":
+                        lr = base_lr * wsd_multiplier(index + 1, total_steps, args.wsd_warmup_frac,
+                                                      args.wsd_decay_frac, args.min_lr_ratio)
+                    else:
+                        lr = cosine_lr(index + 1, total_steps, base_lr)
                     for group in part.param_groups:
                         group["lr"] = lr
                     (rates if part is optimizer_rates[0][0] else muon_rates).append(lr)
@@ -553,6 +568,8 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             else:
                 loss, valid = accumulated_update(model, optimizer, microbatches, geometry, args.dtype, device,
                                                  prior=prior, alpha=alpha, vicreg=args.vicreg)
+            if ema is not None:
+                ema.update()
             losses.append(loss)
             epoch_bytes += valid
         epoch_trace.update(target_bytes=epoch_bytes, start_model_hash=start_hash,
@@ -589,7 +606,7 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     record = spec.advance(model, optimizer, args.epoch_limit, epoch, cold,
                           lambda: dict(fresh_evaluation=cold_report, donor_forward_calls=guard.donor_forward_calls),
                           state_hash(model),
-                          epoch_metrics=metrics)
+                          epoch_metrics=metrics, ema=ema)
     if record:
         print(json.dumps(dict(completed_epochs=len(record["epochs"]), target_bytes=sum(
             r["telemetry"]["target_bytes"] for r in record["epochs"]), cold_equal=record["cold_equal"],
@@ -655,6 +672,14 @@ def main(argv=None):
     action.add_argument("--cold", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--cold-init-snapshot-sha256", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
+    try:
+        validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
+    except ValueError as exc:
+        p.error(str(exc))
+    if not 0 <= args.ema_decay < 1:
+        p.error("EMA decay must be in [0, 1)")
+    if args.smoke and args.ema_decay:
+        p.error("the frozen smoke profile uses disabled EMA")
     try:
         args.vicreg = VICReg(args.vicreg_weight, args.vicreg_var_weight, args.vicreg_cov_weight)
     except ValueError as exc:

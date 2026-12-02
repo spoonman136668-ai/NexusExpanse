@@ -166,7 +166,7 @@ class EpochRun:
         return record
 
     def advance(self, model, optimizer, epoch_limit, train_epoch, cold, evaluate, initial_hash,
-                *, epoch_metrics=None):
+                *, epoch_metrics=None, ema=None):
         with writer(self.directory, self.name):
             if self.receipt.exists():
                 return self.read()
@@ -181,6 +181,8 @@ class EpochRun:
                 restored = torch.load(self.paths(completed)[1], weights_only=True, map_location="cpu")
                 model.load_state_dict(restored["model"])
                 optimizer.load_state_dict(restored["optimizer"])
+                if ema is not None:
+                    ema.load_state_dict(restored["ema"], completed * self.steps_per_epoch)
                 torch.set_rng_state(restored["rng"])
                 if self.device.type == "cuda":
                     torch.cuda.set_rng_state(restored["cuda_rng"], self.device)
@@ -207,7 +209,10 @@ class EpochRun:
                              rng=torch.get_rng_state())
                 if self.device.type == "cuda":
                     state["cuda_rng"] = torch.cuda.get_rng_state(self.device)
+                if ema is not None:
+                    state["ema"] = ema.state_dict()
                 save_pt(checkpoint, state)
+                del state
                 data.update(sha256=digest(checkpoint), losses=losses,
                             wall_seconds=time.monotonic() - wall,
                             cpu_seconds=time.process_time() - cpu, peak_rss_bytes=peak_rss())
@@ -225,6 +230,9 @@ class EpochRun:
 
             from nexus_expanse.jepa import state_hash
             model.eval()
+            if ema is not None:
+                ema.apply()
+                ema.shadow.clear()
             final_hash = state_hash(model)
             if not self.checkpoint.exists():
                 save_pt(self.checkpoint, model.state_dict())

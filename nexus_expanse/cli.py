@@ -51,7 +51,7 @@ from nexus_expanse.verified_search import (
 VERSION = "2.3.0-dev"
 TRAIN_OPTIONS = ("device", "dtype", "epoch_limit", "seed", "dim", "context",
                  "epochs", "steps_per_epoch", "batch_per_domain", "eval_blocks", "layers", "lr", "lr_schedule",
-                 "n_heads", "grad_accum", "vicreg_weight", "vicreg_var_weight", "vicreg_cov_weight")
+                 "n_heads", "grad_accum", "wsd_warmup_frac", "wsd_decay_frac", "min_lr_ratio", "ema_decay", "vicreg_weight", "vicreg_var_weight", "vicreg_cov_weight")
 EXPRESSION_LIBRARY = dict(zip(b"amdrvX", EXPRESSIONS, strict=True))
 MAX_STREAM_CHUNK = 4096
 MAX_REPEAT_WINDOW = 512
