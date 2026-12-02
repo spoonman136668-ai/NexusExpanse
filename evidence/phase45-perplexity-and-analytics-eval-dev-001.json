@@ -1,0 +1,2605 @@
+{
+  "schema": "nexus-phase45-perplexity-and-analytics-eval-dev-v1",
+  "source_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+  "source_tree": "394e32f1171fc585c37c02ec38cc98be94c58cef",
+  "baseline_sha": "64ff464b538acfe754526cefc0539d561d5a366a",
+  "seeds": [
+    {
+      "seed": 5701,
+      "all_specialists_separated": true,
+      "bank_beats_every_specialist": true,
+      "int8_exact": true,
+      "donor_forward_calls": 0,
+      "baseline": {
+        "command": "eval-perplexity",
+        "schema": "nexus-eval-perplexity-v1",
+        "pack_sha256": "6cfdb81ab940b3790724802cc4d0b1a714f8a13bcde1a7535d83168ee0491658",
+        "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+        "git_dirty": false,
+        "source": "jsonl",
+        "device": "cpu",
+        "always_wake": true,
+        "no_episodic": true,
+        "overall": {
+          "bytes": 170,
+          "negative_log2_likelihood": 4508.100691718271,
+          "bpb": 26.518239363048654,
+          "byte_ppl": 96113740.78082031,
+          "eq_4b_token_ppl": 8.533789418147646e+31
+        },
+        "domains": {
+          "math": {
+            "bytes": 32,
+            "negative_log2_likelihood": 790.3905249324296,
+            "bpb": 24.699703904138424,
+            "byte_ppl": 27249074.680525485,
+            "eq_4b_token_ppl": 5.513241754988176e+29
+          },
+          "coding": {
+            "bytes": 33,
+            "negative_log2_likelihood": 891.6661014861587,
+            "bpb": 27.02018489351996,
+            "byte_ppl": 136108780.03024033,
+            "eq_4b_token_ppl": 3.431978554089205e+32
+          },
+          "science": {
+            "bytes": 34,
+            "negative_log2_likelihood": 1105.1813549730548,
+            "bpb": 32.50533396979573,
+            "byte_ppl": 6096499520.563517,
+            "eq_4b_token_ppl": 1.381408665346005e+39
+          },
+          "prose": {
+            "bytes": 35,
+            "negative_log2_likelihood": 854.6462750635707,
+            "bpb": 24.418465001816305,
+            "byte_ppl": 22422829.44805937,
+            "eq_4b_token_ppl": 2.5279102710685947e+29
+          },
+          "tabular_json": {
+            "bytes": 36,
+            "negative_log2_likelihood": 866.2164352630571,
+            "bpb": 24.06156764619603,
+            "byte_ppl": 17508688.016994853,
+            "eq_4b_token_ppl": 9.397545060775003e+28
+          }
+        },
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "83d202b9e45f229f075378eb341a73e5d17bafcf3e3b39bfcd19b8c89b63b8f2"
+      },
+      "individual": {
+        "math": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "6cfdb81ab940b3790724802cc4d0b1a714f8a13bcde1a7535d83168ee0491658",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2607.400024906825,
+            "bpb": 15.337647205334264,
+            "byte_ppl": 41408.72625879629,
+            "eq_4b_token_ppl": 2.9401364543255967e+18
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 108.95312586248193,
+              "bpb": 3.40478518320256,
+              "byte_ppl": 10.591134149501551,
+              "eq_4b_token_ppl": 12582.58508247334
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 613.739020181302,
+              "bpb": 18.59815212670612,
+              "byte_ppl": 396827.4023107639,
+              "eq_4b_token_ppl": 2.4797426760498868e+22
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 648.2275266271511,
+              "bpb": 19.065515489033857,
+              "byte_ppl": 548645.7823937914,
+              "eq_4b_token_ppl": 9.060834126088104e+22
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 569.1782140384647,
+              "bpb": 16.262234686813276,
+              "byte_ppl": 78599.61834695209,
+              "eq_4b_token_ppl": 3.8166448462963474e+19
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 667.3021381974253,
+              "bpb": 18.536170505484037,
+              "byte_ppl": 380139.786874511,
+              "eq_4b_token_ppl": 2.0882058475441723e+22
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "b3b4db98fe3bc85aa3bb36fb68ea442572cf274c1265817561081024a2cc7457"
+        },
+        "coding": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "6cfdb81ab940b3790724802cc4d0b1a714f8a13bcde1a7535d83168ee0491658",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2912.4038566526283,
+            "bpb": 17.131787392074283,
+            "byte_ppl": 143609.0748262939,
+            "eq_4b_token_ppl": 4.253314899194312e+20
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 545.7555391321782,
+              "bpb": 17.05486059788057,
+              "byte_ppl": 136152.18388555953,
+              "eq_4b_token_ppl": 3.436358355869872e+20
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 100.90490723127239,
+              "bpb": 3.057724461553709,
+              "byte_ppl": 8.326582346485836,
+              "eq_4b_token_ppl": 4806.922559500763
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 793.3070595468473,
+              "bpb": 23.332560574907273,
+              "byte_ppl": 10563324.19332987,
+              "eq_4b_token_ppl": 1.2450948442444931e+28
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 841.2281083588567,
+              "bpb": 24.03508881025305,
+              "byte_ppl": 17190269.30023274,
+              "eq_4b_token_ppl": 8.732341696989853e+28
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 631.2082423834738,
+              "bpb": 17.533562288429827,
+              "byte_ppl": 189726.5806293135,
+              "eq_4b_token_ppl": 1.2957246432325667e+21
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "4c87ab100d5ac53535b5374e8f463fe2b2103d85cd5fa6e86388136064b8a040"
+        },
+        "science": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "6cfdb81ab940b3790724802cc4d0b1a714f8a13bcde1a7535d83168ee0491658",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2146.030355884682,
+            "bpb": 12.623707975792248,
+            "byte_ppl": 6311.240895771989,
+            "eq_4b_token_ppl": 1586569235701458.8
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 408.23797001275625,
+              "bpb": 12.757436562898633,
+              "byte_ppl": 6924.223430348826,
+              "eq_4b_token_ppl": 2298710570189997.0
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 659.4428277487045,
+              "bpb": 19.983115992384985,
+              "byte_ppl": 1036375.9363709209,
+              "eq_4b_token_ppl": 1.1536372806749638e+24
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 139.77827834502972,
+              "bpb": 4.111125833677344,
+              "byte_ppl": 17.281132173693955,
+              "eq_4b_token_ppl": 89184.37384947628
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 447.1886091729005,
+              "bpb": 12.776817404940013,
+              "byte_ppl": 7017.869498838256,
+              "eq_4b_token_ppl": 2425610992060706.5
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 491.38267060529137,
+              "bpb": 13.64951862792476,
+              "byte_ppl": 12850.337479138803,
+              "eq_4b_token_ppl": 2.7268304404602524e+16
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "e0da2f7b0dad46534ddc877443099fc66492ccd4c715845441e9cf5f04c5b444"
+        },
+        "prose": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "6cfdb81ab940b3790724802cc4d0b1a714f8a13bcde1a7535d83168ee0491658",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2436.8004589000084,
+            "bpb": 14.334120346470637,
+            "byte_ppl": 20653.810391609262,
+            "eq_4b_token_ppl": 1.8197039717114675e+17
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 428.8391029354027,
+              "bpb": 13.401221966731335,
+              "byte_ppl": 10818.568283021123,
+              "eq_4b_token_ppl": 1.3698693924078482e+16
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 665.3791982718221,
+              "bpb": 20.163006008237033,
+              "byte_ppl": 1174004.0935720403,
+              "eq_4b_token_ppl": 1.8996712274851476e+24
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 610.6279029512318,
+              "bpb": 17.959644204447994,
+              "byte_ppl": 254912.7845264267,
+              "eq_4b_token_ppl": 4.22246898212202e+21
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 158.31230460705476,
+              "bpb": 4.523208703058708,
+              "byte_ppl": 22.994368994066438,
+              "eq_4b_token_ppl": 279567.0508287149
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 573.641950134497,
+              "bpb": 15.93449861484714,
+              "byte_ppl": 62627.0635359182,
+              "eq_4b_token_ppl": 1.5383253461689872e+19
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "5de2c869b0343e03daa4392b5ac70306ed802a8d1b12e639ce4cd8850d1b5a46"
+        },
+        "tabular_json": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "6cfdb81ab940b3790724802cc4d0b1a714f8a13bcde1a7535d83168ee0491658",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2851.3743942544247,
+            "bpb": 16.772790554437794,
+            "byte_ppl": 111972.9365275369,
+            "eq_4b_token_ppl": 1.5719990219588524e+20
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 677.8010832423389,
+              "bpb": 21.18128385132309,
+              "byte_ppl": 2377944.892751522,
+              "eq_4b_token_ppl": 3.1974748978561867e+25
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 663.2005409818348,
+              "bpb": 20.09698609035863,
+              "byte_ppl": 1121490.5944026315,
+              "eq_4b_token_ppl": 1.5819128087888527e+24
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 676.8436261859896,
+              "bpb": 19.907165476058516,
+              "byte_ppl": 983227.319020484,
+              "eq_4b_token_ppl": 9.345784180357786e+23
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 708.4146686691491,
+              "bpb": 20.24041910483283,
+              "byte_ppl": 1238720.3586034332,
+              "eq_4b_token_ppl": 2.3544696763720934e+24
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 125.11447517511229,
+              "bpb": 3.475402088197564,
+              "byte_ppl": 11.122445222358804,
+              "eq_4b_token_ppl": 15303.864160233778
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "2edd5e4d34a2444589976458ca54f3c6c62c0c00a87aadcbed7ba2588c74615b"
+        }
+      },
+      "bank": {
+        "command": "eval-perplexity",
+        "schema": "nexus-eval-perplexity-v1",
+        "pack_sha256": "6cfdb81ab940b3790724802cc4d0b1a714f8a13bcde1a7535d83168ee0491658",
+        "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+        "git_dirty": false,
+        "source": "jsonl",
+        "device": "cpu",
+        "always_wake": true,
+        "no_episodic": true,
+        "overall": {
+          "bytes": 170,
+          "negative_log2_likelihood": 633.063091220951,
+          "bpb": 3.72390053659383,
+          "byte_ppl": 13.213131657545976,
+          "eq_4b_token_ppl": 30480.567564285426
+        },
+        "domains": {
+          "math": {
+            "bytes": 32,
+            "negative_log2_likelihood": 108.95312586248193,
+            "bpb": 3.40478518320256,
+            "byte_ppl": 10.591134149501551,
+            "eq_4b_token_ppl": 12582.58508247334
+          },
+          "coding": {
+            "bytes": 33,
+            "negative_log2_likelihood": 100.90490723127239,
+            "bpb": 3.057724461553709,
+            "byte_ppl": 8.326582346485836,
+            "eq_4b_token_ppl": 4806.922559500763
+          },
+          "science": {
+            "bytes": 34,
+            "negative_log2_likelihood": 139.77827834502972,
+            "bpb": 4.111125833677344,
+            "byte_ppl": 17.281132173693955,
+            "eq_4b_token_ppl": 89184.37384947628
+          },
+          "prose": {
+            "bytes": 35,
+            "negative_log2_likelihood": 158.31230460705476,
+            "bpb": 4.523208703058708,
+            "byte_ppl": 22.994368994066438,
+            "eq_4b_token_ppl": 279567.0508287149
+          },
+          "tabular_json": {
+            "bytes": 36,
+            "negative_log2_likelihood": 125.11447517511229,
+            "bpb": 3.475402088197564,
+            "byte_ppl": 11.122445222358804,
+            "eq_4b_token_ppl": 15303.864160233778
+          }
+        },
+        "donor_forward_calls": 0,
+        "specialist_bank_sha256": "03f35160f71bcdbc32a1a0de6efa9d165a214b658b67a92019d0ee24fac1bdae",
+        "routing": [
+          {
+            "id": "math",
+            "domain": "math",
+            "specialist": "math",
+            "snapshot_sha256": "b3b4db98fe3bc85aa3bb36fb68ea442572cf274c1265817561081024a2cc7457",
+            "neural_state_sha256": "ff137b728dc18c642c8775df3ddfbc7de89fde0a5c459f4170ee67ec915cc46f",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 15.786750823266658,
+              "math": 3.7303487625889873,
+              "prose": 13.898751479008075,
+              "science": 13.803975953520437,
+              "tabular_json": 21.506747348054986
+            }
+          },
+          {
+            "id": "coding",
+            "domain": "coding",
+            "specialist": "coding",
+            "snapshot_sha256": "4c87ab100d5ac53535b5374e8f463fe2b2103d85cd5fa6e86388136064b8a040",
+            "neural_state_sha256": "d11320f7aecafb7562d4cb01e0cca88a4e11e3bdd4d887a88e25a04726f73e4a",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 3.6082293903893556,
+              "math": 22.987501502694972,
+              "prose": 20.447193084905646,
+              "science": 20.150644352111613,
+              "tabular_json": 21.22212235130949
+            }
+          },
+          {
+            "id": "science",
+            "domain": "science",
+            "specialist": "science",
+            "snapshot_sha256": "e0da2f7b0dad46534ddc877443099fc66492ccd4c715845441e9cf5f04c5b444",
+            "neural_state_sha256": "cbfa49ba81a4b7684090a952b9908459c3536c9742f75f24ccd982b8c20f6f76",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 21.624197861883204,
+              "math": 18.372933728899127,
+              "prose": 15.154553370872925,
+              "science": 4.677064473874825,
+              "tabular_json": 20.3976376805802
+            }
+          },
+          {
+            "id": "prose",
+            "domain": "prose",
+            "specialist": "prose",
+            "snapshot_sha256": "5de2c869b0343e03daa4392b5ac70306ed802a8d1b12e639ce4cd8850d1b5a46",
+            "neural_state_sha256": "6fee375c8e493c33ec3ae9a2d0fcacafc84442b7fe5085095f6238223edbc951",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 23.72649930006479,
+              "math": 18.40895711111174,
+              "prose": 5.350586653582571,
+              "science": 12.120010161375154,
+              "tabular_json": 19.89337863171821
+            }
+          },
+          {
+            "id": "tabular_json",
+            "domain": "tabular_json",
+            "specialist": "tabular_json",
+            "snapshot_sha256": "2edd5e4d34a2444589976458ca54f3c6c62c0c00a87aadcbed7ba2588c74615b",
+            "neural_state_sha256": "e1a33682baee013233a04b32384ddd683f5607264ea50e4fb97f8492f9f8e1ea",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 20.069171028680174,
+              "math": 18.01449052555182,
+              "prose": 16.678702827905088,
+              "science": 13.770364881251078,
+              "tabular_json": 3.654974491595246
+            }
+          }
+        ],
+        "route_mode": "prompt_bpb"
+      },
+      "fit_sha256": {
+        "math": "bc728b84cd84b30ab5dc8fb17ac088b29701bfbaa5e16e4371390c24d68badd9",
+        "coding": "29a9ec7f1f3e77de31e427ca92aac18195e93d86971ff02905671b047cece94b",
+        "science": "02d7a23b791c932d92b05ffa12e58e645f53a651bec9377a68b45d683ea5e0ae",
+        "prose": "227336981fe5ff834815647848a50188e2162dfd2c6b2bd466321866d3c85fff",
+        "tabular_json": "f58617215befdfa2072c80e0fa0d925dc20b997cb0c6591bc221ae9235a3c291"
+      },
+      "fixture_truth_table": {
+        "accepted": 6,
+        "rejected": 36,
+        "positive_total": 6,
+        "negative_total": 36
+      },
+      "passed": true,
+      "wall_seconds": 4.528964588000235
+    },
+    {
+      "seed": 5702,
+      "all_specialists_separated": true,
+      "bank_beats_every_specialist": true,
+      "int8_exact": true,
+      "donor_forward_calls": 0,
+      "baseline": {
+        "command": "eval-perplexity",
+        "schema": "nexus-eval-perplexity-v1",
+        "pack_sha256": "fcea5a656a617730c7fff8a041e04eaef643a46f9503249dd45f865cb4ef689b",
+        "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+        "git_dirty": false,
+        "source": "jsonl",
+        "device": "cpu",
+        "always_wake": true,
+        "no_episodic": true,
+        "overall": {
+          "bytes": 170,
+          "negative_log2_likelihood": 4536.2235574118295,
+          "bpb": 26.683667984775468,
+          "byte_ppl": 107791485.66762619,
+          "eq_4b_token_ppl": 1.3500126283902192e+32
+        },
+        "domains": {
+          "math": {
+            "bytes": 32,
+            "negative_log2_likelihood": 915.6380523407574,
+            "bpb": 28.61368913564867,
+            "byte_ppl": 410751082.29151446,
+            "eq_4b_token_ppl": 2.8465241041726943e+34
+          },
+          "coding": {
+            "bytes": 33,
+            "negative_log2_likelihood": 737.5376334580699,
+            "bpb": 22.34962525630515,
+            "byte_ppl": 5344506.308026867,
+            "eq_4b_token_ppl": 8.158876813289854e+26
+          },
+          "science": {
+            "bytes": 34,
+            "negative_log2_likelihood": 985.6307760072086,
+            "bpb": 28.989140470800255,
+            "byte_ppl": 532844920.66364205,
+            "eq_4b_token_ppl": 8.061267280320431e+34
+          },
+          "prose": {
+            "bytes": 35,
+            "negative_log2_likelihood": 1050.8112472566422,
+            "bpb": 30.02317849304692,
+            "byte_ppl": 1091131997.2801335,
+            "eq_4b_token_ppl": 1.417454628264096e+36
+          },
+          "tabular_json": {
+            "bytes": 36,
+            "negative_log2_likelihood": 846.6058483491508,
+            "bpb": 23.516829120809746,
+            "byte_ppl": 12002479.372665979,
+            "eq_4b_token_ppl": 2.0753142735856404e+28
+          }
+        },
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "cf384bf0b4ac329f1b2b078f8c7fd2a905632b7f83ca5d628f6d23b7c1271f9b"
+      },
+      "individual": {
+        "math": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "fcea5a656a617730c7fff8a041e04eaef643a46f9503249dd45f865cb4ef689b",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2799.6896232905046,
+            "bpb": 16.468762489944144,
+            "byte_ppl": 90696.70321586124,
+            "eq_4b_token_ppl": 6.766529877163595e+19
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 120.40967051773609,
+              "bpb": 3.7628022036792528,
+              "byte_ppl": 13.574265241313144,
+              "eq_4b_token_ppl": 33951.99703009588
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 564.8476452214601,
+              "bpb": 17.116595309741214,
+              "byte_ppl": 142104.75554808512,
+              "eq_4b_token_ppl": 4.077880055132595e+20
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 693.9837871175752,
+              "bpb": 20.41128785639927,
+              "byte_ppl": 1394472.30998255,
+              "eq_4b_token_ppl": 3.7812864604565533e+24
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 826.9458338629554,
+              "bpb": 23.62702382465587,
+              "byte_ppl": 12955162.937413739,
+              "eq_4b_token_ppl": 2.8169005718071178e+28
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 593.5026865707781,
+              "bpb": 16.486185738077168,
+              "byte_ppl": 91798.67679765227,
+              "eq_4b_token_ppl": 7.101427947958283e+19
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "63e9086e9b1f3b22f7c562b23948e2cec8cb001762af3db49367bb2f1a052d9c"
+        },
+        "coding": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "fcea5a656a617730c7fff8a041e04eaef643a46f9503249dd45f865cb4ef689b",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2386.1259216002763,
+            "bpb": 14.036034832942802,
+            "byte_ppl": 16798.384006835713,
+            "eq_4b_token_ppl": 7.962877224242477e+16
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 490.073588078605,
+              "bpb": 15.314799627456406,
+              "byte_ppl": 40758.112663115724,
+              "eq_4b_token_ppl": 2.7596643404514816e+18
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 117.36960244119845,
+              "bpb": 3.556654619430256,
+              "byte_ppl": 11.766836654014297,
+              "eq_4b_token_ppl": 19170.740948135593
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 594.9509852006546,
+              "bpb": 17.498558388254548,
+              "byte_ppl": 185178.66794582712,
+              "eq_4b_token_ppl": 1.1758822181825151e+21
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 627.4441454967254,
+              "bpb": 17.926975585620724,
+              "byte_ppl": 249205.3621550296,
+              "eq_4b_token_ppl": 3.856821426803811e+21
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 556.2876003830929,
+              "bpb": 15.452433343974803,
+              "byte_ppl": 44837.97004859715,
+              "eq_4b_token_ppl": 4.0418833002209265e+18
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "21674323843668a27be3dddf9aee3ae83104674ca9b404acefdb7bfd31ee5363"
+        },
+        "science": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "fcea5a656a617730c7fff8a041e04eaef643a46f9503249dd45f865cb4ef689b",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2299.5052074129117,
+            "bpb": 13.526501220075952,
+            "byte_ppl": 11800.016202385215,
+            "eq_4b_token_ppl": 1.938788408436886e+16
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 492.6052007136319,
+              "bpb": 15.393912522300997,
+              "byte_ppl": 43055.577607757936,
+              "eq_4b_token_ppl": 3.436510532906323e+18
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 505.3978346258468,
+              "bpb": 15.315085897752935,
+              "byte_ppl": 40766.20099388103,
+              "eq_4b_token_ppl": 2.7618555825613844e+18
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 145.39759028822,
+              "bpb": 4.276399714359411,
+              "byte_ppl": 19.37869767855306,
+              "eq_4b_token_ppl": 141025.72786210364
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 657.0261441933146,
+              "bpb": 18.772175548380417,
+              "byte_ppl": 447700.8551557988,
+              "eq_4b_token_ppl": 4.017461242747322e+22
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 499.0784375918982,
+              "bpb": 13.863289933108284,
+              "byte_ppl": 14902.739445234403,
+              "eq_4b_token_ppl": 4.932469787824458e+16
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "291dfd9f3e81542840c189a981f0c205e86dba3552323652aa5b44c18a7018b1"
+        },
+        "prose": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "fcea5a656a617730c7fff8a041e04eaef643a46f9503249dd45f865cb4ef689b",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2341.5402470774334,
+            "bpb": 13.77376615927902,
+            "byte_ppl": 14006.085307735351,
+            "eq_4b_token_ppl": 3.848283589874489e+16
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 580.040036799267,
+              "bpb": 18.126251149977094,
+              "byte_ppl": 286118.0820026592,
+              "eq_4b_token_ppl": 6.701641939949877e+21
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 515.9062848541224,
+              "bpb": 15.633523783458255,
+              "byte_ppl": 50834.62178960054,
+              "eq_4b_token_ppl": 6.677876561445967e+18
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 539.8552608815545,
+              "bpb": 15.878095908281015,
+              "byte_ppl": 60225.878327944316,
+              "eq_4b_token_ppl": 1.315626369784838e+19
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 127.55214757381657,
+              "bpb": 3.644347073537616,
+              "byte_ppl": 12.504253907367826,
+              "eq_4b_token_ppl": 24447.31311990524
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 578.1865169686727,
+              "bpb": 16.06073658246313,
+              "byte_ppl": 68353.92597942006,
+              "eq_4b_token_ppl": 2.183000600208253e+19
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "b7ce7ac5bbd061d247b8d7c9ad62c0d03087f715a7d018aa9a7ed7100411afcd"
+        },
+        "tabular_json": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "fcea5a656a617730c7fff8a041e04eaef643a46f9503249dd45f865cb4ef689b",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2866.922797289975,
+            "bpb": 16.86425174876456,
+            "byte_ppl": 119301.42490662597,
+            "eq_4b_token_ppl": 2.025734493748361e+20
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 635.2700447554774,
+              "bpb": 19.85218889860867,
+              "byte_ppl": 946464.5195815902,
+              "eq_4b_token_ppl": 8.024488375830529e+23
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 549.3604407434626,
+              "bpb": 16.64728608313523,
+              "byte_ppl": 102643.73751997111,
+              "eq_4b_token_ppl": 1.1100175101603899e+20
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 741.864513113264,
+              "bpb": 21.819544503331294,
+              "byte_ppl": 3701155.971635458,
+              "eq_4b_token_ppl": 1.8765042350911908e+26
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 827.1213542662956,
+              "bpb": 23.63203869332273,
+              "byte_ppl": 13000273.987434093,
+              "eq_4b_token_ppl": 2.8563407877691958e+28
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 113.30644441147534,
+              "bpb": 3.1474012336520927,
+              "byte_ppl": 8.860580584519141,
+              "eq_4b_token_ppl": 6163.80256005531
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "7211e8859382752f9f566ee9d224a846ee63c20175c8cbe4de5e61d91b536674"
+        }
+      },
+      "bank": {
+        "command": "eval-perplexity",
+        "schema": "nexus-eval-perplexity-v1",
+        "pack_sha256": "fcea5a656a617730c7fff8a041e04eaef643a46f9503249dd45f865cb4ef689b",
+        "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+        "git_dirty": false,
+        "source": "jsonl",
+        "device": "cpu",
+        "always_wake": true,
+        "no_episodic": true,
+        "overall": {
+          "bytes": 170,
+          "negative_log2_likelihood": 624.0354552324465,
+          "bpb": 3.670796795484979,
+          "byte_ppl": 12.735615634553797,
+          "eq_4b_token_ppl": 26307.51179051415
+        },
+        "domains": {
+          "math": {
+            "bytes": 32,
+            "negative_log2_likelihood": 120.40967051773609,
+            "bpb": 3.7628022036792528,
+            "byte_ppl": 13.574265241313144,
+            "eq_4b_token_ppl": 33951.99703009588
+          },
+          "coding": {
+            "bytes": 33,
+            "negative_log2_likelihood": 117.36960244119845,
+            "bpb": 3.556654619430256,
+            "byte_ppl": 11.766836654014297,
+            "eq_4b_token_ppl": 19170.740948135593
+          },
+          "science": {
+            "bytes": 34,
+            "negative_log2_likelihood": 145.39759028822,
+            "bpb": 4.276399714359411,
+            "byte_ppl": 19.37869767855306,
+            "eq_4b_token_ppl": 141025.72786210364
+          },
+          "prose": {
+            "bytes": 35,
+            "negative_log2_likelihood": 127.55214757381657,
+            "bpb": 3.644347073537616,
+            "byte_ppl": 12.504253907367826,
+            "eq_4b_token_ppl": 24447.31311990524
+          },
+          "tabular_json": {
+            "bytes": 36,
+            "negative_log2_likelihood": 113.30644441147534,
+            "bpb": 3.1474012336520927,
+            "byte_ppl": 8.860580584519141,
+            "eq_4b_token_ppl": 6163.80256005531
+          }
+        },
+        "donor_forward_calls": 0,
+        "specialist_bank_sha256": "9bfc9f2c42dad4f3e81de1cb66218527f3da88a64321c5186c36853e95d4d358",
+        "routing": [
+          {
+            "id": "math",
+            "domain": "math",
+            "specialist": "math",
+            "snapshot_sha256": "63e9086e9b1f3b22f7c562b23948e2cec8cb001762af3db49367bb2f1a052d9c",
+            "neural_state_sha256": "008ade9160b1ed816dd413218a7984a5d4a540262dd7c5872b4a31ea732d428c",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 15.909102217918244,
+              "math": 3.557460917403461,
+              "prose": 16.68032175445625,
+              "science": 14.27294395692491,
+              "tabular_json": 19.361975826389777
+            }
+          },
+          {
+            "id": "coding",
+            "domain": "coding",
+            "specialist": "coding",
+            "snapshot_sha256": "21674323843668a27be3dddf9aee3ae83104674ca9b404acefdb7bfd31ee5363",
+            "neural_state_sha256": "cd5011f50a86b91f840207cacf8b99850c484520ac12a01d3679da1d010338cd",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 4.125215163275761,
+              "math": 18.979669755537017,
+              "prose": 16.829025790254676,
+              "science": 16.01380021234282,
+              "tabular_json": 18.95449749593023
+            }
+          },
+          {
+            "id": "science",
+            "domain": "science",
+            "specialist": "science",
+            "snapshot_sha256": "291dfd9f3e81542840c189a981f0c205e86dba3552323652aa5b44c18a7018b1",
+            "neural_state_sha256": "553da00ff48983b9025d68dde756bc99e3ae5a56bbf1fdeddd50447f8efe81f1",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 19.050725418110428,
+              "math": 18.61690559799781,
+              "prose": 18.125070139375133,
+              "science": 4.388638172944154,
+              "tabular_json": 21.08706544550816
+            }
+          },
+          {
+            "id": "prose",
+            "domain": "prose",
+            "specialist": "prose",
+            "snapshot_sha256": "b7ce7ac5bbd061d247b8d7c9ad62c0d03087f715a7d018aa9a7ed7100411afcd",
+            "neural_state_sha256": "6894d5e3bfd57594a020be0c9c99d6574c48c8b510e1871a752346c9f862c03b",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 18.91324807806671,
+              "math": 21.58789475260117,
+              "prose": 3.905883391204599,
+              "science": 16.70120004645286,
+              "tabular_json": 26.145295524413367
+            }
+          },
+          {
+            "id": "tabular_json",
+            "domain": "tabular_json",
+            "specialist": "tabular_json",
+            "snapshot_sha256": "7211e8859382752f9f566ee9d224a846ee63c20175c8cbe4de5e61d91b536674",
+            "neural_state_sha256": "b31b33c1b94b3f2795ede77c8c6defb5be57a15161f9497d2a012eddd351372b",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 15.54423529795257,
+              "math": 18.33063394368605,
+              "prose": 18.951467559737058,
+              "science": 15.21735954504144,
+              "tabular_json": 3.5183574744922566
+            }
+          }
+        ],
+        "route_mode": "prompt_bpb"
+      },
+      "fit_sha256": {
+        "math": "310dd9602f93ab1ae7e17a317de61a3b5a3eba043155d052434bdbd5985845b8",
+        "coding": "6a681dc1d58849a136d81012494c7154d6193d50142997cd4a89d5ae7e9150c3",
+        "science": "0023f9887fda412695ccba004e9cc76c4f7f58208a947aa4dd744314d610056e",
+        "prose": "b3308310ab46fa66319d2e7563390383840c8a64c4d338f4ddac383935ee9b41",
+        "tabular_json": "01d1d0a687a2218097a555ccac89c5379e0e5a46d41f3fe957a7281283e8cde1"
+      },
+      "fixture_truth_table": {
+        "accepted": 6,
+        "rejected": 36,
+        "positive_total": 6,
+        "negative_total": 36
+      },
+      "passed": true,
+      "wall_seconds": 4.127436478000163
+    },
+    {
+      "seed": 5703,
+      "all_specialists_separated": true,
+      "bank_beats_every_specialist": true,
+      "int8_exact": true,
+      "donor_forward_calls": 0,
+      "baseline": {
+        "command": "eval-perplexity",
+        "schema": "nexus-eval-perplexity-v1",
+        "pack_sha256": "c27c0f94b4de2f898ae98638d7484eb24d864fe6d93cad0fffb6b6617264c7ed",
+        "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+        "git_dirty": false,
+        "source": "jsonl",
+        "device": "cpu",
+        "always_wake": true,
+        "no_episodic": true,
+        "overall": {
+          "bytes": 170,
+          "negative_log2_likelihood": 4736.24102933585,
+          "bpb": 27.86024134903441,
+          "byte_ppl": 243651075.3635917,
+          "eq_4b_token_ppl": 3.524303733728953e+33
+        },
+        "domains": {
+          "math": {
+            "bytes": 32,
+            "negative_log2_likelihood": 771.1540950690569,
+            "bpb": 24.098565470908028,
+            "byte_ppl": 17963504.17366539,
+            "eq_4b_token_ppl": 1.0412721116682883e+29
+          },
+          "coding": {
+            "bytes": 33,
+            "negative_log2_likelihood": 749.184964958772,
+            "bpb": 22.70257469572036,
+            "byte_ppl": 6825837.770715801,
+            "eq_4b_token_ppl": 2.1708201735859592e+27
+          },
+          "science": {
+            "bytes": 34,
+            "negative_log2_likelihood": 821.7578519664656,
+            "bpb": 24.16934858724899,
+            "byte_ppl": 18866828.443684515,
+            "eq_4b_token_ppl": 1.2670553928318864e+29
+          },
+          "prose": {
+            "bytes": 35,
+            "negative_log2_likelihood": 1181.0911916836112,
+            "bpb": 33.74546261953175,
+            "byte_ppl": 14401126525.694029,
+            "eq_4b_token_ppl": 4.301162632978805e+40
+          },
+          "tabular_json": {
+            "bytes": 36,
+            "negative_log2_likelihood": 1213.052925657944,
+            "bpb": 33.69591460160955,
+            "byte_ppl": 13914930015.65877,
+            "eq_4b_token_ppl": 3.749074802525577e+40
+          }
+        },
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "b465e4f850f8c37ac76e3900bd6c18bce148dcc9c75d22db762aa0ff14437c00"
+      },
+      "individual": {
+        "math": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "c27c0f94b4de2f898ae98638d7484eb24d864fe6d93cad0fffb6b6617264c7ed",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2787.66183981941,
+            "bpb": 16.398010822467118,
+            "byte_ppl": 86356.12112026467,
+            "eq_4b_token_ppl": 5.561251131788052e+19
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 106.25696076210987,
+              "bpb": 3.3205300238159334,
+              "byte_ppl": 9.990314003743629,
+              "eq_4b_token_ppl": 9961.312269748369
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 658.6530183715911,
+              "bpb": 19.9591823748967,
+              "byte_ppl": 1019324.7838518941,
+              "eq_4b_token_ppl": 1.0795688256471375e+24
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 675.3986199234195,
+              "bpb": 19.86466529186528,
+              "byte_ppl": 954685.0169004411,
+              "eq_4b_token_ppl": 8.306927626190002e+23
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 662.4675302570848,
+              "bpb": 18.927643721630997,
+              "byte_ppl": 498641.6000430586,
+              "eq_4b_token_ppl": 6.182356288742255e+22
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 684.8857105052047,
+              "bpb": 19.02460306958902,
+              "byte_ppl": 533305.6436072579,
+              "eq_4b_token_ppl": 8.089184074779962e+22
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "99334eca6626274a03c7553e7acfb355f5d4c3d0e298820d8fb6dbd5cea3e898"
+        },
+        "coding": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "c27c0f94b4de2f898ae98638d7484eb24d864fe6d93cad0fffb6b6617264c7ed",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2436.1272514294847,
+            "bpb": 14.33016030252638,
+            "byte_ppl": 20597.19562224923,
+            "eq_4b_token_ppl": 1.7998336820537914e+17
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 556.8375338646199,
+              "bpb": 17.401172933269372,
+              "byte_ppl": 173091.2095071668,
+              "eq_4b_token_ppl": 8.976355634958142e+20
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 113.82116553577293,
+              "bpb": 3.4491262283567554,
+              "byte_ppl": 10.92170529402139,
+              "eq_4b_token_ppl": 14228.588329363925
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 504.8802865975297,
+              "bpb": 14.84942019404499,
+              "byte_ppl": 29520.30883211508,
+              "eq_4b_token_ppl": 7.59422720904749e+17
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 646.8722687555226,
+              "bpb": 18.48206482158636,
+              "byte_ppl": 366147.3481753743,
+              "eq_4b_token_ppl": 1.7973124075058125e+22
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 613.7159966760396,
+              "bpb": 17.047666574334432,
+              "byte_ppl": 135474.94861320668,
+              "eq_4b_token_ppl": 3.3684955643764035e+20
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "44fd27841e15ecc61a73f0d886e3d532a62c2ec8dcd81a751a49f23d8d80662f"
+        },
+        "science": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "c27c0f94b4de2f898ae98638d7484eb24d864fe6d93cad0fffb6b6617264c7ed",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2368.7377403575792,
+            "bpb": 13.933751413868114,
+            "byte_ppl": 15648.659027382435,
+            "eq_4b_token_ppl": 5.996647365732106e+16
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 429.79254363399394,
+              "bpb": 13.43101698856231,
+              "byte_ppl": 11044.320110833734,
+              "eq_4b_token_ppl": 1.487839016606958e+16
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 451.4805668197712,
+              "bpb": 13.681229297568823,
+              "byte_ppl": 13135.917013736365,
+              "eq_4b_token_ppl": 2.9774301685102204e+16
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 120.67122909026905,
+              "bpb": 3.549153796772619,
+              "byte_ppl": 11.70581758375093,
+              "eq_4b_token_ppl": 18776.16997793351
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 559.9654423858149,
+              "bpb": 15.99901263959471,
+              "byte_ppl": 65491.16341830379,
+              "eq_4b_token_ppl": 1.8396314352457777e+19
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 806.8279584277302,
+              "bpb": 22.411887734103615,
+              "byte_ppl": 5580209.028273492,
+              "eq_4b_token_ppl": 9.696206803415303e+26
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "af468fb5160ece799cb65a2ed3879f92f446b7bde7a8cdab0d3e49e84c831e08"
+        },
+        "prose": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "c27c0f94b4de2f898ae98638d7484eb24d864fe6d93cad0fffb6b6617264c7ed",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2381.5597449170928,
+            "bpb": 14.009174970100545,
+            "byte_ppl": 16488.527788104668,
+            "eq_4b_token_ppl": 7.391413894854757e+16
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 443.7882236006822,
+              "bpb": 13.86838198752132,
+              "byte_ppl": 14955.432243353538,
+              "eq_4b_token_ppl": 5.002601146242117e+16
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 574.3278479844845,
+              "bpb": 17.403874181348016,
+              "byte_ppl": 173415.60259109698,
+              "eq_4b_token_ppl": 9.043835981212417e+20
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 523.530215421139,
+              "bpb": 15.397947512386441,
+              "byte_ppl": 43176.16581006997,
+              "eq_4b_token_ppl": 3.4751718971182013e+18
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 145.3890442961609,
+              "bpb": 4.1539726941760255,
+              "byte_ppl": 17.802064987287554,
+              "eq_4b_token_ppl": 100434.17777172932
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 694.5244136146259,
+              "bpb": 19.292344822628497,
+              "byte_ppl": 642058.3203386293,
+              "eq_4b_token_ppl": 1.699408997208981e+23
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "badb2e971f9f58c23a1b6424291a8f9d43c1e939db9fd54a7efae1c531aa5789"
+        },
+        "tabular_json": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "c27c0f94b4de2f898ae98638d7484eb24d864fe6d93cad0fffb6b6617264c7ed",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2771.333702496459,
+            "bpb": 16.301962955861523,
+            "byte_ppl": 80794.13542070318,
+            "eq_4b_token_ppl": 4.261076700342323e+19
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 603.391863756958,
+              "bpb": 18.855995742404936,
+              "byte_ppl": 474482.6281452163,
+              "eq_4b_token_ppl": 5.068521187813404e+22
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 580.6402978957547,
+              "bpb": 17.595160542295595,
+              "byte_ppl": 198002.69513793598,
+              "eq_4b_token_ppl": 1.5370373005772411e+21
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 802.713864802026,
+              "bpb": 23.609231317706648,
+              "byte_ppl": 12796370.360043684,
+              "eq_4b_token_ppl": 2.681311092162754e+28
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 644.2589269042319,
+              "bpb": 18.40739791154948,
+              "byte_ppl": 347679.3631708742,
+              "eq_4b_token_ppl": 1.4612201552511748e+22
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 140.32874913748861,
+              "bpb": 3.8980208093746835,
+              "byte_ppl": 14.908061900605016,
+              "eq_4b_token_ppl": 49395.20013164025
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "058ee10d4500a5db8fbedf5b206cfea7ba71fb540ac5ebf3050a40cff600a100"
+        }
+      },
+      "bank": {
+        "command": "eval-perplexity",
+        "schema": "nexus-eval-perplexity-v1",
+        "pack_sha256": "c27c0f94b4de2f898ae98638d7484eb24d864fe6d93cad0fffb6b6617264c7ed",
+        "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+        "git_dirty": false,
+        "source": "jsonl",
+        "device": "cpu",
+        "always_wake": true,
+        "no_episodic": true,
+        "overall": {
+          "bytes": 170,
+          "negative_log2_likelihood": 626.4671488218014,
+          "bpb": 3.685100875422361,
+          "byte_ppl": 12.862515186992027,
+          "eq_4b_token_ppl": 27371.81538851516
+        },
+        "domains": {
+          "math": {
+            "bytes": 32,
+            "negative_log2_likelihood": 106.25696076210987,
+            "bpb": 3.3205300238159334,
+            "byte_ppl": 9.990314003743629,
+            "eq_4b_token_ppl": 9961.312269748369
+          },
+          "coding": {
+            "bytes": 33,
+            "negative_log2_likelihood": 113.82116553577293,
+            "bpb": 3.4491262283567554,
+            "byte_ppl": 10.92170529402139,
+            "eq_4b_token_ppl": 14228.588329363925
+          },
+          "science": {
+            "bytes": 34,
+            "negative_log2_likelihood": 120.67122909026905,
+            "bpb": 3.549153796772619,
+            "byte_ppl": 11.70581758375093,
+            "eq_4b_token_ppl": 18776.16997793351
+          },
+          "prose": {
+            "bytes": 35,
+            "negative_log2_likelihood": 145.3890442961609,
+            "bpb": 4.1539726941760255,
+            "byte_ppl": 17.802064987287554,
+            "eq_4b_token_ppl": 100434.17777172932
+          },
+          "tabular_json": {
+            "bytes": 36,
+            "negative_log2_likelihood": 140.32874913748861,
+            "bpb": 3.8980208093746835,
+            "byte_ppl": 14.908061900605016,
+            "eq_4b_token_ppl": 49395.20013164025
+          }
+        },
+        "donor_forward_calls": 0,
+        "specialist_bank_sha256": "be7aba9534007c616a58929d3bc83d6eaf99298280da35aff35084abbbd2876d",
+        "routing": [
+          {
+            "id": "math",
+            "domain": "math",
+            "specialist": "math",
+            "snapshot_sha256": "99334eca6626274a03c7553e7acfb355f5d4c3d0e298820d8fb6dbd5cea3e898",
+            "neural_state_sha256": "48f682aa8e13331e1b1c28566751b8cc17f92b92b91cc043b78f609cee1a0769",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 13.13139250739779,
+              "math": 3.6939728717639766,
+              "prose": 13.271379771439888,
+              "science": 12.55206444225386,
+              "tabular_json": 18.38460362610741
+            }
+          },
+          {
+            "id": "coding",
+            "domain": "coding",
+            "specialist": "coding",
+            "snapshot_sha256": "44fd27841e15ecc61a73f0d886e3d532a62c2ec8dcd81a751a49f23d8d80662f",
+            "neural_state_sha256": "c8c652fbeb8aea66875acd698665745ac87e00b91c7ed575a3e1908954f45bd9",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 3.63794969221142,
+              "math": 17.396473776453153,
+              "prose": 20.412160750286045,
+              "science": 13.582227292725255,
+              "tabular_json": 19.234008597203413
+            }
+          },
+          {
+            "id": "science",
+            "domain": "science",
+            "specialist": "science",
+            "snapshot_sha256": "af468fb5160ece799cb65a2ed3879f92f446b7bde7a8cdab0d3e49e84c831e08",
+            "neural_state_sha256": "077b2b73cd5e6af4a16ff4b7fff8c52adafcd58605ccd22938eaf6b2a680ea85",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 13.487331200533198,
+              "math": 18.850846104057055,
+              "prose": 16.40241031302296,
+              "science": 3.3140132930841353,
+              "tabular_json": 23.724495068643606
+            }
+          },
+          {
+            "id": "prose",
+            "domain": "prose",
+            "specialist": "prose",
+            "snapshot_sha256": "badb2e971f9f58c23a1b6424291a8f9d43c1e939db9fd54a7efae1c531aa5789",
+            "neural_state_sha256": "9b66262644d0a281401efdfda581f36ea6ddf449c42647cd4d34fb0601f92ed6",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 18.5054137769293,
+              "math": 17.36640844269577,
+              "prose": 3.9075778467037563,
+              "science": 16.29206078017806,
+              "tabular_json": 14.984858907211581
+            }
+          },
+          {
+            "id": "tabular_json",
+            "domain": "tabular_json",
+            "specialist": "tabular_json",
+            "snapshot_sha256": "058ee10d4500a5db8fbedf5b206cfea7ba71fb540ac5ebf3050a40cff600a100",
+            "neural_state_sha256": "764319e15649e6e0d7dbcb078c89024d283f6b2b43c108f0e5fefe307423747e",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 16.56644530123598,
+              "math": 17.786543827014537,
+              "prose": 14.603727422397919,
+              "science": 21.723497435556244,
+              "tabular_json": 3.92950773994909
+            }
+          }
+        ],
+        "route_mode": "prompt_bpb"
+      },
+      "fit_sha256": {
+        "math": "b5fc1c8397832fec1c1e8c69117c519ab195f7969bd87254767efba5624865be",
+        "coding": "21e910e366026aad39c00ee11be0d9c8d9c6c68eb5d08da2b03f121a18032512",
+        "science": "639d0419caae0de4efc5cf843003eedc2a5d3d860841110c3a0dfa664c3d39ba",
+        "prose": "eb9664770836d28736167a72db35e942a961068d0e7689d0b09c295ce8722d69",
+        "tabular_json": "deda2fd5f3ab564938bcbf25d965ed8f5894e67d1426763b36be6732d599c2d6"
+      },
+      "fixture_truth_table": {
+        "accepted": 6,
+        "rejected": 36,
+        "positive_total": 6,
+        "negative_total": 36
+      },
+      "passed": true,
+      "wall_seconds": 3.04053071999806
+    },
+    {
+      "seed": 5704,
+      "all_specialists_separated": true,
+      "bank_beats_every_specialist": true,
+      "int8_exact": true,
+      "donor_forward_calls": 0,
+      "baseline": {
+        "command": "eval-perplexity",
+        "schema": "nexus-eval-perplexity-v1",
+        "pack_sha256": "bf166cd9ad03e89721804fb607505eaf467f419392caf93ee74659de91300c62",
+        "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+        "git_dirty": false,
+        "source": "jsonl",
+        "device": "cpu",
+        "always_wake": true,
+        "no_episodic": true,
+        "overall": {
+          "bytes": 170,
+          "negative_log2_likelihood": 4433.624359416377,
+          "bpb": 26.08014329068457,
+          "byte_ppl": 70942325.68028986,
+          "eq_4b_token_ppl": 2.532921245985146e+31
+        },
+        "domains": {
+          "math": {
+            "bytes": 32,
+            "negative_log2_likelihood": 785.965873902701,
+            "bpb": 24.561433559459406,
+            "byte_ppl": 24758722.82471431,
+            "eq_4b_token_ppl": 3.7576208037877774e+29
+          },
+          "coding": {
+            "bytes": 33,
+            "negative_log2_likelihood": 904.1448626317988,
+            "bpb": 27.39832917066057,
+            "byte_ppl": 176896366.080868,
+            "eq_4b_token_ppl": 9.792095621376607e+32
+          },
+          "science": {
+            "bytes": 34,
+            "negative_log2_likelihood": 864.3554598281821,
+            "bpb": 25.42221940671124,
+            "byte_ppl": 44962515.21316357,
+            "eq_4b_token_ppl": 4.086978857796772e+30
+          },
+          "prose": {
+            "bytes": 35,
+            "negative_log2_likelihood": 863.6292899842293,
+            "bpb": 24.67512257097798,
+            "byte_ppl": 26788724.786800217,
+            "eq_4b_token_ppl": 5.1500110656873786e+29
+          },
+          "tabular_json": {
+            "bytes": 36,
+            "negative_log2_likelihood": 1015.5288730694654,
+            "bpb": 28.209135363040705,
+            "byte_ppl": 310310089.1052079,
+            "eq_4b_token_ppl": 9.27221693823392e+33
+          }
+        },
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "db2ac740535de0ddd0e689582f73dc1fc7c8fd6057feb03147a841388ea963df"
+      },
+      "individual": {
+        "math": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "bf166cd9ad03e89721804fb607505eaf467f419392caf93ee74659de91300c62",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2614.9247725446376,
+            "bpb": 15.381910426733162,
+            "byte_ppl": 42698.87464347695,
+            "eq_4b_token_ppl": 3.3240359817529697e+18
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 118.83052315663952,
+              "bpb": 3.713453848644985,
+              "byte_ppl": 13.117799721889384,
+              "eq_4b_token_ppl": 29610.380201217726
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 632.3419072294195,
+              "bpb": 19.161875976649075,
+              "byte_ppl": 586542.4408971907,
+              "eq_4b_token_ppl": 1.1835804108810007e+23
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 475.6440602356083,
+              "bpb": 13.989531183400246,
+              "byte_ppl": 16265.540953974145,
+              "eq_4b_token_ppl": 6.999613271583691e+16
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 621.7140689653883,
+              "bpb": 17.763259113296808,
+              "byte_ppl": 222471.2084381323,
+              "eq_4b_token_ppl": 2.4496004628605494e+21
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 766.3942129575821,
+              "bpb": 21.288728137710613,
+              "byte_ppl": 2561803.0536216,
+              "eq_4b_token_ppl": 4.307080173492584e+25
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "52865b892f7f664260435d0924d96be9a2ede830d9c228b05ea8e92d2d0237c3"
+        },
+        "coding": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "bf166cd9ad03e89721804fb607505eaf467f419392caf93ee74659de91300c62",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2658.7831605776964,
+            "bpb": 15.639900944574684,
+            "byte_ppl": 51059.82400533165,
+            "eq_4b_token_ppl": 6.796999752709836e+18
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 567.1017225739315,
+              "bpb": 17.72192883043536,
+              "byte_ppl": 216188.2863230918,
+              "eq_4b_token_ppl": 2.1843822352869703e+21
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 125.89589818562169,
+              "bpb": 3.815027217746112,
+              "byte_ppl": 14.074650743263701,
+              "eq_4b_token_ppl": 39241.943420165204
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 625.4295073421674,
+              "bpb": 18.394985510063748,
+              "byte_ppl": 344700.89285577356,
+              "eq_4b_token_ppl": 1.4117884785147897e+22
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 648.9284821024185,
+              "bpb": 18.540813774354813,
+              "byte_ppl": 381365.2258509095,
+              "eq_4b_token_ppl": 2.1152629395159796e+22
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 691.4275503735576,
+              "bpb": 19.206320843709932,
+              "byte_ppl": 604893.1692974096,
+              "eq_4b_token_ppl": 1.338796971331123e+23
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "3bfb4b1d0c22d78be51a47318b723fcd8f6ea1d135c4757bcd5a82ced6e1fc15"
+        },
+        "science": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "bf166cd9ad03e89721804fb607505eaf467f419392caf93ee74659de91300c62",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2518.270446074496,
+            "bpb": 14.813355565144093,
+            "byte_ppl": 28791.504633661432,
+            "eq_4b_token_ppl": 6.87159327804944e+17
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 433.826925616111,
+              "bpb": 13.557091425503469,
+              "byte_ppl": 12052.889445482992,
+              "eq_4b_token_ppl": 2.1103995818008824e+16
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 661.3738268206343,
+              "bpb": 20.0416311157768,
+              "byte_ppl": 1079275.0262687977,
+              "eq_4b_token_ppl": 1.3568396041861145e+24
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 110.84080159046242,
+              "bpb": 3.260023576190071,
+              "byte_ppl": 9.579986189600064,
+              "eq_4b_token_ppl": 8422.85902766104
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 549.5357967239244,
+              "bpb": 15.701022763540696,
+              "byte_ppl": 53269.52379734516,
+              "eq_4b_token_ppl": 8.052213059967915e+18
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 762.6930953233637,
+              "bpb": 21.18591931453788,
+              "byte_ppl": 2385597.656029418,
+              "eq_4b_token_ppl": 3.2388348046191505e+25
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "0a6548d5864369f98a6aa8483d2c3d5c701312c9cf30e31c38f06914888c14eb"
+        },
+        "prose": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "bf166cd9ad03e89721804fb607505eaf467f419392caf93ee74659de91300c62",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2825.196961641607,
+            "bpb": 16.618805656715335,
+            "byte_ppl": 100637.30422177602,
+            "eq_4b_token_ppl": 1.0257368999047745e+20
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 676.6334583665906,
+              "bpb": 21.144795573955957,
+              "byte_ppl": 2318556.694487545,
+              "eq_4b_token_ppl": 2.8898205811925125e+25
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 715.0461478110166,
+              "bpb": 21.66806508518232,
+              "byte_ppl": 3332249.708485625,
+              "eq_4b_token_ppl": 1.2329633137487109e+26
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 534.1412780031848,
+              "bpb": 15.710037588328964,
+              "byte_ppl": 53603.425888199636,
+              "eq_4b_token_ppl": 8.256009583008189e+18
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 113.53533347998963,
+              "bpb": 3.2438666708568467,
+              "byte_ppl": 9.473297363306097,
+              "eq_4b_token_ppl": 8053.871190635846
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 785.8407439808253,
+              "bpb": 21.828909555022925,
+              "byte_ppl": 3725259.6525989897,
+              "eq_4b_token_ppl": 1.925866571010082e+26
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "d7b093e5d0dd73a0e1e77d0f17b2fad5e47bbd7c723be6fafd1e305e410000f4"
+        },
+        "tabular_json": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "bf166cd9ad03e89721804fb607505eaf467f419392caf93ee74659de91300c62",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2528.543320648147,
+            "bpb": 14.873784239106747,
+            "byte_ppl": 30023.0773399961,
+            "eq_4b_token_ppl": 8.124952300382356e+17
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 662.151832046589,
+              "bpb": 20.692244751455906,
+              "byte_ppl": 1694284.5392133284,
+              "eq_4b_token_ppl": 8.240344933071209e+24
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 528.5820585433182,
+              "bpb": 16.01763813767631,
+              "byte_ppl": 66342.14957413403,
+              "eq_4b_token_ppl": 1.9371272769502155e+19
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 607.7733767218564,
+              "bpb": 17.875687550642834,
+              "byte_ppl": 240501.69739982928,
+              "eq_4b_token_ppl": 3.3455889683277063e+21
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 592.6052464512762,
+              "bpb": 16.931578470036463,
+              "byte_ppl": 125000.85783429458,
+              "eq_4b_token_ppl": 2.441473268994155e+20
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 137.4308068851073,
+              "bpb": 3.817522413475203,
+              "byte_ppl": 14.09901444783796,
+              "eq_4b_token_ppl": 39514.36637651761
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "41616446ff4e9e3c23211f79cd615d2dfd6396dd4d899b26feeffd4f42bd7c71"
+        }
+      },
+      "bank": {
+        "command": "eval-perplexity",
+        "schema": "nexus-eval-perplexity-v1",
+        "pack_sha256": "bf166cd9ad03e89721804fb607505eaf467f419392caf93ee74659de91300c62",
+        "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+        "git_dirty": false,
+        "source": "jsonl",
+        "device": "cpu",
+        "always_wake": true,
+        "no_episodic": true,
+        "overall": {
+          "bytes": 170,
+          "negative_log2_likelihood": 606.5333632978205,
+          "bpb": 3.5678433135165912,
+          "byte_ppl": 11.858448100449912,
+          "eq_4b_token_ppl": 19774.769447364917
+        },
+        "domains": {
+          "math": {
+            "bytes": 32,
+            "negative_log2_likelihood": 118.83052315663952,
+            "bpb": 3.713453848644985,
+            "byte_ppl": 13.117799721889384,
+            "eq_4b_token_ppl": 29610.380201217726
+          },
+          "coding": {
+            "bytes": 33,
+            "negative_log2_likelihood": 125.89589818562169,
+            "bpb": 3.815027217746112,
+            "byte_ppl": 14.074650743263701,
+            "eq_4b_token_ppl": 39241.943420165204
+          },
+          "science": {
+            "bytes": 34,
+            "negative_log2_likelihood": 110.84080159046242,
+            "bpb": 3.260023576190071,
+            "byte_ppl": 9.579986189600064,
+            "eq_4b_token_ppl": 8422.85902766104
+          },
+          "prose": {
+            "bytes": 35,
+            "negative_log2_likelihood": 113.53533347998963,
+            "bpb": 3.2438666708568467,
+            "byte_ppl": 9.473297363306097,
+            "eq_4b_token_ppl": 8053.871190635846
+          },
+          "tabular_json": {
+            "bytes": 36,
+            "negative_log2_likelihood": 137.4308068851073,
+            "bpb": 3.817522413475203,
+            "byte_ppl": 14.09901444783796,
+            "eq_4b_token_ppl": 39514.36637651761
+          }
+        },
+        "donor_forward_calls": 0,
+        "specialist_bank_sha256": "55596986c38a22af8d4a68611a07191338a9b8e868efe69778f01426c36de2cc",
+        "routing": [
+          {
+            "id": "math",
+            "domain": "math",
+            "specialist": "math",
+            "snapshot_sha256": "52865b892f7f664260435d0924d96be9a2ede830d9c228b05ea8e92d2d0237c3",
+            "neural_state_sha256": "65f326ec047c0761d6529b6646c73766d5d80e24516f87c6b9ebf9b86652915d",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 18.724750059466285,
+              "math": 3.6850174895054004,
+              "prose": 20.517603508282118,
+              "science": 14.584537301855612,
+              "tabular_json": 20.193306334572664
+            }
+          },
+          {
+            "id": "coding",
+            "domain": "coding",
+            "specialist": "coding",
+            "snapshot_sha256": "3bfb4b1d0c22d78be51a47318b723fcd8f6ea1d135c4757bcd5a82ced6e1fc15",
+            "neural_state_sha256": "b03c9627b408748dcef289c5829a57b9a1c095612f9b7184e6d4890d512e73ea",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 4.090449085013761,
+              "math": 19.81969782145472,
+              "prose": 22.380058139574192,
+              "science": 20.404324251129008,
+              "tabular_json": 16.491360145243465
+            }
+          },
+          {
+            "id": "science",
+            "domain": "science",
+            "specialist": "science",
+            "snapshot_sha256": "0a6548d5864369f98a6aa8483d2c3d5c701312c9cf30e31c38f06914888c14eb",
+            "neural_state_sha256": "866d015525321e825c25f174bc0c97867e7288f047a5a81ba4057b7f0e491d8f",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 19.19841777834526,
+              "math": 11.84334856091291,
+              "prose": 14.825687481740779,
+              "science": 3.4899749118821037,
+              "tabular_json": 18.587380201628815
+            }
+          },
+          {
+            "id": "prose",
+            "domain": "prose",
+            "specialist": "prose",
+            "snapshot_sha256": "d7b093e5d0dd73a0e1e77d0f17b2fad5e47bbd7c723be6fafd1e305e410000f4",
+            "neural_state_sha256": "f694e312eb9718d80cbf3f68096a96a46f3e71a9058130470d6ca17f3b6ef75b",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 19.536001100695,
+              "math": 14.598855494238345,
+              "prose": 3.6665729588193137,
+              "science": 13.091069389878408,
+              "tabular_json": 17.860559830799783
+            }
+          },
+          {
+            "id": "tabular_json",
+            "domain": "tabular_json",
+            "specialist": "tabular_json",
+            "snapshot_sha256": "41616446ff4e9e3c23211f79cd615d2dfd6396dd4d899b26feeffd4f42bd7c71",
+            "neural_state_sha256": "dbc7cc2f8e1378d42ea467bb9c10eb98e7586e9b8c35ac7132002924f71bd6e8",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 14.137476966327975,
+              "math": 18.081034048360674,
+              "prose": 21.647776430340922,
+              "science": 20.635041720184457,
+              "tabular_json": 3.7833214219660647
+            }
+          }
+        ],
+        "route_mode": "prompt_bpb"
+      },
+      "fit_sha256": {
+        "math": "b595e97b814da48c9c07793d10be0d879af8fa0a5c9027eda72e98249d4f7f5f",
+        "coding": "4ddfb01c31f1b16eedfe5bb6525bc173f1fe6c00c73140d9bd51bac9ca3c57ef",
+        "science": "00c034d2263517a9378cde2e5c3feaa39cc66b8c96ad33174ba09d5a817b7b5e",
+        "prose": "d9afbd4dfd91e2b773277ca3f08a1e4812b5c19367ccf6c00b146c48b66208ce",
+        "tabular_json": "b8d15f3431be365c4d99be452a871de6a9217f7259e999a4f052bac1c26aa526"
+      },
+      "fixture_truth_table": {
+        "accepted": 6,
+        "rejected": 36,
+        "positive_total": 6,
+        "negative_total": 36
+      },
+      "passed": true,
+      "wall_seconds": 2.818638306001958
+    },
+    {
+      "seed": 5705,
+      "all_specialists_separated": true,
+      "bank_beats_every_specialist": true,
+      "int8_exact": true,
+      "donor_forward_calls": 0,
+      "baseline": {
+        "command": "eval-perplexity",
+        "schema": "nexus-eval-perplexity-v1",
+        "pack_sha256": "b25b96acfda962c71977869af5626f7246e12b4868097a4a925c5d848a7417b1",
+        "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+        "git_dirty": false,
+        "source": "jsonl",
+        "device": "cpu",
+        "always_wake": true,
+        "no_episodic": true,
+        "overall": {
+          "bytes": 170,
+          "negative_log2_likelihood": 4843.550034235953,
+          "bpb": 28.491470789623254,
+          "byte_ppl": 377387341.0594566,
+          "eq_4b_token_ppl": 2.028379968832086e+34
+        },
+        "domains": {
+          "math": {
+            "bytes": 32,
+            "negative_log2_likelihood": 854.4632567425994,
+            "bpb": 26.70197677320623,
+            "byte_ppl": 109168150.3995147,
+            "eq_4b_token_ppl": 1.4203121722870092e+32
+          },
+          "coding": {
+            "bytes": 33,
+            "negative_log2_likelihood": 960.531868844381,
+            "bpb": 29.107026328617607,
+            "byte_ppl": 578213210.0659332,
+            "eq_4b_token_ppl": 1.1177689412591476e+35
+          },
+          "science": {
+            "bytes": 34,
+            "negative_log2_likelihood": 913.128188161231,
+            "bpb": 26.856711416506794,
+            "byte_ppl": 121527823.85673276,
+            "eq_4b_token_ppl": 2.181237146099701e+32
+          },
+          "prose": {
+            "bytes": 35,
+            "negative_log2_likelihood": 1088.6520379160588,
+            "bpb": 31.104343940458822,
+            "byte_ppl": 2308556571.8350573,
+            "eq_4b_token_ppl": 2.840286084855194e+37
+          },
+          "tabular_json": {
+            "bytes": 36,
+            "negative_log2_likelihood": 1026.774682571683,
+            "bpb": 28.521518960324524,
+            "byte_ppl": 385329917.02455974,
+            "eq_4b_token_ppl": 2.2046056486316707e+34
+          }
+        },
+        "donor_forward_calls": 0,
+        "snapshot_sha256": "7dccbf4f86b3c7aa6f29efb5221dcd927ad13832dfea1d6ea13203e2eef9df51"
+      },
+      "individual": {
+        "math": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "b25b96acfda962c71977869af5626f7246e12b4868097a4a925c5d848a7417b1",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2565.959567238443,
+            "bpb": 15.093879807284958,
+            "byte_ppl": 34971.203061180924,
+            "eq_4b_token_ppl": 1.4956924167380677e+18
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 113.61664665283472,
+              "bpb": 3.550520207901085,
+              "byte_ppl": 11.71690969674623,
+              "eq_4b_token_ppl": 18847.438339093587
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 612.398365690187,
+              "bpb": 18.55752623303597,
+              "byte_ppl": 385808.72193410277,
+              "eq_4b_token_ppl": 2.2155837227967934e+22
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 600.3591663112218,
+              "bpb": 17.657622538565345,
+              "byte_ppl": 206763.57670773676,
+              "eq_4b_token_ppl": 1.8276631052139723e+21
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 607.0844934342279,
+              "bpb": 17.34527124097794,
+              "byte_ppl": 166512.53264838294,
+              "eq_4b_token_ppl": 7.687545617083088e+20
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 632.5008951499718,
+              "bpb": 17.56946930972144,
+              "byte_ppl": 194507.91123974303,
+              "eq_4b_token_ppl": 1.4313606723590687e+21
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "5156ccc9c802b6bafef08da5763648218222fdc2b9586bf29b32218c6d9d47b6"
+        },
+        "coding": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "b25b96acfda962c71977869af5626f7246e12b4868097a4a925c5d848a7417b1",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2544.8631526574,
+            "bpb": 14.969783250925882,
+            "byte_ppl": 32088.822956179072,
+            "eq_4b_token_ppl": 1.0602667654689356e+18
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 446.605036673778,
+              "bpb": 13.956407396055562,
+              "byte_ppl": 15896.344201248763,
+              "eq_4b_token_ppl": 6.385413581964681e+16
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 122.20814942942724,
+              "bpb": 3.703277255437189,
+              "byte_ppl": 13.02559396394466,
+              "eq_4b_token_ppl": 28786.584849077306
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 594.5601329649838,
+              "bpb": 17.48706273426423,
+              "byte_ppl": 183708.9940485253,
+              "eq_4b_token_ppl": 1.1389946293777156e+21
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 651.3071534330397,
+              "bpb": 18.608775812372564,
+              "byte_ppl": 399760.33659808635,
+              "eq_4b_token_ppl": 2.5538701288092304e+22
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 730.1826801561713,
+              "bpb": 20.282852226560312,
+              "byte_ppl": 1275695.1893799724,
+              "eq_4b_token_ppl": 2.6484249541143887e+24
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "8b7b3a5e5a03165b8bbd783f497d4662b343b354fcca0880cf03067bd74362f8"
+        },
+        "science": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "b25b96acfda962c71977869af5626f7246e12b4868097a4a925c5d848a7417b1",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2585.323301838631,
+            "bpb": 15.207784128462535,
+            "byte_ppl": 37844.1879104494,
+            "eq_4b_token_ppl": 2.0511468811620657e+18
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 569.8349619368776,
+              "bpb": 17.807342560527424,
+              "byte_ppl": 229374.0346323244,
+              "eq_4b_token_ppl": 2.768069659668147e+21
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 678.3244985516658,
+              "bpb": 20.555287834898962,
+              "byte_ppl": 1540842.3546046265,
+              "eq_4b_token_ppl": 5.636802666046385e+24
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 150.0339376346127,
+              "bpb": 4.4127628716062555,
+              "byte_ppl": 21.299724597426078,
+              "eq_4b_token_ppl": 205823.97078851462
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 658.0074124547988,
+              "bpb": 18.80021178442282,
+              "byte_ppl": 456486.2199727623,
+              "eq_4b_token_ppl": 4.3422086462977335e+22
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 529.1224912606763,
+              "bpb": 14.697846979463229,
+              "byte_ppl": 26576.195660231555,
+              "eq_4b_token_ppl": 4.9885146272790995e+17
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "1b312a29f3f1a7bc03af472d9e3cc6000bc03e5d0583706c43d71c0ca7a312c0"
+        },
+        "prose": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "b25b96acfda962c71977869af5626f7246e12b4868097a4a925c5d848a7417b1",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2448.40134339063,
+            "bpb": 14.402360843474293,
+            "byte_ppl": 21654.223864330328,
+            "eq_4b_token_ppl": 2.1987228462125546e+17
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 475.39884282547285,
+              "bpb": 14.856213838296027,
+              "byte_ppl": 29659.64764481098,
+              "eq_4b_token_ppl": 7.73862762418299e+17
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 650.6913756810025,
+              "bpb": 19.71792047518189,
+              "byte_ppl": 862353.86692232,
+              "eq_4b_token_ppl": 5.53021556975581e+23
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 629.3355840541349,
+              "bpb": 18.50987011923926,
+              "byte_ppl": 373272.60854171886,
+              "eq_4b_token_ppl": 1.9413528916480705e+22
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 125.26568040848436,
+              "bpb": 3.5790194402424103,
+              "byte_ppl": 11.95066869046748,
+              "eq_4b_token_ppl": 20397.118843435554
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 567.7098604215352,
+              "bpb": 15.769718345042643,
+              "byte_ppl": 55867.37230783556,
+              "eq_4b_token_ppl": 9.741660273993951e+18
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "79d59fdebedb6a8abedadb3089123131f15f07413f5da782e8d7303abc2cdc96"
+        },
+        "tabular_json": {
+          "command": "eval-perplexity",
+          "schema": "nexus-eval-perplexity-v1",
+          "pack_sha256": "b25b96acfda962c71977869af5626f7246e12b4868097a4a925c5d848a7417b1",
+          "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+          "git_dirty": false,
+          "source": "jsonl",
+          "device": "cpu",
+          "always_wake": true,
+          "no_episodic": true,
+          "overall": {
+            "bytes": 170,
+            "negative_log2_likelihood": 2253.723362002935,
+            "bpb": 13.25719624707609,
+            "byte_ppl": 9790.699669956102,
+            "eq_4b_token_ppl": 9188717826069722.0
+          },
+          "domains": {
+            "math": {
+              "bytes": 32,
+              "negative_log2_likelihood": 503.60853645095744,
+              "bpb": 15.73776676409242,
+              "byte_ppl": 54643.670106058504,
+              "eq_4b_token_ppl": 8.915782041648932e+18
+            },
+            "coding": {
+              "bytes": 33,
+              "negative_log2_likelihood": 661.9388912681701,
+              "bpb": 20.058754280853638,
+              "byte_ppl": 1092161.1256002835,
+              "eq_4b_token_ppl": 1.4228098291980071e+24
+            },
+            "science": {
+              "bytes": 34,
+              "negative_log2_likelihood": 576.1292681229678,
+              "bpb": 16.944978474204934,
+              "byte_ppl": 126167.29634747222,
+              "eq_4b_token_ppl": 2.5338866678554136e+20
+            },
+            "prose": {
+              "bytes": 35,
+              "negative_log2_likelihood": 373.41690426291575,
+              "bpb": 10.66905440751188,
+              "byte_ppl": 1628.1911958052544,
+              "eq_4b_token_ppl": 7027835834701.407
+            },
+            "tabular_json": {
+              "bytes": 36,
+              "negative_log2_likelihood": 138.62976189792423,
+              "bpb": 3.850826719386784,
+              "byte_ppl": 14.42827298505409,
+              "eq_4b_token_ppl": 43336.856160266216
+            }
+          },
+          "donor_forward_calls": 0,
+          "snapshot_sha256": "b70645d4c108a8d8d67fa6b369965f46afb8ac5b34d066e7f1577f062cda0064"
+        }
+      },
+      "bank": {
+        "command": "eval-perplexity",
+        "schema": "nexus-eval-perplexity-v1",
+        "pack_sha256": "b25b96acfda962c71977869af5626f7246e12b4868097a4a925c5d848a7417b1",
+        "git_commit_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+        "git_dirty": false,
+        "source": "jsonl",
+        "device": "cpu",
+        "always_wake": true,
+        "no_episodic": true,
+        "overall": {
+          "bytes": 170,
+          "negative_log2_likelihood": 649.7541760232832,
+          "bpb": 3.822083388372254,
+          "byte_ppl": 14.143657982695713,
+          "eq_4b_token_ppl": 40017.226306849894
+        },
+        "domains": {
+          "math": {
+            "bytes": 32,
+            "negative_log2_likelihood": 113.61664665283472,
+            "bpb": 3.550520207901085,
+            "byte_ppl": 11.71690969674623,
+            "eq_4b_token_ppl": 18847.438339093587
+          },
+          "coding": {
+            "bytes": 33,
+            "negative_log2_likelihood": 122.20814942942724,
+            "bpb": 3.703277255437189,
+            "byte_ppl": 13.02559396394466,
+            "eq_4b_token_ppl": 28786.584849077306
+          },
+          "science": {
+            "bytes": 34,
+            "negative_log2_likelihood": 150.0339376346127,
+            "bpb": 4.4127628716062555,
+            "byte_ppl": 21.299724597426078,
+            "eq_4b_token_ppl": 205823.97078851462
+          },
+          "prose": {
+            "bytes": 35,
+            "negative_log2_likelihood": 125.26568040848436,
+            "bpb": 3.5790194402424103,
+            "byte_ppl": 11.95066869046748,
+            "eq_4b_token_ppl": 20397.118843435554
+          },
+          "tabular_json": {
+            "bytes": 36,
+            "negative_log2_likelihood": 138.62976189792423,
+            "bpb": 3.850826719386784,
+            "byte_ppl": 14.42827298505409,
+            "eq_4b_token_ppl": 43336.856160266216
+          }
+        },
+        "donor_forward_calls": 0,
+        "specialist_bank_sha256": "e97fd2bdea37bd652971614f6ca96e38a31ed87025b354b80b8a7db4111bb9d1",
+        "routing": [
+          {
+            "id": "math",
+            "domain": "math",
+            "specialist": "math",
+            "snapshot_sha256": "5156ccc9c802b6bafef08da5763648218222fdc2b9586bf29b32218c6d9d47b6",
+            "neural_state_sha256": "0b58d4d0fedaf71f260c67e71e69ac3e894870fbe236ef38c0056bbe0833c1e6",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 15.03323202938965,
+              "math": 3.742552868045577,
+              "prose": 15.978317664863303,
+              "science": 18.58048148537745,
+              "tabular_json": 17.644400245055348
+            }
+          },
+          {
+            "id": "coding",
+            "domain": "coding",
+            "specialist": "coding",
+            "snapshot_sha256": "8b7b3a5e5a03165b8bbd783f497d4662b343b354fcca0880cf03067bd74362f8",
+            "neural_state_sha256": "5eb6868d0ed43a7d5aa314315d7672f52d369745d2a6ce8dc05f45c90698b8eb",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 3.8201382646349296,
+              "math": 17.007440174388545,
+              "prose": 19.140331090957467,
+              "science": 19.92919305778386,
+              "tabular_json": 17.816766109613123
+            }
+          },
+          {
+            "id": "science",
+            "domain": "science",
+            "specialist": "science",
+            "snapshot_sha256": "1b312a29f3f1a7bc03af472d9e3cc6000bc03e5d0583706c43d71c0ca7a312c0",
+            "neural_state_sha256": "5aafa938ace19a89c34a9aa1f48f9a15f56b99deadf39d30e49f0d16d42a5a7f",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 15.753822179805967,
+              "math": 17.44525800926665,
+              "prose": 15.084452971311906,
+              "science": 4.429696940588579,
+              "tabular_json": 17.703075559216362
+            }
+          },
+          {
+            "id": "prose",
+            "domain": "prose",
+            "specialist": "prose",
+            "snapshot_sha256": "79d59fdebedb6a8abedadb3089123131f15f07413f5da782e8d7303abc2cdc96",
+            "neural_state_sha256": "9f7192deb52f0bce938c7e1ddc5480cde39f7e1395e636f35a42da120ee323fc",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 14.792712042487596,
+              "math": 15.667311616143978,
+              "prose": 3.474336700996801,
+              "science": 17.10133991246867,
+              "tabular_json": 9.880215672593378
+            }
+          },
+          {
+            "id": "tabular_json",
+            "domain": "tabular_json",
+            "specialist": "tabular_json",
+            "snapshot_sha256": "b70645d4c108a8d8d67fa6b369965f46afb8ac5b34d066e7f1577f062cda0064",
+            "neural_state_sha256": "13a4c228b3557f0ff0a2703552055da7923c2960bafd81ca310e7afbd6cf44de",
+            "method": "prompt_bpb",
+            "prompt_bpb": {
+              "coding": 18.728820329465965,
+              "math": 17.017200397893994,
+              "prose": 13.165047135232166,
+              "science": 16.53553962973994,
+              "tabular_json": 3.557440138149198
+            }
+          }
+        ],
+        "route_mode": "prompt_bpb"
+      },
+      "fit_sha256": {
+        "math": "9ba1e5cc04a24c6375c09a8e6662a7b3e4f421253df230928e7ca4c979eaa6e9",
+        "coding": "6c25a3a753a101656168d0547672a337b37e763ecbdde0c2cff3506ef3fc8caf",
+        "science": "d9aa19a8fbf11050944fe4c0c0c07974e6840b20100eb0a487add0a5f6c6544b",
+        "prose": "7aef7ea54e2e61dbdd2bfe4139452653a522c8134b23a5fc6cb59a225d7a13fd",
+        "tabular_json": "b3727bc094795154cf255236e8df73e3ce8c40cb7459f486332d391bb17160a6"
+      },
+      "fixture_truth_table": {
+        "accepted": 6,
+        "rejected": 36,
+        "positive_total": 6,
+        "negative_total": 36
+      },
+      "passed": true,
+      "wall_seconds": 2.786863473000267
+    }
+  ],
+  "seeds_passed": 5,
+  "prefix": {
+    "source_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "flag_off": {
+    "verify_stdout": {
+      "exact": true,
+      "bytes": 376,
+      "sha256": "1928755fe5fa2a06fb1bb7ac49160421902f729734ad9e0457407fd86c4c1ef8"
+    },
+    "int8_snapshot": {
+      "exact": true,
+      "bytes": 79550,
+      "sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728"
+    },
+    "logits": {
+      "exact": true,
+      "bytes": 32768,
+      "sha256": "ea90cdfd28d760dbbb07250032f1fd8a4f1231968fd9a934997c19c526ae7fb6"
+    },
+    "ladder_stdout": {
+      "exact": true,
+      "bytes": 1644,
+      "sha256": "17dbaf7d782b5280224be44bff455ce105cb99babadcc69a74e554f87bfc6379"
+    },
+    "ledger": {
+      "exact": true,
+      "bytes": 1075,
+      "sha256": "2a60850d8ab0f0edc8ccb56eb47fac1509594bf21d14c4c9b43ca634916aeba0"
+    }
+  },
+  "donor_forward_calls": 0,
+  "steps": 24,
+  "batch": 8,
+  "context": 32,
+  "torch": "2.10.0+cpu",
+  "pytest": {
+    "command": "pytest -q",
+    "summary": "1071 passed in 479.19s (0:07:59)",
+    "source_sha": "7b25f845cb77819639757ead4fa195ae1dd447cc",
+    "output_sha256": "bfbcaf51a288e1fc1e294384f3f1363318b56b3aeb5998337bf517fa095af07f",
+    "status": 0,
+    "elapsed_seconds": 480.4587184029988,
+    "user_cpu_seconds": 437.196461,
+    "system_cpu_seconds": 35.037091,
+    "max_rss_kib": 1794940
+  },
+  "gate_cost": {
+    "status": 0,
+    "elapsed_seconds": 36.22033137199833,
+    "user_cpu_seconds": 27.800264,
+    "system_cpu_seconds": 1.891055,
+    "max_rss_kib": 308804
+  },
+  "preregistration": "docs/PHASE45_PERPLEXITY_AND_ANALYTICS_EVAL_PREREG.md",
+  "engineering": "PASS",
+  "scientific_gate": "PASS",
+  "deployment": "DEVELOPMENT_BRANCH_ONLY",
+  "qualification": "LINUX_CPU_SYNTHETIC_ROUTING_AND_EXACT_LOCAL_GRADERS",
+  "protected_refs": {
+    "dev/v2.6-phase28-rope-long-context": "ec3861a20b97a1109e97a4f1e47fd329e6cd0655",
+    "dev/v2.11-phase33-entity-slot-binding": "d20dc9e1e945c04cfbb19cd0de8e6233e59dd9ed",
+    "dev/v3.7-phase41-fast-weight-memory": "c2abb7ee6a396edaa93aaee13a6eb45f04b1ad29",
+    "dev/v3.7-phase42-latent-depth-recurrence": "2fb2e536dbfd580ce5dc011bb45b27e3f7950405",
+    "dev/v3.8-phase44-causal-byte-patching": "46c15040847e666472309ec693095081dcafd498"
+  },
+  "gdpval_public_export": {
+    "rows": 220,
+    "pack_sha256": "f741966e44beecf8f010d7a966a07c177c986e616ea76c3d409f5cc45f664cc5",
+    "source": {
+      "repo": "openai/gdpval",
+      "revision": "11e7900cdcac61bc4daf59e65feb238acda98fbf",
+      "split": "train",
+      "config": "default"
+    },
+    "offline_unsupported": 220,
+    "export_options": [
+      "--gdpval-only"
+    ],
+    "exclusion_fixture": "pytest: exact 32-byte rejection"
+  },
+  "native_analytics_smoke": {
+    "tasks": 6,
+    "donor_forward_calls": 0
+  },
+  "flag_off_control": "Same snapshot paths and fixture with the CLI clock and Git provenance held constant.",
+  "limitations": "Distinct synthetic byte alphabets simplify routing. Natural-domain improvements and official GDPval or PlotlyDataAnalyticsBench scores were not measured.",
+  "dependency_manifest_sha256": "36051770cbeedfb4dae58208d45dbe7bdb5433e0e1776d71029414b6f685913d"
+}
