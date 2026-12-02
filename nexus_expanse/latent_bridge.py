@@ -176,5 +176,8 @@ def attach_bridge(model, target_raw, path, alpha):
     artifact,source,target=load_bridge(path,target_raw)
     model.stream=BridgeStream(artifact,source,target,alpha)
     model.reader.cache=model.stream
+    # Alignment offsets refer to raw observed bytes, including predictable runs.
+    model.reader.minimum_probability=2.0
+    model.reader.events=deque(maxlen=model.stream.history.maxlen)
     model.reset_context()
     return model

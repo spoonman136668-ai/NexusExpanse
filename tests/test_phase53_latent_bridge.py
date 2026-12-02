@@ -44,6 +44,10 @@ def test_pinning_causality_and_int8(tmp_path):
     a=left.forecast_trace(b'prefix',b'abcA');b=left.forecast_trace(b'prefix',b'abcB')
     assert torch.equal(a[:4],b[:4])
     assert left.run(b'prefix',ungraded_candidate,candidates=2,max_bytes=4).donor_forward_calls==0
+    default=VerifiedByteSearch(raw,latent_bridge=path)._restore()
+    default.prefill(b" "*20,adapt=False)
+    assert default.reader.deep_calls >= 20
+    assert bytes(default.stream.history) == b" "*20
     source_path.write_bytes(raw+b'bad')
     with pytest.raises(ValueError,match='SHA'):
         load_bridge(path,raw)
