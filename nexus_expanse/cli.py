@@ -1032,6 +1032,9 @@ def train_command(args):
         value = getattr(args, name)
         if value is not None:
             command.extend(("--" + name.replace("_", "-"), str(value)))
+    if args.optimizer == "muon":
+        command.extend(("--optimizer", args.optimizer, "--muon-lr", str(args.muon_lr),
+                        "--muon-momentum", str(args.muon_momentum)))
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
     if args.use_sdpa:
@@ -1278,6 +1281,7 @@ def parser():
     train.add_argument("--dim", type=int, choices=scaling.TRAIN_DIMS, metavar="{32,64,...,1024}")
     train.add_argument("--layers", type=int, choices=scaling.TRAIN_LAYERS)
     scaling.add_lr_arguments(train)
+    scaling.add_optimizer_arguments(train)
     scaling.add_scaling_arguments(train)
     initial = train.add_mutually_exclusive_group()
     initial.add_argument("--init-skill", type=Path, help="start from a verified local standalone byte skill")

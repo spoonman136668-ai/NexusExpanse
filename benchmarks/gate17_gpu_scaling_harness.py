@@ -27,6 +27,7 @@ from nexus_expanse.deltanet import DeltaNetMonarchByteCore
 from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
 from nexus_expanse.jepa import state_hash
+from nexus_expanse.muon import DEFAULT_MUON_LR, DEFAULT_MUON_MOMENTUM, MuonAdamW
 from nexus_expanse.patching import CompactBigram
 from nexus_expanse.unified import NexusExpanseUnified
 from nexus_expanse.vicreg import VICReg, forward_with_pre_norm
@@ -79,6 +80,20 @@ def positive_lr(text):
 def add_lr_arguments(parser):
     parser.add_argument("--lr", type=positive_lr, default=DEFAULT_LR, help="positive base learning rate")
     parser.add_argument("--lr-schedule", choices=LR_SCHEDULES, default="constant")
+
+
+def muon_momentum(text):
+    value = float(text)
+    if not 0 <= value < 1:
+        raise argparse.ArgumentTypeError("Muon momentum must be in [0, 1)")
+    return value
+
+
+def add_optimizer_arguments(parser):
+    parser.add_argument("--optimizer", choices=("adamw", "muon"), default="adamw")
+    parser.add_argument("--muon-lr", type=positive_lr, default=DEFAULT_MUON_LR,
+                        help="base rate for Muon matrices (default: 0.02)")
+    parser.add_argument("--muon-momentum", type=muon_momentum, default=DEFAULT_MUON_MOMENTUM)
 
 
 def add_scaling_arguments(parser):
@@ -469,6 +484,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
     # The legacy identity already means a constant rate of 0.003.
     if args.lr != DEFAULT_LR or args.lr_schedule != "constant":
         identity.update(lr=args.lr, lr_schedule=args.lr_schedule)
+    if args.optimizer == "muon":
+        identity.update(optimizer="muon", muon_lr=args.muon_lr, muon_momentum=args.muon_momentum)
     if args.focus_domain != "all":
         identity["focus_domain"] = args.focus_domain
     if args.keep_last_checkpoint:
@@ -493,7 +510,12 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     if initial_snapshot is not None:
         initialize_from_snapshot(model, initial_snapshot)
         model.to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
+    if args.optimizer == "muon":
+        optimizer = MuonAdamW(model, lr=args.lr, muon_lr=args.muon_lr, momentum=args.muon_momentum)
+        optimizer_rates = ((optimizer.adamw, args.lr), (optimizer.muon, args.muon_lr))
+    else:
+        optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
+        optimizer_rates = ((optimizer, args.lr),)
     scheduled = args.lr_schedule == "cosine"
     total_steps = geometry.epochs * geometry.steps_per_epoch
     epoch_trace = {}
@@ -503,19 +525,21 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
         epoch_bytes = 0
         start_hash = state_hash(model)
         first = (number - 1) * geometry.steps_per_epoch
-        steps = sorted({int(state["step"]) for state in optimizer.state.values()})
+        steps = sorted({int(state["step"]) for part, _ in optimizer_rates for state in part.state.values()})
         if steps != ([first] if first else []):
             raise ValueError("optimizer step counter does not match the epoch cursor")
         losses = []
         alphas = []
         rates = []
+        muon_rates = []
         for index in range(first, first + geometry.steps_per_epoch):
             optimizer.zero_grad(set_to_none=True)
             if scheduled:
-                lr = cosine_lr(index + 1, total_steps, args.lr)
-                for group in optimizer.param_groups:
-                    group["lr"] = lr
-                rates.append(lr)
+                for part, base_lr in optimizer_rates:
+                    lr = cosine_lr(index + 1, total_steps, base_lr)
+                    for group in part.param_groups:
+                        group["lr"] = lr
+                    (rates if part is optimizer_rates[0][0] else muon_rates).append(lr)
             remaining = geometry.steps_per_epoch - 1 - index
             alpha = prior_alpha * remaining / (geometry.steps_per_epoch - 1) if number == 1 and remaining > 0 else 0.0
             alphas.append(alpha)
@@ -537,6 +561,8 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             epoch_trace["prior_alpha_schedule"] = alphas
         if scheduled:
             epoch_trace["learning_rates"] = rates
+            if muon_rates:
+                epoch_trace["muon_learning_rates"] = muon_rates
         return losses
 
     def metrics(number, seconds):
@@ -547,8 +573,9 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
         if device.type == "cuda":
             # Release training tensors before the fresh evaluator uses the device.
             model.cpu()
-            optimizer.state.clear()
-            optimizer.param_groups.clear()
+            for part, _ in optimizer_rates:
+                part.state.clear()
+                part.param_groups.clear()
             torch.cuda.empty_cache()
         command = [sys.executable, __file__, *argv, "--cold", str(path)]
         if initial_snapshot is not None:
@@ -612,6 +639,7 @@ def main(argv=None):
     p.add_argument("--batch-per-domain", type=int, default=2)
     p.add_argument("--eval-blocks", type=int, default=16)
     add_lr_arguments(p)
+    add_optimizer_arguments(p)
     add_scaling_arguments(p)
     p.add_argument("--focus-domain", choices=FOCUS_DOMAINS, default="all")
     p.add_argument("--corpus-dir", type=Path)
@@ -633,7 +661,7 @@ def main(argv=None):
         p.error(str(exc))
     if args.smoke and args.vicreg.weight:
         p.error("the frozen smoke profile uses unregularized training")
-    if args.smoke and (args.lr != DEFAULT_LR or args.lr_schedule != "constant"):
+    if args.smoke and (args.lr != DEFAULT_LR or args.lr_schedule != "constant" or args.optimizer != "adamw"):
         p.error("the frozen smoke profile uses its original constant learning rate")
     if args.smoke and (args.n_heads not in (None, 4) or args.grad_accum != 1 or args.grad_checkpoint):
         p.error("the frozen smoke profile uses its original head count and update geometry")
