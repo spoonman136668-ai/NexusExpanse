@@ -31,6 +31,7 @@ from nexus_expanse.unified import NexusExpanseUnified
 from nexus_expanse.verified_search import VerifiedByteSearch, ungraded_candidate
 
 BASE = "575efb7d8e554457959a4316f1c63622b3e77264"
+INITIAL_FREEZE = "8f5ff4a636380da57b60fc22cf227eba1209c4d9"
 PROTOCOL = ROOT / "docs/PHASE56_ABSTENTION_AND_DATA_FIREWALL_PREREG.md"
 THRESHOLDS = Thresholds(7.0, .70)
 PAYLOADS = (
@@ -177,6 +178,7 @@ def parity(work, release, snapshot):
     ]
     env = dict(os.environ)
     env.pop("PYTHONPATH", None)
+    env["PYTHONHASHSEED"] = "0"
 
     def execute(directory, command):
         output = subprocess.check_output([sys.executable, "-m", "nexus_expanse.cli", *map(str, command)],
@@ -195,10 +197,13 @@ def main():
     parser.add_argument("--release", type=Path, required=True)
     args = parser.parse_args()
     root, release = args.out.resolve(), args.release.resolve()
-    if (git(ROOT, "status", "--porcelain") or git(ROOT, "rev-parse", "HEAD^") != BASE
+    if (git(ROOT, "status", "--porcelain") or git(ROOT, "rev-parse", "HEAD^") != INITIAL_FREEZE
+            or git(ROOT, "rev-parse", INITIAL_FREEZE + "^") != BASE
+            or git(ROOT, "diff", INITIAL_FREEZE, "HEAD", "--", "nexus_expanse", "tests")
             or git(release, "rev-parse", "HEAD") != BASE or git(release, "status", "--porcelain")
             or root.is_relative_to(ROOT) or root.exists()):
-        parser.error("use a clean frozen Phase 56 child commit, a clean release checkout and a new external output")
+        parser.error("use the frozen comparison correction with unchanged runtime and tests, "
+                     "a clean release checkout and a new external output")
     binding = dict(source_commit=git(ROOT, "rev-parse", "HEAD"), source_tree=git(ROOT, "rev-parse", "HEAD^{tree}"),
                    release_commit=BASE, prereg_sha256=digest(PROTOCOL))
     atomic(root.with_suffix(".intent.json"), binding)

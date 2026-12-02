@@ -59,3 +59,15 @@ flag-off stdout bytes after removing timing and commit fields for
 `search-verified`, `eval-ladder`, `agent-run`, `epistemic-query` and
 `generate`. Compare identical inputs and fixtures on clean v3.13.0 and the
 frozen child. Qualify the final audit commit with bare offline pytest.
+
+The initial frozen run at `8f5ff4a636380da57b60fc22cf227eba1209c4d9`
+passed all five behavioral seeds and failed the aggregate check at
+`epistemic-query` stdout parity. The released implementation constructs
+claim objects from a set of field names. Running v3.13.0 against itself
+with two Python hash seeds reproduced the same key-order difference with
+equal JSON values. Running candidate and release at the same hash seed
+produced identical bytes. The corrected comparator pins `PYTHONHASHSEED=0`
+in both subprocesses and still compares bytes after excluding only timing
+and commit metadata. The original receipt is retained. Runtime, tests,
+fixtures, thresholds, labels, and pass criteria are identical to the
+initial freeze.
