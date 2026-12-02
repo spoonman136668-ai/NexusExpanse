@@ -28,6 +28,7 @@ from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
 from nexus_expanse.jepa import state_hash
 from nexus_expanse.patching import CompactBigram
+from nexus_expanse.solution_loss import DEFAULT_RECORD_SEPARATOR, index_corpora, markers, selected_bytes
 from nexus_expanse.unified import NexusExpanseUnified
 from nexus_expanse.vicreg import VICReg, forward_with_pre_norm
 from nexus_expanse.weight_editing import SKILL_SNAPSHOT_LIMIT, _affine_parameters, restore_skill
@@ -311,13 +312,21 @@ def shuffled_index(index, count, seed):
     return (offset + stride * item) % count
 
 
-def make_batch(rows, context, device):
+def make_batch(rows, context, device, *, solution_index=None, fallback=True):
     chunks = [data[index * context:index * context + context + 1] for data, index in rows]
     batch = torch.zeros((len(rows), context + 1), dtype=torch.long)
     lengths = torch.tensor([len(chunk) - 1 for chunk in chunks])
     for i, chunk in enumerate(chunks):
         batch[i, :len(chunk)] = torch.tensor(list(chunk))
     keep = torch.arange(context)[None, :] < lengths[:, None]
+    if solution_index is not None:
+        for i, (raw, block) in enumerate(rows):
+            start = block * context + 1
+            regions = tuple(solution_index[raw].within(start, min(start + context, len(raw))))
+            if regions or not fallback:
+                keep[i].zero_()
+                for left, right in regions:
+                    keep[i, left:right] = True
     return batch.to(device), keep.to(device), int(lengths.sum())
 
 
@@ -354,21 +363,24 @@ def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None,
     return loss
 
 
-def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, *, prior=None, alpha=0.0, vicreg=None):
+def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, *,
+                       prior=None, alpha=0.0, vicreg=None, solution_index=None):
     def target_count(rows):
         return sum(min(geometry.context, len(raw) - block*geometry.context - 1) for raw, block in rows)
 
-    total = sum(map(target_count, microbatches))
+    raw_total = sum(map(target_count, microbatches))
+    total = (sum(selected_bytes(rows, geometry.context, solution_index) for rows in microbatches)
+             if solution_index is not None else raw_total)
     summed_loss = 0.0
     for rows in microbatches:
-        batch, keep, _ = make_batch(rows, geometry.context, device)
+        batch, keep, _ = make_batch(rows, geometry.context, device, solution_index=solution_index)
         loss = loss_for(model, batch, keep, dtype, device, reduction="sum", prior=prior, alpha=alpha, vicreg=vicreg)
         if not bool(torch.isfinite(loss)):
             raise ValueError("nonfinite training loss")
         (loss / total).backward()
         summed_loss += float(loss.detach())
     finish_update(model, optimizer)
-    return summed_loss / total, total
+    return summed_loss / total, raw_total
 
 
 def vram(device):
@@ -410,20 +422,34 @@ def cold_evaluate(path, args, geometry, backbone, train, evaluation, device, *, 
     if args.dtype == "bf16":
         torch.backends.mha.set_fastpath_enabled(False)
     per_domain = {}
+    solution_index = index_corpora(evaluation, getattr(args, "loss_mask", None))
     for domain in corpus_domains(evaluation):
         data = evaluation[domain]
         n = min(geometry.eval_blocks, block_count(data, geometry.context))
         elapsed = time.perf_counter()
         total_bytes = 0
         total_loss = 0.0
+        solution_loss, solution_bytes = 0.0, 0
         for i in range(0, n, geometry.batch_per_domain):
-            batch, keep, valid = make_batch([(data, j) for j in range(i, min(n, i + geometry.batch_per_domain))],
-                                            geometry.context, device)
+            rows = [(data, j) for j in range(i, min(n, i + geometry.batch_per_domain))]
+            batch, keep, valid = make_batch(rows, geometry.context, device)
             total_loss += float(loss_for(model, batch, keep, args.dtype, device, reduction="sum"))
             total_bytes += valid
+            if solution_index is not None:
+                del batch, keep
+                batch, solution, _ = make_batch(rows, geometry.context, device,
+                                                solution_index=solution_index, fallback=False)
+                count = int(solution.sum())
+                if count:
+                    solution_loss += float(loss_for(model, batch, solution, args.dtype, device, reduction="sum"))
+                    solution_bytes += count
+                del batch, solution
         elapsed = time.perf_counter() - elapsed
         per_domain[domain] = dict(blocks=n, target_bytes=total_bytes, bpb=total_loss / (math.log(2) * total_bytes),
                                   wall_seconds=elapsed, bytes_per_second=total_bytes / elapsed)
+        if solution_index is not None:
+            per_domain[domain].update(solution_target_bytes=solution_bytes, solution_span_bpb=(
+                solution_loss / (math.log(2) * solution_bytes) if solution_bytes else None))
     gpu = vram(device)
     torch.backends.mha.set_fastpath_enabled(True)
 
@@ -439,9 +465,19 @@ def cold_evaluate(path, args, geometry, backbone, train, evaluation, device, *, 
     parity = exactness(unified, NexusExpanseUnified.restore(checkpoint), raw)
     if any(parity.values()):
         raise ValueError(f"CPU unified inference failed exact prefix/streaming checks: {parity}")
+    extra = {}
+    if solution_index is not None:
+        raw_count = sum(row["target_bytes"] for row in per_domain.values())
+        solution_count = sum(row["solution_target_bytes"] for row in per_domain.values())
+        extra["validation_overall"] = dict(
+            target_bytes=raw_count, solution_target_bytes=solution_count,
+            bpb=math.fsum(row["bpb"] * row["target_bytes"] for row in per_domain.values()) / raw_count,
+            solution_span_bpb=(math.fsum(row["solution_span_bpb"] * row["solution_target_bytes"]
+                                        for row in per_domain.values() if row["solution_target_bytes"])
+                               / solution_count if solution_count else None))
     return dict(state_hash=restored, restore_seconds=load_seconds, peak_rss_bytes=peak_rss(),
                 worker_pid=os.getpid(), validation=per_domain, parity=parity,
-                unified_initial_serialized_bytes=len(checkpoint), parity_bytes=len(raw), **gpu)
+                unified_initial_serialized_bytes=len(checkpoint), parity_bytes=len(raw), **gpu, **extra)
 
 
 def experiment_identity(args, geometry, backbone, manifest, device, *, init_skill_sha256=None,
@@ -475,6 +511,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity["keep_last_checkpoint"] = True
     if args.vicreg.weight:
         identity["vicreg"] = asdict(args.vicreg)
+    if getattr(args, "loss_mask", None) is not None:
+        identity["solution_loss"] = dict(delimiter=args.loss_mask_delimiter, record_separator=args.record_separator)
     return identity
 
 
@@ -498,9 +536,10 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     total_steps = geometry.epochs * geometry.steps_per_epoch
     epoch_trace = {}
     cold_report = {}
+    solution_index = index_corpora(train, getattr(args, "loss_mask", None))
 
     def epoch(number):
-        epoch_bytes = 0
+        epoch_bytes = supervised = 0
         start_hash = state_hash(model)
         first = (number - 1) * geometry.steps_per_epoch
         steps = sorted({int(state["step"]) for state in optimizer.state.values()})
@@ -523,16 +562,22 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             microbatches = [training_rows(train, geometry, micro, focus_domain=args.focus_domain)
                             for micro in range(first_micro, first_micro + geometry.grad_accum)]
             if geometry.grad_accum == 1:
-                batch, keep, valid = make_batch(microbatches[0], geometry.context, device)
+                batch, keep, valid = make_batch(microbatches[0], geometry.context, device,
+                                                solution_index=solution_index)
                 loss = update(model, optimizer, loss_for(model, batch, keep, args.dtype, device,
                                                          prior=prior, alpha=alpha, vicreg=args.vicreg))
             else:
                 loss, valid = accumulated_update(model, optimizer, microbatches, geometry, args.dtype, device,
-                                                 prior=prior, alpha=alpha, vicreg=args.vicreg)
+                                                 prior=prior, alpha=alpha, vicreg=args.vicreg,
+                                                 solution_index=solution_index)
             losses.append(loss)
             epoch_bytes += valid
+            if solution_index is not None:
+                supervised += sum(selected_bytes(rows, geometry.context, solution_index) for rows in microbatches)
         epoch_trace.update(target_bytes=epoch_bytes, start_model_hash=start_hash,
                            end_model_hash=state_hash(model), optimizer_steps_at_start=first)
+        if solution_index is not None:
+            epoch_trace["supervised_target_bytes"] = supervised
         if skill is not None:
             epoch_trace["prior_alpha_schedule"] = alphas
         if scheduled:
@@ -564,9 +609,11 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
                           state_hash(model),
                           epoch_metrics=metrics)
     if record:
+        validation = ({"validation_overall": record["fresh_evaluation"]["validation_overall"]}
+                      if solution_index is not None else {})
         print(json.dumps(dict(completed_epochs=len(record["epochs"]), target_bytes=sum(
             r["telemetry"]["target_bytes"] for r in record["epochs"]), cold_equal=record["cold_equal"],
-            parity=record["fresh_evaluation"]["parity"])))
+            parity=record["fresh_evaluation"]["parity"], **validation)))
 
 
 def emit_smoke(spec, args, device, dest):
@@ -588,6 +635,12 @@ def emit_smoke(spec, args, device, dest):
                       status="PASS", train_workers=workers, exact_resume=True, **report))
     print(json.dumps(dict(status="PASS", cold_equal=report["cold_equal"],
                           parity=report["fresh_evaluation"]["parity"])))
+
+
+def add_solution_loss_arguments(parser):
+    parser.add_argument("--loss-mask-delimiter", help="score only raw bytes after this literal per-record delimiter")
+    parser.add_argument("--record-separator", default=DEFAULT_RECORD_SEPARATOR,
+                        help="literal record separator (default: two newlines)")
 
 
 def main(argv=None):
@@ -613,6 +666,7 @@ def main(argv=None):
     p.add_argument("--eval-blocks", type=int, default=16)
     add_lr_arguments(p)
     add_scaling_arguments(p)
+    add_solution_loss_arguments(p)
     p.add_argument("--focus-domain", choices=FOCUS_DOMAINS, default="all")
     p.add_argument("--corpus-dir", type=Path)
     p.add_argument("--train-file", type=Path)
@@ -629,8 +683,11 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         args.vicreg = VICReg(args.vicreg_weight, args.vicreg_var_weight, args.vicreg_cov_weight)
+        args.loss_mask = markers(args.loss_mask_delimiter, args.record_separator)
     except ValueError as exc:
         p.error(str(exc))
+    if args.smoke and args.loss_mask is not None:
+        p.error("the frozen smoke profile uses full-window loss")
     if args.smoke and args.vicreg.weight:
         p.error("the frozen smoke profile uses unregularized training")
     if args.smoke and (args.lr != DEFAULT_LR or args.lr_schedule != "constant"):

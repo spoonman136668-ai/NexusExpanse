@@ -1013,6 +1013,9 @@ def train_command(args):
         value = getattr(args, name)
         if value is not None:
             command.extend(("--" + name.replace("_", "-"), str(value)))
+    if args.loss_mask_delimiter is not None:
+        command.extend(("--loss-mask-delimiter=" + args.loss_mask_delimiter,
+                        "--record-separator=" + args.record_separator))
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
     if args.use_sdpa:
@@ -1260,6 +1263,7 @@ def parser():
     train.add_argument("--layers", type=int, choices=scaling.TRAIN_LAYERS)
     scaling.add_lr_arguments(train)
     scaling.add_scaling_arguments(train)
+    scaling.add_solution_loss_arguments(train)
     initial = train.add_mutually_exclusive_group()
     initial.add_argument("--init-skill", type=Path, help="start from a verified local standalone byte skill")
     initial.add_argument("--init-snapshot", type=Path, help="initialize neural weights from a verified unified snapshot")
