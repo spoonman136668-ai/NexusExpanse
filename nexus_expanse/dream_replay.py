@@ -461,6 +461,7 @@ class ReplayContext:
                            always_wake=engine.always_wake, no_episodic=engine.no_episodic,
                            adapt=engine.adapt, engram=None if engine.engram is None else engine.engram.index_sha256,
                            engram_alpha=engine.engram_alpha)
+            context.update(getattr(engine, "decode_options", {}))
             row = dict(schema=STAGED_TRACE_SCHEMA, trace_kind="native", mode="checker",
                        task_id=sha(prompt), source_sha=self.source_sha,
                        snapshot_sha256=engine.snapshot_sha256, context_sha256=sha(canonical(context)),
@@ -527,6 +528,7 @@ class ReplayContext:
                            engram=None if engine.engram is None else engine.engram.index_sha256,
                            engram_alpha=engine.engram_alpha)
             context.update(repair)
+            context.update(getattr(engine, "decode_options", {}))
             rows = [dict(**f, answer=s["answer"], checker_pass=s["checker_pass"],
                          raw_sha256=sha(c.raw), passed=c.verification.passed)
                     for f, s, c in zip(features, signals, pool, strict=True)]

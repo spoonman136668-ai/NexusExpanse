@@ -425,7 +425,7 @@ class VerifiedByteSearch:
 
     def __init__(self, snapshot, *, expected_sha256=None, device="cpu", always_wake=False,
                  no_episodic=False, engram=None, engram_alpha=0.35, adapt=False, batch_candidates=True,
-                 monitor_factory=None):
+                 monitor_factory=None, fast_kv_cache=False, kv_evict_stride=1, fast_bf16_decode=False):
         if type(snapshot) is not bytes or not 1 <= len(snapshot) <= NexusExpanseUnified.SNAPSHOT_LIMIT:
             raise ValueError("expected a bounded unified snapshot")
         self.snapshot_sha256 = hashlib.sha256(snapshot).hexdigest()
@@ -440,11 +440,17 @@ class VerifiedByteSearch:
         self.adapt = adapt
         self.batch_candidates = batch_candidates
         self.monitor_factory = monitor_factory
+        if type(kv_evict_stride) is not int or kv_evict_stride < 1:
+            raise ValueError("KV eviction stride must be a positive integer")
+        self.decode_options = (dict(fast_kv_cache=fast_kv_cache, kv_evict_stride=kv_evict_stride,
+                                    fast_bf16_decode=fast_bf16_decode)
+                               if fast_kv_cache or kv_evict_stride != 1 or fast_bf16_decode else {})
         self.engram = engram
         self.engram_alpha = engram_alpha
 
     def _restore(self):
-        model = NexusExpanseUnified.restore(self.snapshot, fast_decode=True, decode_device=self.device)
+        model = NexusExpanseUnified.restore(self.snapshot, fast_decode=True, decode_device=self.device,
+                                             **self.decode_options)
         model.no_episodic = self.no_episodic
         if self.always_wake:
             model.reader.minimum_probability = 2.0

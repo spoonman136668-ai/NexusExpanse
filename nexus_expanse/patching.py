@@ -16,6 +16,13 @@ class BytePatchReader:
         self.pending = None
         self.deep_calls = 0
 
+    def _record_event(self, observed):
+        stride = getattr(self.cache, "kv_evict_stride", 1)
+        if stride > 1 and len(self.events) == self.events.maxlen:
+            for _ in range(stride):
+                self.events.popleft()
+        self.events.append(observed)
+
     def reset_context(self):
         self.events.clear()
         if self.cache is not None:
@@ -31,11 +38,11 @@ class BytePatchReader:
         self.previous = observed
         if wake:
             if self.pending is not None:
-                self.events.append(self.pending)
+                self._record_event(self.pending)
                 if self.cache is not None:
                     self.cache.append(self.pending)
                 self.pending = None
-            self.events.append(observed)
+            self._record_event(observed)
             self.deep_calls += 1
             if self.cache is not None:
                 return self.cache.append(observed).double().softmax(0)

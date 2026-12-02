@@ -40,9 +40,11 @@ class _DeltaStream:
         return sum(t.numel() * t.element_size() for t in self.states)
 
 
-def _stream_for(backbone, *, fast_decode=False):
+def _stream_for(backbone, *, fast_decode=False, **cache_options):
     if isinstance(backbone, NexusExpanseByteCore):
-        return backbone.new_kv_cache(batched=fast_decode)
+        return backbone.new_kv_cache(batched=fast_decode, **cache_options)
+    if cache_options:
+        raise ValueError("opt-in KV decode requires a unified attention snapshot")
     if isinstance(backbone, HybridDeltaAttentionCore):
         return backbone.new_stream()
     return _DeltaStream(backbone)
@@ -59,9 +61,9 @@ class _PrefillPatchReader(BytePatchReader):
             self.previous = observed
             if wake:
                 if self.pending is not None:
-                    self.events.append(self.pending)
+                    self._record_event(self.pending)
                     self.pending = None
-                self.events.append(observed)
+                self._record_event(observed)
                 self.deep_calls += 1
             else:
                 self.pending = observed
@@ -243,14 +245,15 @@ class NexusExpanseUnified:
         return output.getvalue()
 
     @classmethod
-    def restore(cls, payload, *, fast_decode=False, decode_device="cpu"):
+    def restore(cls, payload, *, fast_decode=False, decode_device="cpu", **cache_options):
         if len(payload) > cls.SNAPSHOT_LIMIT:
             raise ValueError("whole-system checkpoint exceeds DEV limit")
         saved = torch.load(io.BytesIO(payload), weights_only=True, map_location="cpu")
-        return cls._restore_payload(saved, len(payload), fast_decode=fast_decode, decode_device=decode_device)
+        return cls._restore_payload(saved, len(payload), fast_decode=fast_decode, decode_device=decode_device,
+                                    **cache_options)
 
     @classmethod
-    def _restore_payload(cls, saved, size, *, fast_decode=False, decode_device="cpu"):
+    def _restore_payload(cls, saved, size, *, fast_decode=False, decode_device="cpu", **cache_options):
         if saved["version"] != cls.SNAPSHOT_VERSION:
             raise ValueError("unsupported unified checkpoint version")
         snapshot_quant = saved.get("snapshot_quant", "fp32")
@@ -309,9 +312,17 @@ class NexusExpanseUnified:
         restored._previous = forecast
 
         device = torch.device(decode_device)
-        if device.type != "cpu":
+        if device.type != "cpu" or cache_options:
+            if cache_options and saved["kind"] != "attention":
+                raise ValueError("opt-in KV decode requires a unified attention snapshot")
             # Keep the snapshot and relational runtime on their portable CPU representation.
-            restored.stream = _stream_for(deepcopy(backbone).to(device), fast_decode=fast_decode)
+            if cache_options.get("fast_bf16_decode"):
+                from nexus_expanse.kv_cache import _bf16_model
+
+                active = _bf16_model(backbone, device)
+            else:
+                active = backbone if device.type == "cpu" else deepcopy(backbone).to(device)
+            restored.stream = _stream_for(active, fast_decode=fast_decode, **cache_options)
             restored.reader.cache = restored.stream
         if saved["kind"] in ("attention", "hybrid"):
             if events and getattr(restored.stream, "batched", False):

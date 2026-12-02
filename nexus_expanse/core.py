@@ -166,10 +166,10 @@ class NexusExpanseByteCore(nn.Module):
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
         self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
 
-    def new_kv_cache(self, *, batched=False):
+    def new_kv_cache(self, *, batched=False, **cache_options):
         """Create an independent inference stream for frozen weights."""
         from nexus_expanse.kv_cache import CausalKVCache
-        return CausalKVCache(self, batched=batched)
+        return CausalKVCache(self, batched=batched, **cache_options)
 
     @property
     def readout_weight(self):

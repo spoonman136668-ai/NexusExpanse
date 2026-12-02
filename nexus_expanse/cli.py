@@ -425,6 +425,19 @@ def code_repair_options(args):
             if getattr(args, "code_repair", False) else {})
 
 
+def add_kv_decode_arguments(parser):
+    parser.add_argument("--fast-kv-cache", action="store_true", help="use unified per-lane KV and SDPA")
+    parser.add_argument("--kv-evict-stride", type=int, default=1, help="bytes evicted at each full window")
+    parser.add_argument("--fast-bf16-decode", action="store_true", help="keep active decode weights in BF16")
+
+
+def kv_decode_options(args):
+    options = dict(fast_kv_cache=getattr(args, "fast_kv_cache", False),
+                   kv_evict_stride=getattr(args, "kv_evict_stride", 1),
+                   fast_bf16_decode=getattr(args, "fast_bf16_decode", False))
+    return options if options["fast_kv_cache"] or options["kv_evict_stride"] != 1 or options["fast_bf16_decode"] else {}
+
+
 def search_verified_command(args):
     prompt = args.prompt_text.encode("utf-8")
     repair = process_repair_options(args)
@@ -434,6 +447,7 @@ def search_verified_command(args):
     if args.verifier == "arithmetic" and args.tests_json is not None:
         raise ValueError("arithmetic does not take test cases")
     code_options = code_repair_options(args)
+    decode_options = kv_decode_options(args)
     tests = spec = None
     if code_options:
         from nexus_expanse.code_repair import PublicPython
@@ -473,7 +487,8 @@ def search_verified_command(args):
     with open_engram(args) as engram:
         engine = VerifiedByteSearch(data, expected_sha256=args.snapshot_sha256, device=device,
                                     always_wake=args.always_wake, no_episodic=args.no_episodic,
-                                    engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt, **options)
+                                    engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt,
+                                    **options, **decode_options)
         allow_think = args.allow_think or process
         if replay is None and code_options:
             from nexus_expanse.code_repair import run
@@ -515,6 +530,7 @@ def search_verified_command(args):
             report["process_verification"] = result.process
         if replay is not None and replay.config is not None:
             report["search_policy_sha256"] = replay.policy_sha
+        report.update(decode_options)
         emit(report)
 
 def eval_livebench_command(args):
@@ -558,7 +574,7 @@ def _agent_engine(snapshot, device, args):
         from nexus_expanse.self_monitor import DecodeMonitor
         options["monitor_factory"] = DecodeMonitor
     return VerifiedByteSearch(snapshot, device=device, always_wake=args.always_wake,
-                              no_episodic=args.no_episodic, **options)
+                              no_episodic=args.no_episodic, **options, **kv_decode_options(args))
 
 
 def agent_run_command(args):
@@ -665,7 +681,8 @@ def eval_ladder_command(args):
         raise ValueError("eval-ladder requires Git source provenance") from exc
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     device = scaling.device_for(args.device, "fp32")
-    options = dict(device=device, always_wake=args.always_wake, no_episodic=args.no_episodic)
+    decode_options = kv_decode_options(args)
+    options = dict(device=device, always_wake=args.always_wake, no_episodic=args.no_episodic, **decode_options)
     engine, router = None, None
     if bank is None:
         snapshot = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
@@ -712,6 +729,7 @@ def eval_ladder_command(args):
         summary["process_verify"] = True
     if replay is not None and replay.config is not None:
         summary.update(search_policy_sha256=replay.policy_sha, candidates=replay.config["K"])
+    summary.update(decode_options)
     if args.ledger_jsonl is not None:
         row = (json.dumps(summary, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
         with args.ledger_jsonl.open("ab") as ledger:
@@ -883,6 +901,7 @@ def harvest_verified_command(args):
     started = time.perf_counter()
     tasks_sha256 = digest(args.tasks_jsonl) if args.tasks_jsonl is not None else None
     code_options = code_repair_options(args)
+    decode_options = kv_decode_options(args)
     suite = builtin_train_suite() if args.builtin_train_suite else load_harvest_tasks(
         args.tasks_jsonl, **({"code_repair": True} if code_options else {}))
     repair = process_repair_options(args)
@@ -898,7 +917,7 @@ def harvest_verified_command(args):
     with open_engram(args) as engram:
         engine = VerifiedByteSearch(raw, expected_sha256=args.snapshot_sha256, device=device,
                                     always_wake=args.always_wake, no_episodic=args.no_episodic,
-                                    engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt)
+                                    engram=engram, engram_alpha=args.engram_alpha, adapt=args.adapt, **decode_options)
         harvest = harvest_verified_traces(engine, suite, candidates=args.candidates, max_bytes=args.max_bytes,
                                           temperature=args.temperature, top_p=args.top_p, seed=args.seed, blocked=blocked,
                                           process_verify=getattr(args, "process_verify", False), replay=replay, **repair, **code_options)
@@ -918,7 +937,7 @@ def harvest_verified_command(args):
                           excluded=sum(item.get("reason") == "excluded" for item in harvest.rejected))
         emit(dict(command="harvest-verified", device=device.type, candidates=args.candidates,
                   no_episodic=bool(args.no_episodic), adapt=bool(args.adapt),
-                  wall_seconds=time.perf_counter() - started, **report))
+                  wall_seconds=time.perf_counter() - started, **report, **decode_options))
 
 
 def add_bank_source_arguments(parser):
@@ -1322,6 +1341,7 @@ def parser():
     add_replay_arguments(search, record=True)
     add_process_repair_arguments(search)
     add_code_repair_arguments(search)
+    add_kv_decode_arguments(search)
     search.set_defaults(handler=search_verified_command)
 
     livebench = sub.add_parser("eval-livebench", help="score local tasks with deterministic verifiers")
@@ -1443,6 +1463,7 @@ def parser():
     ladder.add_argument("--replay-top-p", type=float, default=0.9)
     add_process_repair_arguments(ladder)
     add_code_repair_arguments(ladder)
+    add_kv_decode_arguments(ladder)
     ladder.set_defaults(handler=eval_ladder_command)
 
     dream = sub.add_parser("dream-replay", help="optimize a weight-free policy on logged task histories")
@@ -1468,6 +1489,7 @@ def parser():
     add_replay_arguments(harvest, record=True)
     add_process_repair_arguments(harvest)
     add_code_repair_arguments(harvest)
+    add_kv_decode_arguments(harvest)
     harvest.set_defaults(handler=harvest_verified_command)
 
     engram = sub.add_parser("build-engram", help="index raw-byte suffix counts in a new immutable SQLite file")
