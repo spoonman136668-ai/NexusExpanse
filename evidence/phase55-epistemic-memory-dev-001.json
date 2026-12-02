@@ -1,0 +1,77 @@
+{
+  "schema": "nexus-phase55-epistemic-dev-v1",
+  "source_commit": "9b0e3acac741bdf683ffec581d77ad2f6f0a6b89",
+  "source_tree": "cf57d6ac463f2570286c83459efd49e587ac3d15",
+  "release_commit": "d278f33e1b9b9a936b29dfd06686de3fadc3c3d9",
+  "prereg_sha256": "f97f3b56cb0ddd6b2570bc0fde5d195ffa34c955b614ed03ca5149cc1cc1da66",
+  "seeds": [
+    {
+      "seed": 6701,
+      "correct": 22,
+      "total": 22,
+      "attributed": 22,
+      "cascade_false_promotions": 0,
+      "int8_decode_exact": true,
+      "donor_forward_calls": 0,
+      "passed": true
+    },
+    {
+      "seed": 6702,
+      "correct": 22,
+      "total": 22,
+      "attributed": 22,
+      "cascade_false_promotions": 0,
+      "int8_decode_exact": true,
+      "donor_forward_calls": 0,
+      "passed": true
+    },
+    {
+      "seed": 6703,
+      "correct": 22,
+      "total": 22,
+      "attributed": 22,
+      "cascade_false_promotions": 0,
+      "int8_decode_exact": true,
+      "donor_forward_calls": 0,
+      "passed": true
+    },
+    {
+      "seed": 6704,
+      "correct": 22,
+      "total": 22,
+      "attributed": 22,
+      "cascade_false_promotions": 0,
+      "int8_decode_exact": true,
+      "donor_forward_calls": 0,
+      "passed": true
+    },
+    {
+      "seed": 6705,
+      "correct": 22,
+      "total": 22,
+      "attributed": 22,
+      "cascade_false_promotions": 0,
+      "int8_decode_exact": true,
+      "donor_forward_calls": 0,
+      "passed": true
+    }
+  ],
+  "wins": 5,
+  "target_seeds": 5,
+  "minimum_seeds": 4,
+  "gate": "PASS",
+  "controlled_flag_off": {
+    "verify": true,
+    "agent-run": true,
+    "generate": true
+  },
+  "exact_int8_snapshot_bytes": true,
+  "int8_snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728",
+  "standalone_prefix": {
+    "source_sha": "9b0e3acac741bdf683ffec581d77ad2f6f0a6b89",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  }
+}
