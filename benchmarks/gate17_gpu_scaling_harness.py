@@ -27,6 +27,7 @@ from nexus_expanse.deltanet import DeltaNetMonarchByteCore
 from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
 from nexus_expanse.jepa import state_hash
+from nexus_expanse import mtp
 from nexus_expanse.muon import DEFAULT_MUON_LR, DEFAULT_MUON_MOMENTUM, MuonAdamW
 from nexus_expanse.patching import CompactBigram
 from nexus_expanse.unified import NexusExpanseUnified
@@ -97,6 +98,8 @@ def add_optimizer_arguments(parser):
 
 
 def add_scaling_arguments(parser):
+    parser.add_argument("--mtp-horizon", type=int, default=1)
+    parser.add_argument("--mtp-weight", type=float, default=0.25)
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
@@ -350,11 +353,16 @@ def training_rows(data, geometry, step, *, focus_domain="all"):
 
 
 def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None):
+    multi = model.training and hasattr(model, "mtp_heads")
     regularize = vicreg is not None and vicreg.weight and model.training
     with torch.autocast(device.type, dtype=torch.bfloat16, enabled=dtype == "bf16"):
         if regularize:
             outputs, hidden = forward_with_pre_norm(model, batch[:, :-1])
             out = outputs[0]
+            normalized = outputs[1]
+        elif multi:
+            outputs = model.forward_neural(batch[:, :-1])
+            out, normalized = outputs[:2]
         else:
             out = model.forward_neural(batch[:, :-1])[0]
         if alpha:
@@ -363,6 +371,8 @@ def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None,
             loss = F.nll_loss(torch.logaddexp(log_native, log_prior), batch[:, 1:][keep], reduction=reduction)
         else:
             loss = F.cross_entropy(out[keep], batch[:, 1:][keep], reduction=reduction)
+    if multi:
+        loss = loss + mtp.auxiliary_loss(model, normalized, batch, keep, reduction)
     if regularize:
         penalty = vicreg.penalty(hidden, keep)
         loss = loss + (penalty * keep.sum() if reduction == "sum" else penalty)
@@ -415,10 +425,18 @@ def cold_evaluate(path, args, geometry, backbone, train, evaluation, device, *, 
     geometry = replace(geometry, grad_checkpoint=False)
     model = model_for(geometry, backbone, device, use_sdpa=args.use_sdpa, **architecture).eval()
     state = torch.load(path, map_location="cpu", weights_only=True)
+    full_state = state
+    state = mtp.trunk_state(state)
     model.load_state_dict(state)
     if not args.use_sdpa:
         del state
-    restored = state_hash(model)
+    if args.mtp_horizon > 1:
+        mtp.attach(model, args.mtp_horizon, args.mtp_weight)
+        model.load_state_dict(full_state)
+        restored = state_hash(model)
+        del model.mtp_heads
+    else:
+        restored = state_hash(model)
     if device.type == "cuda":
         torch.cuda.synchronize(device)
     load_seconds = time.perf_counter() - start
@@ -484,6 +502,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
     # The legacy identity already means a constant rate of 0.003.
     if args.lr != DEFAULT_LR or args.lr_schedule != "constant":
         identity.update(lr=args.lr, lr_schedule=args.lr_schedule)
+    if args.mtp_horizon > 1:
+        identity.update(mtp_horizon=args.mtp_horizon, mtp_weight=args.mtp_weight)
     if args.optimizer == "muon":
         identity.update(optimizer="muon", muon_lr=args.muon_lr, muon_momentum=args.muon_momentum)
     if args.focus_domain != "all":
@@ -510,6 +530,7 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     if initial_snapshot is not None:
         initialize_from_snapshot(model, initial_snapshot)
         model.to(device)
+    mtp.attach(model, args.mtp_horizon, args.mtp_weight)
     if args.optimizer == "muon":
         optimizer = MuonAdamW(model, lr=args.lr, muon_lr=args.muon_lr, momentum=args.muon_momentum)
         optimizer_rates = ((optimizer.adamw, args.lr), (optimizer.muon, args.muon_lr))
@@ -655,6 +676,8 @@ def main(argv=None):
     action.add_argument("--cold", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--cold-init-snapshot-sha256", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
+    if args.mtp_horizon < 1 or not math.isfinite(args.mtp_weight) or args.mtp_weight < 0:
+        p.error("invalid MTP horizon or weight")
     try:
         args.vicreg = VICReg(args.vicreg_weight, args.vicreg_var_weight, args.vicreg_cov_weight)
     except ValueError as exc:
@@ -680,6 +703,10 @@ def main(argv=None):
             and 1 <= geometry.batch_per_domain <= MAX_BATCH_PER_DOMAIN
             and 1 <= geometry.eval_blocks <= 128):
         p.error("invalid context, epoch, step, batch or evaluation size")
+    if args.mtp_horizon > geometry.context:
+        p.error("MTP horizon exceeds context")
+    if args.smoke and args.mtp_horizon != 1:
+        p.error("smoke requires MTP disabled")
     if args.until_complete:
         # Keep the foreground parent free of any CUDA context or corpus buffers.
         directory = prepare_directory(args.directory, ROOT)

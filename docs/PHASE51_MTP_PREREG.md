@@ -1,0 +1,5 @@
+# Phase 51 frozen CPU protocol
+
+Seeds 6301–6305 use the existing isolated structured math, code, and prose generator and deterministic held-out decontamination from Phase 48. Both arms initialize the identical two-layer dense byte transformer, width 64, context 64, four attention heads. AdamW uses rate .003 for 96 updates, four rows per domain. Compare horizon 1 against horizon 4 with auxiliary weight .25. Evaluate 24 held blocks per domain. Training timing uses median updates after eight warmup updates and includes forward, backward, clipping, and optimizer step. Require lower next-byte BPB and at most 1.10 times baseline step duration on four of five seeds.
+
+Checkpoint midpoint model, optimizer and RNG, then require exact continuation and final checkpoint bytes. Remove heads before snapshot creation, require identical exported parameter counts and cold INT8 replay. Run the standalone 100-probe prefix check, controlled baseline parity, and bare offline pytest. Record engineering and scientific verdicts separately. Freeze before scoring. This fixture gate measures CPU behavior and leaves deployment pending audit.

@@ -994,9 +994,15 @@ def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", 
         raise ValueError("training checkpoint has no exact parity evidence")
     options = {} if architecture is None else dict(snapshot_architecture=architecture)
     model = scaling.model_for(geometry, identity["backbone"], torch.device("cpu"), **options)
-    model.load_state_dict(torch.load(spec.checkpoint, weights_only=True, map_location="cpu"))
+    trained_state = torch.load(spec.checkpoint, weights_only=True, map_location="cpu")
+    if identity.get("mtp_horizon", 1) > 1:
+        from nexus_expanse import mtp
+        mtp.attach(model, identity["mtp_horizon"], identity["mtp_weight"])
+    model.load_state_dict(trained_state)
     if state_hash(model) != verified["final_hash"]:
         raise ValueError("restored neural weights disagree with the committed training receipt")
+    if hasattr(model, "mtp_heads"):
+        del model.mtp_heads
     torch.set_num_threads(1)
     with forbid_donor_forward() as guard:
         snapshot, checks = snapshot_checks(scaling.build_unified(model, train, focus_domain=focus_domain),
@@ -1045,6 +1051,8 @@ def train_command(args):
         command.extend(("--init-snapshot", str(args.init_snapshot)))
     if args.skill_backbone:
         command.append("--skill-backbone")
+    if args.mtp_horizon != 1:
+        command.extend(("--mtp-horizon", str(args.mtp_horizon), "--mtp-weight", str(args.mtp_weight)))
     if args.grad_checkpoint:
         command.append("--grad-checkpoint")
     if args.keep_last_checkpoint:
