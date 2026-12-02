@@ -6,7 +6,9 @@ from torch.nn import functional as F
 
 
 def attach(model, horizon, weight):
-    if type(horizon) is not int or not 1 <= horizon <= model.max_seq_len:
+    if horizon == 1:
+        return
+    if type(horizon) is not int or not 1 <= horizon <= getattr(model, "max_seq_len", 4096):
         raise ValueError("MTP horizon must fit the context")
     if not math.isfinite(weight) or weight < 0:
         raise ValueError("MTP weight must be finite and nonnegative")

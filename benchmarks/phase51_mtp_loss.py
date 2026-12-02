@@ -48,7 +48,7 @@ def arm(seed,train,held,horizon):
     return dict(bpb=bpb,params=params,seconds=median(times[8:]),resume=exact,replay=replay)
 
 def main():
-    assert prior.git(ROOT,"rev-parse","HEAD^^")==BASE
+    assert prior.git(ROOT,"rev-parse","HEAD^^^")==BASE
     assert not prior.git(ROOT,"status","--porcelain")
     torch.set_num_threads(1);torch.use_deterministic_algorithms(True)
     rows=[]
