@@ -596,6 +596,12 @@ def agent_run_command(args):
     device = scaling.device_for(args.device, "fp32")
     snapshot = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
     engine = _agent_engine(snapshot, device, args)
+    context = {}
+    if args.epistemic_store is not None:
+        from nexus_expanse.epistemic_memory import EpistemicStore, render_epistemic_context
+
+        rows = EpistemicStore(args.epistemic_store).query(task=args.task)
+        context["epistemic_context"] = render_epistemic_context(rows, max_bytes=1024)
     with forbid_donor_forward() as guard:
         if args.script_jsonl is None:
             source = {"policy": "model"}
@@ -606,11 +612,27 @@ def agent_run_command(args):
             source = {"policy": "scripted", "script_sha256": sha}
             policy = ScriptedPolicy(actions)
         report = run_agent(args.task, args.workdir, policy, max_steps=args.max_steps,
-                           tool_timeout=args.tool_timeout, self_monitor=args.self_monitor)
+                           tool_timeout=args.tool_timeout, self_monitor=args.self_monitor, **context)
         report["donor_forward_calls"] = guard.donor_forward_calls
     emit(dict(command="agent-run", snapshot_sha256=engine.snapshot_sha256, device=device.type,
               candidates=args.candidates, max_steps=args.max_steps, seed=args.seed, self_monitor=args.self_monitor,
               **source, **report))
+
+
+def epistemic_ingest_command(args):
+    from nexus_expanse.epistemic_memory import EpistemicStore, read_claims_jsonl
+
+    claims = read_claims_jsonl(args.claims_jsonl)
+    added = EpistemicStore(args.store).ingest(claims)
+    emit(dict(command="epistemic-ingest", added=added, duplicates=len(claims) - added))
+
+
+def epistemic_query_command(args):
+    from nexus_expanse.epistemic_memory import EpistemicStore, render_epistemic_context
+
+    rows = EpistemicStore(args.store).query(entity=args.entity, attribute=args.attribute)
+    emit(dict(command="epistemic-query", claims=rows,
+              context=render_epistemic_context(rows, args.max_bytes).decode("utf-8")))
 
 
 def add_agent_monitor_arguments(parser):
@@ -1445,8 +1467,21 @@ def parser():
     agent.add_argument("--always-wake", action="store_true")
     agent.add_argument("--no-episodic", action="store_true")
     agent.add_argument("--script-jsonl", type=Path, help="replay explicit tool calls for deterministic testing")
+    agent.add_argument("--epistemic-store", type=Path, help="read a local store of attributed claims")
     add_agent_monitor_arguments(agent)
     agent.set_defaults(handler=agent_run_command)
+
+    ingest = sub.add_parser("epistemic-ingest", help="ingest local claim JSONL")
+    ingest.add_argument("--store", type=Path, required=True)
+    ingest.add_argument("--claims-jsonl", type=Path, required=True)
+    ingest.set_defaults(handler=epistemic_ingest_command)
+
+    query = sub.add_parser("epistemic-query", help="query local claims and their provenance")
+    query.add_argument("--store", type=Path, required=True)
+    query.add_argument("--entity")
+    query.add_argument("--attribute")
+    query.add_argument("--max-bytes", type=int, default=4096, help="byte limit for rendered context")
+    query.set_defaults(handler=epistemic_query_command)
 
     perplexity = sub.add_parser("eval-perplexity", help="rate raw continuation bytes with strictly causal likelihood")
     add_bank_source_arguments(perplexity)

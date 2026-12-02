@@ -86,7 +86,7 @@ def script_rows(path):
     return rows, hashlib.sha256(raw).hexdigest()
 
 
-def _prompt(task, step, recent, note):
+def _prompt(task, step, recent, note, epistemic_context=b""):
     tail = _compact(dict(step=step + 1, note=note, recent=recent))
     # Trim individual observations first so the prompt remains valid JSON.
     prefix = INSTRUCTIONS + "Task JSON " + _compact(task) + "\nBelief JSON "
@@ -95,10 +95,15 @@ def _prompt(task, step, recent, note):
         tail = _compact(dict(step=step + 1, note=note, recent=recent))
     if len(prompt) > MAX_PROMPT_BYTES:
         raise ValueError("task and tool instruction prompt exceeds its byte limit")
+    if epistemic_context:
+        observation = b"Epistemic context (attributed observations)\n" + epistemic_context
+        if len(prompt) + len(observation) <= MAX_PROMPT_BYTES:
+            prompt = prompt.removesuffix(b"Action ") + observation + b"Action "
     return prompt
 
 
-def run_agent(task, workdir, policy, *, max_steps=8, tool_timeout=2.0, self_monitor=False):
+def run_agent(task, workdir, policy, *, max_steps=8, tool_timeout=2.0, self_monitor=False,
+              epistemic_context=b""):
     if type(task) is not str or not 1 <= len(task.encode("utf-8")) <= MAX_TASK_BYTES:
         raise ValueError("agent task must contain 1..4096 UTF-8 bytes")
     if (type(tool_timeout) not in (int, float) or not math.isfinite(tool_timeout)
@@ -112,7 +117,7 @@ def run_agent(task, workdir, policy, *, max_steps=8, tool_timeout=2.0, self_moni
     answer, status = None, "step_limit"
 
     for step in range(max_steps):
-        prompt = _prompt(task, step, recent, note)
+        prompt = _prompt(task, step, recent, note, epistemic_context)
         peak_prompt = max(peak_prompt, len(prompt))
         decision = policy(prompt, step)
         donor_calls += decision.donor_forward_calls
