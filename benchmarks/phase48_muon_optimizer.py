@@ -17,12 +17,14 @@ sys.path.insert(0, str(ROOT))
 import torch
 
 from benchmarks import gate17_gpu_scaling_harness as scaling
-from benchmarks.phase13_warmstart_train import build_corpus
+from benchmarks.phase13_warmstart_train import build_corpus, frozen_data
 from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.muon import DEFAULT_MUON_LR, DEFAULT_MUON_MOMENTUM, MuonAdamW
 from nexus_expanse.verified_search import VerifiedByteSearch, ungraded_candidate
+from scripts.prepare_gpu_corpus import GRAM_BYTES, CorpusOverlapError, assert_disjoint, grams
 
 BASE = "c22f7a4f4aa9e592ad00a341ad8a046df7205f56"
+ORIGINAL_FREEZE = "b13696f02bf02240638786c0a7b393cda89f784c"
 SEEDS = tuple(range(6001, 6006))
 CPU = torch.device("cpu")
 STEPS, EVAL_INTERVAL = 160, 16
@@ -118,11 +120,32 @@ def train_arm(name, geometry, train, evaluation):
                 int8=int8_replay(model, train, geometry.seed))
 
 
-def score(seed, directory):
-    corpus = directory / "corpus"
-    provenance = build_corpus(corpus, seed)
+def read_corpus(corpus, seed):
+    try:
+        provenance = build_corpus(corpus, seed)
+    except CorpusOverlapError:
+        # The generator writes all six streams before enforcing split isolation.
+        _, provenance = frozen_data(seed)
     train, evaluation = ({domain: (corpus / f"{domain}-{split}.bin").read_bytes()
                           for domain in scaling.DOMAINS} for split in ("train", "eval"))
+    train_grams = {gram for data in train.values() for gram in grams(data)}
+    dropped = {}
+    for domain, raw in evaluation.items():
+        kept = b""
+        for start in range(0, len(raw), 64):
+            chunk = raw[start:start + 64]
+            if all(gram not in train_grams for gram in grams(kept[-(GRAM_BYTES - 1):] + chunk)):
+                kept += chunk
+        if len(kept) < 24 * 32 + 1:
+            raise ValueError("decontaminated held-out stream lacks the frozen 24 evaluation blocks")
+        evaluation[domain] = kept
+        dropped[domain] = len(raw) - len(kept)
+    assert_disjoint(train.values(), evaluation)
+    return train, evaluation, provenance, dropped
+
+
+def score(seed, directory):
+    train, evaluation, provenance, dropped = read_corpus(directory / "corpus", seed)
     geometry = scaling.Geometry(seed, 32, 32, 5, 32, 1, 24)
     with forbid_donor_forward() as guard:
         arms = {name: train_arm(name, geometry, train, evaluation) for name in ("adamw", "muon")}
@@ -140,7 +163,7 @@ def score(seed, directory):
     return dict(seed=seed, arms=arms, bpb_delta=delta, first_muon_step_at_adamw_final_bpb=first_match,
                 lower_optimizer_state=lower_state, engineering=engineering,
                 passed=engineering and science and lower_state, donor_forward_calls=guard.donor_forward_calls,
-                corpus_provenance=provenance,
+                corpus_provenance=provenance, heldout_overlap_bytes_dropped=dropped,
                 corpus_sha256={split: {domain: sha256(raw).hexdigest() for domain, raw in data.items()}
                                for split, data in (("train", train), ("eval", evaluation))})
 
@@ -214,7 +237,8 @@ def git(root, *args):
 
 def main(baseline, pytest_log):
     source = git(ROOT, "rev-parse", "HEAD")
-    if (git(baseline, "rev-parse", "HEAD") != BASE or git(ROOT, "rev-parse", "HEAD^") != BASE
+    if (git(baseline, "rev-parse", "HEAD") != BASE or git(ROOT, "rev-parse", "HEAD^") != ORIGINAL_FREEZE
+            or git(ROOT, "rev-parse", ORIGINAL_FREEZE + "^") != BASE
             or git(baseline, "status", "--porcelain") or git(ROOT, "status", "--porcelain")):
         raise SystemExit("expected a clean frozen Phase 48 commit and clean v3.9.0 comparator")
     torch.set_num_threads(1)
@@ -245,6 +269,9 @@ def main(baseline, pytest_log):
                           source_tree=git(ROOT, "rev-parse", "HEAD^{tree}"), baseline_sha=BASE,
                           device="cpu", torch=str(torch.__version__), steps=STEPS, eval_interval=EVAL_INTERVAL,
                           seeds=rows, seeds_passed=passed, prefix=prefix, flag_off=off,
+                          original_attempt=dict(source_sha=ORIGINAL_FREEZE, completed_seed=6001,
+                                                bpb_delta_rounded=-0.124360, stopped_before_training_seed=6002,
+                                                reason="Phase 13 held-out code shared a 32-byte training window"),
                           pytest=dict(returncode=suite.returncode, stdout_sha256=sha256(stdout).hexdigest(),
                                       summary=stdout.decode(errors="replace").splitlines()[-1]),
                           verdicts=dict(engineering="PASS" if engineering else "FAIL",

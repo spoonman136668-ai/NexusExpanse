@@ -15,3 +15,9 @@ A seed qualifies when Muon's final BPB is strictly below AdamW's and either the 
 Use the midpoint model, optimizer, and RNG checkpoint to reproduce the continuation in both arms for every seed. Require identical loss traces and bit-exact final training checkpoints. Require bit-exact cold INT8 replay across all 256 observed byte values, zero donor forwards, 100 standalone prefix probes with maximum deviation 0.0, and a passing bare offline `pytest -q`. The suite also exercises real CLI resume with pruning, `--until-complete`, cosine scheduling, accumulation, activation checkpointing, VICReg, and INT8 export.
 
 For release parity, compare the v3.9.0 CLI with the Phase 48 CLI's omitted and explicit AdamW options. Require identical training weights and epoch checkpoint, FP32 logits, INT8 snapshot, training stdout, ladder stdout, and ladder ledger with the reporting clock and ledger's Git commit held fixed. Report engineering and scientific verdicts independently. Phase 48 remains on its dev branch for audit.
+
+## Corpus isolation amendment
+
+The first frozen run at `b13696f02bf02240638786c0a7b393cda89f784c` completed seed 6001 with a BPB difference of −0.124360. It stopped before training seed 6002 because the Phase 13 generator's held-out code shared an exact 32-byte window with a training stream.
+
+Before repeating the gate, apply the same deterministic rule to every seed and domain. Read each generated held-out stream in consecutive 64-byte chunks. Drop a chunk if adding it introduces any 32-byte window found in any training stream, including windows crossing retained chunk boundaries. Rerun the exact split check and require at least 24 full validation blocks per domain. Record bytes dropped and SHA-256 digests for the actual streams. The training streams, seeds, evaluation budget, optimizer, and thresholds follow the original protocol. Use the amended run for all five seed results.
