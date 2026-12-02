@@ -3,13 +3,12 @@
 import ast
 from dataclasses import dataclass, replace
 from functools import cached_property
-import textwrap
 
-from nexus_expanse.python_fn_sandbox import REJECTED, run_function
+from nexus_expanse.python_fn_sandbox import MISMATCH, REJECTED, run_function
 from nexus_expanse.structured_verifiers import THINK_CLOSE, THINK_OPEN
 from nexus_expanse.verified_search import (
     MAX_OUTPUT, MAX_PROMPT, SIGNATURE, SearchResult, Verification,
-    _function, _function_case_value, make_verifier, verification_input,
+    _function, _function_case_value, function_sources, make_verifier,
 )
 
 MAX_PUBLIC_CASES = 8
@@ -87,6 +86,13 @@ class PublicPython:
         return prompt_header(self.prompt)
 
     @cached_property
+    def verifier_prompt(self):
+        text = self.prompt.decode("ascii", errors="replace")
+        match = SIGNATURE.search(text)
+        continuation = text[match.end(1):] if match else "\n"
+        return self.signature[0] + continuation
+
+    @cached_property
     def cases(self):
         return public_doctests(self.prompt, self.signature[1])
 
@@ -99,19 +105,15 @@ class PublicPython:
             code = raw.decode("ascii")
         except UnicodeError:
             return Verification(False, 0, total, REJECTED)
-        body = textwrap.dedent(code).strip()
         header, signature = self.signature
-        if not body:
-            return Verification(False, 0, total, REJECTED)
-        source = body if body.startswith("def ") else header + "\n" + textwrap.indent(body, "    ")
-        alternative = None if body.startswith("def ") else header + "\n" + code
-        passed, error = run_function(source, alternative, signature, self.cases)
+        source, alternative = function_sources(code, header, self.verifier_prompt[len(header):])
+        passed, error = run_function(source, alternative, signature, self.cases, require_valid_syntax=True)
         return Verification(error is None and passed == total, passed, total, error)
 
     def bind_hidden(self, load_tests):
         """Defer loading and binding hidden cases until the selected bytes are fixed."""
         def verify(raw):
-            return make_verifier("python_fn", self.signature[0].encode(), load_tests())(
+            return make_verifier("python_fn", self.verifier_prompt.encode(), load_tests())(
                 _implementation(raw, self.allow_think))
         return verify
 
@@ -121,7 +123,7 @@ def diagnostic_prompt(prompt, result):
         label = "invalid sandbox syntax"
     elif result.error in ("Python instruction budget exhausted", "Python sandbox timed out"):
         label = "execution limit"
-    elif result.error == "Python result did not match the tests":
+    elif result.error == MISMATCH:
         label = "public doctest mismatch"
     else:
         label = "bounded execution error"
@@ -135,10 +137,11 @@ def select_and_repair(engine, prompt, public, *, candidates, max_bytes, stop_byt
     pool = []
     donor_calls = 0
     for end in waves or (candidates,):
-        offsets = {} if waves is None else {"candidate_offset": len(pool)}
+        # Use the same serial lane offsets for full-budget and staged replay.
         result = engine.run(prompt, public, candidates=end - len(pool), max_bytes=max_bytes,
                             stop_bytes=stop_bytes, seed=seed, temperature=temperature, top_p=top_p,
-                            allow_think=public.allow_think, **offsets)
+                            allow_think=public.allow_think, preserve_leading_indent=True,
+                            candidate_offset=len(pool))
         donor_calls += result.donor_forward_calls
         pool.extend(result.candidates)
         if any(candidate.verification.passed for candidate in pool):
@@ -152,7 +155,8 @@ def select_and_repair(engine, prompt, public, *, candidates, max_bytes, stop_byt
         if len(amended) > MAX_PROMPT:
             break
         result = engine.run(amended, public, candidates=1, max_bytes=remaining, stop_bytes=stop_bytes,
-                            seed=seed, temperature=0, top_p=1, allow_think=public.allow_think)
+                            seed=seed, temperature=0, top_p=1, allow_think=public.allow_think,
+                            preserve_leading_indent=True)
         donor_calls += result.donor_forward_calls
         candidate = result.selected
         remaining -= len(candidate.raw)
@@ -166,15 +170,21 @@ def select_and_repair(engine, prompt, public, *, candidates, max_bytes, stop_byt
 
 
 def _pick(pool):
-    return max(range(len(pool)), key=lambda i: (pool[i].verification.passed, pool[i].logprob))
+    def rank(index):
+        candidate = pool[index]
+        checked = candidate.verification
+        executable = checked.error in (None, MISMATCH)
+        return checked.passed, executable, candidate.logprob
+
+    return max(range(len(pool)), key=rank)
 
 
-def grade_selected(result, verify, stop):
+def grade_selected(result, verify):
     candidates = [replace(item, verification=Verification(False, 0, 0, None))
                   for item in result.candidates]
     index = result.process["selected_index"]
     candidate = result.selected
-    checked = (verify(verification_input(candidate.raw, stop)) if candidate.verification.passed else
+    checked = (verify(candidate.raw) if candidate.verification.passed else
                Verification(False, 0, 0, candidate.verification.error))
     candidates[index] = replace(candidate, verification=checked)
     return replace(result, candidates=tuple(candidates))
@@ -183,4 +193,4 @@ def grade_selected(result, verify, stop):
 def run(engine, prompt, verify, *, allow_think=False, **options):
     public = PublicPython(prompt, allow_think)
     result = select_and_repair(engine, prompt, public, **options)
-    return grade_selected(result, verify, options["stop_bytes"])
+    return grade_selected(result, verify)

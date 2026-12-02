@@ -212,6 +212,13 @@ def scratchpad_verifier(verify):
     return check
 
 
+def function_sources(code, header, continuation):
+    body = textwrap.dedent(code).strip()
+    if body.startswith("def "):
+        return body, None
+    return header + "\n" + textwrap.indent(body, "    "), header + continuation + code
+
+
 def make_verifier(kind, prompt, tests=None, *, spec=None, allow_think=False):
     """Bind the bounded task once and return a pure continuation verifier."""
     verify = _make_verifier(kind, prompt, tests, spec=spec)
@@ -273,10 +280,7 @@ def _make_verifier(kind, prompt, tests, *, spec):
                 expression = _parse(code.strip(), "eval").body
                 _validate(expression, names, False)
             else:
-                body = textwrap.dedent(code).strip()
-                full = body.startswith("def ")
-                source = body if full else header + "\n" + textwrap.indent(body, "    ")
-                alternative = None if full else header + prompt_text[match.end(1):] + code
+                source, alternative = function_sources(code, header, prompt_text[match.end(1):])
                 try:
                     actual, expression = _function(source)
                 except ValueError as exc:
@@ -472,7 +476,7 @@ class VerifiedByteSearch:
 
     def run(self, prompt, verifier, *, candidates=16, max_bytes=128, temperature=0.7, top_p=0.9,
             seed=42, stop_bytes=b"\n", allow_think=False, candidate_offset=None,
-            process_repair=False, max_repairs=2):
+            process_repair=False, max_repairs=2, preserve_leading_indent=False):
         if type(prompt) is not bytes or not 1 <= len(prompt) <= MAX_PROMPT:
             raise ValueError("expected a bounded raw-byte prompt")
         if (type(candidates) is not int or not 1 <= candidates <= 64 or type(max_bytes) is not int
@@ -516,7 +520,8 @@ class VerifiedByteSearch:
                 if process_repair:
                     raw, logprob, monitor_report, count = self._repair(
                         prompt, raw, logprob, monitor_report, max_bytes, stop_bytes, max_repairs, allow_think)
-                verification = ungraded_candidate(raw) if process_repair else verifier(verification_input(raw, stop_bytes))
+                verification = (ungraded_candidate(raw) if process_repair else
+                                verifier(raw if preserve_leading_indent else verification_input(raw, stop_bytes)))
                 proposals.append(ByteCandidate(raw, logprob, verification, seconds + (time.perf_counter() - start),
                                                monitor_report, count))
         result = SearchResult(tuple(proposals), guard.donor_forward_calls)

@@ -163,7 +163,7 @@ def harvest_verified_traces(engine, suite, *, candidates=16, max_bytes=MAX_OUTPU
                 identity.update(suite=suite_name, candidate=candidate_index)
             check = candidate.verification
             raw = candidate.raw
-            answer = verification_input(raw, task.stop) if ladder else raw
+            answer = verification_input(raw, task.stop) if ladder and not code else raw
             if process:
                 answer = process_answer(verification_input(raw, task.stop))
                 if not ladder:

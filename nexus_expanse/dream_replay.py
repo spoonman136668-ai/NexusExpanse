@@ -79,8 +79,11 @@ def validate_trace(row):
     fields = {"schema", "trace_kind", "task_id", "source_sha", "snapshot_sha256", "context_sha256",
               "temperature", "top_p", "baseline_index", "candidates"}
     staged = type(row) is dict and row.get("schema") == STAGED_TRACE_SCHEMA
+    code = staged and "repair_attempts" in row
     if staged:
         fields.add("mode")
+    if code:
+        fields.add("repair_attempts")
     if (type(row) is not dict or set(row) != fields or row["schema"] not in (TRACE_SCHEMA, STAGED_TRACE_SCHEMA)
             or staged and row["mode"] not in ("reference", "checker")
             or row["trace_kind"] not in ("native", "synthetic_fixture")
@@ -89,10 +92,16 @@ def validate_trace(row):
             or not _number(row["temperature"], 0.01, 5) or not _number(row["top_p"], 0.01, 1)):
         raise ValueError("invalid replay trace metadata")
     cs = row["candidates"]
-    if (type(cs) is not list or not 1 <= len(cs) <= 64
-            or type(row["baseline_index"]) is not int or not 0 <= row["baseline_index"] < len(cs)):
+    repairs = row["repair_attempts"] if code else []
+    if code:
+        from nexus_expanse.code_repair import MAX_CODE_REPAIRS
+
+        if row["mode"] != "checker" or type(repairs) is not list or len(repairs) > MAX_CODE_REPAIRS:
+            raise ValueError("invalid replay repair attempts")
+    if (type(cs) is not list or not 1 <= len(cs) <= 64 or type(row["baseline_index"]) is not int
+            or not 0 <= row["baseline_index"] < len(cs) + len(repairs)):
         raise ValueError("invalid replay candidate pool")
-    for c in cs:
+    for c in itertools.chain(cs, repairs):
         candidate_fields = {*FEATURES, "passed", "answer", "checker_pass", "raw_sha256"} if staged else {*FEATURES, "passed"}
         if (type(c) is not dict or set(c) != candidate_fields
                 or not _number(c["logprob"], -1e9, 0)
@@ -147,7 +156,8 @@ def _groups(rows):
             raise ValueError("duplicate task/profile: do not replay or silently overwrite")
         if group:
             first = next(iter(group.values()))
-            if any(first.get(k) != row.get(k) for k in ("source_sha", "snapshot_sha256", "context_sha256", "mode")):
+            if (any(first.get(k) != row.get(k) for k in ("source_sha", "snapshot_sha256", "context_sha256", "mode"))
+                    or ("repair_attempts" in first) != ("repair_attempts" in row)):
                 raise ValueError("profiles for a task must use matched sources and decode context")
         group[profile] = row
     if not 5 <= len(groups) <= MAX_ROWS or len(rows) > MAX_ROWS:
@@ -177,7 +187,20 @@ def _stats(groups, ids, config=None):
         if row is None:
             raise ValueError("held-out task lacks the frozen sampling profile; no counterfactual simulation")
         cs = row["candidates"]
-        if config is None:
+        if "repair_attempts" in row:
+            if config is not None and config["K"] != len(cs):
+                raise ValueError("code repair replay requires the recorded base budget")
+            # Live repair stops early only on a public pass. At K it follows
+            # the recorded repair trajectory and uses the recorded selection.
+            for end in config["waves"][:-1] if config is not None else ():
+                passing = [i for i in range(end) if cs[i]["checker_pass"]]
+                if passing:
+                    index, k = max(passing, key=lambda i: cs[i]["logprob"]), end
+                    break
+            else:
+                cs = cs + row["repair_attempts"]
+                index, k = row["baseline_index"], len(cs)
+        elif config is None:
             index, k = row["baseline_index"], len(cs)
         elif "waves" in config:
             index, k = staged_replay.replay(cs, config)
@@ -428,9 +451,7 @@ class ReplayContext:
             # Phase 43 replay records the public checker, without any hidden labels.
             pool = result.candidates
             index = result.process["selected_index"]
-            if len(pool) > 64:
-                pool = (*pool[:63], pool[index]) if index >= 63 else pool[:64]
-                index = min(index, 63)
+            base_budget = options["candidates"]
             rows = [dict(**candidate_features(c, math_task=False), answer=None,
                          checker_pass=c.verification.passed, passed=c.verification.passed,
                          raw_sha256=sha(c.raw)) for c in pool]
@@ -444,10 +465,10 @@ class ReplayContext:
                        task_id=sha(prompt), source_sha=self.source_sha,
                        snapshot_sha256=engine.snapshot_sha256, context_sha256=sha(canonical(context)),
                        temperature=options["temperature"], top_p=options["top_p"],
-                       baseline_index=index, candidates=rows)
+                       baseline_index=index, candidates=rows[:base_budget], repair_attempts=rows[base_budget:])
             self._append_trace(validate_trace(row))
         result.process["policy_sha256"] = self.policy_sha
-        return grade_selected(result, verify, options["stop_bytes"])
+        return grade_selected(result, verify)
 
     def _run_staged(self, engine, prompt, verify, config, *, max_bytes, stop_bytes, seed,
                     allow_think, process, math_task, verifier_kind, repair):

@@ -23,6 +23,7 @@ TIMEOUT = WINDOWS_TIMEOUT if os.name == "nt" else EXEC_TIMEOUT
 MAX_STEPS = 12_000
 MAX_REQUEST = 512 * 1024
 REJECTED = "Python syntax is outside the bounded function subset"
+MISMATCH = "Python result did not match the tests"
 FUNCTION_NODES = (NODES - {ast.Assert}) | {
     ast.FunctionDef, ast.arguments, ast.arg, ast.Return, ast.AugAssign, ast.Break, ast.Continue,
     ast.Set, ast.ListComp, ast.DictComp, ast.SetComp, ast.comprehension, ast.Pow, ast.keyword,
@@ -259,7 +260,7 @@ class _Function(_Python):
             return self._value(result.args[0])
 
 
-def _definition(source, alternative, signature):
+def _definition(source, alternative, signature, *, require_valid_syntax=False):
     try:
         tree = ast.parse(source)
     except SyntaxError:
@@ -290,12 +291,17 @@ def _definition(source, alternative, signature):
         if depth > 24:
             raise ValueError("function exceeds the sandbox AST depth")
         stack.extend((child, depth + 1) for child in ast.iter_child_nodes(node))
+    if require_valid_syntax:
+        # Catch context-sensitive syntax errors such as break outside a loop.
+        # The resulting code object is discarded. Execution still uses the interpreter.
+        compile(tree, "<candidate>", "exec", dont_inherit=True)
     return fn.body
 
 
 def _worker(request, *, exec_timeout=EXEC_TIMEOUT):
     source, signature, cases = request["source"], request["signature"], request["cases"]
-    body = _definition(source, request["alternative"], signature)
+    body = _definition(source, request["alternative"], signature,
+                       require_valid_syntax=request.get("require_valid_syntax", False))
     if not cases:
         for root in body:
             for node in ast.walk(root):
@@ -314,13 +320,15 @@ def _worker(request, *, exec_timeout=EXEC_TIMEOUT):
             error = error or ("Python instruction budget exhausted" if str(exc) == "Python instruction budget exhausted"
                               else "bounded Python execution failed")
     if passed != len(cases) and error is None:
-        error = "Python result did not match the tests"
+        error = MISMATCH
     return passed, error
 
 
-def run_function(source, alternative, signature, cases):
-    payload = json.dumps(dict(source=source, alternative=alternative, signature=signature, cases=cases),
-                         allow_nan=False, ensure_ascii=True).encode()
+def run_function(source, alternative, signature, cases, *, require_valid_syntax=False):
+    request = dict(source=source, alternative=alternative, signature=signature, cases=cases)
+    if require_valid_syntax:
+        request["require_valid_syntax"] = True
+    payload = json.dumps(request, allow_nan=False, ensure_ascii=True).encode()
     if len(payload) > MAX_REQUEST:
         return 0, "Python test request exceeds the sandbox limit"
     env = {"PYTHONHASHSEED": "0"}
