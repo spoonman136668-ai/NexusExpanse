@@ -12,8 +12,8 @@ Monarch FFNs keep their input factor and zero their output factor and bias.
 This gives an identity residual with a live gradient into the zero
 projection on the first update. Grow depth is an integer above the source
 depth within the supported archive byte budget. Fine-tuning with
-`train --init-snapshot GROWN` infers the trained geometry. An explicit
-`--layers` must match that geometry.
+`train --init-snapshot GROWN` infers the trained geometry. Omit
+`--layers` when fine-tuning a grown depth outside the scratch depth choices.
 
 Omit `--snapshot-quant` to retain the source codec. Explicit FP32, BF16 and
 INT8 exports are available, together with source-matched legacy FP16.
@@ -52,3 +52,7 @@ comparisons for the existing ladder, perplexity, agent, verify and
 generate CLI on the same input and Python hash seed. Normalize timing and
 commit metadata only. Run bare offline pytest on the final audit commit.
 Archive the first scored result, including any null or negative outcome.
+During audit qualification the legacy parser test caught an expanded scratch
+depth option. The audit commit restores the release parser choices and
+exercises the grown snapshot through geometry inference. The scored model,
+training loop, protocol and recorded negative outcome stay fixed.

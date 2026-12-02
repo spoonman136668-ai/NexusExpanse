@@ -131,7 +131,7 @@ def test_cli_finetunes_arbitrary_grown_depth_with_wsd_ema_vicreg(tmp_path, optim
     archive, before = grow_snapshot(snapshot(), 5)
     start.write_bytes(archive)
     train_cli("--device", "cpu", "--train-file", fit, "--eval-file", held, "--directory", run,
-              "--init-snapshot", start, "--layers", 5, "--epochs", 1, "--steps-per-epoch", 2,
+              "--init-snapshot", start, "--epochs", 1, "--steps-per-epoch", 2,
               "--batch-per-domain", 1, "--eval-blocks", 1, "--optimizer", optimizer, "--lr-schedule", "wsd",
               "--ema-decay", .98, "--vicreg-weight", .01, "--save-snapshot", output, "--snapshot-quant", "int8")
     runtime = NexusExpanseUnified.restore(output.read_bytes())

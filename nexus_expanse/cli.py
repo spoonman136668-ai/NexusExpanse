@@ -1434,8 +1434,7 @@ def parser():
     for name in ("seed", "context", "epochs", "steps_per_epoch", "batch_per_domain", "eval_blocks"):
         train.add_argument("--" + name.replace("_", "-"), type=int)
     train.add_argument("--dim", type=int, choices=scaling.TRAIN_DIMS, metavar="{32,64,...,1024}")
-    train.add_argument("--layers", type=int, metavar="{2,4,6,8,12,16}",
-                       help="depth of a new model or the exact depth of --init-snapshot")
+    train.add_argument("--layers", type=int, choices=scaling.TRAIN_LAYERS)
     scaling.add_lr_arguments(train)
     scaling.add_optimizer_arguments(train)
     scaling.add_scaling_arguments(train)
