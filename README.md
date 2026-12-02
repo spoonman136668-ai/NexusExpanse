@@ -319,3 +319,11 @@ Optional `ProjectedFastWeightAdapter(dim, lr=..., rank=8)` can replace `model.fa
 `search-verified`, `eval-ladder` and `harvest-verified` accept `--inline-tools` and `--max-inline-tools` (default 3). Candidate-emitted `<calc>expression</calc>` and `<py>return expression</py>` blocks receive a bounded `<out>value</out>` frame during decoding. The frame consumes the byte budget and advances the candidate cursor before continuation. Python runs through the existing subprocess AST sandbox. Invalid or unsafe calls produce ERROR. A complete frame requires at least 15 remaining bytes.
 
 Enabled candidates use sequential cursors. The omitted flag preserves the existing decoding path. The corrected five-seed scripted integration gate passed 5/5 with exact INT8 restore and zero prefix differences. The initial invalid control receipt is retained. Learned tool-use accuracy and CUDA performance remain unmeasured. [Protocol](docs/PHASE52_INLINE_TOOLS_PREREG.md) · [Receipt](evidence/phase52-inline-tools-dev-001.json)
+
+## Phase 53 local latent bridge prototype
+
+`fit-latent-bridge --source-snapshot A.pt --target-snapshot B.pt --align-file anchors.bin --source-layer 1 --target-layer 1 --out bridge.pt` fits a centered orthogonal Procrustes map and global scale using paired local residuals. The alignment file can also be JSONL with `text` or `prompt` anchors. Layer indices are zero-based. Both snapshot SHA-256s are pinned in the artifact, and the source file must remain available at its recorded local path.
+
+`generate`, `search-verified`, `eval-ladder` and `harvest-verified` accept `--latent-bridge bridge.pt --bridge-alpha 1.0`. Injection uses a CPU full-prefix reference path on native attention snapshots. Its retained byte window is the smaller of the two native contexts. Neither model's weights change. Cross-width maps are semi-orthogonal on their smaller dimension.
+
+The frozen functional key-swap gate **FAILed 0/5 seeds**. Native factual accuracy was 100% for both snapshots in every seed, while mapped transfer was 0–6.25% and missed both control margins. All 500 active-bridge prefix checks had exact `0.0` differences, and INT8 replay and weight custody held. This branch is a prototype for audit. [Protocol](docs/PHASE53_PLATOS_KEY_BRIDGE_PREREG.md) · [Frozen results](evidence/phase53-platos-key-bridge-dev-001.json)

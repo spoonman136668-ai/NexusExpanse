@@ -1,0 +1,256 @@
+{
+  "schema": "nexus-phase53-platos-key-bridge-v1",
+  "source_commit": "be8b2986151af8e33c22300ed9d1fe5dfccc0ae0",
+  "source_tree": "02922599ca0367aabb3ed36d37b97f812b384f69",
+  "prereg_sha256": "ac2ae3c044737a229a1ba6fc4edc278fc6f87128ed754d0a6142157d162b8ff6",
+  "seeds": [
+    {
+      "seed": 6501,
+      "accuracy": {
+        "bridge": 0.0,
+        "unrotated": 0.0,
+        "random": 0.0
+      },
+      "source_native_accuracy": 1.0,
+      "target_native_accuracy": 1.0,
+      "passed": false,
+      "zero_weight_mutation": true,
+      "weight_hashes": [
+        "1cd7add046d42c3fd4fddab87dce00e99e4e5fa6d825a1b95a1980a215206a12",
+        "05a0d0de1213da0f09f5d8c93669d94947d74e1004d6e58ff2e6446a1a4b2353"
+      ],
+      "prefix_max_diff": 0.0,
+      "prefix_probes": 100,
+      "int8": [
+        {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        }
+      ],
+      "provenance": {
+        "source_snapshot_sha256": "0ce70ece2651e28d8ce3ea7a6e400f6670dbc25533d3e6dbfecbcb0a4d985d7d",
+        "target_snapshot_sha256": "4091df1a260102efcd1967c4133dfd55a655782539b52667856edef09dfcb1d6",
+        "align_sha256": "cad5bee28dc358aed1da20166a6e5fb02a45df678efeb6f23021015277c358bf",
+        "anchor_rows": 64,
+        "donor_forward_calls": 0
+      }
+    },
+    {
+      "seed": 6502,
+      "accuracy": {
+        "bridge": 0.0,
+        "unrotated": 0.0,
+        "random": 0.0
+      },
+      "source_native_accuracy": 1.0,
+      "target_native_accuracy": 1.0,
+      "passed": false,
+      "zero_weight_mutation": true,
+      "weight_hashes": [
+        "71c7794167ad5327206c8ef6b9d2197d61ce9877f9fa12a44819ad8c9484e9e1",
+        "b4bbee274821228dff4fc7bcf59d8584c27a1af68a5b499c724434adf6ee675d"
+      ],
+      "prefix_max_diff": 0.0,
+      "prefix_probes": 100,
+      "int8": [
+        {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        }
+      ],
+      "provenance": {
+        "source_snapshot_sha256": "4fdeb5c32a3a9ed6a9560c3c2cf1530691396d130ee2e1f68ee30d578805b591",
+        "target_snapshot_sha256": "96936e2bebe62a7775daa1aab0dca3ace2accf7daad5cfeeeb7d35c27aaeb338",
+        "align_sha256": "cad5bee28dc358aed1da20166a6e5fb02a45df678efeb6f23021015277c358bf",
+        "anchor_rows": 64,
+        "donor_forward_calls": 0
+      }
+    },
+    {
+      "seed": 6503,
+      "accuracy": {
+        "bridge": 0.0625,
+        "unrotated": 0.0,
+        "random": 0.0625
+      },
+      "source_native_accuracy": 1.0,
+      "target_native_accuracy": 1.0,
+      "passed": false,
+      "zero_weight_mutation": true,
+      "weight_hashes": [
+        "e57d8bc6809a5ea74fa9adb87b0ba2eeb1cc9961ceb315b728653da3ed7dd805",
+        "1c22d53d3ac58ce050810d4c272f81fb12c9a800db623487bacaab3cb87751f4"
+      ],
+      "prefix_max_diff": 0.0,
+      "prefix_probes": 100,
+      "int8": [
+        {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        }
+      ],
+      "provenance": {
+        "source_snapshot_sha256": "fcf96555ea91c945ca21e3517c1157c518d0e5033c4a83758c03fd6afcbb7da5",
+        "target_snapshot_sha256": "1e557bd7386454de3d47c356bcfaa68932fff749658003a10e82453acd28c6fe",
+        "align_sha256": "cad5bee28dc358aed1da20166a6e5fb02a45df678efeb6f23021015277c358bf",
+        "anchor_rows": 64,
+        "donor_forward_calls": 0
+      }
+    },
+    {
+      "seed": 6504,
+      "accuracy": {
+        "bridge": 0.0,
+        "unrotated": 0.0,
+        "random": 0.0625
+      },
+      "source_native_accuracy": 1.0,
+      "target_native_accuracy": 1.0,
+      "passed": false,
+      "zero_weight_mutation": true,
+      "weight_hashes": [
+        "e2c7c3fbe736686952c228263989695ec3dbfab301dc5061907d2f3410475ecf",
+        "f10b5ee5a926aff8ed17795392705f3675814468b1d03883552455960a01124d"
+      ],
+      "prefix_max_diff": 0.0,
+      "prefix_probes": 100,
+      "int8": [
+        {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        }
+      ],
+      "provenance": {
+        "source_snapshot_sha256": "a2a06ac6649a316f217e4b98b646a49b9e7257e4f499f77cf48c6ad97da6a54b",
+        "target_snapshot_sha256": "65a93ff1580a878c2e4b0d7283ce7a05824286d477f82c25403f7511b9674acd",
+        "align_sha256": "cad5bee28dc358aed1da20166a6e5fb02a45df678efeb6f23021015277c358bf",
+        "anchor_rows": 64,
+        "donor_forward_calls": 0
+      }
+    },
+    {
+      "seed": 6505,
+      "accuracy": {
+        "bridge": 0.0625,
+        "unrotated": 0.0,
+        "random": 0.0625
+      },
+      "source_native_accuracy": 1.0,
+      "target_native_accuracy": 1.0,
+      "passed": false,
+      "zero_weight_mutation": true,
+      "weight_hashes": [
+        "186c335eb6cce9e6dd969d4b07cdcdbbd36fd470ae9178563dc41b68e1de96dd",
+        "ae829781b6fe5a600ac70eeae74ce7e9aadf64a26cbfa2743568cbf6c16e2c0f"
+      ],
+      "prefix_max_diff": 0.0,
+      "prefix_probes": 100,
+      "int8": [
+        {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        }
+      ],
+      "provenance": {
+        "source_snapshot_sha256": "fd71bfb5c28ebabdec92153f76d3f880e0f09e18e5ffde35847e476fa3ece56f",
+        "target_snapshot_sha256": "ebe891c8b894dc481bcc2a5dd31f44c4df730530f8422b39a37285d8a8be86fd",
+        "align_sha256": "cad5bee28dc358aed1da20166a6e5fb02a45df678efeb6f23021015277c358bf",
+        "anchor_rows": 64,
+        "donor_forward_calls": 0
+      }
+    }
+  ],
+  "wins": 0,
+  "gate": "FAIL",
+  "donor_forward_calls": 0
+}
