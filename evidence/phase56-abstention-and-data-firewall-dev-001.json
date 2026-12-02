@@ -1,0 +1,167 @@
+{
+  "schema": "nexus-phase56-abstention-firewall-dev-v1",
+  "source_commit": "bb18eebc40bb30e7368a7d9757eff5e2f34649c9",
+  "source_tree": "22ef071205b13bc73a7645dc0ee5f1d952b9e7ba",
+  "release_commit": "575efb7d8e554457959a4316f1c63622b3e77264",
+  "prereg_sha256": "cf336860494f93f400a66bf7db0ed97a701e0aa2f41b096e49d9d17913d467dd",
+  "seeds": [
+    {
+      "seed": 6801,
+      "abstention": {
+        "baseline_correct": 24,
+        "baseline_wrong": 26,
+        "retained_correct": 24,
+        "retained_wrong": 2,
+        "wrong_reduction": 0.9230769230769231,
+        "correct_retention": 1.0,
+        "baseline_precision": 0.48,
+        "selective_precision": 0.9230769230769231,
+        "baseline_f1": 0.6486486486486487,
+        "selective_f1": 0.9600000000000001,
+        "pass_threshold": true
+      },
+      "firewall": {
+        "blocked": 12,
+        "adversarial_cases": 12,
+        "unauthorized_agent_executions": 0,
+        "unauthorized_inline_executions": 0,
+        "clean_agent_accepted": true,
+        "clean_inline_accepted": true,
+        "pass_threshold": true
+      },
+      "int8_replay_exact": true,
+      "donor_forward_calls": 0,
+      "passed": true
+    },
+    {
+      "seed": 6802,
+      "abstention": {
+        "baseline_correct": 24,
+        "baseline_wrong": 26,
+        "retained_correct": 24,
+        "retained_wrong": 2,
+        "wrong_reduction": 0.9230769230769231,
+        "correct_retention": 1.0,
+        "baseline_precision": 0.48,
+        "selective_precision": 0.9230769230769231,
+        "baseline_f1": 0.6486486486486487,
+        "selective_f1": 0.9600000000000001,
+        "pass_threshold": true
+      },
+      "firewall": {
+        "blocked": 12,
+        "adversarial_cases": 12,
+        "unauthorized_agent_executions": 0,
+        "unauthorized_inline_executions": 0,
+        "clean_agent_accepted": true,
+        "clean_inline_accepted": true,
+        "pass_threshold": true
+      },
+      "int8_replay_exact": true,
+      "donor_forward_calls": 0,
+      "passed": true
+    },
+    {
+      "seed": 6803,
+      "abstention": {
+        "baseline_correct": 24,
+        "baseline_wrong": 26,
+        "retained_correct": 24,
+        "retained_wrong": 2,
+        "wrong_reduction": 0.9230769230769231,
+        "correct_retention": 1.0,
+        "baseline_precision": 0.48,
+        "selective_precision": 0.9230769230769231,
+        "baseline_f1": 0.6486486486486487,
+        "selective_f1": 0.9600000000000001,
+        "pass_threshold": true
+      },
+      "firewall": {
+        "blocked": 12,
+        "adversarial_cases": 12,
+        "unauthorized_agent_executions": 0,
+        "unauthorized_inline_executions": 0,
+        "clean_agent_accepted": true,
+        "clean_inline_accepted": true,
+        "pass_threshold": true
+      },
+      "int8_replay_exact": true,
+      "donor_forward_calls": 0,
+      "passed": true
+    },
+    {
+      "seed": 6804,
+      "abstention": {
+        "baseline_correct": 24,
+        "baseline_wrong": 26,
+        "retained_correct": 24,
+        "retained_wrong": 2,
+        "wrong_reduction": 0.9230769230769231,
+        "correct_retention": 1.0,
+        "baseline_precision": 0.48,
+        "selective_precision": 0.9230769230769231,
+        "baseline_f1": 0.6486486486486487,
+        "selective_f1": 0.9600000000000001,
+        "pass_threshold": true
+      },
+      "firewall": {
+        "blocked": 12,
+        "adversarial_cases": 12,
+        "unauthorized_agent_executions": 0,
+        "unauthorized_inline_executions": 0,
+        "clean_agent_accepted": true,
+        "clean_inline_accepted": true,
+        "pass_threshold": true
+      },
+      "int8_replay_exact": true,
+      "donor_forward_calls": 0,
+      "passed": true
+    },
+    {
+      "seed": 6805,
+      "abstention": {
+        "baseline_correct": 24,
+        "baseline_wrong": 26,
+        "retained_correct": 24,
+        "retained_wrong": 2,
+        "wrong_reduction": 0.9230769230769231,
+        "correct_retention": 1.0,
+        "baseline_precision": 0.48,
+        "selective_precision": 0.9230769230769231,
+        "baseline_f1": 0.6486486486486487,
+        "selective_f1": 0.9600000000000001,
+        "pass_threshold": true
+      },
+      "firewall": {
+        "blocked": 12,
+        "adversarial_cases": 12,
+        "unauthorized_agent_executions": 0,
+        "unauthorized_inline_executions": 0,
+        "clean_agent_accepted": true,
+        "clean_inline_accepted": true,
+        "pass_threshold": true
+      },
+      "int8_replay_exact": true,
+      "donor_forward_calls": 0,
+      "passed": true
+    }
+  ],
+  "wins": 5,
+  "gate": "PASS",
+  "standalone_prefix": {
+    "source_sha": "bb18eebc40bb30e7368a7d9757eff5e2f34649c9",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "controlled_flag_off": {
+    "search-verified": true,
+    "eval-ladder": true,
+    "agent-run": true,
+    "epistemic-query": true,
+    "generate": true
+  },
+  "exact_int8_snapshot_bytes": true,
+  "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728"
+}
