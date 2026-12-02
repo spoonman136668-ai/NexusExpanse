@@ -427,7 +427,7 @@ class VerifiedByteSearch:
     def __init__(self, snapshot, *, expected_sha256=None, device="cpu", always_wake=False,
                  no_episodic=False, engram=None, engram_alpha=0.35, adapt=False, batch_candidates=True,
                  monitor_factory=None, fast_kv_cache=False, kv_evict_stride=1, fast_bf16_decode=False,
-                 inline_tools=False, max_inline_tools=3):
+                 inline_tools=False, max_inline_tools=3, latent_bridge=None, bridge_alpha=1.0):
         if type(snapshot) is not bytes or not 1 <= len(snapshot) <= NexusExpanseUnified.SNAPSHOT_LIMIT:
             raise ValueError("expected a bounded unified snapshot")
         self.snapshot_sha256 = hashlib.sha256(snapshot).hexdigest()
@@ -441,6 +441,7 @@ class VerifiedByteSearch:
         self.no_episodic = no_episodic
         self.adapt = adapt
         self.batch_candidates = batch_candidates
+        self.latent_bridge, self.bridge_alpha = latent_bridge, bridge_alpha
         self.monitor_factory = monitor_factory
         if type(max_inline_tools) is not int or max_inline_tools < 0:
             raise ValueError("max_inline_tools must be a nonnegative integer")
@@ -459,6 +460,9 @@ class VerifiedByteSearch:
         model.no_episodic = self.no_episodic
         if self.always_wake:
             model.reader.minimum_probability = 2.0
+        if self.latent_bridge is not None:
+            from nexus_expanse.latent_bridge import attach_bridge
+            model = attach_bridge(model, self.snapshot, self.latent_bridge, self.bridge_alpha)
         return model
 
     def _forecasts(self, prompt, tap=None):

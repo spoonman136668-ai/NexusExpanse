@@ -268,6 +268,13 @@ def pack_specialist_bank_command(args):
     emit(dict(command="pack-specialist-bank", status="PASS", **report))
 
 
+def fit_latent_bridge_command(args):
+    from nexus_expanse.latent_bridge import fit_bridge
+    report = fit_bridge(args.source_snapshot, args.target_snapshot, args.align_file,
+                        args.source_layer, args.target_layer, args.out)
+    emit(dict(command="fit-latent-bridge", status="PASS", **report))
+
+
 def generate_command(args):
     if (not math.isfinite(args.temperature) or args.temperature < 0
             or not math.isfinite(args.top_p) or not 0 < args.top_p <= 1):
@@ -307,6 +314,9 @@ def generate_command(args):
             data = bank.snapshot(route)
             routing = dict(specialist_bank_sha256=bank.sha256, route_mode=mode, routing=route.report())
         model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device)
+        if getattr(args, "latent_bridge", None) is not None:
+            from nexus_expanse.latent_bridge import attach_bridge
+            model = attach_bridge(model, data, args.latent_bridge, args.bridge_alpha)
         model.no_episodic = args.no_episodic
         if args.always_wake:
             model.reader.minimum_probability = 2.0
@@ -425,7 +435,13 @@ def code_repair_options(args):
             if getattr(args, "code_repair", False) else {})
 
 
+def add_bridge_arguments(parser):
+    parser.add_argument("--latent-bridge", type=Path)
+    parser.add_argument("--bridge-alpha", type=float, default=1.0)
+
+
 def add_kv_decode_arguments(parser):
+    add_bridge_arguments(parser)
     parser.add_argument("--fast-kv-cache", action="store_true", help="use unified per-lane KV and SDPA")
     parser.add_argument("--kv-evict-stride", type=int, default=1, help="bytes evicted at each full window")
     parser.add_argument("--fast-bf16-decode", action="store_true", help="keep active decode weights in BF16")
@@ -443,6 +459,8 @@ def kv_decode_options(args):
     options = options if options["fast_kv_cache"] or options["kv_evict_stride"] != 1 or options["fast_bf16_decode"] else {}
     if getattr(args, "inline_tools", False):
         options.update(inline_tools=True, max_inline_tools=args.max_inline_tools)
+    if getattr(args, "latent_bridge", None) is not None:
+        options.update(latent_bridge=str(args.latent_bridge), bridge_alpha=args.bridge_alpha)
     return options
 
 
@@ -1334,6 +1352,7 @@ def parser():
     generate.add_argument("--adapt", action="store_true", help="adapt online memory in the restored session")
     add_engram_arguments(generate)
     add_monitor_arguments(generate)
+    add_bridge_arguments(generate)
     generate.set_defaults(handler=generate_command)
 
     specialist_bank = sub.add_parser("pack-specialist-bank", help="verify and pin named native snapshots")
@@ -1341,6 +1360,15 @@ def parser():
     specialist_bank.add_argument("--specialist", required=True, action="append", metavar="NAME=PATH")
     specialist_bank.add_argument("--default-specialist", help="member preferred when prompt BPBs tie")
     specialist_bank.set_defaults(handler=pack_specialist_bank_command)
+
+    bridge = sub.add_parser("fit-latent-bridge", help="fit a closed-form map between local native snapshots")
+    bridge.add_argument("--source-snapshot", type=Path, required=True)
+    bridge.add_argument("--target-snapshot", type=Path, required=True)
+    bridge.add_argument("--align-file", type=Path, required=True)
+    bridge.add_argument("--source-layer", type=int, required=True)
+    bridge.add_argument("--target-layer", type=int, required=True)
+    bridge.add_argument("--out", type=Path, required=True)
+    bridge.set_defaults(handler=fit_latent_bridge_command)
 
     search = sub.add_parser("search-verified", help="sample byte continuations and verify bounded tasks")
     add_search_runtime_arguments(search, max_bytes=128)

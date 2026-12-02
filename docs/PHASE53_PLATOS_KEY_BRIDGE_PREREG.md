@@ -1,0 +1,9 @@
+# Phase 53 local latent bridge CPU protocol
+
+Freeze implementation, tests and benchmark before scoring seeds 6501–6505. Parent v3.11.0 is b7109c1ada5a462376fbf3ddaab6e2929dbcb397. The bridge uses centered post-layer residuals, thin FP64 SVD of the cross-covariance, and the ratio of target/source centered Frobenius norms. Rectangular maps are semi-orthogonal on the smaller dimension.
+
+For each seed train two independent width-32, two-layer, four-head native attention models with untied readouts and context 16. Use seeds s and s+10000. Train both on the same 32 raw factual pairs K00= through K31= with one-byte values 65 through 96. Use 160 full-table AdamW steps at .003, weight decay .01, clipping 1 and zero dropout. Export both to INT8 and fit the bridge from layer 1 to layer 1 using paired activation anchors on keys 00–15 only. Functional test keys 16–31 are excluded from alignment. Their facts are part of training so both specialists can know the source fact independently.
+
+For held intervention keys, rotate the source key list by one row while keeping the target list fixed. Inject the mapped source residual at the same byte offset into target layer 1. Compare answer argmax to the source key's target value. Controls use an identity map and a random QR orthogonal map seeded s+20000, with the same fitted centering and scale. Record native source and target accuracies alongside transfer accuracy.
+
+A seed passes if mapped transfer accuracy is at least .30 and exceeds both controls by at least .25. Require exact zero weight mutation, zero maximum logit difference across 100 same-prefix perturbation and isolated-prefix probes per seed, bit-exact INT8 restore and zero donor forwards. At least 4/5 seeds must pass. Preserve FAIL honestly. The prototype supports native attention snapshots on CPU with a causal full-prefix reference path. Full offline regression and controlled flag-off release comparisons qualify the final candidate separately.
