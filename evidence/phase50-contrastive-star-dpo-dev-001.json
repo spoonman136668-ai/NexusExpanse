@@ -1,0 +1,1899 @@
+{
+  "schema": "nexus-phase50-contrastive-star-dpo-dev-v1",
+  "source_sha": "3be0d3eda3212611fad9a1b8a1e78a72f304162a",
+  "source_tree": "5195dd4c5a74a09824e210fd36aa45c860895e0e",
+  "baseline_sha": "42d673ee8e49f1742caca3d78bbe8f7e5b4668a7",
+  "device": "cpu",
+  "torch": "2.10.0+cpu",
+  "seeds": [
+    {
+      "seed": 6201,
+      "passed": false,
+      "engineering": true,
+      "metrics": {
+        "base": {
+          "accuracy": 0.0,
+          "task_count": 16,
+          "exact": 0,
+          "failure_mode_errors": 2,
+          "margin": -0.2611707600299269,
+          "anchor_bpb": 5.701858460187886,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        },
+        "sft": {
+          "accuracy": 0.0,
+          "task_count": 16,
+          "exact": 0,
+          "failure_mode_errors": 0,
+          "margin": -0.42649560142308474,
+          "anchor_bpb": 5.910507941201633,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        },
+        "dpo": {
+          "accuracy": 0.0,
+          "task_count": 16,
+          "exact": 0,
+          "failure_mode_errors": 0,
+          "margin": -0.5540830474346876,
+          "anchor_bpb": 5.77409604639204,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        }
+      },
+      "anchor_drift": {
+        "sft": 0.20864948101374736,
+        "dpo": 0.07223758620415399
+      },
+      "donor_forward_calls": 0,
+      "replay": {
+        "sft": {
+          "exact": true,
+          "alphabet": 256,
+          "donor_forward_calls": 0,
+          "int8_sha256": "f9c968f6c505da6f01b0b53686a19d0663dde196a62272b75bf63ac4638033e2"
+        },
+        "dpo": {
+          "exact": true,
+          "alphabet": 256,
+          "donor_forward_calls": 0,
+          "int8_sha256": "dbdffb1ce9b6d4e83dd5d306ed7aed232949a565607902661876f01c7d5aad84"
+        }
+      },
+      "update_steps": 18,
+      "pair_count": 26,
+      "pair_sha256": "58f547088ff1b605ae16a337bb575b787984b4f466ecc5cb81524c3666713100",
+      "domains": [
+        "code",
+        "math"
+      ],
+      "base_sha256": "b079a6646d5462b5be7931fcc8e9579567c98f33110426d063a2e24af730d28c",
+      "fit_stream_sha256": "f65f8396269bf3d5b808a2d941db69d978b8d43c2971f40f9b3119360114a005",
+      "held_stream_sha256": "425752984b8515b056d77303020eb9f9dfa20229a017ee5c08ca503d518e0e36"
+    },
+    {
+      "seed": 6202,
+      "passed": false,
+      "engineering": true,
+      "metrics": {
+        "base": {
+          "accuracy": 0.0,
+          "task_count": 16,
+          "exact": 0,
+          "failure_mode_errors": 0,
+          "margin": 0.1275121559156105,
+          "anchor_bpb": 6.312395021937359,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        },
+        "sft": {
+          "accuracy": 0.0,
+          "task_count": 16,
+          "exact": 0,
+          "failure_mode_errors": 0,
+          "margin": -0.029813817411195487,
+          "anchor_bpb": 6.529931219150265,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        },
+        "dpo": {
+          "accuracy": 0.0,
+          "task_count": 16,
+          "exact": 0,
+          "failure_mode_errors": 0,
+          "margin": 0.02541900461073965,
+          "anchor_bpb": 6.565203212675156,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        }
+      },
+      "anchor_drift": {
+        "sft": 0.2175361972129064,
+        "dpo": 0.25280819073779703
+      },
+      "donor_forward_calls": 0,
+      "replay": {
+        "sft": {
+          "exact": true,
+          "alphabet": 256,
+          "donor_forward_calls": 0,
+          "int8_sha256": "d3927c58c21d09090b23b493c2ffe13d65c63796081fcc73e1e81646c2f08abe"
+        },
+        "dpo": {
+          "exact": true,
+          "alphabet": 256,
+          "donor_forward_calls": 0,
+          "int8_sha256": "f8346313d6e5c63631b2ffb78ea2a4e33c49ae87c441ff84ac51a70fa1c5fc4f"
+        }
+      },
+      "update_steps": 15,
+      "pair_count": 18,
+      "pair_sha256": "aa061c2a4a8ab2deb7dbe2bb7b86d7f7b4441110c101150d3fb59cbd8b1cfa49",
+      "domains": [
+        "code",
+        "math"
+      ],
+      "base_sha256": "3864b8d958e43ed011f5ff54d28eb3c53ba99c7b609a237e83e20022d3e5883d",
+      "fit_stream_sha256": "b287cea9e22d884f5f05094266b0133b27621e4276161a6ab9db7d3ddb01ff14",
+      "held_stream_sha256": "449937d9ba6e7b4cbed8a9c798cc85d8052b80801f343c7469e3871d294449f0"
+    },
+    {
+      "seed": 6203,
+      "passed": false,
+      "engineering": true,
+      "metrics": {
+        "base": {
+          "accuracy": 0.3125,
+          "task_count": 16,
+          "exact": 5,
+          "failure_mode_errors": 1,
+          "margin": 0.03309849346987903,
+          "anchor_bpb": 5.91960019100046,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        },
+        "sft": {
+          "accuracy": 0.25,
+          "task_count": 16,
+          "exact": 4,
+          "failure_mode_errors": 4,
+          "margin": 0.07684831169899553,
+          "anchor_bpb": 6.2013083033935805,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        },
+        "dpo": {
+          "accuracy": 0.4375,
+          "task_count": 16,
+          "exact": 7,
+          "failure_mode_errors": 0,
+          "margin": 0.06302284891717136,
+          "anchor_bpb": 6.174609731005526,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        }
+      },
+      "anchor_drift": {
+        "sft": 0.28170811239312066,
+        "dpo": 0.2550095400050658
+      },
+      "donor_forward_calls": 0,
+      "replay": {
+        "sft": {
+          "exact": true,
+          "alphabet": 256,
+          "donor_forward_calls": 0,
+          "int8_sha256": "886e01682810d179e866f7a709a2a329e3e7ac511bee24e0b5e4686eec83bb6b"
+        },
+        "dpo": {
+          "exact": true,
+          "alphabet": 256,
+          "donor_forward_calls": 0,
+          "int8_sha256": "7a55e066195a9e5a7566172d0b2a67a6a144fd9d81dad6229bdf288cb0f09e64"
+        }
+      },
+      "update_steps": 18,
+      "pair_count": 27,
+      "pair_sha256": "08932cdf367237ca109d11c4cfd3659a5db7ca9f45cfe1973a05e6d55859d6b0",
+      "domains": [
+        "code",
+        "math"
+      ],
+      "base_sha256": "48f7f388386625d3e14e0aa95e85bd6a1cac8bcc0ca62fa07aaf531aa8b2ed9b",
+      "fit_stream_sha256": "2a425539094abe2d56bfa4b0b31a0a0a4b2227c8ac8ca1948983ce4f795daebf",
+      "held_stream_sha256": "ec780e25acde5d29b087c3fde067a66942fc57f0b7ccfa41abd0211a649397c6"
+    },
+    {
+      "seed": 6204,
+      "passed": false,
+      "engineering": true,
+      "metrics": {
+        "base": {
+          "accuracy": 0.0625,
+          "task_count": 16,
+          "exact": 1,
+          "failure_mode_errors": 2,
+          "margin": -0.06411373964510858,
+          "anchor_bpb": 6.079364076458744,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        },
+        "sft": {
+          "accuracy": 0.25,
+          "task_count": 16,
+          "exact": 4,
+          "failure_mode_errors": 3,
+          "margin": 0.04768670593330171,
+          "anchor_bpb": 6.32597309521864,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        },
+        "dpo": {
+          "accuracy": 0.125,
+          "task_count": 16,
+          "exact": 2,
+          "failure_mode_errors": 1,
+          "margin": 0.01171380004961975,
+          "anchor_bpb": 6.2131111574207685,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        }
+      },
+      "anchor_drift": {
+        "sft": 0.24660901875989616,
+        "dpo": 0.13374708096202426
+      },
+      "donor_forward_calls": 0,
+      "replay": {
+        "sft": {
+          "exact": true,
+          "alphabet": 256,
+          "donor_forward_calls": 0,
+          "int8_sha256": "01a6bbbea8070f03707a5ee8b7182e2bd2a051ac1bf865b9d457344fb5c3c92d"
+        },
+        "dpo": {
+          "exact": true,
+          "alphabet": 256,
+          "donor_forward_calls": 0,
+          "int8_sha256": "78ab5e6dbcbbd3d2c551e7fc2f041ee13de075e4f752218cc1de1318e4f87761"
+        }
+      },
+      "update_steps": 18,
+      "pair_count": 26,
+      "pair_sha256": "a3f744c4a8a7f9f0b6096cba206b2296eceb278adf6bdbf6f6c35763500908ab",
+      "domains": [
+        "code",
+        "math"
+      ],
+      "base_sha256": "05fda903d7be6eb5aa5f7a79daa434adf0957eb6804d6c16d6881d0b7cc372a6",
+      "fit_stream_sha256": "2ebc1050d6237b42f18293facd1e1c145cabd154d11ec7ecb1209f530b7c1f63",
+      "held_stream_sha256": "d1d769f74980886893bb2593918b7132e438632badb4e40e6e32904ac842cf97"
+    },
+    {
+      "seed": 6205,
+      "passed": false,
+      "engineering": true,
+      "metrics": {
+        "base": {
+          "accuracy": 0.0625,
+          "task_count": 16,
+          "exact": 1,
+          "failure_mode_errors": 0,
+          "margin": 0.07931870879838243,
+          "anchor_bpb": 6.005150409596176,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        },
+        "sft": {
+          "accuracy": 0.125,
+          "task_count": 16,
+          "exact": 2,
+          "failure_mode_errors": 3,
+          "margin": 0.28012824441248085,
+          "anchor_bpb": 6.323163428983382,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        },
+        "dpo": {
+          "accuracy": 0.1875,
+          "task_count": 16,
+          "exact": 3,
+          "failure_mode_errors": 3,
+          "margin": 0.14948942759656347,
+          "anchor_bpb": 6.177932622134733,
+          "tasks": [
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": false,
+              "failure_mode": true,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "math",
+              "exact": true,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            },
+            {
+              "category": "coding",
+              "exact": false,
+              "failure_mode": false,
+              "donor_forward_calls": 0
+            }
+          ],
+          "donor_forward_calls": 0
+        }
+      },
+      "anchor_drift": {
+        "sft": 0.31801301938720616,
+        "dpo": 0.1727822125385572
+      },
+      "donor_forward_calls": 0,
+      "replay": {
+        "sft": {
+          "exact": true,
+          "alphabet": 256,
+          "donor_forward_calls": 0,
+          "int8_sha256": "51188f0700533b00684cbc603e80f3b4c0d7e3f2e116ae17e44966efcad0803c"
+        },
+        "dpo": {
+          "exact": true,
+          "alphabet": 256,
+          "donor_forward_calls": 0,
+          "int8_sha256": "4959a51aac8c17c2d6415e74fc1bea64c27e4214b1e2023fd0b0bbbbb1e53e19"
+        }
+      },
+      "update_steps": 18,
+      "pair_count": 28,
+      "pair_sha256": "7e378132dbb1f5ab8a430fee9f130969719b8876ed9a3fa5b050ab7ed92f70d2",
+      "domains": [
+        "code",
+        "math"
+      ],
+      "base_sha256": "052b8c34b7302f6e3c4765608d467e969775501f25161c53bfb966bdb5186247",
+      "fit_stream_sha256": "7b6a86aebd263c719ecdf0ce05dd5382a9db819911bd59ff10efc49b5456a38a",
+      "held_stream_sha256": "8ac25912422bfd32787d68c62568c7be2b9cf1238c7adfe4fc2db1c2bfdb336c"
+    }
+  ],
+  "seeds_passed": 0,
+  "prefix": {
+    "source_sha": "3be0d3eda3212611fad9a1b8a1e78a72f304162a",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "flag_off": {
+    "train": {
+      "train_stdout": {
+        "exact": true,
+        "bytes": 676,
+        "sha256": "173a060d0cc6d4385358d2f24add0ec391953f9c6918f045cd1b94bfd8ed8a73"
+      },
+      "training_weights": {
+        "exact": true,
+        "bytes": 183031,
+        "sha256": "f98441628b3206bdf75153721cb457eddccb7d03dcc65461fff86f95208b8321"
+      },
+      "epoch_checkpoint": {
+        "exact": true,
+        "bytes": 488455,
+        "sha256": "445d67b60be0c1eb7c850bd369e54021672ab5953efa1d6b4f07b790dce97f2b"
+      },
+      "logits": {
+        "exact": true,
+        "bytes": 32768,
+        "sha256": "bc96e78ebbde903a524909f6497bb845ac9fe85184065a78f811435756b5f775"
+      },
+      "int8_snapshot": {
+        "exact": true,
+        "bytes": 93776,
+        "sha256": "898450e3e41f493448c503ff941e5790c66133c2a2ac0b8db70eb976a925d050"
+      },
+      "ladder_stdout": {
+        "exact": true,
+        "bytes": 1612,
+        "sha256": "0ea4816c897d822b033623ec210658201bb140319c09c4684b6471e20411d7d5"
+      },
+      "ledger": {
+        "exact": true,
+        "bytes": 1075,
+        "sha256": "85cd3a93eb86ada597f44447129ed8e6f022fd580bc9257e961094870edd5b40"
+      }
+    },
+    "harvest": {
+      "verify_stdout": {
+        "exact": true,
+        "bytes": 376,
+        "sha256": "1928755fe5fa2a06fb1bb7ac49160421902f729734ad9e0457407fd86c4c1ef8"
+      },
+      "int8_snapshot": {
+        "exact": true,
+        "bytes": 79550,
+        "sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728"
+      },
+      "search_stdout": {
+        "exact": true,
+        "bytes": 598,
+        "sha256": "5f7ca1e90cb742f65f347d7886755116e6816efa4d6955d36763288c9f2768c9"
+      },
+      "harvest_stdout": {
+        "exact": true,
+        "bytes": 849,
+        "sha256": "9c95229493c55833fcd95b4e5fef2f199f4d412586c59b3331f530bded7c3607"
+      },
+      "harvest_output": {
+        "exact": true,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "harvest_audit": {
+        "exact": true,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "logits": {
+        "exact": true,
+        "bytes": 32768,
+        "sha256": "c38848d6be0170799df58d749c15779d6ddb86ff281780e86ae1fc787e046f94"
+      },
+      "ladder_stdout": {
+        "exact": true,
+        "bytes": 1646,
+        "sha256": "b0a4f442fc24adeeb723beac2dcf2172e240fcf4dec930608f6ffe42f0e1f6ff"
+      },
+      "ledger": {
+        "exact": true,
+        "bytes": 1075,
+        "sha256": "6ccd5830eb06968909044a674fd17767c013d05383bc15ca8c56d50055c54c93"
+      }
+    }
+  },
+  "pytest": {
+    "returncode": 0,
+    "stdout_sha256": "a2e31c10577d0040f3ce0c7807795fb830eb16cb6b45d0a0c7026fdccf3ee0cd",
+    "summary": "1112 passed in 475.71s (0:07:55)"
+  },
+  "verdicts": {
+    "engineering": "PASS",
+    "scientific_gate": "NO_GO",
+    "deployment": "DEV_ONLY_PENDING_AUDIT"
+  }
+}
