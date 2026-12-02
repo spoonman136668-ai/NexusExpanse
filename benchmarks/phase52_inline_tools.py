@@ -59,7 +59,7 @@ def seed_run(snapshot, seed):
         outcomes = []
         for enabled in (False, True):
             engine = VerifiedByteSearch(snapshot, always_wake=True, no_episodic=True,
-                                        inline_tools=enabled, max_inline_tools=3)
+                                        inline_tools=enabled, max_inline_tools=3, batch_candidates=False)
             with patch.object(VerifiedByteSearch, '_forecasts', scripted_forecasts(block, result, answer, clean=tag=='clean')):
                 report = engine.run(b'fixture', verify, candidates=8, max_bytes=160, stop_bytes=b'\n\n', seed=seed)
                 replay = engine.run(b'fixture', verify, candidates=8, max_bytes=160, stop_bytes=b'\n\n', seed=seed)
@@ -81,7 +81,7 @@ def seed_run(snapshot, seed):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);out=p.parse_args().out.resolve()
     sha=git('rev-parse','HEAD').decode().strip()
-    if git('status','--porcelain') or git('rev-parse','HEAD^').decode().strip()!=BASE or out.exists() or out.is_relative_to(ROOT):
+    if git('status','--porcelain') or git('merge-base',BASE,'HEAD').decode().strip()!=BASE or out.exists() or out.is_relative_to(ROOT):
         p.error('run the clean frozen commit with fresh external output')
     binding=dict(source_commit=sha,source_tree=git('rev-parse','HEAD^{tree}').decode().strip(),prereg_sha256=digest(ROOT/PREREG))
     atomic(out.with_suffix('.intent.json'),binding)

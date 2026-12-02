@@ -66,3 +66,11 @@ def test_real_kv_observes_injected_bytes(monkeypatch,fast):
     # prefill may also traverse step, depending on the cache backend.
     assert bytes(observed).endswith(result.selected.raw[:-1])
     assert result.donor_forward_calls==0
+
+def test_fixture_baseline_uses_same_emitter(monkeypatch):
+    # Test the interface independently of both the model and final references.
+    snapshot=cli.default_model().snapshot(snapshot_quant='int8')
+    engine=VerifiedByteSearch(snapshot,batch_candidates=False)
+    monkeypatch.setattr(VerifiedByteSearch,'_forecasts',scripted_forecasts(b'',b'',b'clean\n\n',clean=True))
+    result=engine.run(b'fixture',ungraded_candidate,candidates=8,max_bytes=20,stop_bytes=b'\n\n')
+    assert all(c.raw==b'clean\n\n' for c in result.candidates)

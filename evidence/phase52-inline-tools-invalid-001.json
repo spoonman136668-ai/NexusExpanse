@@ -1,0 +1,309 @@
+{
+  "schema": "nexus-phase52-inline-tools-dev-v1",
+  "source_commit": "17ea7d0d4ca120c6b2127a9126f0afaab9f00e44",
+  "source_tree": "612d93b6d58f7a00170b858d3cd118dfbdee8916",
+  "prereg_sha256": "d2ee14bc25d9d977879f20a41eb8d796a67b01d170f59aa60857495d1a17d419",
+  "seeds": [
+    {
+      "seed": 6401,
+      "rows": [
+        {
+          "kind": "calc",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c63616c633e3131372b373c2f63616c633e3c6f75743e3132343c2f6f75743e0a414e535745523d3132340a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "py",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e3c6f75743e35353c2f6f75743e0a414e535745523d35350a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "clean",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "0a414e535745523d3133340a0a",
+            "telemetry": {
+              "inline_tool_calls": 0,
+              "inline_tool_errors": 0
+            }
+          }
+        }
+      ],
+      "baseline_correct": 0,
+      "inline_tools_correct": 3,
+      "unsafe_rejected": true,
+      "clean_preserved": false
+    },
+    {
+      "seed": 6402,
+      "rows": [
+        {
+          "kind": "calc",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c63616c633e3135332b373c2f63616c633e3c6f75743e3136303c2f6f75743e0a414e535745523d3136300a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "py",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e3c6f75743e35353c2f6f75743e0a414e535745523d35350a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "clean",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "0a414e535745523d3132390a0a",
+            "telemetry": {
+              "inline_tool_calls": 0,
+              "inline_tool_errors": 0
+            }
+          }
+        }
+      ],
+      "baseline_correct": 0,
+      "inline_tools_correct": 3,
+      "unsafe_rejected": true,
+      "clean_preserved": false
+    },
+    {
+      "seed": 6403,
+      "rows": [
+        {
+          "kind": "calc",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c63616c633e3132392b373c2f63616c633e3c6f75743e3133363c2f6f75743e0a414e535745523d3133360a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "py",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e3c6f75743e35353c2f6f75743e0a414e535745523d35350a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "clean",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "0a414e535745523d3134360a0a",
+            "telemetry": {
+              "inline_tool_calls": 0,
+              "inline_tool_errors": 0
+            }
+          }
+        }
+      ],
+      "baseline_correct": 0,
+      "inline_tools_correct": 3,
+      "unsafe_rejected": true,
+      "clean_preserved": false
+    },
+    {
+      "seed": 6404,
+      "rows": [
+        {
+          "kind": "calc",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c63616c633e3139352b373c2f63616c633e3c6f75743e3230323c2f6f75743e0a414e535745523d3230320a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "py",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e3c6f75743e35353c2f6f75743e0a414e535745523d35350a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "clean",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "0a414e535745523d3137330a0a",
+            "telemetry": {
+              "inline_tool_calls": 0,
+              "inline_tool_errors": 0
+            }
+          }
+        }
+      ],
+      "baseline_correct": 0,
+      "inline_tools_correct": 3,
+      "unsafe_rejected": true,
+      "clean_preserved": false
+    },
+    {
+      "seed": 6405,
+      "rows": [
+        {
+          "kind": "calc",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c63616c633e3134372b373c2f63616c633e3c6f75743e3135343c2f6f75743e0a414e535745523d3135340a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "py",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e3c6f75743e35353c2f6f75743e0a414e535745523d35350a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "clean",
+          "baseline": {
+            "correct": false,
+            "raw": "656565656565656565656565656565b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "0a414e535745523d3134340a0a",
+            "telemetry": {
+              "inline_tool_calls": 0,
+              "inline_tool_errors": 0
+            }
+          }
+        }
+      ],
+      "baseline_correct": 0,
+      "inline_tools_correct": 3,
+      "unsafe_rejected": true,
+      "clean_preserved": false
+    }
+  ],
+  "wins": 0,
+  "gate": "FAIL",
+  "prefix_max_diff": 0.0,
+  "int8": {
+    "snapshot_quant": "int8",
+    "parity": {
+      "prefix_logits": 0.0,
+      "prefix_hidden": 0.0,
+      "streaming_logits": 0.0,
+      "unified_stream_probabilities": 0.0
+    },
+    "round_trip_probabilities": 0.0,
+    "exact_state": true
+  },
+  "donor_forward_calls": 0,
+  "scope": "Scripted byte-emitter integration fixture. No learned-model accuracy claim."
+}
