@@ -676,6 +676,56 @@ def epistemic_ingest_command(args):
     emit(dict(command="epistemic-ingest", added=added, duplicates=len(claims) - added))
 
 
+def harbor_bridge_command(args):
+    from contextlib import contextmanager, nullcontext
+
+    from nexus_expanse.bounded_agent import SearchPolicy
+    from nexus_expanse.harbor_bridge import DOMAINS, serve
+    from nexus_expanse.self_monitor import DecodeMonitor
+
+    bank = selected_bank(args)
+    if args.receipt_jsonl is not None:
+        inputs = [args.snapshot] if bank is None else [args.specialist_bank, *(m.path for m in bank.members.values())]
+        for path in inputs:
+            if (path.resolve() == args.receipt_jsonl.resolve()
+                    or (args.receipt_jsonl.exists() and path.samefile(args.receipt_jsonl))):
+                raise ValueError("receipt path must differ from the snapshot and specialist bank inputs")
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    device = scaling.device_for(args.device, "fp32")
+    thresholds = abstention_thresholds(args)
+    monitor = DecodeMonitor if args.self_monitor else None
+    decode_options = kv_decode_options(args)
+    options = dict(device=device, always_wake=args.always_wake, no_episodic=args.no_episodic,
+                   **decode_options)
+    settings = dict(options, device=device.type, seed=args.seed, candidates=args.candidates,
+                    abstain_max_bpb=args.abstain_max_bpb, abstain_min_consensus=args.abstain_min_consensus)
+    engine, router = None, None
+    if bank is None:
+        snapshot = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+        engine = VerifiedByteSearch(snapshot, monitor_factory=monitor, **options)
+    else:
+        router = RoutedSearch(bank, args.route_mode or "prompt_bpb", **options)
+
+    @contextmanager
+    def session(task):
+        labels = (task.suite, DOMAINS[task.suite])
+        route = (nullcontext((engine, None)) if router is None
+                 else router.session(task.instruction.encode("utf-8"), labels, monitor_factory=monitor))
+        with route as (active, routing):
+            identity = dict(snapshot_sha256=active.snapshot_sha256)
+            if routing is not None:
+                identity.update(routing=routing, **router.source())
+            policy = SearchPolicy(active, candidates=args.candidates, seed=args.seed, abstention=thresholds,
+                                  data_firewall=args.data_firewall, action_validator=task.validate)
+            yield policy, identity
+
+    serve(sys.stdin.buffer, sys.stdout.buffer, session, suite=args.suite, harness_mode=args.harness_mode,
+          git_commit_sha=scaling.git("rev-parse", "HEAD").decode("ascii").strip(),
+          git_dirty=bool(scaling.git("status", "--porcelain", "--untracked-files=no")), max_steps=args.max_steps,
+          data_firewall=args.data_firewall, self_monitor=args.self_monitor, receipt_path=args.receipt_jsonl,
+          decode_settings=settings)
+
+
 def epistemic_query_command(args):
     from nexus_expanse.epistemic_memory import EpistemicStore, render_epistemic_context
 
@@ -1536,6 +1586,26 @@ def parser():
     add_abstention_arguments(agent)
     add_agent_monitor_arguments(agent)
     agent.set_defaults(handler=agent_run_command)
+
+    from nexus_expanse.harbor_bridge import MODES, SUITES as HARBOR_SUITES
+
+    bridge = sub.add_parser("harbor-bridge", help="serve the bounded external harness JSONL protocol on stdio")
+    add_bank_source_arguments(bridge)
+    bridge.add_argument("--snapshot-sha256")
+    bridge.add_argument("--suite", required=True, choices=HARBOR_SUITES)
+    bridge.add_argument("--harness-mode", required=True, choices=MODES)
+    bridge.add_argument("--receipt-jsonl", "--scoreboard-jsonl", type=Path)
+    bridge.add_argument("--max-steps", type=int, choices=range(1, 33), default=8, metavar="1..32")
+    bridge.add_argument("--candidates", type=int, choices=range(1, 65), default=1, metavar="1..64")
+    bridge.add_argument("--seed", type=int, default=42)
+    bridge.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    bridge.add_argument("--always-wake", action="store_true")
+    bridge.add_argument("--no-episodic", action="store_true")
+    bridge.add_argument("--self-monitor", action="store_true")
+    add_kv_decode_arguments(bridge)
+    add_inline_arguments(bridge)
+    add_abstention_arguments(bridge)
+    bridge.set_defaults(handler=harbor_bridge_command)
 
     ingest = sub.add_parser("epistemic-ingest", help="ingest local claim JSONL")
     ingest.add_argument("--store", type=Path, required=True)
