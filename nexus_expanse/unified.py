@@ -202,7 +202,7 @@ class NexusExpanseUnified:
     @classmethod
     def _snapshot_limit(cls, kind, config):
         dim = config["dim"]
-        if (kind == "attention" and 32 <= dim <= 1024 and 2 <= config["n_layers"] <= 16
+        if (kind == "attention" and 32 <= dim <= 1024 and config["n_layers"] >= 2
                 and 8 <= config["max_seq_len"] <= 4096 and config["ffn_mult"] == 2):
             if dim <= 512 and config["n_layers"] <= 8:
                 return cls.SMALL_ATTENTION_SNAPSHOT_LIMIT

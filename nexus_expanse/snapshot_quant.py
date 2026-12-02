@@ -3,7 +3,8 @@
 import torch
 
 
-SNAPSHOT_QUANTS = ("fp32", "fp16", "int8")
+SNAPSHOT_QUANTS = ("fp32", "fp16", "int8", "bf16")
+HALF_DTYPES = {"fp16": torch.float16, "bf16": torch.bfloat16}
 
 
 def _channel_reduction(name, weight):
@@ -20,10 +21,10 @@ def pack_weights(backbone, state, mode):
         if parameter.ndim < 2:
             continue
         weight = state[name]
-        if mode == "fp16":
-            encoded = weight.to(torch.float16)
+        if mode in HALF_DTYPES:
+            encoded = weight.to(HALF_DTYPES[mode])
             if not torch.isfinite(encoded).all():
-                raise ValueError(f"weight exceeds the finite fp16 range: {name}")
+                raise ValueError(f"weight exceeds the finite {mode} range: {name}")
         else:
             peak = weight.abs().amax(dim=_channel_reduction(name, weight), keepdim=True)
             scale = torch.where(peak == 0, 1.0, (peak / 127.0).clamp_min(torch.finfo(torch.float32).tiny))
@@ -45,11 +46,11 @@ def unpack_weights(backbone, state, mode, scales):
         raise ValueError("quantized snapshot has invalid backbone keys")
     if mode == "int8" and (not isinstance(scales, dict) or scales.keys() != weights):
         raise ValueError("int8 snapshot has invalid scale keys")
-    if mode == "fp16" and scales is not None:
-        raise ValueError("fp16 snapshot cannot contain int8 scales")
+    if mode in HALF_DTYPES and scales is not None:
+        raise ValueError(f"{mode} snapshot cannot contain int8 scales")
     for name, reference in expected.items():
         value = state[name]
-        dtype = reference.dtype if name not in weights else (torch.float16 if mode == "fp16" else torch.int8)
+        dtype = reference.dtype if name not in weights else HALF_DTYPES.get(mode, torch.int8)
         if not isinstance(value, torch.Tensor) or value.shape != reference.shape or value.dtype != dtype:
             raise ValueError(f"quantized snapshot has invalid tensor: {name}")
         if name not in weights:

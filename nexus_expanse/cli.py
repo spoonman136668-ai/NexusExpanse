@@ -75,6 +75,16 @@ def default_model():
     return NexusExpanseUnified(model, counts)
 
 
+def grow_snapshot_command(args):
+    from nexus_expanse.depth_growth import grow_snapshot
+
+    raw = read_snapshot(args.init_snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
+    archive, report = grow_snapshot(raw, args.target_layers, strategy=args.strategy,
+                                    snapshot_quant=args.snapshot_quant)
+    atomic_bytes(args.out, archive)
+    emit(dict(command="grow-snapshot", status="PASS", **report))
+
+
 def verify_command(args):
     if args.snapshot_sha256 is not None and not args.snapshot:
         raise ValueError("--snapshot-sha256 requires --snapshot")
@@ -1424,7 +1434,8 @@ def parser():
     for name in ("seed", "context", "epochs", "steps_per_epoch", "batch_per_domain", "eval_blocks"):
         train.add_argument("--" + name.replace("_", "-"), type=int)
     train.add_argument("--dim", type=int, choices=scaling.TRAIN_DIMS, metavar="{32,64,...,1024}")
-    train.add_argument("--layers", type=int, choices=scaling.TRAIN_LAYERS)
+    train.add_argument("--layers", type=int, metavar="{2,4,6,8,12,16}",
+                       help="depth of a new model or the exact depth of --init-snapshot")
     scaling.add_lr_arguments(train)
     scaling.add_optimizer_arguments(train)
     scaling.add_scaling_arguments(train)
@@ -1698,6 +1709,14 @@ def parser():
     solve.add_argument("--agent-snapshot", type=Path)
     solve.add_argument("--save-agent-snapshot", type=Path)
     solve.set_defaults(handler=solve_command)
+
+    grow = sub.add_parser("grow-snapshot", help="insert function-preserving residual layers")
+    grow.add_argument("--init-snapshot", type=Path, required=True)
+    grow.add_argument("--target-layers", type=int, required=True)
+    grow.add_argument("--strategy", choices=("interleave", "top"), default="interleave")
+    grow.add_argument("--out", type=Path, required=True)
+    grow.add_argument("--snapshot-quant", choices=("fp32", "bf16", "int8"), help="default: match the source precision")
+    grow.set_defaults(handler=grow_snapshot_command)
 
     verify = sub.add_parser("verify", help="check exact prefix, streaming and snapshot round trip")
     verify.add_argument("--snapshot", type=Path)

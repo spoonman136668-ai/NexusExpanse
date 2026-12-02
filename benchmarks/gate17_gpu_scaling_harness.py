@@ -645,7 +645,7 @@ def main(argv=None):
     initial = p.add_mutually_exclusive_group()
     initial.add_argument("--init-skill", type=Path, help="initialize from a local standalone byte skill")
     initial.add_argument("--init-snapshot", type=Path, help="initialize neural weights from a unified snapshot")
-    p.add_argument("--layers", type=int, choices=TRAIN_LAYERS)
+    p.add_argument("--layers", type=int, metavar="{2,4,6,8,12,16}")
     p.add_argument("--skill-backbone", action="store_true", help="use dense FFNs and an untied readout from scratch")
     p.add_argument("--epoch-limit", type=int, default=1, choices=range(1, 9))
     p.add_argument("--seed", type=int, default=42)
@@ -672,6 +672,8 @@ def main(argv=None):
     action.add_argument("--cold", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--cold-init-snapshot-sha256", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
+    if args.layers is not None and (args.layers < 1 or args.init_snapshot is None and args.layers not in TRAIN_LAYERS):
+        p.error(f"--layers requires one of {TRAIN_LAYERS} or the matching --init-snapshot depth")
     try:
         validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
     except ValueError as exc:
