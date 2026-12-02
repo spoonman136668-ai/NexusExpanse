@@ -1,0 +1,270 @@
+{
+  "schema": "nexus-phase44-causal-byte-patching-dev-v1",
+  "source_sha": "5f78ec1145b3e17529830f6af3e32f16215fdb98",
+  "source_tree": "81d83dbe617cc5b343d244a627027078546c6fd4",
+  "baseline_sha": "64ff464b538acfe754526cefc0539d561d5a366a",
+  "seeds": [
+    {
+      "seed": 5601,
+      "flat": {
+        "correct": 12,
+        "total": 96,
+        "accuracy": 0.125,
+        "bpb": 3.079094557069448
+      },
+      "patched": {
+        "correct": 12,
+        "total": 96,
+        "accuracy": 0.125,
+        "bpb": 3.4953597743782696
+      },
+      "gain": 0.0,
+      "bpb_delta": 0.4162652173088217,
+      "parameters": {
+        "flat": 175784,
+        "patched": 175796
+      },
+      "input_sha256": "ccbb20905a6526fafc0d17a26af9394375aed08dada73688f9dc12d9010a9c5e",
+      "lengths": {
+        "min": 129,
+        "max": 224
+      },
+      "cache_exact": true,
+      "int8_exact": true,
+      "byte_alphabet": 256,
+      "prompt_bytes": 143,
+      "global_entries": 36,
+      "global_capacity": 64,
+      "global_kv_bytes": 131072,
+      "passed": false,
+      "wall_seconds": 6.804008492999856
+    },
+    {
+      "seed": 5602,
+      "flat": {
+        "correct": 17,
+        "total": 96,
+        "accuracy": 0.17708333333333334,
+        "bpb": 3.069088104826185
+      },
+      "patched": {
+        "correct": 11,
+        "total": 96,
+        "accuracy": 0.11458333333333333,
+        "bpb": 4.100966023484134
+      },
+      "gain": -0.06250000000000001,
+      "bpb_delta": 1.0318779186579494,
+      "parameters": {
+        "flat": 175784,
+        "patched": 175796
+      },
+      "input_sha256": "c469d15b3063686cbd72b16898f500731a95d25ecc3eb8c60afa8f86be4300cf",
+      "lengths": {
+        "min": 128,
+        "max": 224
+      },
+      "cache_exact": true,
+      "int8_exact": true,
+      "byte_alphabet": 256,
+      "prompt_bytes": 211,
+      "global_entries": 53,
+      "global_capacity": 64,
+      "global_kv_bytes": 131072,
+      "passed": false,
+      "wall_seconds": 5.920404312997562
+    },
+    {
+      "seed": 5603,
+      "flat": {
+        "correct": 7,
+        "total": 96,
+        "accuracy": 0.07291666666666667,
+        "bpb": 3.085503504885738
+      },
+      "patched": {
+        "correct": 14,
+        "total": 96,
+        "accuracy": 0.14583333333333334,
+        "bpb": 3.341099649049122
+      },
+      "gain": 0.07291666666666667,
+      "bpb_delta": 0.2555961441633836,
+      "parameters": {
+        "flat": 175784,
+        "patched": 175796
+      },
+      "input_sha256": "419e5cfe6934abf1fb6fc3a66fc32560dafcb0f38e6a8646be6c6d25f95461cb",
+      "lengths": {
+        "min": 128,
+        "max": 223
+      },
+      "cache_exact": true,
+      "int8_exact": true,
+      "byte_alphabet": 256,
+      "prompt_bytes": 130,
+      "global_entries": 33,
+      "global_capacity": 64,
+      "global_kv_bytes": 131072,
+      "passed": false,
+      "wall_seconds": 5.545961193998664
+    },
+    {
+      "seed": 5604,
+      "flat": {
+        "correct": 11,
+        "total": 96,
+        "accuracy": 0.11458333333333333,
+        "bpb": 3.107206568873619
+      },
+      "patched": {
+        "correct": 13,
+        "total": 96,
+        "accuracy": 0.13541666666666666,
+        "bpb": 3.7105671688477297
+      },
+      "gain": 0.02083333333333333,
+      "bpb_delta": 0.6033605999741107,
+      "parameters": {
+        "flat": 175784,
+        "patched": 175796
+      },
+      "input_sha256": "b23ea2a5320df99cb3453db08ff4cf9680ecd88910ccf6eed542ce55f1c91932",
+      "lengths": {
+        "min": 128,
+        "max": 224
+      },
+      "cache_exact": true,
+      "int8_exact": true,
+      "byte_alphabet": 256,
+      "prompt_bytes": 216,
+      "global_entries": 55,
+      "global_capacity": 64,
+      "global_kv_bytes": 131072,
+      "passed": false,
+      "wall_seconds": 5.946545945000253
+    },
+    {
+      "seed": 5605,
+      "flat": {
+        "correct": 15,
+        "total": 96,
+        "accuracy": 0.15625,
+        "bpb": 3.0792755258138182
+      },
+      "patched": {
+        "correct": 9,
+        "total": 96,
+        "accuracy": 0.09375,
+        "bpb": 3.6008432551612755
+      },
+      "gain": -0.0625,
+      "bpb_delta": 0.5215677293474572,
+      "parameters": {
+        "flat": 175784,
+        "patched": 175796
+      },
+      "input_sha256": "4a0081a490b247f22ce6ce798fda6a470337bc7f7b020422a63ea428058881b8",
+      "lengths": {
+        "min": 128,
+        "max": 224
+      },
+      "cache_exact": true,
+      "int8_exact": true,
+      "byte_alphabet": 256,
+      "prompt_bytes": 207,
+      "global_entries": 52,
+      "global_capacity": 64,
+      "global_kv_bytes": 131072,
+      "passed": false,
+      "wall_seconds": 5.66925711300064
+    }
+  ],
+  "seeds_passed": 0,
+  "prefix": {
+    "source_sha": "5f78ec1145b3e17529830f6af3e32f16215fdb98",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "flag_off": {
+    "verify_stdout": {
+      "exact": true,
+      "bytes": 376,
+      "sha256": "1928755fe5fa2a06fb1bb7ac49160421902f729734ad9e0457407fd86c4c1ef8"
+    },
+    "int8_snapshot": {
+      "exact": true,
+      "bytes": 79550,
+      "sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728"
+    },
+    "logits": {
+      "exact": true,
+      "bytes": 32768,
+      "sha256": "ea90cdfd28d760dbbb07250032f1fd8a4f1231968fd9a934997c19c526ae7fb6"
+    },
+    "ladder_stdout": {
+      "exact": true,
+      "bytes": 1644,
+      "sha256": "17dbaf7d782b5280224be44bff455ce105cb99babadcc69a74e554f87bfc6379"
+    },
+    "ledger": {
+      "exact": true,
+      "bytes": 1075,
+      "sha256": "2a60850d8ab0f0edc8ccb56eb47fac1509594bf21d14c4c9b43ca634916aeba0"
+    }
+  },
+  "donor_forward_calls": 0,
+  "global_window": 64,
+  "steps": 120,
+  "batch_size": 8,
+  "holdout_per_seed": 96,
+  "torch": "2.10.0+cpu",
+  "pytest": {
+    "command": "pytest -q",
+    "summary": "1069 passed in 467.48s (0:07:47)",
+    "source_sha": "5f78ec1145b3e17529830f6af3e32f16215fdb98",
+    "output_sha256": "028e4ccba29b05d453f35fc3899c249fcb5f818a0900fd9e5a827aa2d9bb9f91",
+    "status": 0,
+    "elapsed_seconds": 468.68601609399775,
+    "user_cpu_seconds": 427.331424,
+    "system_cpu_seconds": 34.315057,
+    "max_rss_kib": 1795844
+  },
+  "gate_cost": {
+    "status": 0,
+    "elapsed_seconds": 56.81111420899833,
+    "user_cpu_seconds": 48.973724,
+    "system_cpu_seconds": 2.133144,
+    "max_rss_kib": 329360
+  },
+  "preregistration": "docs/PHASE44_CAUSAL_BYTE_PATCHING_PREREG.md",
+  "engineering": "PASS",
+  "scientific_gate": "FAIL",
+  "deployment": "DEVELOPMENT_BRANCH_ONLY",
+  "qualification": "LINUX_CPU_SYNTHETIC_ONLY",
+  "global_kv": {
+    "context_bytes": 2048,
+    "flat_entries": 2048,
+    "patched_entries": 512,
+    "compression": 4,
+    "measurement": "Allocated global key/value slots in the native cache test."
+  },
+  "protected_refs": {
+    "dev/v2.6-phase28-rope-long-context": "ec3861a20b97a1109e97a4f1e47fd329e6cd0655",
+    "dev/v2.11-phase33-entity-slot-binding": "d20dc9e1e945c04cfbb19cd0de8e6233e59dd9ed",
+    "dev/v3.7-phase41-fast-weight-memory": "c2abb7ee6a396edaa93aaee13a6eb45f04b1ad29",
+    "dev/v3.7-phase42-latent-depth-recurrence": "2fb2e536dbfd580ce5dc011bb45b27e3f7950405"
+  },
+  "flag_off_control": "Same snapshot paths and fixture with the CLI logical clock and Git provenance held constant.",
+  "limitations": "Global KV slot capacity does not measure end-to-end speed. A saturated patch window rebases at patch completion; the local decoder still runs for every observed byte.",
+  "dependency_manifest_sha256": "36051770cbeedfb4dae58208d45dbe7bdb5433e0e1776d71029414b6f685913d",
+  "cli_smoke": {
+    "snapshot_quant": "int8",
+    "exact_state": true,
+    "generated_bytes": 4,
+    "searched_candidates": 2,
+    "donor_forward_calls": 0
+  }
+}
