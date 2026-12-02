@@ -32,6 +32,7 @@ DOMAIN_FAMILIES = {
     "hle_diamond_text": "general",
     "long_doc_qa": "general",
 }
+EXTENSION_SUITES = ("data_analytics_proxy", "gdpval_public")
 CHOICES = "ABCD"
 SEED = 42
 SCHEMA = "nexus-eval-ladder-v1"
@@ -151,10 +152,20 @@ def _scalar_grader(answer, normalize):
 
 
 def _task(suite, key, row, *, allow_think, code_repair=False):
+    if suite == "gdpval_public":
+        raise UnsupportedTask("external_rubric requires an external grader")
     prompt = row.get("prompt")
     if type(prompt) is not str or not 1 <= len(raw := prompt.encode("utf-8")) <= MAX_PROMPT:
         raise UnsupportedTask("prompt outside the local byte limit")
-    if suite == "humaneval":
+    if suite == "data_analytics_proxy":
+        from nexus_expanse.analytics_proxy import FIXTURES, prompt_for, verifier
+
+        category = row.get("category")
+        if type(category) is not str or category not in FIXTURES or prompt != prompt_for(category):
+            raise UnsupportedTask("unknown local analytics fixture")
+        mode = suite
+        verify = verifier(category)
+    elif suite == "humaneval":
         mode = "python_fn"
         try:
             if code_repair:
@@ -191,7 +202,8 @@ def _task(suite, key, row, *, allow_think, code_repair=False):
         raise ValueError("invalid search limits in task row")
     if allow_think and not (code_repair and suite == "humaneval"):
         verify = scratchpad_verifier(verify)
-    return Task(key, suite, raw, verify, limit, stop.encode("utf-8"), mode)
+    return Task(key, row["category"] if suite == "data_analytics_proxy" else suite,
+                raw, verify, limit, stop.encode("utf-8"), mode)
 
 
 def pack_from_rows(rows, *, allow_think=False, code_repair=False):
@@ -199,7 +211,7 @@ def pack_from_rows(rows, *, allow_think=False, code_repair=False):
     for index, row in enumerate(rows, 1):
         suite = row.get("suite")
         key = row.get("id", row.get("question_id"))
-        if suite not in (*SUITES, *AGENT_SUITES) or type(key) not in (str, int) or not 1 <= len(key := str(key)) <= 256:
+        if suite not in (*SUITES, *AGENT_SUITES, *EXTENSION_SUITES) or type(key) not in (str, int) or not 1 <= len(key := str(key)) <= 256:
             raise ValueError(f"row {index}: expected a known suite and task ID")
         if (suite, key) in seen:
             raise ValueError(f"row {index}: duplicate {suite} task ID {key}")
@@ -222,7 +234,8 @@ def pack_from_rows(rows, *, allow_think=False, code_repair=False):
             else:
                 unsupported.append(dict(suite=suite, id=key, **outcome))
         except UnsupportedTask as exc:
-            unsupported.append(dict(suite=suite, id=key, reason=str(exc)))
+            details = {"mode": "external_rubric"} if suite == "gdpval_public" else {}
+            unsupported.append(dict(suite=suite, id=key, reason=str(exc), **details))
         except (ValueError, RecursionError) as exc:
             raise ValueError(f"row {index} ({suite}/{key}): {exc}") from exc
     if not seen:
@@ -252,6 +265,8 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
     """Use the engine's verifier-first selection and report equally weighted suite scores."""
     tiers = {**TIERS, "tier3": AGENT_SUITES} if pack.agent_tasks else TIERS
     suites = (*SUITES, *AGENT_SUITES) if pack.agent_tasks else SUITES
+    present = {suite for suite, _ in pack.tasks} | {item["suite"] for item in pack.unsupported}
+    suites = (*suites, *(suite for suite in EXTENSION_SUITES if suite in present))
     counts = {suite: dict(passed=0, total=0, unsupported=0) for suite in suites}
     for item in pack.unsupported:
         counts[item["suite"]]["unsupported"] += 1
@@ -319,6 +334,14 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         board["score"] = board["passed"] / board["total"] if board["total"] else None
         if suite in AGENT_SUITES:
             board["pass_at_1"] = board["score"]
+    if "data_analytics_proxy" in counts:
+        counts["data_analytics_proxy"]["categories"] = {
+            category: dict(passed=sum(t["passed"] for t in tasks if t.get("suite") == "data_analytics_proxy"
+                                      and t.get("category") == category),
+                           total=sum(t.get("suite") == "data_analytics_proxy" and t.get("category") == category
+                                     for t in tasks))
+            for category in sorted({t["category"] for t in tasks if t.get("suite") == "data_analytics_proxy"})
+        }
     source = dict(snapshot_sha256=engine.snapshot_sha256) if router is None else router.source()
     return dict(overall=_aggregate(list(counts.values())),
                 tiers={tier: _aggregate([counts[suite] for suite in group]) for tier, group in tiers.items()},

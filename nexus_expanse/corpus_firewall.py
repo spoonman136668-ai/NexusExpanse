@@ -30,11 +30,25 @@ def exclusion_windows(path, blocked=None):
         if type(turns) is not list or any(type(turn) is not str for turn in turns):
             raise ValueError("invalid LiveBench exclusion turns")
         fields = ("prompt", "task_prompt", "ground_truth", "answer", "solution",
-                  "partial_solution", "remainder", "tests")
+                  "partial_solution", "remainder", "tests", "continuation")
         if "suite" in row:
             fields += ("choices", "reference", "test_source", "reasoning", "canonical_solution",
-                       "instruction_id_list", "kwargs", "spec")
-        if not turns and type(row.get("prompt")) is not str:
+                       "instruction_id_list", "kwargs", "spec", "rubric_pretty", "rubric_json",
+                       "reference_files", "deliverable_files")
+        for field in ("prompt_hex", "continuation_hex"):
+            if field in row:
+                if type(row[field]) is not str:
+                    raise ValueError("invalid raw-byte exclusion field")
+                blocked.update(grams(bytes.fromhex(row[field])))
+        if type(row.get("prompt_hex")) is str or type(row.get("continuation")) is str or "continuation_hex" in row:
+            sides = []
+            for field in ("prompt", "continuation"):
+                if type(row.get(field)) is str:
+                    sides.append(row[field].encode())
+                elif type(row.get(field + "_hex")) is str:
+                    sides.append(bytes.fromhex(row[field + "_hex"]))
+            blocked.update(grams(b"".join(sides)))
+        if not turns and type(row.get("prompt")) is not str and type(row.get("prompt_hex")) is not str:
             raise ValueError("LiveBench exclusion row requires a prompt or turns")
         for value in (*turns, *(row.get(field) for field in fields)):
             for raw in _reference_bytes(value):
@@ -70,3 +84,9 @@ def exclusion_receipt(sources):
     checksum = sources[0][1] if len(sources) == 1 else hashlib.sha256(
         b"".join(bytes.fromhex(checksum) for _, checksum, _ in sources)).hexdigest()
     return dict(sha256=checksum, rows=sum(rows for _, _, rows in sources))
+
+
+def check_windows(blocked, *payloads):
+    """Fail closed on an exact protected window, without exposing the window."""
+    if blocked and any(gram in blocked for payload in payloads for gram in grams(payload)):
+        raise ValueError(f"input shares an exact {GRAM_BYTES}-byte exclusion window")

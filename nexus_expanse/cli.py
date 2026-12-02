@@ -592,6 +592,44 @@ def add_agent_monitor_arguments(parser):
     parser.add_argument("--tool-timeout", type=float, default=2.0, help="hard per-tool timeout in seconds")
 
 
+def eval_perplexity_command(args):
+    from nexus_expanse import perplexity
+    from nexus_expanse.corpus_firewall import exclusion_receipt, load_exclusions
+
+    bank = selected_bank(args)
+    sources = [args.snapshot, args.specialist_bank, args.pack_jsonl, *args.exclude_jsonl]
+    if bank is not None:
+        sources.extend(member.path for member in bank.members.values())
+    if args.ledger_jsonl is not None:
+        ledger = args.ledger_jsonl
+        if any(path is not None and (path.resolve() == ledger.resolve() or
+               (path.exists() and ledger.exists() and path.samefile(ledger))) for path in sources):
+            raise ValueError("perplexity ledger must differ from every input")
+    git_sha = scaling.git("rev-parse", "--verify", "HEAD").decode("ascii").strip()
+    git_dirty = bool(scaling.git("status", "--porcelain", "--untracked-files=no"))
+    blocked, exclusion_sources = load_exclusions(args.exclude_jsonl)
+    rows, checksum = perplexity.load_pack(args.pack_jsonl, blocked=blocked)
+    device = scaling.device_for(args.device, "fp32")
+    snapshot = None if bank is not None else read_snapshot(
+        args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+    started = time.perf_counter()
+    scores = perplexity.evaluate(rows, snapshot=snapshot, bank=bank, route_mode=args.route_mode or "prompt_bpb",
+                                device=device, always_wake=args.always_wake, no_episodic=args.no_episodic)
+    if scores["donor_forward_calls"]:
+        raise ValueError("perplexity forbids donor forwards")
+    report = dict(command="eval-perplexity", schema=perplexity.SCHEMA, pack_sha256=checksum,
+                  git_commit_sha=git_sha, git_dirty=git_dirty, source="builtin" if args.pack_jsonl is None else "jsonl",
+                  device=device.type, always_wake=args.always_wake, no_episodic=args.no_episodic,
+                  wall_seconds=time.perf_counter() - started, **scores)
+    exclusion = exclusion_receipt(exclusion_sources)
+    if exclusion is not None:
+        report.update(exclusion=exclusion, shared_32_byte_windows=0)
+    if args.ledger_jsonl is not None:
+        with args.ledger_jsonl.open("ab") as ledger:
+            ledger.write((json.dumps(report, separators=(",", ":"), allow_nan=False) + "\n").encode())
+    emit(report)
+
+
 def eval_ladder_command(args):
     from nexus_expanse import eval_ladder
 
@@ -607,12 +645,19 @@ def eval_ladder_command(args):
                 if bank is not None:
                     raise ValueError("ledger path must differ from its task pack, script, bank and snapshots")
                 raise ValueError("ledger path must differ from the task pack, snapshot and script")
-    tasks_sha256 = digest(args.tasks_jsonl)
     code_options = code_repair_options(args)
-    pack = eval_ladder.load_pack(args.tasks_jsonl, allow_think=args.allow_think,
-                                 **({"code_repair": True} if code_options else {}))
-    if digest(args.tasks_jsonl) != tasks_sha256:
-        raise ValueError("task pack changed while loading")
+    if getattr(args, "data_analytics_proxy", False):
+        from nexus_expanse.analytics_proxy import rows
+
+        data = rows()
+        tasks_sha256 = hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        pack = eval_ladder.pack_from_rows(data, allow_think=args.allow_think, code_repair=bool(code_options))
+    else:
+        tasks_sha256 = digest(args.tasks_jsonl)
+        pack = eval_ladder.load_pack(args.tasks_jsonl, allow_think=args.allow_think,
+                                     **({"code_repair": True} if code_options else {}))
+        if digest(args.tasks_jsonl) != tasks_sha256:
+            raise ValueError("task pack changed while loading")
     try:
         git_sha = scaling.git("rev-parse", "--verify", "HEAD").decode("ascii").strip()
         git_dirty = bool(scaling.git("status", "--porcelain", "--untracked-files=no"))
@@ -1368,9 +1413,22 @@ def parser():
     add_agent_monitor_arguments(agent)
     agent.set_defaults(handler=agent_run_command)
 
+    perplexity = sub.add_parser("eval-perplexity", help="rate raw continuation bytes with strictly causal likelihood")
+    add_bank_source_arguments(perplexity)
+    perplexity.add_argument("--snapshot-sha256")
+    perplexity.add_argument("--pack-jsonl", type=Path, help="defaults to the built-in five-domain byte pack")
+    perplexity.add_argument("--device", choices=("cpu", "cuda", "auto"), default="cpu")
+    perplexity.add_argument("--always-wake", action="store_true")
+    perplexity.add_argument("--no-episodic", action="store_true")
+    perplexity.add_argument("--exclude-jsonl", type=Path, action="append", default=[])
+    perplexity.add_argument("--ledger-jsonl", type=Path)
+    perplexity.set_defaults(handler=eval_perplexity_command)
+
     ladder = sub.add_parser("eval-ladder", help="score local deterministic single-turn and agentic tasks")
     add_bank_source_arguments(ladder)
-    ladder.add_argument("--tasks-jsonl", type=Path, required=True)
+    ladder_pack = ladder.add_mutually_exclusive_group(required=True)
+    ladder_pack.add_argument("--tasks-jsonl", type=Path)
+    ladder_pack.add_argument("--data-analytics-proxy", action="store_true", help="run the six local analytics fixtures")
     ladder.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     ladder.add_argument("--candidates", type=int, choices=range(1, 65), default=1, metavar="1..64")
     ladder.add_argument("--always-wake", action="store_true")
