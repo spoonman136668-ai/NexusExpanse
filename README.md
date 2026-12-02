@@ -313,3 +313,9 @@ Optional `ProjectedFastWeightAdapter(dim, lr=..., rank=8)` can replace `model.fa
 **Historical engineering blocker before the Gate 1 repair:** existing gated prefix invariant failed final regression; deterministic 100-seed diagnostic reproduces 16 identical failures on v0.8 and v0.9. Run `python benchmarks/prefix_causality_dev.py` (expected nonzero until repair). No scientific or deployment acceptance. See `evidence/prefix-causality-dev-001.json`.
 
 </details>
+
+## Phase 52 inline tools (audit branch)
+
+`search-verified`, `eval-ladder` and `harvest-verified` accept `--inline-tools` and `--max-inline-tools` (default 3). Candidate-emitted `<calc>expression</calc>` and `<py>return expression</py>` blocks receive a bounded `<out>value</out>` frame during decoding. The frame consumes the byte budget and advances the candidate cursor before continuation. Python runs through the existing subprocess AST sandbox. Invalid or unsafe calls produce ERROR. A complete frame requires at least 15 remaining bytes.
+
+Enabled candidates use sequential cursors. The omitted flag preserves the existing decoding path. The corrected five-seed scripted integration gate passed 5/5 with exact INT8 restore and zero prefix differences. The initial invalid control receipt is retained. Learned tool-use accuracy and CUDA performance remain unmeasured. [Protocol](docs/PHASE52_INLINE_TOOLS_PREREG.md) · [Receipt](evidence/phase52-inline-tools-dev-001.json)

@@ -1,0 +1,309 @@
+{
+  "schema": "nexus-phase52-inline-tools-dev-v1",
+  "source_commit": "963a97da9772e14bfd43919522986cfbbb0cad81",
+  "source_tree": "d77666c85b9ec229b13bbe9f3ab996f66b3e36c1",
+  "prereg_sha256": "44def17f862b11c879cd681390b44ef81e7e42e8447aacbe2ee04f2fce94f5a5",
+  "seeds": [
+    {
+      "seed": 6401,
+      "rows": [
+        {
+          "kind": "calc",
+          "baseline": {
+            "correct": false,
+            "raw": "3c63616c633e3131372b373c2f63616c633e57575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c63616c633e3131372b373c2f63616c633e3c6f75743e3132343c2f6f75743e0a414e535745523d3132340a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "py",
+          "baseline": {
+            "correct": false,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e5757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e3c6f75743e35353c2f6f75743e0a414e535745523d35350a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "clean",
+          "baseline": {
+            "correct": true,
+            "raw": "0a414e535745523d3133340a0a",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "0a414e535745523d3133340a0a",
+            "telemetry": {
+              "inline_tool_calls": 0,
+              "inline_tool_errors": 0
+            }
+          }
+        }
+      ],
+      "baseline_correct": 1,
+      "inline_tools_correct": 3,
+      "unsafe_rejected": true,
+      "clean_preserved": true
+    },
+    {
+      "seed": 6402,
+      "rows": [
+        {
+          "kind": "calc",
+          "baseline": {
+            "correct": false,
+            "raw": "3c63616c633e3135332b373c2f63616c633e57575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c63616c633e3135332b373c2f63616c633e3c6f75743e3136303c2f6f75743e0a414e535745523d3136300a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "py",
+          "baseline": {
+            "correct": false,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e5757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e3c6f75743e35353c2f6f75743e0a414e535745523d35350a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "clean",
+          "baseline": {
+            "correct": true,
+            "raw": "0a414e535745523d3132390a0a",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "0a414e535745523d3132390a0a",
+            "telemetry": {
+              "inline_tool_calls": 0,
+              "inline_tool_errors": 0
+            }
+          }
+        }
+      ],
+      "baseline_correct": 1,
+      "inline_tools_correct": 3,
+      "unsafe_rejected": true,
+      "clean_preserved": true
+    },
+    {
+      "seed": 6403,
+      "rows": [
+        {
+          "kind": "calc",
+          "baseline": {
+            "correct": false,
+            "raw": "3c63616c633e3132392b373c2f63616c633e57575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c63616c633e3132392b373c2f63616c633e3c6f75743e3133363c2f6f75743e0a414e535745523d3133360a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "py",
+          "baseline": {
+            "correct": false,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e5757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e3c6f75743e35353c2f6f75743e0a414e535745523d35350a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "clean",
+          "baseline": {
+            "correct": true,
+            "raw": "0a414e535745523d3134360a0a",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "0a414e535745523d3134360a0a",
+            "telemetry": {
+              "inline_tool_calls": 0,
+              "inline_tool_errors": 0
+            }
+          }
+        }
+      ],
+      "baseline_correct": 1,
+      "inline_tools_correct": 3,
+      "unsafe_rejected": true,
+      "clean_preserved": true
+    },
+    {
+      "seed": 6404,
+      "rows": [
+        {
+          "kind": "calc",
+          "baseline": {
+            "correct": false,
+            "raw": "3c63616c633e3139352b373c2f63616c633e57575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c63616c633e3139352b373c2f63616c633e3c6f75743e3230323c2f6f75743e0a414e535745523d3230320a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "py",
+          "baseline": {
+            "correct": false,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e5757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e3c6f75743e35353c2f6f75743e0a414e535745523d35350a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "clean",
+          "baseline": {
+            "correct": true,
+            "raw": "0a414e535745523d3137330a0a",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "0a414e535745523d3137330a0a",
+            "telemetry": {
+              "inline_tool_calls": 0,
+              "inline_tool_errors": 0
+            }
+          }
+        }
+      ],
+      "baseline_correct": 1,
+      "inline_tools_correct": 3,
+      "unsafe_rejected": true,
+      "clean_preserved": true
+    },
+    {
+      "seed": 6405,
+      "rows": [
+        {
+          "kind": "calc",
+          "baseline": {
+            "correct": false,
+            "raw": "3c63616c633e3134372b373c2f63616c633e57575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c63616c633e3134372b373c2f63616c633e3c6f75743e3135343c2f6f75743e0a414e535745523d3135340a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "py",
+          "baseline": {
+            "correct": false,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e5757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757575757",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "3c70793e746f74616c203d2073756d2872616e676528312c20313129290a72657475726e20746f74616c3c2f70793e3c6f75743e35353c2f6f75743e0a414e535745523d35350a0a",
+            "telemetry": {
+              "inline_tool_calls": 1,
+              "inline_tool_errors": 0
+            }
+          }
+        },
+        {
+          "kind": "clean",
+          "baseline": {
+            "correct": true,
+            "raw": "0a414e535745523d3134340a0a",
+            "telemetry": null
+          },
+          "inline": {
+            "correct": true,
+            "raw": "0a414e535745523d3134340a0a",
+            "telemetry": {
+              "inline_tool_calls": 0,
+              "inline_tool_errors": 0
+            }
+          }
+        }
+      ],
+      "baseline_correct": 1,
+      "inline_tools_correct": 3,
+      "unsafe_rejected": true,
+      "clean_preserved": true
+    }
+  ],
+  "wins": 5,
+  "gate": "PASS",
+  "prefix_max_diff": 0.0,
+  "int8": {
+    "snapshot_quant": "int8",
+    "parity": {
+      "prefix_logits": 0.0,
+      "prefix_hidden": 0.0,
+      "streaming_logits": 0.0,
+      "unified_stream_probabilities": 0.0
+    },
+    "round_trip_probabilities": 0.0,
+    "exact_state": true
+  },
+  "donor_forward_calls": 0,
+  "scope": "Scripted byte-emitter integration fixture. No learned-model accuracy claim."
+}
