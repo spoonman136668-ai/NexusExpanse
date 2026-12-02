@@ -1047,6 +1047,8 @@ def train_command(args):
         command.append("--skill-backbone")
     if args.grad_checkpoint:
         command.append("--grad-checkpoint")
+    if args.freeze_lower_layers:
+        command.extend(("--freeze-lower-layers", str(args.freeze_lower_layers)))
     if args.keep_last_checkpoint:
         command.append("--keep-last-checkpoint")
     if args.until_complete:

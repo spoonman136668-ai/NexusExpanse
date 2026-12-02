@@ -103,6 +103,8 @@ def add_scaling_arguments(parser):
                         help="micro-batches per optimizer update")
     parser.add_argument("--grad-checkpoint", action="store_true",
                         help="recompute layer activations during backpropagation")
+    parser.add_argument("--freeze-lower-layers", type=int, default=0,
+                        help="freeze this many initial backbone layers (less than the model depth)")
     parser.add_argument("--keep-last-checkpoint", action="store_true",
                         help="prune superseded epoch checkpoints after their successors verify")
     parser.add_argument("--vicreg-weight", type=float, default=0.0,
@@ -486,6 +488,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity.update(lr=args.lr, lr_schedule=args.lr_schedule)
     if args.optimizer == "muon":
         identity.update(optimizer="muon", muon_lr=args.muon_lr, muon_momentum=args.muon_momentum)
+    if args.freeze_lower_layers:
+        identity["freeze_lower_layers"] = args.freeze_lower_layers
     if args.focus_domain != "all":
         identity["focus_domain"] = args.focus_domain
     if args.keep_last_checkpoint:
@@ -493,6 +497,26 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
     if args.vicreg.weight:
         identity["vicreg"] = asdict(args.vicreg)
     return identity
+
+
+def freeze_lower_layers(model, count):
+    if type(count) is not int or not 0 <= count < len(model.layers):
+        raise ValueError("--freeze-lower-layers must be in 0..model depth minus one")
+    if count:
+        return model.layers[:count].requires_grad_(False)
+    return None
+
+
+def training_optimizer(model, *, name, lr, muon_lr=DEFAULT_MUON_LR, momentum=DEFAULT_MUON_MOMENTUM,
+                       exclude_frozen=False):
+    if name == "muon":
+        optimizer = MuonAdamW(model, lr=lr, muon_lr=muon_lr, momentum=momentum, exclude_frozen=exclude_frozen)
+        return optimizer, ((optimizer.adamw, lr), (optimizer.muon, muon_lr))
+    params = model.parameters()
+    if exclude_frozen:
+        params = (param for param in params if param.requires_grad)
+    optimizer = torch.optim.AdamW(params, lr=lr, weight_decay=.01)
+    return optimizer, ((optimizer, lr),)
 
 
 def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None, initial_snapshot=None, guard):
@@ -510,18 +534,20 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     if initial_snapshot is not None:
         initialize_from_snapshot(model, initial_snapshot)
         model.to(device)
-    if args.optimizer == "muon":
-        optimizer = MuonAdamW(model, lr=args.lr, muon_lr=args.muon_lr, momentum=args.muon_momentum)
-        optimizer_rates = ((optimizer.adamw, args.lr), (optimizer.muon, args.muon_lr))
-    else:
-        optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
-        optimizer_rates = ((optimizer, args.lr),)
+    frozen = freeze_lower_layers(model, args.freeze_lower_layers)
+    frozen_hash = state_hash(frozen) if frozen is not None else None
+    optimizer, optimizer_rates = training_optimizer(
+        model, name=args.optimizer, lr=args.lr, muon_lr=args.muon_lr, momentum=args.muon_momentum,
+        exclude_frozen=frozen is not None,
+    )
     scheduled = args.lr_schedule == "cosine"
     total_steps = geometry.epochs * geometry.steps_per_epoch
     epoch_trace = {}
     cold_report = {}
 
     def epoch(number):
+        if frozen is not None and state_hash(frozen) != frozen_hash:
+            raise ValueError("resumed frozen layers differ from initialization")
         epoch_bytes = 0
         start_hash = state_hash(model)
         first = (number - 1) * geometry.steps_per_epoch
@@ -557,6 +583,10 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             epoch_bytes += valid
         epoch_trace.update(target_bytes=epoch_bytes, start_model_hash=start_hash,
                            end_model_hash=state_hash(model), optimizer_steps_at_start=first)
+        if frozen is not None:
+            if state_hash(frozen) != frozen_hash:
+                raise ValueError("frozen layers changed during training")
+            epoch_trace["frozen_lower_layers_sha256"] = frozen_hash
         if skill is not None:
             epoch_trace["prior_alpha_schedule"] = alphas
         if scheduled:
@@ -655,6 +685,8 @@ def main(argv=None):
     action.add_argument("--cold", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--cold-init-snapshot-sha256", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
+    if args.freeze_lower_layers < 0:
+        p.error("--freeze-lower-layers must be nonnegative")
     try:
         args.vicreg = VICReg(args.vicreg_weight, args.vicreg_var_weight, args.vicreg_cov_weight)
     except ValueError as exc:
@@ -663,7 +695,8 @@ def main(argv=None):
         p.error("the frozen smoke profile uses unregularized training")
     if args.smoke and (args.lr != DEFAULT_LR or args.lr_schedule != "constant" or args.optimizer != "adamw"):
         p.error("the frozen smoke profile uses its original constant learning rate")
-    if args.smoke and (args.n_heads not in (None, 4) or args.grad_accum != 1 or args.grad_checkpoint):
+    if args.smoke and (args.n_heads not in (None, 4) or args.grad_accum != 1 or args.grad_checkpoint
+                       or args.freeze_lower_layers):
         p.error("the frozen smoke profile uses its original head count and update geometry")
     # Set CUDA's deterministic cuBLAS configuration before initializing CUDA.
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -726,6 +759,8 @@ def main(argv=None):
 
         if geometry.dim % geometry.n_heads:
             p.error("training dimension must be divisible by the head count")
+        if args.freeze_lower_layers >= geometry.layers:
+            p.error("--freeze-lower-layers must be smaller than the resolved model depth")
         if snapshot is None and backbone == "hybrid" and geometry.layers != 2:
             p.error("select --skill-backbone or --use-sdpa for a different layer depth")
         if args.cold:

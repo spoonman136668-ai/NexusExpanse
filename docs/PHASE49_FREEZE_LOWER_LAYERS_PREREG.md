@@ -1,0 +1,18 @@
+# Phase 49 CPU qualification
+
+Freeze the code, tests, and this protocol on `dev/v3.11-phase49-freeze-lower-layers` before scoring seeds 6101–6105. The release comparator is annotated `v3.10.0` commit `42d673ee8e49f1742caca3d78bbe8f7e5b4668a7`. Run `benchmarks/phase49_freeze_lower_layers.py` from the clean frozen commit with a clean comparator worktree and save the resulting receipt as `evidence/phase49-freeze-lower-layers-dev-001.json`.
+
+## Training behavior
+
+`train --freeze-lower-layers N` defaults to 0 and accepts counts smaller than the resolved model depth, including the depth supplied by an initial snapshot. The initializer loads before freezing. Trainable embeddings continue receiving gradients through the frozen blocks. Both optimizers exclude frozen weights, and a train receipt binds N and checks each frozen block against initialization after resume and after each epoch. Gradient accumulation, activation checkpointing, and VICReg use their usual update path.
+
+## Frozen experiment
+
+- Run on Linux CPU with one PyTorch intra-op thread and deterministic algorithms. Use the existing synthetic raw-byte corpus generator for general code and prose, and math as the specialist domain. Generate 8,192 bytes per component and split. Check exact 32-byte split disjointness against both training streams before training. Record the exact corpus hashes.
+- For each seed, pretrain one four-layer dense-FFN byte transformer (width 96, context 64, four attention heads, untied readout) for 96 AdamW updates on the general stream. Use that identical state for both fine-tuning arms. Fine-tune on the same 64 specialist updates with four batch rows, FP32, constant AdamW rate 0.003 and weight decay 0.01. Freeze layers 0 and 1 in the half-frozen arm. Evaluate 24 blocks each of held-out code and prose, pooled as general BPB, and 24 held-out math blocks as specialist BPB before and after fine-tuning.
+- Warm both arms on disposable copies for four updates. Measure three paired 64-step repeats in alternating order, restoring the shared initialization each time. Time zeroing gradients, forward pass, loss, backward pass, clipping, and update. Exclude checkpointing, initialization, evaluation, and batch construction. Use the ratio of medians. Use the first pair for model-state, retention, and replay checks. Count actual optimizer-state tensor bytes including step tensors.
+- A seed passes if the frozen layers have bit-exact weights and zero absolute drift, held-out general BPB rises less than in the full arm relative to the common base, trainable parameters and optimizer state each fall at least 25%, and the step-time ratio is below 0.90. Report specialist BPB and whether it is within +0.02 BPB of full fine-tuning alongside general retention. General retention is required in either case. Require at least four passing seeds.
+- For both arms and every seed, restore the midpoint model, optimizer, and RNG state and require an exact tail loss trace and final checkpoint. Check cold INT8 replay across raw bytes 0–255 and zero donor forwards. Require unchanged standalone prefix causality over 100 probes at 0.0 and a passing bare offline `pytest -q`. The tests exercise warm-start CLI resume and INT8 export with both AdamW and Muon.
+- For each optimizer, compare release training with Phase 49 under the omitted and explicit zero-layer flag. Hold the reporting clock and ledger Git commit constant. Require identical training weights, epoch checkpoint, FP32 logits, INT8 snapshot, train and eval-ladder stdout, and ledger bytes.
+
+Report engineering and scientific verdicts independently. Phase 49 stays on its dev branch for audit.

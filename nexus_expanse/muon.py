@@ -31,7 +31,7 @@ def newton_schulz5(matrix):
         return x.T if tall else x
 
 
-def partition(model):
+def partition(model, *, exclude_frozen=False):
     """Select hidden linear/attention matrices by module and parameter identity."""
     hidden = set()
     for module in model.modules():
@@ -46,6 +46,8 @@ def partition(model):
     hidden.difference_update(module.weight for module in model.modules() if isinstance(module, nn.Embedding))
     muon, adamw = [], []
     for param in model.parameters():
+        if exclude_frozen and not param.requires_grad:
+            continue
         (muon if param.ndim == 2 and param in hidden else adamw).append(param)
     return muon, adamw
 
@@ -98,8 +100,8 @@ class Muon(torch.optim.Optimizer):
 class MuonAdamW:
     """Train disjoint parameter sets and checkpoint each optimizer by name."""
 
-    def __init__(self, model, *, lr, muon_lr, momentum):
-        muon, adamw = partition(model)
+    def __init__(self, model, *, lr, muon_lr, momentum, exclude_frozen=False):
+        muon, adamw = partition(model, exclude_frozen=exclude_frozen)
         self.adamw = torch.optim.AdamW(adamw, lr=lr, weight_decay=WEIGHT_DECAY)
         self.muon = Muon(muon, lr=muon_lr, momentum=momentum)
 
