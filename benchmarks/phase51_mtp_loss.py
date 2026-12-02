@@ -1,4 +1,5 @@
 """Frozen MTP CPU comparison."""
+import inspect
 import json
 import sys
 import subprocess
@@ -47,7 +48,7 @@ def arm(seed,train,held,horizon):
     return dict(bpb=bpb,params=params,seconds=median(times[8:]),resume=exact,replay=replay)
 
 def main():
-    assert prior.git(ROOT,"rev-parse","HEAD^")==BASE
+    assert prior.git(ROOT,"rev-parse","HEAD^^")==BASE
     assert not prior.git(ROOT,"status","--porcelain")
     torch.set_num_threads(1);torch.use_deterministic_algorithms(True)
     rows=[]
@@ -63,9 +64,16 @@ def main():
             print(seed,row["passed"],ratio,file=sys.stderr,flush=True)
     prefix=json.loads(subprocess.check_output([sys.executable,"benchmarks/prefix_causality_dev.py"],cwd=ROOT))
     prior.BASE=BASE
-    parity=prior.flag_off_parity(Path(sys.argv[1]).resolve())
+    parity={}
+    for optimizer in ("adamw", "muon"):
+        source=inspect.getsource(prior.flag_off_parity)
+        source=source.replace('["--optimizer", "adamw"]', '["--mtp-horizon", "1"]')
+        source=source.replace('"--snapshot-quant", "int8",', '"--optimizer", "' + optimizer + '", "--snapshot-quant", "int8",')
+        namespace=dict(prior.__dict__)
+        exec(source, namespace)
+        parity[optimizer]=namespace["flag_off_parity"](Path(sys.argv[1]).resolve())
     with open(sys.argv[2],"wb") as log:
         tests=subprocess.run(["pytest","-q"],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT)
-    engineering=all(r["engineering"] for r in rows) and prefix["max_diff"]==0 and not prefix["fails"] and all(x["exact"] for x in parity.values()) and tests.returncode==0
+    engineering=all(r["engineering"] for r in rows) and prefix["max_diff"]==0 and not prefix["fails"] and all(x["exact"] for arm in parity.values() for x in arm.values()) and tests.returncode==0
     print(json.dumps(dict(source_sha=prior.git(ROOT,"rev-parse","HEAD"),baseline_sha=BASE,seeds=rows,prefix=prefix,parity=parity,pytest=Path(sys.argv[2]).read_text().splitlines()[-1],engineering=engineering,scientific_gate="PASS" if engineering and sum(r["passed"] for r in rows)>=4 else "NO_GO",deployment="DEV_ONLY"),indent=2))
 if __name__=="__main__":main()

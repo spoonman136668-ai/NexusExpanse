@@ -47,3 +47,25 @@ def test_mtp_resume_and_export(tmp_path, optimizer):
     outputs = [VerifiedByteSearch(path.read_bytes()).forecast_trace(b"abc", bytes(range(20)))
                for path in (direct_pt, resumed_pt)]
     assert torch.equal(outputs[0], outputs[1])
+
+
+def test_exact_future_targets_and_padding_mask():
+    from nexus_expanse import mtp
+    from torch.nn import functional as F
+    class Model:
+        mtp_weight = .25
+        mtp_heads = [torch.nn.Identity(), torch.nn.Identity(), torch.nn.Identity()]
+    torch.manual_seed(19)
+    hidden = torch.randn(2, 5, 256, requires_grad=True)
+    batch = torch.tensor([[0, 1, 2, 3, 4, 5], [255, 254, 253, 252, 0, 0]])
+    keep = torch.tensor([[True]*5, [True, True, True, False, False]])
+    expected = torch.stack([
+        F.cross_entropy(hidden[:, :-offset][keep[:, offset:]],
+                        batch[:, offset+1:][keep[:, offset:]])
+        for offset in (1, 2, 3)
+    ]).mean() * .25
+    actual = mtp.auxiliary_loss(Model(), hidden, batch, keep, "mean")
+    assert torch.equal(expected, actual)
+    assert torch.equal(actual * keep.sum(), mtp.auxiliary_loss(Model(), hidden, batch, keep, "sum"))
+    actual.backward()
+    assert torch.isfinite(hidden.grad).all()
