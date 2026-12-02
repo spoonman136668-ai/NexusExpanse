@@ -1,0 +1,118 @@
+{
+  "schema": "nexus-phase58-depth-growth-dev-v1",
+  "source_commit": "6f5a21637f31f77c2ed2ea6da6ae3dd7d5ad578f",
+  "source_tree": "03820f2639268e3e54b2fb8606cd9da56edb510c",
+  "release_commit": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+  "prereg_sha256": "a20503d4d4f619e7d18ee6d00d3c38e04abb9986e6e9aca4699db6fede418a3e",
+  "seeds": [
+    {
+      "seed": 7001,
+      "scratch_8_bpb": 5.159971052300425,
+      "grown_8_bpb": 5.180432365719358,
+      "continued_4_bpb": 5.160861148509966,
+      "parent_bpb": 5.209159315823576,
+      "grown_step_zero_bpb": 5.209159315823576,
+      "max_logit_diff": 0.0,
+      "prefix_max_diff": 0.0,
+      "prefix_probes": 100,
+      "exact_int8_replay": true,
+      "donor_forward_calls": 0,
+      "invariants_passed": true,
+      "beat_both_controls": false,
+      "passed": false
+    },
+    {
+      "seed": 7002,
+      "scratch_8_bpb": 5.245841000975983,
+      "grown_8_bpb": 5.18163961943492,
+      "continued_4_bpb": 5.143020872188014,
+      "parent_bpb": 5.1976760987189605,
+      "grown_step_zero_bpb": 5.1976760987189605,
+      "max_logit_diff": 0.0,
+      "prefix_max_diff": 0.0,
+      "prefix_probes": 100,
+      "exact_int8_replay": true,
+      "donor_forward_calls": 0,
+      "invariants_passed": true,
+      "beat_both_controls": false,
+      "passed": false
+    },
+    {
+      "seed": 7003,
+      "scratch_8_bpb": 5.161278464412284,
+      "grown_8_bpb": 5.16967439945343,
+      "continued_4_bpb": 5.171738083774627,
+      "parent_bpb": 5.189713882425458,
+      "grown_step_zero_bpb": 5.189713882425458,
+      "max_logit_diff": 0.0,
+      "prefix_max_diff": 0.0,
+      "prefix_probes": 100,
+      "exact_int8_replay": true,
+      "donor_forward_calls": 0,
+      "invariants_passed": true,
+      "beat_both_controls": false,
+      "passed": false
+    },
+    {
+      "seed": 7004,
+      "scratch_8_bpb": 5.179166057461055,
+      "grown_8_bpb": 5.139086962530009,
+      "continued_4_bpb": 5.134356536722365,
+      "parent_bpb": 5.1886994857550075,
+      "grown_step_zero_bpb": 5.1886994857550075,
+      "max_logit_diff": 0.0,
+      "prefix_max_diff": 0.0,
+      "prefix_probes": 100,
+      "exact_int8_replay": true,
+      "donor_forward_calls": 0,
+      "invariants_passed": true,
+      "beat_both_controls": false,
+      "passed": false
+    },
+    {
+      "seed": 7005,
+      "scratch_8_bpb": 5.229473949539154,
+      "grown_8_bpb": 5.196701795503991,
+      "continued_4_bpb": 5.1275099503871795,
+      "parent_bpb": 5.2084800703439935,
+      "grown_step_zero_bpb": 5.2084800703439935,
+      "max_logit_diff": 0.0,
+      "prefix_max_diff": 0.0,
+      "prefix_probes": 100,
+      "exact_int8_replay": true,
+      "donor_forward_calls": 0,
+      "invariants_passed": true,
+      "beat_both_controls": false,
+      "passed": false
+    }
+  ],
+  "gate": "FAIL",
+  "wins": 0,
+  "controlled_flag_off": {
+    "eval-ladder": true,
+    "eval-perplexity": true,
+    "agent-run": true,
+    "verify": true,
+    "generate": true
+  },
+  "standalone_prefix": {
+    "source_sha": "6f5a21637f31f77c2ed2ea6da6ae3dd7d5ad578f",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "steps": {
+    "scratch_8": 32,
+    "continue_4": 64,
+    "parent_4": 32,
+    "grown_8": 16
+  },
+  "layer_passes": {
+    "scratch_8": 256,
+    "continue_4": 256,
+    "growth": 256
+  },
+  "batch_size": 2,
+  "context": 64
+}
