@@ -1,0 +1,1179 @@
+{
+  "schema": "nexus-phase48-muon-optimizer-dev-v1",
+  "source_sha": "2acb3707e4607f9a7576dd2c93abc1f43453a3b7",
+  "source_tree": "a3802b71a2c4bf265ff514395864fc1766eac8be",
+  "baseline_sha": "c22f7a4f4aa9e592ad00a341ad8a046df7205f56",
+  "device": "cpu",
+  "torch": "2.10.0+cpu",
+  "steps": 160,
+  "eval_interval": 16,
+  "seeds": [
+    {
+      "seed": 6001,
+      "arms": {
+        "adamw": {
+          "validation": [
+            {
+              "step": 16,
+              "bpb": 6.139566737157554,
+              "target_bytes": 2304
+            },
+            {
+              "step": 32,
+              "bpb": 5.160699231621474,
+              "target_bytes": 2304
+            },
+            {
+              "step": 48,
+              "bpb": 5.002548103917064,
+              "target_bytes": 2304
+            },
+            {
+              "step": 64,
+              "bpb": 4.8686471414781805,
+              "target_bytes": 2304
+            },
+            {
+              "step": 80,
+              "bpb": 4.776980780306563,
+              "target_bytes": 2304
+            },
+            {
+              "step": 96,
+              "bpb": 4.7517956026958466,
+              "target_bytes": 2304
+            },
+            {
+              "step": 112,
+              "bpb": 4.718501791839547,
+              "target_bytes": 2304
+            },
+            {
+              "step": 128,
+              "bpb": 4.740417701078405,
+              "target_bytes": 2304
+            },
+            {
+              "step": 144,
+              "bpb": 4.734853257348641,
+              "target_bytes": 2304
+            },
+            {
+              "step": 160,
+              "bpb": 4.7087531057602074,
+              "target_bytes": 2304
+            }
+          ],
+          "target_bytes": 15357,
+          "final_state_sha256": "404b492d7292a898a0aada6e7abb17a311462d669a6716895443e49e0706513d",
+          "optimizer_state_bytes": {
+            "adamw": 276596,
+            "muon": 0,
+            "total": 276596
+          },
+          "exact_resume": true,
+          "int8": {
+            "exact": true,
+            "alphabet": 256,
+            "donor_forward_calls": 0,
+            "snapshot_sha256": "9223288c30cb37e18190058fa102abb0940d89c49605122112737c803a510242"
+          }
+        },
+        "muon": {
+          "validation": [
+            {
+              "step": 16,
+              "bpb": 6.4199801402685,
+              "target_bytes": 2304
+            },
+            {
+              "step": 32,
+              "bpb": 5.100998105773651,
+              "target_bytes": 2304
+            },
+            {
+              "step": 48,
+              "bpb": 4.861480614862135,
+              "target_bytes": 2304
+            },
+            {
+              "step": 64,
+              "bpb": 4.796175028265799,
+              "target_bytes": 2304
+            },
+            {
+              "step": 80,
+              "bpb": 4.7088610822011745,
+              "target_bytes": 2304
+            },
+            {
+              "step": 96,
+              "bpb": 4.668176629836923,
+              "target_bytes": 2304
+            },
+            {
+              "step": 112,
+              "bpb": 4.617426692184501,
+              "target_bytes": 2304
+            },
+            {
+              "step": 128,
+              "bpb": 4.63654972738304,
+              "target_bytes": 2304
+            },
+            {
+              "step": 144,
+              "bpb": 4.619945946604593,
+              "target_bytes": 2304
+            },
+            {
+              "step": 160,
+              "bpb": 4.584392792497964,
+              "target_bytes": 2304
+            }
+          ],
+          "target_bytes": 15357,
+          "final_state_sha256": "6455ebfc9bf8a6ae7c7c213b6c9142c60e7a17cf0e84e1d0a76ef3ed9641f7cc",
+          "optimizer_state_bytes": {
+            "adamw": 145492,
+            "muon": 65536,
+            "total": 211028
+          },
+          "exact_resume": true,
+          "int8": {
+            "exact": true,
+            "alphabet": 256,
+            "donor_forward_calls": 0,
+            "snapshot_sha256": "41df9c30f7f9d907a918bb1a5d9e05b6d10094f7f98bf5504d616e6bf8cc565d"
+          }
+        }
+      },
+      "bpb_delta": -0.12436031326224306,
+      "first_muon_step_at_adamw_final_bpb": 96,
+      "lower_optimizer_state": true,
+      "engineering": true,
+      "passed": true,
+      "donor_forward_calls": 0,
+      "corpus_provenance": {
+        "fit": {
+          "base_python": {
+            "sha256": "f227ba64590db56a21717069b61aa46cbf7172db11124a544e3a4bc4a687fc0f",
+            "files": [
+              "nexus_expanse/core.py",
+              "nexus_expanse/unified.py"
+            ],
+            "windows": 96
+          },
+          "markdown_prose": {
+            "sha256": "9adf0340ce3a1144d136b23f5e00f1a6a4fb49b78bdd9b450cfd3008be670390",
+            "files": [
+              "README.md",
+              "docs/ARCHITECTURE_V1.md"
+            ],
+            "windows": 96
+          }
+        },
+        "val": {
+          "base_python": {
+            "sha256": "63f70ba631ba9a2ee1a05ccc02fbcbafd7669543e0a8fa9eb7cf10d4437434b0",
+            "files": [
+              "nexus_expanse/cli.py",
+              "nexus_expanse/donor_assimilation.py"
+            ],
+            "windows": 24
+          },
+          "markdown_prose": {
+            "sha256": "7c794b2a7c88e8861038edea34693f65e08773c0bc762b4ffa4c292967b3137e",
+            "files": [
+              "docs/GATE19_PREREG.md",
+              "docs/GATE20_PREREG.md",
+              "docs/GATE21_PREREG.md"
+            ],
+            "windows": 24
+          }
+        },
+        "check": {
+          "base_python": {
+            "sha256": "63974461817b31c3634592f12d682ba199215a1521968955d208185789f8809b",
+            "files": [
+              "nexus_expanse/verifier_agent.py",
+              "nexus_expanse/deltanet.py"
+            ],
+            "windows": 24
+          },
+          "markdown_prose": {
+            "sha256": "24ec7d80b6740c819ae4d657dd6c88e4b9fd43eddd2b51101537258555f26feb",
+            "files": [
+              "docs/GATE25_PREREG.md",
+              "docs/CHECKPOINT_TRANSFER_PROTOCOL.md"
+            ],
+            "windows": 24
+          }
+        }
+      },
+      "heldout_overlap_bytes_dropped": {
+        "math": 0,
+        "code": 0,
+        "prose": 0
+      },
+      "corpus_sha256": {
+        "train": {
+          "math": "033bdcedab05e87d606c38a820f423e08ed5ec7cbe340cd3d01322220550fe93",
+          "code": "f227ba64590db56a21717069b61aa46cbf7172db11124a544e3a4bc4a687fc0f",
+          "prose": "9adf0340ce3a1144d136b23f5e00f1a6a4fb49b78bdd9b450cfd3008be670390"
+        },
+        "eval": {
+          "math": "ffe28fe9f26e5cbee9a5766b464ac6636228d390f89d1f4cc21204297b5a686e",
+          "code": "63974461817b31c3634592f12d682ba199215a1521968955d208185789f8809b",
+          "prose": "24ec7d80b6740c819ae4d657dd6c88e4b9fd43eddd2b51101537258555f26feb"
+        }
+      }
+    },
+    {
+      "seed": 6002,
+      "arms": {
+        "adamw": {
+          "validation": [
+            {
+              "step": 16,
+              "bpb": 6.273949575874972,
+              "target_bytes": 2304
+            },
+            {
+              "step": 32,
+              "bpb": 5.17597582467186,
+              "target_bytes": 2304
+            },
+            {
+              "step": 48,
+              "bpb": 4.9606104211419195,
+              "target_bytes": 2304
+            },
+            {
+              "step": 64,
+              "bpb": 4.951227582767981,
+              "target_bytes": 2304
+            },
+            {
+              "step": 80,
+              "bpb": 4.7663270331384116,
+              "target_bytes": 2304
+            },
+            {
+              "step": 96,
+              "bpb": 4.645311488631754,
+              "target_bytes": 2304
+            },
+            {
+              "step": 112,
+              "bpb": 4.686333203751643,
+              "target_bytes": 2304
+            },
+            {
+              "step": 128,
+              "bpb": 4.5985666853412726,
+              "target_bytes": 2304
+            },
+            {
+              "step": 144,
+              "bpb": 4.615741023341252,
+              "target_bytes": 2304
+            },
+            {
+              "step": 160,
+              "bpb": 4.469413411468613,
+              "target_bytes": 2304
+            }
+          ],
+          "target_bytes": 15357,
+          "final_state_sha256": "148009525f96974451c8ee5d2d32a7c912c7a17b5b45f493dc96e42fd2c872a0",
+          "optimizer_state_bytes": {
+            "adamw": 276596,
+            "muon": 0,
+            "total": 276596
+          },
+          "exact_resume": true,
+          "int8": {
+            "exact": true,
+            "alphabet": 256,
+            "donor_forward_calls": 0,
+            "snapshot_sha256": "6eaf4c1bf6b4f7609303d2a93cd4c029fedfaa9d495a45316b56c2223f93ec84"
+          }
+        },
+        "muon": {
+          "validation": [
+            {
+              "step": 16,
+              "bpb": 6.6991322847228645,
+              "target_bytes": 2304
+            },
+            {
+              "step": 32,
+              "bpb": 5.140289023324975,
+              "target_bytes": 2304
+            },
+            {
+              "step": 48,
+              "bpb": 4.844465191220201,
+              "target_bytes": 2304
+            },
+            {
+              "step": 64,
+              "bpb": 4.729767298017353,
+              "target_bytes": 2304
+            },
+            {
+              "step": 80,
+              "bpb": 4.576363806328914,
+              "target_bytes": 2304
+            },
+            {
+              "step": 96,
+              "bpb": 4.5803396916969685,
+              "target_bytes": 2304
+            },
+            {
+              "step": 112,
+              "bpb": 4.634380698910894,
+              "target_bytes": 2304
+            },
+            {
+              "step": 128,
+              "bpb": 4.534926354202987,
+              "target_bytes": 2304
+            },
+            {
+              "step": 144,
+              "bpb": 4.549698025299623,
+              "target_bytes": 2304
+            },
+            {
+              "step": 160,
+              "bpb": 4.472793350676301,
+              "target_bytes": 2304
+            }
+          ],
+          "target_bytes": 15357,
+          "final_state_sha256": "cd84d9880c62b1da6f6c9dbe37904c23551b42de3c2d64eb8a4eb08c085eb1d3",
+          "optimizer_state_bytes": {
+            "adamw": 145492,
+            "muon": 65536,
+            "total": 211028
+          },
+          "exact_resume": true,
+          "int8": {
+            "exact": true,
+            "alphabet": 256,
+            "donor_forward_calls": 0,
+            "snapshot_sha256": "6fed5c4fdb2ded3b60979d449b3208b5ad3fb6728aa216070b525b5d4bb6736a"
+          }
+        }
+      },
+      "bpb_delta": 0.0033799392076874213,
+      "first_muon_step_at_adamw_final_bpb": null,
+      "lower_optimizer_state": true,
+      "engineering": true,
+      "passed": false,
+      "donor_forward_calls": 0,
+      "corpus_provenance": {
+        "fit": {
+          "base_python": {
+            "sha256": "960fac90193f69198beaafd05584f6dae8d80df04a84c512e91443710558c65b",
+            "files": [
+              "nexus_expanse/core.py",
+              "nexus_expanse/unified.py"
+            ],
+            "windows": 96
+          },
+          "markdown_prose": {
+            "sha256": "1731bfb57bf2e64abe1a0ae1277cdba9997be13928f587cc7ba7d2600ffc46c8",
+            "files": [
+              "README.md",
+              "docs/ARCHITECTURE_V1.md"
+            ],
+            "windows": 96
+          }
+        },
+        "val": {
+          "base_python": {
+            "sha256": "3a8457479eedf83273908a7bdf5ac749e80103a879d284c3f5512d66e0071786",
+            "files": [
+              "nexus_expanse/cli.py",
+              "nexus_expanse/donor_assimilation.py"
+            ],
+            "windows": 24
+          },
+          "markdown_prose": {
+            "sha256": "62b130b0b8d79acc576096ceeffb636b181a543669879d913e65cd2567581ca1",
+            "files": [
+              "docs/GATE19_PREREG.md",
+              "docs/GATE20_PREREG.md",
+              "docs/GATE21_PREREG.md"
+            ],
+            "windows": 24
+          }
+        },
+        "check": {
+          "base_python": {
+            "sha256": "541aace7669db765eb11cd63ddef7426b4e56173459ad4b8ceb39ada150454bf",
+            "files": [
+              "nexus_expanse/verifier_agent.py",
+              "nexus_expanse/deltanet.py"
+            ],
+            "windows": 24
+          },
+          "markdown_prose": {
+            "sha256": "2169a43a4246a85553f1b50aaa3f7a5448f3746d31887250d34a6c0ada1c5d25",
+            "files": [
+              "docs/GATE25_PREREG.md",
+              "docs/CHECKPOINT_TRANSFER_PROTOCOL.md"
+            ],
+            "windows": 24
+          }
+        }
+      },
+      "heldout_overlap_bytes_dropped": {
+        "math": 0,
+        "code": 64,
+        "prose": 0
+      },
+      "corpus_sha256": {
+        "train": {
+          "math": "a3ac8d5025ed6f7fbebabb97eb47688c9b7055db2cbf368d42fb2387b01d33c2",
+          "code": "960fac90193f69198beaafd05584f6dae8d80df04a84c512e91443710558c65b",
+          "prose": "1731bfb57bf2e64abe1a0ae1277cdba9997be13928f587cc7ba7d2600ffc46c8"
+        },
+        "eval": {
+          "math": "72c2980fa8f1441bf40ba0b29e11e05ecb4898600359d8c5d752fe8ef4c88304",
+          "code": "05a3bc2d0f123a8f8bbcd698cc0b7314f6799176a7331e9b64b151551b39603e",
+          "prose": "2169a43a4246a85553f1b50aaa3f7a5448f3746d31887250d34a6c0ada1c5d25"
+        }
+      }
+    },
+    {
+      "seed": 6003,
+      "arms": {
+        "adamw": {
+          "validation": [
+            {
+              "step": 16,
+              "bpb": 6.144568016531124,
+              "target_bytes": 2304
+            },
+            {
+              "step": 32,
+              "bpb": 5.07679806389626,
+              "target_bytes": 2304
+            },
+            {
+              "step": 48,
+              "bpb": 4.957622389788534,
+              "target_bytes": 2304
+            },
+            {
+              "step": 64,
+              "bpb": 4.707353365239962,
+              "target_bytes": 2304
+            },
+            {
+              "step": 80,
+              "bpb": 4.724803336490373,
+              "target_bytes": 2304
+            },
+            {
+              "step": 96,
+              "bpb": 4.75509609308478,
+              "target_bytes": 2304
+            },
+            {
+              "step": 112,
+              "bpb": 4.685861340685226,
+              "target_bytes": 2304
+            },
+            {
+              "step": 128,
+              "bpb": 4.664628044919529,
+              "target_bytes": 2304
+            },
+            {
+              "step": 144,
+              "bpb": 4.64960317236516,
+              "target_bytes": 2304
+            },
+            {
+              "step": 160,
+              "bpb": 4.624816497665676,
+              "target_bytes": 2304
+            }
+          ],
+          "target_bytes": 15357,
+          "final_state_sha256": "541de3652e07780544d489bb5d854ad0d8756fc92d152481e06bd1ba082575da",
+          "optimizer_state_bytes": {
+            "adamw": 276596,
+            "muon": 0,
+            "total": 276596
+          },
+          "exact_resume": true,
+          "int8": {
+            "exact": true,
+            "alphabet": 256,
+            "donor_forward_calls": 0,
+            "snapshot_sha256": "9b8e384007df25ddb74bf94af4d857bd59e1cd74a750fbfc1dba8b17e70c9684"
+          }
+        },
+        "muon": {
+          "validation": [
+            {
+              "step": 16,
+              "bpb": 6.604823539107729,
+              "target_bytes": 2304
+            },
+            {
+              "step": 32,
+              "bpb": 5.017175147158916,
+              "target_bytes": 2304
+            },
+            {
+              "step": 48,
+              "bpb": 4.7864247298491085,
+              "target_bytes": 2304
+            },
+            {
+              "step": 64,
+              "bpb": 4.623161809586063,
+              "target_bytes": 2304
+            },
+            {
+              "step": 80,
+              "bpb": 4.6110034244238784,
+              "target_bytes": 2304
+            },
+            {
+              "step": 96,
+              "bpb": 4.683332443293445,
+              "target_bytes": 2304
+            },
+            {
+              "step": 112,
+              "bpb": 4.597023738211761,
+              "target_bytes": 2304
+            },
+            {
+              "step": 128,
+              "bpb": 4.57037472549093,
+              "target_bytes": 2304
+            },
+            {
+              "step": 144,
+              "bpb": 4.572409860692083,
+              "target_bytes": 2304
+            },
+            {
+              "step": 160,
+              "bpb": 4.52958687811244,
+              "target_bytes": 2304
+            }
+          ],
+          "target_bytes": 15357,
+          "final_state_sha256": "05600e52ee21b82a280bc838f3da59a8269e23085e388b52e8714cececd91bb4",
+          "optimizer_state_bytes": {
+            "adamw": 145492,
+            "muon": 65536,
+            "total": 211028
+          },
+          "exact_resume": true,
+          "int8": {
+            "exact": true,
+            "alphabet": 256,
+            "donor_forward_calls": 0,
+            "snapshot_sha256": "ed62a2c3889527c0e8c1a2ff870260539f7968e4be779c09328ca305582b3cd9"
+          }
+        }
+      },
+      "bpb_delta": -0.09522961955323606,
+      "first_muon_step_at_adamw_final_bpb": 64,
+      "lower_optimizer_state": true,
+      "engineering": true,
+      "passed": true,
+      "donor_forward_calls": 0,
+      "corpus_provenance": {
+        "fit": {
+          "base_python": {
+            "sha256": "eb065720954e63afb68971cdf991a40d55910340cc13b2eb81bba19144b3fb02",
+            "files": [
+              "nexus_expanse/core.py",
+              "nexus_expanse/unified.py"
+            ],
+            "windows": 96
+          },
+          "markdown_prose": {
+            "sha256": "a2909e1e378194031079338f1a922e828368e90f42af4fc174916a3a648e5352",
+            "files": [
+              "README.md",
+              "docs/ARCHITECTURE_V1.md"
+            ],
+            "windows": 96
+          }
+        },
+        "val": {
+          "base_python": {
+            "sha256": "6e64a12088ca5461e59cc2ad9680f6115b36fd6b9e2c4ac256e6feb7c27c109b",
+            "files": [
+              "nexus_expanse/cli.py",
+              "nexus_expanse/donor_assimilation.py"
+            ],
+            "windows": 24
+          },
+          "markdown_prose": {
+            "sha256": "d1d431330cf007c3bfe057ebb8048140508db706e803c6271a07b1354efda6cf",
+            "files": [
+              "docs/GATE19_PREREG.md",
+              "docs/GATE20_PREREG.md",
+              "docs/GATE21_PREREG.md"
+            ],
+            "windows": 24
+          }
+        },
+        "check": {
+          "base_python": {
+            "sha256": "6b849675ee9a1209d07f9abdedd274ea0f288ccd6f70775fb28c0f1ad4616b39",
+            "files": [
+              "nexus_expanse/verifier_agent.py",
+              "nexus_expanse/deltanet.py"
+            ],
+            "windows": 24
+          },
+          "markdown_prose": {
+            "sha256": "5879773657170919243ac3f012889543a1dba86b15b1d775b09d83c6d22e2729",
+            "files": [
+              "docs/GATE25_PREREG.md",
+              "docs/CHECKPOINT_TRANSFER_PROTOCOL.md"
+            ],
+            "windows": 24
+          }
+        }
+      },
+      "heldout_overlap_bytes_dropped": {
+        "math": 0,
+        "code": 64,
+        "prose": 0
+      },
+      "corpus_sha256": {
+        "train": {
+          "math": "2439af8677b2cf712b499ef83e3020ef03f782b492e43245bed78d4342a3b16f",
+          "code": "eb065720954e63afb68971cdf991a40d55910340cc13b2eb81bba19144b3fb02",
+          "prose": "a2909e1e378194031079338f1a922e828368e90f42af4fc174916a3a648e5352"
+        },
+        "eval": {
+          "math": "881da7ccb9c8890f41e0dc81995ce3261b32898b0e8a602786480d1bd5becf25",
+          "code": "7138f1f5cda7f77a1d921cc08ac9a322a68848f15435fba42338d00147cd36f9",
+          "prose": "5879773657170919243ac3f012889543a1dba86b15b1d775b09d83c6d22e2729"
+        }
+      }
+    },
+    {
+      "seed": 6004,
+      "arms": {
+        "adamw": {
+          "validation": [
+            {
+              "step": 16,
+              "bpb": 5.9506615762799395,
+              "target_bytes": 2304
+            },
+            {
+              "step": 32,
+              "bpb": 5.1655513733729705,
+              "target_bytes": 2304
+            },
+            {
+              "step": 48,
+              "bpb": 5.047773287613706,
+              "target_bytes": 2304
+            },
+            {
+              "step": 64,
+              "bpb": 4.900844352734213,
+              "target_bytes": 2304
+            },
+            {
+              "step": 80,
+              "bpb": 4.736557892056443,
+              "target_bytes": 2304
+            },
+            {
+              "step": 96,
+              "bpb": 4.753324705221964,
+              "target_bytes": 2304
+            },
+            {
+              "step": 112,
+              "bpb": 4.720825019478727,
+              "target_bytes": 2304
+            },
+            {
+              "step": 128,
+              "bpb": 4.648558872211289,
+              "target_bytes": 2304
+            },
+            {
+              "step": 144,
+              "bpb": 4.595951541038732,
+              "target_bytes": 2304
+            },
+            {
+              "step": 160,
+              "bpb": 4.639135734958146,
+              "target_bytes": 2304
+            }
+          ],
+          "target_bytes": 15357,
+          "final_state_sha256": "8219f98a4fed01936babfc8c99a7fbd4242c0a53034cbffd23d2732f46f90457",
+          "optimizer_state_bytes": {
+            "adamw": 276596,
+            "muon": 0,
+            "total": 276596
+          },
+          "exact_resume": true,
+          "int8": {
+            "exact": true,
+            "alphabet": 256,
+            "donor_forward_calls": 0,
+            "snapshot_sha256": "d96bacc7c4f0905123bffc485cf3c5e3fbd096e85ccad48f2ed29130f86adde6"
+          }
+        },
+        "muon": {
+          "validation": [
+            {
+              "step": 16,
+              "bpb": 6.333325453866238,
+              "target_bytes": 2304
+            },
+            {
+              "step": 32,
+              "bpb": 5.096303810654575,
+              "target_bytes": 2304
+            },
+            {
+              "step": 48,
+              "bpb": 4.833984902887331,
+              "target_bytes": 2304
+            },
+            {
+              "step": 64,
+              "bpb": 4.729800722367819,
+              "target_bytes": 2304
+            },
+            {
+              "step": 80,
+              "bpb": 4.631354647448427,
+              "target_bytes": 2304
+            },
+            {
+              "step": 96,
+              "bpb": 4.652921405630907,
+              "target_bytes": 2304
+            },
+            {
+              "step": 112,
+              "bpb": 4.601351650568301,
+              "target_bytes": 2304
+            },
+            {
+              "step": 128,
+              "bpb": 4.51126396831056,
+              "target_bytes": 2304
+            },
+            {
+              "step": 144,
+              "bpb": 4.445205778468105,
+              "target_bytes": 2304
+            },
+            {
+              "step": 160,
+              "bpb": 4.489755894430391,
+              "target_bytes": 2304
+            }
+          ],
+          "target_bytes": 15357,
+          "final_state_sha256": "8385d36f7d34d243408eddd92f393ba226165a71d74388ba03cfb8bbf986da11",
+          "optimizer_state_bytes": {
+            "adamw": 145492,
+            "muon": 65536,
+            "total": 211028
+          },
+          "exact_resume": true,
+          "int8": {
+            "exact": true,
+            "alphabet": 256,
+            "donor_forward_calls": 0,
+            "snapshot_sha256": "7c4ebdbeb9de0f064d6137b5e7d072f3f355a094ad7398b0ed9d325ff511d36e"
+          }
+        }
+      },
+      "bpb_delta": -0.14937984052775555,
+      "first_muon_step_at_adamw_final_bpb": 80,
+      "lower_optimizer_state": true,
+      "engineering": true,
+      "passed": true,
+      "donor_forward_calls": 0,
+      "corpus_provenance": {
+        "fit": {
+          "base_python": {
+            "sha256": "dae56161bf2733725b774a009a5393dc42d59292cb0e94f752f8c6b95ba93d93",
+            "files": [
+              "nexus_expanse/core.py",
+              "nexus_expanse/unified.py"
+            ],
+            "windows": 96
+          },
+          "markdown_prose": {
+            "sha256": "f41df5f427b9ce60f47026c52e947c96f4c845f68e25f9d6d3175b3ef466f851",
+            "files": [
+              "README.md",
+              "docs/ARCHITECTURE_V1.md"
+            ],
+            "windows": 96
+          }
+        },
+        "val": {
+          "base_python": {
+            "sha256": "dce873830a28214f499606675bad0bfd252f7b15e004a75dcd72509b18773ce1",
+            "files": [
+              "nexus_expanse/cli.py",
+              "nexus_expanse/donor_assimilation.py"
+            ],
+            "windows": 24
+          },
+          "markdown_prose": {
+            "sha256": "d7323284f998b1fa2fe9cc9edf778d7300339ac27db3dad5af1f3f70f07fce8c",
+            "files": [
+              "docs/GATE19_PREREG.md",
+              "docs/GATE20_PREREG.md",
+              "docs/GATE21_PREREG.md"
+            ],
+            "windows": 24
+          }
+        },
+        "check": {
+          "base_python": {
+            "sha256": "02da31ce8fd1cc58d148eb54ecce15fc5bd2df86a597ea3366777574cf9d03d9",
+            "files": [
+              "nexus_expanse/verifier_agent.py",
+              "nexus_expanse/deltanet.py"
+            ],
+            "windows": 24
+          },
+          "markdown_prose": {
+            "sha256": "f909c998cd96e47d886c4eb420bafca9a8d0103a032c7c2075f5b59098a5ea41",
+            "files": [
+              "docs/GATE25_PREREG.md",
+              "docs/CHECKPOINT_TRANSFER_PROTOCOL.md"
+            ],
+            "windows": 24
+          }
+        }
+      },
+      "heldout_overlap_bytes_dropped": {
+        "math": 0,
+        "code": 0,
+        "prose": 0
+      },
+      "corpus_sha256": {
+        "train": {
+          "math": "672151da48c4a357f24db7557e93b89c08ea2a6b2cee3e7af6c96a501a82087e",
+          "code": "dae56161bf2733725b774a009a5393dc42d59292cb0e94f752f8c6b95ba93d93",
+          "prose": "f41df5f427b9ce60f47026c52e947c96f4c845f68e25f9d6d3175b3ef466f851"
+        },
+        "eval": {
+          "math": "2c6582b1ef1b71a7ae732a25e8f1529ab153a61fdeec00aad075f9521a977907",
+          "code": "02da31ce8fd1cc58d148eb54ecce15fc5bd2df86a597ea3366777574cf9d03d9",
+          "prose": "f909c998cd96e47d886c4eb420bafca9a8d0103a032c7c2075f5b59098a5ea41"
+        }
+      }
+    },
+    {
+      "seed": 6005,
+      "arms": {
+        "adamw": {
+          "validation": [
+            {
+              "step": 16,
+              "bpb": 6.083296990050561,
+              "target_bytes": 2304
+            },
+            {
+              "step": 32,
+              "bpb": 5.164207763690401,
+              "target_bytes": 2304
+            },
+            {
+              "step": 48,
+              "bpb": 5.104113518943776,
+              "target_bytes": 2304
+            },
+            {
+              "step": 64,
+              "bpb": 5.020446443492865,
+              "target_bytes": 2304
+            },
+            {
+              "step": 80,
+              "bpb": 4.999179694712928,
+              "target_bytes": 2304
+            },
+            {
+              "step": 96,
+              "bpb": 4.74663588430517,
+              "target_bytes": 2304
+            },
+            {
+              "step": 112,
+              "bpb": 4.745246787600094,
+              "target_bytes": 2304
+            },
+            {
+              "step": 128,
+              "bpb": 4.665784625857934,
+              "target_bytes": 2304
+            },
+            {
+              "step": 144,
+              "bpb": 4.660949828079047,
+              "target_bytes": 2304
+            },
+            {
+              "step": 160,
+              "bpb": 4.766020533779447,
+              "target_bytes": 2304
+            }
+          ],
+          "target_bytes": 15357,
+          "final_state_sha256": "d644b339f80c91487bcbe25ca38748bbad780c8dcebbb943ace383277ae9b08b",
+          "optimizer_state_bytes": {
+            "adamw": 276596,
+            "muon": 0,
+            "total": 276596
+          },
+          "exact_resume": true,
+          "int8": {
+            "exact": true,
+            "alphabet": 256,
+            "donor_forward_calls": 0,
+            "snapshot_sha256": "199d3f03e9fdc02e86144b301fe0809fddb2e381ff938b27b77845e27f4fcb11"
+          }
+        },
+        "muon": {
+          "validation": [
+            {
+              "step": 16,
+              "bpb": 6.483954476046648,
+              "target_bytes": 2304
+            },
+            {
+              "step": 32,
+              "bpb": 5.145769761665376,
+              "target_bytes": 2304
+            },
+            {
+              "step": 48,
+              "bpb": 4.944242531289667,
+              "target_bytes": 2304
+            },
+            {
+              "step": 64,
+              "bpb": 4.906851897820685,
+              "target_bytes": 2304
+            },
+            {
+              "step": 80,
+              "bpb": 4.662691947838793,
+              "target_bytes": 2304
+            },
+            {
+              "step": 96,
+              "bpb": 4.592191391185649,
+              "target_bytes": 2304
+            },
+            {
+              "step": 112,
+              "bpb": 4.56169415438531,
+              "target_bytes": 2304
+            },
+            {
+              "step": 128,
+              "bpb": 4.55825959157679,
+              "target_bytes": 2304
+            },
+            {
+              "step": 144,
+              "bpb": 4.607620704830001,
+              "target_bytes": 2304
+            },
+            {
+              "step": 160,
+              "bpb": 4.581941079486702,
+              "target_bytes": 2304
+            }
+          ],
+          "target_bytes": 15357,
+          "final_state_sha256": "cb4a126a1df03c74723634b2b65ec570f2d6909b98c511f2368447978da479fa",
+          "optimizer_state_bytes": {
+            "adamw": 145492,
+            "muon": 65536,
+            "total": 211028
+          },
+          "exact_resume": true,
+          "int8": {
+            "exact": true,
+            "alphabet": 256,
+            "donor_forward_calls": 0,
+            "snapshot_sha256": "1a1142f7c13257b135155638eb165c5cfb45088b97722c6526cd579a1059a4fa"
+          }
+        }
+      },
+      "bpb_delta": -0.18407945429274442,
+      "first_muon_step_at_adamw_final_bpb": 80,
+      "lower_optimizer_state": true,
+      "engineering": true,
+      "passed": true,
+      "donor_forward_calls": 0,
+      "corpus_provenance": {
+        "fit": {
+          "base_python": {
+            "sha256": "b39cc28af0ec1e5c2f1043ee391cff039c023f13ad1ba7f225d2d93578691939",
+            "files": [
+              "nexus_expanse/core.py",
+              "nexus_expanse/unified.py"
+            ],
+            "windows": 96
+          },
+          "markdown_prose": {
+            "sha256": "15c8013c91e167b794ff8ed020beba22f079ba79490b7a1a305465d85bfbb3ef",
+            "files": [
+              "README.md",
+              "docs/ARCHITECTURE_V1.md"
+            ],
+            "windows": 96
+          }
+        },
+        "val": {
+          "base_python": {
+            "sha256": "541ee24810fd9717aef4e8d2557cb5c90bf2db225d69c43063dce43625508154",
+            "files": [
+              "nexus_expanse/cli.py",
+              "nexus_expanse/donor_assimilation.py"
+            ],
+            "windows": 24
+          },
+          "markdown_prose": {
+            "sha256": "8cc6bb1b958225dcb5f0f576b11e7a5c0406e4a16a4fcb2d5a7233a6d730f20c",
+            "files": [
+              "docs/GATE19_PREREG.md",
+              "docs/GATE20_PREREG.md",
+              "docs/GATE21_PREREG.md"
+            ],
+            "windows": 24
+          }
+        },
+        "check": {
+          "base_python": {
+            "sha256": "89967c22366dab7800f4bc665d48bcc8b0268458b0158de260ebe307e766447a",
+            "files": [
+              "nexus_expanse/verifier_agent.py",
+              "nexus_expanse/deltanet.py"
+            ],
+            "windows": 24
+          },
+          "markdown_prose": {
+            "sha256": "29fd4060d9993625309ca93f665869a5b4da7b04103d93bf930335c418c21bc4",
+            "files": [
+              "docs/GATE25_PREREG.md",
+              "docs/CHECKPOINT_TRANSFER_PROTOCOL.md"
+            ],
+            "windows": 24
+          }
+        }
+      },
+      "heldout_overlap_bytes_dropped": {
+        "math": 0,
+        "code": 0,
+        "prose": 0
+      },
+      "corpus_sha256": {
+        "train": {
+          "math": "8d7f55a0e7058fc8cc12005afd15a89fb689b9e16c8cff75483ad83ffa5126b0",
+          "code": "b39cc28af0ec1e5c2f1043ee391cff039c023f13ad1ba7f225d2d93578691939",
+          "prose": "15c8013c91e167b794ff8ed020beba22f079ba79490b7a1a305465d85bfbb3ef"
+        },
+        "eval": {
+          "math": "4e174583f4d3ff3ccdf1d0a1210982fde5b94e2292e7d5caa504a3caf2384b7c",
+          "code": "89967c22366dab7800f4bc665d48bcc8b0268458b0158de260ebe307e766447a",
+          "prose": "29fd4060d9993625309ca93f665869a5b4da7b04103d93bf930335c418c21bc4"
+        }
+      }
+    }
+  ],
+  "seeds_passed": 4,
+  "prefix": {
+    "source_sha": "2acb3707e4607f9a7576dd2c93abc1f43453a3b7",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "flag_off": {
+    "train_stdout": {
+      "exact": true,
+      "bytes": 676,
+      "sha256": "85202adadaab93624e001fd7d11cd2c8a072eb586640089bfc212c238af36f54"
+    },
+    "training_weights": {
+      "exact": true,
+      "bytes": 183031,
+      "sha256": "f98441628b3206bdf75153721cb457eddccb7d03dcc65461fff86f95208b8321"
+    },
+    "epoch_checkpoint": {
+      "exact": true,
+      "bytes": 488455,
+      "sha256": "445d67b60be0c1eb7c850bd369e54021672ab5953efa1d6b4f07b790dce97f2b"
+    },
+    "logits": {
+      "exact": true,
+      "bytes": 32768,
+      "sha256": "bc96e78ebbde903a524909f6497bb845ac9fe85184065a78f811435756b5f775"
+    },
+    "int8_snapshot": {
+      "exact": true,
+      "bytes": 93776,
+      "sha256": "898450e3e41f493448c503ff941e5790c66133c2a2ac0b8db70eb976a925d050"
+    },
+    "ladder_stdout": {
+      "exact": true,
+      "bytes": 1612,
+      "sha256": "f831e2b9e151f25b0b12d568a5af97ac0e052b04173b777213cd221e7c08a699"
+    },
+    "ledger": {
+      "exact": true,
+      "bytes": 1075,
+      "sha256": "237288fe43667abce026c33b2cc5e76607e30b98fd5230afb7e40b90fdb26f19"
+    }
+  },
+  "original_attempt": {
+    "source_sha": "b13696f02bf02240638786c0a7b393cda89f784c",
+    "completed_seed": 6001,
+    "bpb_delta_rounded": -0.12436,
+    "stopped_before_training_seed": 6002,
+    "reason": "Phase 13 held-out code shared a 32-byte training window"
+  },
+  "pytest": {
+    "returncode": 0,
+    "stdout_sha256": "860d693cc87acba5901bed4c23bd3b10797d346633f562e64ffc0195b047e92e",
+    "summary": "1106 passed in 471.61s (0:07:51)"
+  },
+  "verdicts": {
+    "engineering": "PASS",
+    "scientific_gate": "PASS",
+    "deployment": "DEV_ONLY_PENDING_AUDIT"
+  }
+}
