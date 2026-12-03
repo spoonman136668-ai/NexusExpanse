@@ -104,6 +104,9 @@ def add_optimizer_arguments(parser):
 def add_scaling_arguments(parser):
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
+    parser.add_argument("--cdfwm-delimiters-hex", help="hex-encoded bytes that trigger fast-weight writes")
+    parser.add_argument("--cdfwm-dim", type=int, default=32, help="width per fast-weight slot")
+    parser.add_argument("--cdfwm-layers", type=int, default=0, help="number of top layers sharing fast weights")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
                         help="micro-batches per optimizer update")
     parser.add_argument("--grad-checkpoint", action="store_true",
@@ -287,7 +290,10 @@ def initialize_from_snapshot(model, snapshot):
             raise ValueError("initial snapshot position embeddings do not match training geometry")
         target[:len(source)].copy_(source)
         state["pos_emb.weight"] = target
-    model.load_state_dict(state, strict=True)
+    initialized = model.load_state_dict(state, strict=getattr(snapshot.backbone, "cdfwm", None) is not None
+                                        or getattr(model, "cdfwm", None) is None)
+    if initialized.unexpected_keys or any(not key.startswith("cdfwm.") for key in initialized.missing_keys):
+        raise ValueError("initial snapshot tensors do not match training geometry")
 
 
 @torch.no_grad()
@@ -485,7 +491,9 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
     if init_skill_sha256 is not None:
         identity["init_skill_sha256"] = init_skill_sha256
     if init_snapshot_sha256 is not None:
-        identity.update(init_snapshot_sha256=init_snapshot_sha256, snapshot_architecture=snapshot_architecture)
+        identity["init_snapshot_sha256"] = init_snapshot_sha256
+    if snapshot_architecture is not None:
+        identity["snapshot_architecture"] = snapshot_architecture
     # The legacy identity already means a constant rate of 0.003.
     if args.lr != DEFAULT_LR or args.lr_schedule != "constant":
         identity.update(lr=args.lr, lr_schedule=args.lr_schedule)
@@ -506,7 +514,7 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
 
 
 def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None, initial_snapshot=None, guard):
-    options = {} if initial_snapshot is None else dict(snapshot_architecture=spec.identity["snapshot_architecture"])
+    options = dict(snapshot_architecture=spec.identity.get("snapshot_architecture"))
     model = model_for(geometry, backbone, torch.device("cpu") if skill is not None or initial_snapshot is not None else device,
                       use_sdpa=args.use_sdpa, **options)
     prior = None
@@ -749,6 +757,37 @@ def main(argv=None):
         except (ValueError, OSError) as exc:
             p.error(str(exc))
 
+        if args.cdfwm_delimiters_hex is not None and not args.cdfwm_layers:
+            p.error("--cdfwm-delimiters-hex requires positive --cdfwm-layers")
+        if args.cdfwm_layers:
+            memory = dict(cdfwm_dim=args.cdfwm_dim, cdfwm_layers=args.cdfwm_layers)
+            if args.cdfwm_delimiters_hex is not None:
+                from nexus_expanse.cdfwm import delimiter_bytes
+
+                try:
+                    memory["cdfwm_delimiters_hex"] = delimiter_bytes(args.cdfwm_delimiters_hex).hex()
+                except ValueError as exc:
+                    p.error(str(exc))
+            if snapshot is None:
+                backbone = "causal_attention_skill" if args.skill_backbone else "causal_attention_monarch"
+                config = dict(dim=geometry.dim, n_layers=geometry.layers, n_heads=geometry.n_heads,
+                              ffn_mult=2, max_seq_len=geometry.context)
+                if args.skill_backbone:
+                    config.update(ffn_kind="dense", untied_readout=True)
+                architecture = dict(kind="attention", config=config)
+            if architecture["kind"] != "attention":
+                p.error("CD-FWM requires the attention backbone")
+            if ("cdfwm_layers" in architecture["config"]
+                    and any(architecture["config"][key] != value for key, value in memory.items())):
+                p.error("CD-FWM options contradict the initial snapshot")
+            architecture["config"].update(memory)
+        if architecture is not None and "cdfwm_layers" in architecture["config"]:
+            config = architecture["config"]
+            if not (1 <= config["cdfwm_dim"] <= 256
+                    and 1 <= config["cdfwm_layers"] <= geometry.layers):
+                p.error("CD-FWM requires a width in 1..256, and positive top-layer count")
+            if skill is not None or args.smoke or args.grad_checkpoint:
+                p.error("CD-FWM is incompatible with standalone skills, smoke, and gradient checkpointing")
         if geometry.dim % geometry.n_heads:
             p.error("training dimension must be divisible by the head count")
         if snapshot is None and backbone == "hybrid" and geometry.layers != 2:

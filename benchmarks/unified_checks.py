@@ -23,7 +23,8 @@ def exactness(unified, reference, span):
         result["streaming_logits"] = max(result["streaming_logits"],
                                          (decoded - logits[0, position]).abs().max().item())
     unified.reset_context()
-    reference.reader.cache = None
+    if getattr(reference.backbone, "cdfwm", None) is None:
+        reference.reader.cache = None
     for byte in span:
         a, b = unified.step(byte), reference.step(byte)
         for key in EXPERTS:

@@ -1182,6 +1182,10 @@ def train_command(args):
                         "--muon-momentum", str(args.muon_momentum)))
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
+    if args.cdfwm_layers or args.cdfwm_delimiters_hex is not None:
+        for name in ("cdfwm_delimiters_hex", "cdfwm_dim", "cdfwm_layers"):
+            if (value := getattr(args, name)) is not None:
+                command.extend(("--" + name.replace("_", "-"), str(value)))
     if args.use_sdpa:
         command.append("--use-sdpa")
     if args.init_skill:

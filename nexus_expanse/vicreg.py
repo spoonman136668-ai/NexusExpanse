@@ -38,6 +38,8 @@ def forward_with_pre_norm(model, tokens):
 
     with model.out_norm.register_forward_pre_hook(capture):
         outputs = model.forward_neural(tokens)
+    if getattr(model, "cdfwm", None) is not None and len(activations) == tokens.shape[1]:
+        return outputs, torch.stack(activations, dim=1)
     if len(activations) != 1 or activations[0].shape[:2] != tokens.shape:
         raise ValueError("expected one full pre-norm activation tensor")
     return outputs, activations[0]
