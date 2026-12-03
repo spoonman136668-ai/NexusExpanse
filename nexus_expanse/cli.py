@@ -1180,6 +1180,10 @@ def train_command(args):
     if args.optimizer == "muon":
         command.extend(("--optimizer", args.optimizer, "--muon-lr", str(args.muon_lr),
                         "--muon-momentum", str(args.muon_momentum)))
+    if args.fused_adamw:
+        command.append("--fused-adamw")
+    if args.loss_top_k_frac != 1:
+        command.extend(("--loss-top-k-frac", str(args.loss_top_k_frac)))
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
     if args.use_sdpa:

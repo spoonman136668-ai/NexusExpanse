@@ -98,9 +98,10 @@ class Muon(torch.optim.Optimizer):
 class MuonAdamW:
     """Train disjoint parameter sets and checkpoint each optimizer by name."""
 
-    def __init__(self, model, *, lr, muon_lr, momentum):
+    def __init__(self, model, *, lr, muon_lr, momentum, fused=None):
         muon, adamw = partition(model)
-        self.adamw = torch.optim.AdamW(adamw, lr=lr, weight_decay=WEIGHT_DECAY)
+        options = {} if fused is None else {"fused": fused}
+        self.adamw = torch.optim.AdamW(adamw, lr=lr, weight_decay=WEIGHT_DECAY, **options)
         self.muon = Muon(muon, lr=muon_lr, momentum=momentum)
 
     def zero_grad(self, *, set_to_none=True):

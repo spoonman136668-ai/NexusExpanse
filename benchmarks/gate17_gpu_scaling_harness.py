@@ -94,11 +94,25 @@ def muon_momentum(text):
     return value
 
 
+def loss_fraction(text):
+    value = float(text)
+    if not 0 < value <= 1:
+        raise argparse.ArgumentTypeError("loss fraction must be finite and in (0, 1]")
+    return value
+
+
 def add_optimizer_arguments(parser):
     parser.add_argument("--optimizer", choices=("adamw", "muon"), default="adamw")
     parser.add_argument("--muon-lr", type=positive_lr, default=DEFAULT_MUON_LR,
                         help="base rate for Muon matrices (default: 0.02)")
     parser.add_argument("--muon-momentum", type=muon_momentum, default=DEFAULT_MUON_MOMENTUM)
+    parser.add_argument("--fused-adamw", action="store_true", help="use fused AdamW on CUDA")
+    parser.add_argument("--loss-top-k-frac", type=loss_fraction, default=1.0,
+                        help="fraction of highest-loss valid target bytes used per sample during training")
+
+
+def adamw_options(requested, device):
+    return {"fused": True} if requested and device.type == "cuda" else {}
 
 
 def add_scaling_arguments(parser):
@@ -354,8 +368,19 @@ def training_rows(data, geometry, step, *, focus_domain="all"):
     return rows
 
 
-def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None):
+def top_loss_mask(losses, keep, fraction):
+    """Select ceil(fraction * valid bytes) from each sample, breaking ties by position."""
+    count = (keep.sum(dim=1, keepdim=True).double() * fraction).ceil().long()
+    order = losses.detach().masked_fill(~keep, -torch.inf).argsort(dim=1, descending=True, stable=True)
+    ranks = torch.arange(losses.shape[1], device=losses.device) < count
+    return torch.zeros_like(keep).scatter_(1, order, ranks) & keep
+
+
+def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None,
+             loss_top_k_frac=1.0):
     regularize = vicreg is not None and vicreg.weight and model.training
+    select = loss_top_k_frac < 1 and model.training
+    byte_reduction = "none" if select else reduction
     with torch.autocast(device.type, dtype=torch.bfloat16, enabled=dtype == "bf16"):
         if regularize:
             outputs, hidden = forward_with_pre_norm(model, batch[:, :-1])
@@ -365,30 +390,43 @@ def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None,
         if alpha:
             log_native = out[keep].float().log_softmax(-1) + math.log1p(-alpha)
             log_prior = prior[batch[:, :-1][keep]] + math.log(alpha)
-            loss = F.nll_loss(torch.logaddexp(log_native, log_prior), batch[:, 1:][keep], reduction=reduction)
+            loss = F.nll_loss(torch.logaddexp(log_native, log_prior), batch[:, 1:][keep], reduction=byte_reduction)
         else:
-            loss = F.cross_entropy(out[keep], batch[:, 1:][keep], reduction=reduction)
+            loss = F.cross_entropy(out[keep], batch[:, 1:][keep], reduction=byte_reduction)
+        selected = keep
+        if select:
+            per_byte = loss.new_zeros(keep.shape).masked_scatter(keep, loss)
+            selected = top_loss_mask(per_byte, keep, loss_top_k_frac)
+            loss = per_byte.masked_fill(~selected, 0).sum()
+            if reduction == "mean":
+                loss = loss / selected.sum().clamp_min(1)
+            elif reduction != "sum":
+                raise ValueError("top-loss training requires mean or sum reduction")
     if regularize:
         penalty = vicreg.penalty(hidden, keep)
-        loss = loss + (penalty * keep.sum() if reduction == "sum" else penalty)
+        loss = loss + (penalty * selected.sum() if reduction == "sum" else penalty)
     return loss
 
 
-def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, *, prior=None, alpha=0.0, vicreg=None):
+def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, *, prior=None, alpha=0.0, vicreg=None,
+                       loss_top_k_frac=1.0):
     def target_count(rows):
-        return sum(min(geometry.context, len(raw) - block*geometry.context - 1) for raw, block in rows)
+        return (min(geometry.context, len(raw) - block*geometry.context - 1) for raw, block in rows)
 
-    total = sum(map(target_count, microbatches))
+    total = sum(sum(target_count(rows)) for rows in microbatches)
+    denominator = (sum(math.ceil(loss_top_k_frac * count) for rows in microbatches for count in target_count(rows))
+                   if loss_top_k_frac < 1 else total)
     summed_loss = 0.0
     for rows in microbatches:
         batch, keep, _ = make_batch(rows, geometry.context, device)
-        loss = loss_for(model, batch, keep, dtype, device, reduction="sum", prior=prior, alpha=alpha, vicreg=vicreg)
+        loss = loss_for(model, batch, keep, dtype, device, reduction="sum", prior=prior, alpha=alpha, vicreg=vicreg,
+                        loss_top_k_frac=loss_top_k_frac)
         if not bool(torch.isfinite(loss)):
             raise ValueError("nonfinite training loss")
-        (loss / total).backward()
+        (loss / denominator).backward()
         summed_loss += float(loss.detach())
     finish_update(model, optimizer)
-    return summed_loss / total, total
+    return summed_loss / denominator, total
 
 
 def vram(device):
@@ -496,6 +534,10 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity["ema_decay"] = args.ema_decay
     if args.optimizer == "muon":
         identity.update(optimizer="muon", muon_lr=args.muon_lr, muon_momentum=args.muon_momentum)
+    if args.loss_top_k_frac < 1:
+        identity["loss_top_k_frac"] = args.loss_top_k_frac
+    if args.fused_adamw:
+        identity.update(fused_adamw_requested=True, fused_adamw=device.type == "cuda")
     if args.focus_domain != "all":
         identity["focus_domain"] = args.focus_domain
     if args.keep_last_checkpoint:
@@ -520,11 +562,12 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     if initial_snapshot is not None:
         initialize_from_snapshot(model, initial_snapshot)
         model.to(device)
+    adamw = adamw_options(args.fused_adamw, device)
     if args.optimizer == "muon":
-        optimizer = MuonAdamW(model, lr=args.lr, muon_lr=args.muon_lr, momentum=args.muon_momentum)
+        optimizer = MuonAdamW(model, lr=args.lr, muon_lr=args.muon_lr, momentum=args.muon_momentum, **adamw)
         optimizer_rates = ((optimizer.adamw, args.lr), (optimizer.muon, args.muon_lr))
     else:
-        optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01, **adamw)
         optimizer_rates = ((optimizer, args.lr),)
     scheduled = args.lr_schedule != "constant"
     ema = ParameterEMA(model, args.ema_decay) if args.ema_decay else None
@@ -564,10 +607,12 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             if geometry.grad_accum == 1:
                 batch, keep, valid = make_batch(microbatches[0], geometry.context, device)
                 loss = update(model, optimizer, loss_for(model, batch, keep, args.dtype, device,
-                                                         prior=prior, alpha=alpha, vicreg=args.vicreg))
+                                                         prior=prior, alpha=alpha, vicreg=args.vicreg,
+                                                         loss_top_k_frac=args.loss_top_k_frac))
             else:
                 loss, valid = accumulated_update(model, optimizer, microbatches, geometry, args.dtype, device,
-                                                 prior=prior, alpha=alpha, vicreg=args.vicreg)
+                                                 prior=prior, alpha=alpha, vicreg=args.vicreg,
+                                                 loss_top_k_frac=args.loss_top_k_frac)
             if ema is not None:
                 ema.update()
             losses.append(loss)
@@ -680,6 +725,8 @@ def main(argv=None):
         p.error("EMA decay must be in [0, 1)")
     if args.smoke and args.ema_decay:
         p.error("the frozen smoke profile uses disabled EMA")
+    if args.smoke and (args.fused_adamw or args.loss_top_k_frac != 1):
+        p.error("the frozen smoke profile uses unfused AdamW and full-window loss")
     try:
         args.vicreg = VICReg(args.vicreg_weight, args.vicreg_var_weight, args.vicreg_cov_weight)
     except ValueError as exc:
@@ -719,6 +766,8 @@ def main(argv=None):
             if args.smoke and (args.init_skill or args.init_snapshot or args.layers or args.skill_backbone):
                 raise ValueError("the frozen smoke profile uses its original training architecture")
             device = device_for(args.device, args.dtype)
+            if args.fused_adamw and device.type != "cuda" and not args.cold:
+                print("warning: --fused-adamw requires CUDA, using standard AdamW", file=sys.stderr)
             train, evaluation, manifest = load_corpora(args)
             skill, skill_sha = read_init_skill(args.init_skill) if args.init_skill else (None, None)
             snapshot, snapshot_sha = read_init_snapshot(args.init_snapshot) if args.init_snapshot else (None, None)
