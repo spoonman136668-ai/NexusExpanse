@@ -1,0 +1,419 @@
+{
+  "schema": "nexus-phase61-uttt-chunk-memory-dev-v1",
+  "source_commit": "dfbbc4f204185fa1165835d14adf4a592c3bc403",
+  "source_tree": "cedc8c7084e5d0bde5315714743c52ebd176535b",
+  "release_commit": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+  "prereg_sha256": "321aedba4a03fecff02eec8adc1a60f889781eb963a3591259043d876adab44b",
+  "runner_sha256": "0c32eb6c51ca20cd0a47aa47cad38b8c23d631b4b52ed60a1f21ee7ce48e820f",
+  "device": "cpu",
+  "torch": "2.10.0+cpu",
+  "threads": 1,
+  "prefix": {
+    "source_sha": "dfbbc4f204185fa1165835d14adf4a592c3bc403",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "flag_off": {
+    "logits.pt": true,
+    "fp32.pt": true,
+    "int8.pt": true,
+    "eval-ladder": true,
+    "eval-perplexity": true,
+    "agent-run": true,
+    "verify": true,
+    "generate": true,
+    "ledger": true
+  },
+  "rows": [
+    {
+      "seed": 7301,
+      "baseline": {
+        "exact_matches": 7,
+        "tasks": 96,
+        "accuracy": 0.07291666666666667,
+        "target_bpb": 7.518347502431887,
+        "by_domain": {
+          "needle": {
+            "correct": 5,
+            "rows": 48,
+            "target_bpb": 6.858384774991513
+          },
+          "variable_binding": {
+            "correct": 2,
+            "rows": 48,
+            "target_bpb": 8.178310229872261
+          }
+        },
+        "train_seconds": 3.2357257240000763,
+        "eval_seconds": 0.15654186000028858
+      },
+      "uttt": {
+        "exact_matches": 6,
+        "tasks": 96,
+        "accuracy": 0.0625,
+        "target_bpb": 7.510511886867252,
+        "by_domain": {
+          "needle": {
+            "correct": 5,
+            "rows": 48,
+            "target_bpb": 6.8448372429626465
+          },
+          "variable_binding": {
+            "correct": 1,
+            "rows": 48,
+            "target_bpb": 8.176186530771856
+          }
+        },
+        "train_seconds": 4.900044059999345,
+        "eval_seconds": 0.2604062790014723
+      },
+      "recall_gain": -0.010416666666666671,
+      "target_bpb_delta": -0.007835615564634857,
+      "train_ratio": 1.5143570493798844,
+      "eval_ratio": 1.6634929404888394,
+      "snapshot_sha256": "d539bab9194bf86249768baab9acfbf4a3d05ca24e81feba72a6dc45ff0a6fcf",
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "cached_full_exact": true,
+      "int8_repack_exact": true,
+      "bytes_at_observations": {
+        "512": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        },
+        "2048": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        },
+        "4096": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        }
+      },
+      "fixed_memory": true,
+      "passed": false
+    },
+    {
+      "seed": 7302,
+      "baseline": {
+        "exact_matches": 5,
+        "tasks": 96,
+        "accuracy": 0.052083333333333336,
+        "target_bpb": 4.918734484915731,
+        "by_domain": {
+          "needle": {
+            "correct": 3,
+            "rows": 48,
+            "target_bpb": 4.7451739792225816
+          },
+          "variable_binding": {
+            "correct": 2,
+            "rows": 48,
+            "target_bpb": 5.092294990608881
+          }
+        },
+        "train_seconds": 3.025315564002085,
+        "eval_seconds": 0.1534912449969852
+      },
+      "uttt": {
+        "exact_matches": 5,
+        "tasks": 96,
+        "accuracy": 0.052083333333333336,
+        "target_bpb": 4.903806677458591,
+        "by_domain": {
+          "needle": {
+            "correct": 3,
+            "rows": 48,
+            "target_bpb": 4.734803052746478
+          },
+          "variable_binding": {
+            "correct": 2,
+            "rows": 48,
+            "target_bpb": 5.072810302170704
+          }
+        },
+        "train_seconds": 4.925687439998001,
+        "eval_seconds": 0.249844852998649
+      },
+      "recall_gain": 0.0,
+      "target_bpb_delta": -0.014927807457140396,
+      "train_ratio": 1.6281565793030792,
+      "eval_ratio": 1.6277466053751557,
+      "snapshot_sha256": "cfdaf83bac69d8e4979a52a6c3b8bd3cb4dacaa9ce48629995b6533a63504fc1",
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "cached_full_exact": true,
+      "int8_repack_exact": true,
+      "bytes_at_observations": {
+        "512": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        },
+        "2048": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        },
+        "4096": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        }
+      },
+      "fixed_memory": true,
+      "passed": false
+    },
+    {
+      "seed": 7303,
+      "baseline": {
+        "exact_matches": 8,
+        "tasks": 96,
+        "accuracy": 0.08333333333333333,
+        "target_bpb": 5.735063566214707,
+        "by_domain": {
+          "needle": {
+            "correct": 1,
+            "rows": 48,
+            "target_bpb": 5.6163942329176
+          },
+          "variable_binding": {
+            "correct": 7,
+            "rows": 48,
+            "target_bpb": 5.853732899511814
+          }
+        },
+        "train_seconds": 3.331374314999266,
+        "eval_seconds": 0.18176762599978247
+      },
+      "uttt": {
+        "exact_matches": 6,
+        "tasks": 96,
+        "accuracy": 0.0625,
+        "target_bpb": 5.723410279766219,
+        "by_domain": {
+          "needle": {
+            "correct": 1,
+            "rows": 48,
+            "target_bpb": 5.596411826687827
+          },
+          "variable_binding": {
+            "correct": 5,
+            "rows": 48,
+            "target_bpb": 5.850408732844612
+          }
+        },
+        "train_seconds": 5.256023368998285,
+        "eval_seconds": 0.27440689300055965
+      },
+      "recall_gain": -0.02083333333333333,
+      "target_bpb_delta": -0.011653286448487954,
+      "train_ratio": 1.5777342537983285,
+      "eval_ratio": 1.5096576823910768,
+      "snapshot_sha256": "45bf862e4d5b8ce86f810c3127634915ef99072b0eb616b1e406641e0cf492ca",
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "cached_full_exact": true,
+      "int8_repack_exact": true,
+      "bytes_at_observations": {
+        "512": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        },
+        "2048": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        },
+        "4096": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        }
+      },
+      "fixed_memory": true,
+      "passed": false
+    },
+    {
+      "seed": 7304,
+      "baseline": {
+        "exact_matches": 3,
+        "tasks": 96,
+        "accuracy": 0.03125,
+        "target_bpb": 6.99620232700227,
+        "by_domain": {
+          "needle": {
+            "correct": 1,
+            "rows": 48,
+            "target_bpb": 7.494524150332844
+          },
+          "variable_binding": {
+            "correct": 2,
+            "rows": 48,
+            "target_bpb": 6.497880503671697
+          }
+        },
+        "train_seconds": 3.029164827999921,
+        "eval_seconds": 0.16265807899981155
+      },
+      "uttt": {
+        "exact_matches": 3,
+        "tasks": 96,
+        "accuracy": 0.03125,
+        "target_bpb": 6.996921587111954,
+        "by_domain": {
+          "needle": {
+            "correct": 1,
+            "rows": 48,
+            "target_bpb": 7.495999360184395
+          },
+          "variable_binding": {
+            "correct": 2,
+            "rows": 48,
+            "target_bpb": 6.497843814039513
+          }
+        },
+        "train_seconds": 4.894191807001334,
+        "eval_seconds": 0.2705306259995268
+      },
+      "recall_gain": 0.0,
+      "target_bpb_delta": 0.00071926010968415,
+      "train_ratio": 1.6156901604568157,
+      "eval_ratio": 1.663185915283312,
+      "snapshot_sha256": "d0c44cb72322f8562c0550438417938b03687f2481de4f30011c773c93e264ba",
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "cached_full_exact": true,
+      "int8_repack_exact": true,
+      "bytes_at_observations": {
+        "512": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        },
+        "2048": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        },
+        "4096": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        }
+      },
+      "fixed_memory": true,
+      "passed": false
+    },
+    {
+      "seed": 7305,
+      "baseline": {
+        "exact_matches": 6,
+        "tasks": 96,
+        "accuracy": 0.0625,
+        "target_bpb": 7.905057615845036,
+        "by_domain": {
+          "needle": {
+            "correct": 2,
+            "rows": 48,
+            "target_bpb": 7.988261690113344
+          },
+          "variable_binding": {
+            "correct": 4,
+            "rows": 48,
+            "target_bpb": 7.8218535415767265
+          }
+        },
+        "train_seconds": 3.231565062997106,
+        "eval_seconds": 0.14888871800212655
+      },
+      "uttt": {
+        "exact_matches": 6,
+        "tasks": 96,
+        "accuracy": 0.0625,
+        "target_bpb": 7.87930126474162,
+        "by_domain": {
+          "needle": {
+            "correct": 2,
+            "rows": 48,
+            "target_bpb": 7.961404306079105
+          },
+          "variable_binding": {
+            "correct": 4,
+            "rows": 48,
+            "target_bpb": 7.797198223404135
+          }
+        },
+        "train_seconds": 4.628874463996908,
+        "eval_seconds": 0.2496814580008504
+      },
+      "recall_gain": 0.0,
+      "target_bpb_delta": -0.02575635110341601,
+      "train_ratio": 1.432394017685001,
+      "eval_ratio": 1.676966941157249,
+      "snapshot_sha256": "7347881f41d970684489812eb4ff10fba52da5e409219c43df6ebeaffdbb654d",
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "cached_full_exact": true,
+      "int8_repack_exact": true,
+      "bytes_at_observations": {
+        "512": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        },
+        "2048": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        },
+        "4096": {
+          "fast_weights_and_pending_bytes": 2048,
+          "all_cache_tensor_bytes": 6144
+        }
+      },
+      "fixed_memory": true,
+      "passed": false
+    }
+  ],
+  "donor_forward_calls": 0,
+  "seeds_passed": 0,
+  "measured_gate": "FAIL"
+}

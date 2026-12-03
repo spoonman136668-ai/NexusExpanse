@@ -121,3 +121,17 @@ def test_constant_allocated_state_through_4096():
             assert stream.memory_bytes == memory_bytes
             assert stream.tensor_bytes == size
             assert torch.linalg.matrix_norm(stream.weight).max() <= 1.000001
+
+
+def test_vicreg_observes_every_pre_norm_byte():
+    from nexus_expanse.vicreg import VICReg, forward_with_pre_norm
+
+    model = active()
+    tokens = torch.arange(16).view(2, 8)
+    (_, normalized, *_), pre_norm = forward_with_pre_norm(model, tokens)
+    assert pre_norm.shape == (2, 8, 32)
+    torch.testing.assert_close(model.out_norm(pre_norm), normalized)
+    penalty = VICReg(0.1).penalty(pre_norm, torch.ones_like(tokens, dtype=torch.bool))
+    penalty.backward()
+    assert model.emb.weight.grad is not None
+    assert torch.isfinite(model.emb.weight.grad).all()
