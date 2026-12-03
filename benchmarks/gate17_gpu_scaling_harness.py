@@ -21,7 +21,7 @@ import torch
 from torch.nn import functional as F
 
 from benchmarks.dev_artifacts import atomic, digest
-from benchmarks.gate_custody import EpochRun, finish_update, peak_rss, prepare_directory, update, writer
+from benchmarks.gate_custody import EpochRun, finish_update, peak_rss, prepare_directory, update
 from benchmarks.unified_checks import exactness
 from nexus_expanse.training_averages import ParameterEMA, validate_wsd, wsd_multiplier
 from nexus_expanse.core import NexusExpanseByteCore
@@ -105,8 +105,12 @@ def add_optimizer_arguments(parser):
 def add_stem_arguments(parser):
     parser.add_argument("--cache-stem-layers", type=int, default=0,
                         help="freeze and cache the first N layers of --init-snapshot")
-    parser.add_argument("--byte-rho-topk", type=float, help="fraction of highest reference-relative byte losses")
-    parser.add_argument("--byte-rho-anchor", type=float, help="uniform complement anchor fraction (default 0.05)")
+    parser.add_argument("--stem-cache-dir", type=Path)
+    parser.add_argument("--stem-cache-quant", choices=("int8", "bf16"), default="int8")
+    parser.add_argument("--max-cache-gb", type=float, default=16.0)
+    parser.add_argument("--keep-stem-cache", action="store_true")
+    parser.add_argument("--byte-rho-topk", type=float, default=1.0, help="fraction of highest reference-relative byte losses")
+    parser.add_argument("--byte-rho-anchor", type=float, default=.05, help="uniform complement anchor fraction")
     parser.add_argument("--byte-rho-skip-threshold", action="store_true",
                         help="skip backward below the rolling 20th percentile of mean excess surprisal")
 
@@ -285,8 +289,8 @@ def snapshot_geometry(snapshot, args):
             raise ValueError("cached stem depth must be smaller than the native attention depth")
         if context != snapshot.max_seq_len:
             raise ValueError("cached stem training requires the source snapshot context")
-        # The trained head must not update or share storage with the frozen embedding.
-        config["untied_readout"] = True
+        if not config.get("untied_readout"):
+            raise ValueError("cached stem training requires a native untied readout to preserve the parameter count")
     if "max_seq_len" in config:
         config["max_seq_len"] = context
     if "schedule" in config:
@@ -295,10 +299,8 @@ def snapshot_geometry(snapshot, args):
 
 
 @torch.no_grad()
-def initialize_from_snapshot(model, snapshot, *, untie_readout=False):
+def initialize_from_snapshot(model, snapshot):
     state = snapshot.backbone.state_dict()
-    if untie_readout and "readout.weight" not in state:
-        state["readout.weight"] = state["emb.weight"]
     if "pos_emb.weight" in state:
         source = state["pos_emb.weight"]
         target = model.pos_emb.weight
@@ -516,8 +518,10 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
     if args.optimizer == "muon":
         identity.update(optimizer="muon", muon_lr=args.muon_lr, muon_momentum=args.muon_momentum)
     if args.cache_stem_layers:
-        identity["stem_training"] = dict(layers=args.cache_stem_layers, codec="bf16", topk=args.byte_rho_topk,
-                                         anchor=args.byte_rho_anchor, skip=args.byte_rho_skip_threshold)
+        identity["stem_training"] = dict(layers=args.cache_stem_layers, codec=args.stem_cache_quant,
+                                         max_cache_bytes=int(args.max_cache_gb * 1e9),
+                                         topk=args.byte_rho_topk, anchor=args.byte_rho_anchor,
+                                         skip=args.byte_rho_skip_threshold)
     if args.focus_domain != "all":
         identity["focus_domain"] = args.focus_domain
     if args.keep_last_checkpoint:
@@ -543,7 +547,7 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             prior = skill.static_byte_prior.to(device)
             prior_alpha = skill.prior_alpha
     if initial_snapshot is not None:
-        initialize_from_snapshot(model, initial_snapshot, untie_readout=bool(args.cache_stem_layers))
+        initialize_from_snapshot(model, initial_snapshot)
         model.to(device)
     cache = split_state = None
     if args.cache_stem_layers:
@@ -551,14 +555,24 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
 
         freeze_stem(model, args.cache_stem_layers)
         split_state = SplitState()
-        cache = StemCache(spec.directory / "stem_cache", train, corpus_domains(train, args.focus_domain), block_count,
-                          context=geometry.context, width=geometry.dim, reference=args.byte_rho_topk is not None)
+        cache = StemCache(args.stem_cache_path, train, corpus_domains(train, args.focus_domain), block_count,
+                          context=geometry.context, width=geometry.dim, reference=args.byte_rho_topk < 1,
+                          quant=args.stem_cache_quant, max_bytes=int(args.max_cache_gb * 1e9))
         batch_for = partial(make_batch, context=geometry.context, device=device)
         cache_key = {key: spec.identity[key] for key in ("source_sha", "tree", "init_snapshot_sha256", "device",
                                                         "cuda", "dtype", "torch")}
-        cache_key.update(dataset=spec.identity["corpora"]["train"], use_sdpa=bool(args.use_sdpa))
+        cache_key.update(dataset=spec.identity["corpora"]["train"], use_sdpa=bool(args.use_sdpa),
+                         run_directory=str(spec.directory))
+        if STREAM in train:
+            cache_key["train_file_sha256"] = cache_key["dataset"][STREAM]["sha256"]
+        # A shard can be rebuilt after updates or after a cold resume. Score it with
+        # an independent frozen copy, including the unmodified reference upper stack.
+        reference_model = model_for(geometry, backbone, torch.device("cpu"),
+                                    use_sdpa=args.use_sdpa, **options)
+        initialize_from_snapshot(reference_model, initial_snapshot)
+        reference_model.requires_grad_(False).to(device)
         cache_started = time.perf_counter()
-        built = cache.prepare(model, args.cache_stem_layers, batch_for, device, args.dtype,
+        built = cache.prepare(reference_model, args.cache_stem_layers, batch_for, device, args.dtype,
                               geometry.batch_per_domain, cache_key)
         cache_seconds = time.perf_counter() - cache_started
     if args.optimizer == "muon":
@@ -638,12 +652,17 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
         if cache is not None and number == first_epoch:
             report.update(stem_cache_built=built, stem_cache_seconds=cache_seconds,
                           stem_cache_manifest_sha256=digest(cache.directory / "manifest.json"))
+        if cache is not None:
+            report.update(stem_cache_peak_bytes=cache.peak_bytes, stem_cache_shards_built=cache.built,
+                          stem_cache_evictions=cache.evicted, stem_cache_build_seconds=cache.build_seconds)
         return report
 
     def cold(path):
         if device.type == "cuda":
             # Release training tensors before the fresh evaluator uses the device.
             model.cpu()
+            if cache is not None:
+                reference_model.cpu()
             for part, _ in optimizer_rates:
                 part.state.clear()
                 part.param_groups.clear()
@@ -663,8 +682,6 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
                           state_hash(model),
                           epoch_metrics=metrics, ema=ema, training_state=split_state)
     if record:
-        if cache is not None:
-            cache.discard_shards()
         print(json.dumps(dict(completed_epochs=len(record["epochs"]), target_bytes=sum(
             r["telemetry"]["target_bytes"] for r in record["epochs"]), cold_equal=record["cold_equal"],
             parity=record["fresh_evaluation"]["parity"])))
@@ -732,12 +749,12 @@ def main(argv=None):
     args = p.parse_args(argv)
     if args.cache_stem_layers < 0 or (args.cache_stem_layers and (not args.init_snapshot or args.optimizer != "adamw")):
         p.error("cached stem training requires a nonnegative depth, --init-snapshot and AdamW")
-    if args.byte_rho_topk is not None:
-        args.byte_rho_anchor = .05 if args.byte_rho_anchor is None else args.byte_rho_anchor
-        if not args.cache_stem_layers or not 0 < args.byte_rho_topk < 1 or not 0 < args.byte_rho_anchor < 1:
-            p.error("Byte-Rho requires a cached stem and top/anchor fractions in (0, 1)")
-    elif args.byte_rho_anchor is not None or args.byte_rho_skip_threshold:
-        p.error("Byte-Rho anchor and skip settings require --byte-rho-topk")
+    if not (math.isfinite(args.max_cache_gb) and args.max_cache_gb > 0):
+        p.error("--max-cache-gb must be finite and positive")
+    if not (0 < args.byte_rho_topk <= 1 and 0 < args.byte_rho_anchor < 1):
+        p.error("Byte-Rho top and anchor fractions are out of range")
+    if args.byte_rho_topk < 1 and not args.cache_stem_layers or args.byte_rho_skip_threshold and args.byte_rho_topk == 1:
+        p.error("Byte-Rho requires a cached stem and the skip option requires active Byte-Rho")
     try:
         validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
     except ValueError as exc:
@@ -833,7 +850,12 @@ def main(argv=None):
         else:
             options = {} if snapshot is None else dict(initial_snapshot=snapshot)
             if args.cache_stem_layers:
-                with writer(directory, "stem-cache"):
+                from benchmarks.stem_training import cache_lock
+
+                args.stem_cache_path = (args.stem_cache_dir or directory / "stem_cache").resolve()
+                if args.stem_cache_path.is_relative_to(ROOT):
+                    p.error("stem cache directory must be outside the source tree")
+                with cache_lock(args.stem_cache_path):
                     spec.history()
                     run_slice(spec, args, geometry, backbone, train, device, argv, skill=skill, guard=guard, **options)
             else:

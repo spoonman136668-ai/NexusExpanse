@@ -1189,11 +1189,12 @@ def train_command(args):
     if args.init_snapshot:
         command.extend(("--init-snapshot", str(args.init_snapshot)))
     if args.cache_stem_layers:
-        command.extend(("--cache-stem-layers", str(args.cache_stem_layers)))
-    for name in ("byte_rho_topk", "byte_rho_anchor"):
-        value = getattr(args, name)
-        if value is not None:
-            command.extend(("--" + name.replace("_", "-"), str(value)))
+        command.extend(("--cache-stem-layers", str(args.cache_stem_layers),
+                        "--stem-cache-quant", args.stem_cache_quant, "--max-cache-gb", str(args.max_cache_gb)))
+        if args.stem_cache_dir is not None:
+            command.extend(("--stem-cache-dir", str(args.stem_cache_dir)))
+    if args.byte_rho_topk != 1 or args.byte_rho_skip_threshold:
+        command.extend(("--byte-rho-topk", str(args.byte_rho_topk), "--byte-rho-anchor", str(args.byte_rho_anchor)))
     if args.byte_rho_skip_threshold:
         command.append("--byte-rho-skip-threshold")
     if args.skill_backbone:
@@ -1209,6 +1210,11 @@ def train_command(args):
         options = {} if args.init_snapshot is None else dict(init_snapshot=args.init_snapshot)
         export_trained_snapshot(args.directory.resolve(), paths, args.save_snapshot,
                                 snapshot_quant=args.snapshot_quant, focus_domain=args.focus_domain, **options)
+        if args.cache_stem_layers and not args.keep_stem_cache:
+            from benchmarks.stem_training import discard_exported_cache
+
+            run = args.directory.resolve()
+            discard_exported_cache((args.stem_cache_dir or run / "stem_cache").resolve(), run)
 
 
 def solve_command(args):
