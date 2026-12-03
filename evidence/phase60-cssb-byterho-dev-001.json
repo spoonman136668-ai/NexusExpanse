@@ -1,0 +1,22 @@
+{
+  "source_commit": "f543c95ea7846b37ffe4f0224c1c84dc2645e53b",
+  "source_tree": "bb6f17b9d3bc7132a30efe534bd57c65c5205078",
+  "release_commit": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+  "mode": "offline_cpu_fixture",
+  "stitched_snapshot_sha256": "78729c63a6dc3dc3165b06b7d75539292888e593708572fcc4692afe1306b3fd",
+  "stitched_prefix_probes": 100,
+  "prefix_max_diff": 0.0,
+  "exact_int8_replay": true,
+  "exact_cold_resume": true,
+  "donor_forward_calls": 0,
+  "controlled_release_inference_parity": {
+    "eval-ladder": true,
+    "eval-perplexity": true,
+    "agent-run": true,
+    "verify": true,
+    "generate": true
+  },
+  "release_specialist_bank_fast_kv_parity": true,
+  "gpu_scientific_gate": "UNVERIFIED",
+  "reason": "Native CUDA RTX 5070 Ti and SHA-bound live evaluation inputs unavailable"
+}

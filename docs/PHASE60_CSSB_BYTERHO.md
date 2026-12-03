@@ -13,9 +13,8 @@ python -m nexus_expanse.cli train --device cuda --dtype bf16 --use-sdpa \
 ```
 
 The numeric stem depth freezes the first nine of sixteen blocks, as well
-as byte and position embeddings. Every remaining block and the readout
-train, including the six indexed 10 through 15 in the zero-based model.
-The final normalization also trains. A tied source readout is copied into
+as byte and position embeddings. The seven remaining blocks (zero-based
+indices 9–15), the readout and the final normalization train. A tied source readout is copied into
 the native untied readout so the embedding can remain frozen. Cached
 training does not change the unified archive format. Use an already untied
 snapshot for the matched GPU experiment.
