@@ -1,0 +1,320 @@
+{
+  "schema": "nexus-phase60-cssb-byterho-gate-v1",
+  "device": "cpu",
+  "source_commit": "33ca2ab629b15dcba4ba68d5e3c246e536f79696",
+  "source_tree": "6c6e7be05d29834e56a73f087f5892f7596066e0",
+  "release_commit": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+  "protocol_sha256": "6c1587c7c83cd05e303eaf99438a7b747724f07e1529392dd8f9cc12c5d5f65b",
+  "codec_precision": {
+    "int8": {
+      "unrounded_logit_max_diff": 0.012829780578613281,
+      "required_max_diff": 0.01,
+      "passed": false,
+      "bf16_boundary_exact": null
+    },
+    "bf16": {
+      "unrounded_logit_max_diff": 0.004073232412338257,
+      "required_max_diff": 0.00001,
+      "passed": false,
+      "bf16_boundary_exact": true
+    }
+  },
+  "controlled_flag_off": {
+    "eval-ladder": true,
+    "eval-perplexity": true,
+    "agent-run": true,
+    "verify": true,
+    "generate": true
+  },
+  "standalone_prefix": {
+    "source_sha": "33ca2ab629b15dcba4ba68d5e3c246e536f79696",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "cases": {
+    "offline": [
+      {
+        "seed": 7201,
+        "arms": [
+          {
+            "arm": "A",
+            "elapsed": 4.766115738002554,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "ada13cb6039a97251bcc808c414ea6eb4fc0849cd641389117f00b1dbad13899"
+            ],
+            "final_checkpoint_sha256": "5941c638f4701cb85503048adb00a81fff788e8eabcf0ebc00b111b041d8fa5a",
+            "snapshot_sha256": "97c63e86db9001579c7db612028b53352b00aa5c42922455b7dc15a87fd3607f",
+            "peak_cache_bytes": 0
+          },
+          {
+            "arm": "B",
+            "elapsed": 4.724394778997521,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "630a326361b62453117aacadd468172d49d32aa09253e479f17d82666f4dc707"
+            ],
+            "final_checkpoint_sha256": "8fdb9d87467460c3fc5b54c899929f57e440ebd7bdcd1a6072261926f8984af8",
+            "snapshot_sha256": "ba6bb7edc1f4634410e72c9095eed059ef5e63bb648d6c3fad4bf74a530cf6d4",
+            "peak_cache_bytes": 18521
+          },
+          {
+            "arm": "C",
+            "elapsed": 5.122469906000333,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "d37c3567cec07822a0c122ba4788938438a1c9df3c3288f772da63fc6fc49065"
+            ],
+            "final_checkpoint_sha256": "35a47f6f02a2e9756d5480b4374844a41d06836226b063ef20054ef3447143f4",
+            "snapshot_sha256": "a560bd17a3f3a3307fdc6931b23fd7a8fb18b37cecbbfee6df366cf1edff4aa3",
+            "peak_cache_bytes": 19633
+          }
+        ],
+        "invariants": true,
+        "release_training_parity": true
+      },
+      {
+        "seed": 7202,
+        "arms": [
+          {
+            "arm": "A",
+            "elapsed": 5.578728167998634,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "4be4e7c67eaee56f28efea2606e16b35152a920fda0965be24cb22ac4a1594ce"
+            ],
+            "final_checkpoint_sha256": "826d29cb8e14a06ea3b9ce57ebc2af66f209f70ce47b6306168d7f2cc565c3e9",
+            "snapshot_sha256": "15b51968b8874dd836d9a2fe542f43c4ccb205da3734f5aab1c8b4d122cefccc",
+            "peak_cache_bytes": 0
+          },
+          {
+            "arm": "B",
+            "elapsed": 5.068823407997115,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "798352ba9b4f9785b83533651ff07ce97e7d7432a5272971137724d644341de8"
+            ],
+            "final_checkpoint_sha256": "866513a20165ead6313d8042b08bfaaaab6a6bc484faf51a4407040281584059",
+            "snapshot_sha256": "b49da30e0d1c04b56d337f6e59c3b48241f9a38f89bfb04137fb053e88c2b183",
+            "peak_cache_bytes": 18521
+          },
+          {
+            "arm": "C",
+            "elapsed": 5.2383700300015335,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "241fa108eb3c6ffab0c98c0c37a8f60f0d0904c83b62b83aff7441c0c5c2bfa1"
+            ],
+            "final_checkpoint_sha256": "fb69db929b52a0eec16790efabb10e2e35a0956c5dd55a2eba306ca31fb0d57a",
+            "snapshot_sha256": "dd3afdcff2d6362af50a14336da22b3b702c336408f6ee38bad7b9faf940091c",
+            "peak_cache_bytes": 19633
+          }
+        ],
+        "invariants": true
+      },
+      {
+        "seed": 7203,
+        "arms": [
+          {
+            "arm": "A",
+            "elapsed": 5.344407321001199,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "1ef6e7004605f8a1e963617610205cbacf14948921caf82e9316050387dfd40a"
+            ],
+            "final_checkpoint_sha256": "35306e0ed6a276173237acef23a1f29a0a282e7d97c9538bd2a439dee65898d0",
+            "snapshot_sha256": "6d4b6f3a23f3818c4f768895449ec7432f4d136ce9e389d8f03e96db7176662b",
+            "peak_cache_bytes": 0
+          },
+          {
+            "arm": "B",
+            "elapsed": 5.434311889002856,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "6efdeecce7c87252e7209733d68614e40e7b6e0607cf376376b28c5a1f1c517c"
+            ],
+            "final_checkpoint_sha256": "4737284e93a5196330eb9642dede64e9a7ba9f5423510d17e166c20d621c401e",
+            "snapshot_sha256": "a8be38c807f4bc263e00a0f21334e9f10c51ad20de15ad2ada9224d4d14adfbd",
+            "peak_cache_bytes": 18521
+          },
+          {
+            "arm": "C",
+            "elapsed": 5.432649100999697,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "abc47a68b7cbe1310583ea6cd837a638826840d2576978b90b6886ca5a8a6558"
+            ],
+            "final_checkpoint_sha256": "80b2144553247d37c03ae1065da85e3f1b6a6bd2e52bc15ce9c3e81c5f2fe9b3",
+            "snapshot_sha256": "35c309cdf995ff09ab2005e3702ec29104c89fadbd3cee5226b606806865ce85",
+            "peak_cache_bytes": 19633
+          }
+        ],
+        "invariants": true
+      },
+      {
+        "seed": 7204,
+        "arms": [
+          {
+            "arm": "A",
+            "elapsed": 5.256401515001926,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "04a47956985654cda50422f566f135402bb8ed306300c11560261a4527628142"
+            ],
+            "final_checkpoint_sha256": "35306e0ed6a276173237acef23a1f29a0a282e7d97c9538bd2a439dee65898d0",
+            "snapshot_sha256": "6d4b6f3a23f3818c4f768895449ec7432f4d136ce9e389d8f03e96db7176662b",
+            "peak_cache_bytes": 0
+          },
+          {
+            "arm": "B",
+            "elapsed": 5.231542070003343,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "29c3e8daa101ba000bb6552e449a42b62aa15972fae2d77223410a3bc94c50d0"
+            ],
+            "final_checkpoint_sha256": "4737284e93a5196330eb9642dede64e9a7ba9f5423510d17e166c20d621c401e",
+            "snapshot_sha256": "a8be38c807f4bc263e00a0f21334e9f10c51ad20de15ad2ada9224d4d14adfbd",
+            "peak_cache_bytes": 18521
+          },
+          {
+            "arm": "C",
+            "elapsed": 5.520126995997998,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "4c77b9216fc142966ced1114101ac93f53c9c006cc34e38a70f0bae8e5bce03c"
+            ],
+            "final_checkpoint_sha256": "7eef56489e3e939712bc8dd36cdeb877f16d795fd5d25aebc87d7618b0f14fe5",
+            "snapshot_sha256": "850183fe54335edbe7500a4acae322fa1bceeec258b857078b74060a6b96ad14",
+            "peak_cache_bytes": 19633
+          }
+        ],
+        "invariants": true
+      },
+      {
+        "seed": 7205,
+        "arms": [
+          {
+            "arm": "A",
+            "elapsed": 5.403053939000529,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "b8cf8fc71d935014caf4ac8c7363fa527c0a90b099c29375ba6dfbfeb8d2f56c"
+            ],
+            "final_checkpoint_sha256": "ee3b005e3b5b43796e230d470d2729ecaaa566e8e1e0185034ce854e00df7378",
+            "snapshot_sha256": "6db2ac759f0e641cbbeb37b731e81b387822cbf58dd164ae5afc2b6521c1b039",
+            "peak_cache_bytes": 0
+          },
+          {
+            "arm": "B",
+            "elapsed": 5.473115295000753,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "a15cfa13aad39de58372468c010efe417fd0b0c37fa1299b7ec5b0f30c3bda14"
+            ],
+            "final_checkpoint_sha256": "915fca48d074d9442f37ff8552b23454e1b2a82371f4fac1fa675d99298d307e",
+            "snapshot_sha256": "8273ff07ac107095f4cdd26a7290209ee25c8450e9c6bd255f364b5e87dbf8e1",
+            "peak_cache_bytes": 18521
+          },
+          {
+            "arm": "C",
+            "elapsed": 5.668679435002559,
+            "curve": [],
+            "exact_int8": true,
+            "prefix_max_diff": 0.0,
+            "frozen_stem_max_diff": 0.0,
+            "donor_forward_calls": 0,
+            "delta_params": 0,
+            "epoch_checkpoint_sha256": [
+              "cacd52fc04ef5b3abe551ed5126013a078e2f9131915140874a7698ac98fdcc3"
+            ],
+            "final_checkpoint_sha256": "6b74b71379d56cd4013e7291f9c64d88e223224ec92447319c5826a053c2d4cd",
+            "snapshot_sha256": "ff396bc85222e7f09339906a47472b27a2e46034a8b26d9faa64964c185ec7e3",
+            "peak_cache_bytes": 19633
+          }
+        ],
+        "invariants": true
+      }
+    ]
+  },
+  "engineering": "FAIL",
+  "scientific": "UNVERIFIED",
+  "stitched_release_cli_and_ledger_parity": [
+    "specialist-bank",
+    "fast-kv-cache",
+    "process-verify",
+    "inline-tools"
+  ],
+  "initial_int8_unrounded_counterexample": 0.013165473937988281
+}
