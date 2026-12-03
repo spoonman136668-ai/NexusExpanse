@@ -789,6 +789,33 @@ def eval_perplexity_command(args):
     emit(report)
 
 
+def eval_pillars_command(args):
+    from nexus_expanse import five_pillar_eval
+
+    if args.compare_baseline and args.baseline_receipt is None:
+        raise ValueError("--compare-baseline requires --baseline-receipt")
+    baseline, baseline_sha = (None, None) if args.baseline_receipt is None else five_pillar_eval.load_json(
+        args.baseline_receipt)
+    manifest, manifest_sha = (None, None) if args.corpus_manifest is None else five_pillar_eval.load_json(
+        args.corpus_manifest)
+    bank = selected_bank(args)
+    snapshot = None if bank is not None else read_snapshot(
+        args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+    device = scaling.device_for(args.device, "fp32")
+    report = five_pillar_eval.evaluate(
+        snapshot=snapshot, bank=bank, device=device, seed=args.seed, candidates=args.candidates,
+        route_mode=args.route_mode or "prompt_bpb", fast_kv_cache=args.fast_kv_cache,
+        paths={domain: getattr(args, domain + "_eval") for domain in five_pillar_eval.DOMAINS},
+        fw128_eval=args.fw128_eval, fw128_bpb=args.fw128_bpb,
+    )
+    gate = five_pillar_eval.check_promotion_gate(
+        report, baseline, corpus_manifest=manifest, max_fw128_drift=args.max_fw128_drift,
+        max_domain_regression=args.max_domain_regression,
+    )
+    emit(dict(command="eval-pillars", baseline_receipt_sha256=baseline_sha, corpus_manifest_sha256=manifest_sha,
+              **report, **gate))
+
+
 def eval_ladder_command(args):
     from nexus_expanse import eval_ladder
 
@@ -1630,6 +1657,25 @@ def parser():
     perplexity.add_argument("--exclude-jsonl", type=Path, action="append", default=[])
     perplexity.add_argument("--ledger-jsonl", type=Path)
     perplexity.set_defaults(handler=eval_perplexity_command)
+
+    pillars = sub.add_parser("eval-pillars", help="score five offline pillars and check anti-drift promotion")
+    add_bank_source_arguments(pillars)
+    pillars.add_argument("--snapshot-sha256")
+    pillars.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    pillars.add_argument("--seed", type=int, default=7601)
+    pillars.add_argument("--candidates", type=int, choices=range(1, 65), default=2, metavar="1..64")
+    pillars.add_argument("--fast-kv-cache", action="store_true", help="verify Fast-KV compatibility before scoring")
+    for domain in ("prose", "code", "instruction", "math"):
+        pillars.add_argument(f"--{domain}-eval", type=Path, help="held-out raw bytes; defaults to an offline fixture")
+    anchor = pillars.add_mutually_exclusive_group()
+    anchor.add_argument("--fw128-eval", type=Path)
+    anchor.add_argument("--fw128-bpb", "--anchor-bpb", type=float)
+    pillars.add_argument("--compare-baseline", action="store_true")
+    pillars.add_argument("--baseline-receipt", type=Path)
+    pillars.add_argument("--corpus-manifest", type=Path)
+    pillars.add_argument("--max-fw128-drift", type=float, default=0.01)
+    pillars.add_argument("--max-domain-regression", type=float, default=0.0)
+    pillars.set_defaults(handler=eval_pillars_command)
 
     ladder = sub.add_parser("eval-ladder", help="score local deterministic single-turn and agentic tasks")
     add_bank_source_arguments(ladder)

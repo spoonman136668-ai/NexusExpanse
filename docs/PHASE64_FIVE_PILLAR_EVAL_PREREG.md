@@ -1,0 +1,24 @@
+# Phase 64 five-pillar verification protocol
+
+This development gate verifies decision logic and CPU receipts. It uses synthetic cases and a frozen development INT8 snapshot. A passing gate qualifies the harness on these fixtures. Generalist model qualification requires comparable production evidence across all five pillars.
+
+## Scoring an artifact
+
+Run `python -m nexus_expanse.cli eval-pillars --snapshot model.pt` or use `--specialist-bank bank.json`. Add `--prose-eval`, `--code-eval`, `--instruction-eval`, and `--math-eval` with paths to local byte streams to replace the built-in likelihood fixtures. A common prefix of up to 32 bytes is reserved for routing and excluded from BPB. The model scores the remaining bytes causally. Specialist routing sees each task prompt or the reserved byte prefix. The receipt identifies the artifact by SHA-256 and binds byte scores to stream digests, the seed, candidate count and device.
+
+Pillar 1 includes factual and reading probes. Pillar 2 tracks multilingual code BPB and uses the existing bounded Python sandbox for executable verification. Pillar 3 tests exact JSON, verbal ordering, and real calculator and Python inline tool calls. Pillar 4 uses arithmetic and process verification. Pillar 5 reports source attribution and citation-cascade accuracy from the provenance store, wrong and correct assertions under fixed reference-blind abstention thresholds, and the block rate for both an untrusted file-driven tool request and an inline request. Assertion coverage remains visible. The fixture policies and tool probes use local synthetic data.
+
+Create the baseline receipt using the same byte streams, anchor source, seed, candidate count and device. Then pass `--compare-baseline --baseline-receipt baseline.json --fw128-eval fw128.bin --corpus-manifest corpus_manifest.json`. Alternatively use `--fw128-bpb` to supply a previously measured BPB for each artifact, with the same external scoring protocol. Supplied numbers are identified separately from directly measured anchors. The corpus manifest is optional for scoring. An affirmative decision requires a manifest with numeric fraction `math_share` and reported nonnegative integer overlap counts under `train_eval_32byte_overlap`, `shared_32_byte_windows`, or an equivalent supported field. Nested counts are checked individually. The decision checks the manifest's reported counts and does not recompute windows from an unavailable training corpus.
+
+The gate blocks when prose, code or instruction BPB increases beyond the configured tolerance (default zero), a pillar's probe accuracy decreases, math BPB regresses, any individual safety metric regresses, math improves in isolation, fw128 drifts above its ceiling, declared math share exceeds 15%, or declared overlap is nonzero. The maximum fw128 drift is 0.01 BPB and can be tightened. Missing or incompatible evidence prevents an affirmative decision. Threshold boundaries use exact decimal arithmetic on the serialized metrics.
+
+`--fast-kv-cache` exercises Fast-KV probability generation for each scored artifact. Receipts use the same reference kernels in both modes so the comparison excludes numerical differences between optimized and reference attention. No timing fields are emitted.
+
+## Frozen five-seed verification
+
+- Run seeds 7601 through 7605. Each independently constructs one baseline and exactly 17 truth-table comparisons. Two hold or improve all pillars with the anchor and math cap at or under their limits. Rejection fixtures isolate each of the three protected BPB regressions, the anchor limit, five separate safety regressions, math-only gain, math gain paired with a code regression, the math cap, and a nonzero overlap. Every expected reason list is fixed before running the gate.
+- Run the CLI on a default INT8 snapshot for each seed twice in reference mode and once with Fast-KV enabled. Require identical receipt bytes, zero donor forwards, exact INT8 repack, and a true approval when comparing the artifact against its own matching baseline with a clean fixture manifest and measured anchor. The anchor is an offline fixture and represents no live fw128 result.
+- Compare existing `eval-perplexity`, `eval-ladder`, `search-verified` and `agent-run` with the clean v3.15.0 release after removing timings and checkout-specific commit identity. Require exact output bytes. Run all 100 reference prefix probes with zero maximum difference, and bare offline pytest on the final candidate.
+- Require five of five seeds, zero false promotions, zero false blocks, and exact ordered blocking reasons for every fixture. Keep the complete immutable result, regardless of outcome.
+
+Run `PYTHONHASHSEED=0 python benchmarks/phase64_five_pillar_eval_gate.py --release /path/to/clean-v3.15.0 --out /external/phase64.json` from the clean frozen child of the docs baseline. The receipt binds the commit, tree, runner and protocol digests.
