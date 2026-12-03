@@ -1182,6 +1182,9 @@ def train_command(args):
                         "--muon-momentum", str(args.muon_momentum)))
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
+    if args.ngram_hash_buckets:
+        for name in ("ngram_hash_buckets", "ngram_orders", "ngram_hash_dim"):
+            command.extend(("--" + name.replace("_", "-"), str(getattr(args, name))))
     if args.use_sdpa:
         command.append("--use-sdpa")
     if args.init_skill:

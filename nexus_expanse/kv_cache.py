@@ -54,7 +54,9 @@ class CausalKVCache:
             raise ValueError("cache requires frozen eval weights in the configured decode dtype")
         self.device = weight.device
         self.batched = batched
-        self.fast_kv_cache = fast_kv_cache
+        # The approximate fast kernels use a different matrix geometry. Keep
+        # one exact KV kernel for both modes when n-gram embeddings are active.
+        self.fast_kv_cache = fast_kv_cache and model.ngram is None
         self.kv_evict_stride = kv_evict_stride
         self.fast_bf16_decode = fast_bf16_decode
         self.probe = None
@@ -67,6 +69,7 @@ class CausalKVCache:
         self.model = model
         self.limit = model.max_seq_len
         self.history = deque(maxlen=self.limit)
+        self.ngram_tail = None if model.ngram is None else deque(maxlen=model.ngram.tail_size)
         self.mask = torch.ones(self.limit,self.limit,dtype=torch.bool,device=self.device).triu(1)
         self.kv = []
         for layer in model.layers:
@@ -77,6 +80,8 @@ class CausalKVCache:
 
     def reset(self):
         self.history.clear()
+        if self.ngram_tail is not None:
+            self.ngram_tail.clear()
         self.active = [0] * len(self.kv)
         for keys,values in self.kv:
             keys.zero_()
@@ -92,7 +97,7 @@ class CausalKVCache:
             raise ValueError('expected raw byte')
         if len(self.history) == self.limit:
             retained = list(self.history)[self.kv_evict_stride:]
-            if self.batched or self.kv_evict_stride > 1:
+            if self.batched or self.kv_evict_stride > 1 or self.ngram_tail is not None:
                 return self.rebuild([*retained, byte])
             self.reset()
             for previous in retained:
@@ -112,6 +117,8 @@ class CausalKVCache:
             self.probe.begin(x, length)
         self.reset()
         self.history.extend(events)
+        if self.ngram_tail is not None:
+            self.ngram_tail.extend(list(events)[-self.ngram_tail.maxlen:])
         for i, layer in enumerate(m.layers):
             weight = layer.attn.in_proj_weight
             packed = F.linear(layer.attn_norm(x), weight)
@@ -142,6 +149,8 @@ class CausalKVCache:
     @torch.inference_mode()
     def fork_candidates(self, count, *, max_appends=None):
         """Fork a prefilled, fully open cache into independent, fixed-size lanes."""
+        if self.ngram_tail is not None:
+            raise ValueError("n-gram search uses independent exact KV cursors")
         if type(count) is not int or count < 1 or not self.history:
             raise ValueError("expected a positive candidate count and prefilled cache")
         if max_appends is not None and (type(max_appends) is not int or max_appends < 1):
@@ -171,7 +180,11 @@ class CausalKVCache:
         pos = len(self.history)
         self.history.append(byte)
         m = self.model
-        x = m.emb.weight[byte] + m.pos_emb.weight[pos]
+        embedded = m.emb.weight[byte]
+        if self.ngram_tail is not None:
+            embedded = embedded + m.ngram.last((*self.ngram_tail, byte), pos, self.limit)
+            self.ngram_tail.append(byte)
+        x = embedded + m.pos_emb.weight[pos]
         # Preserve the reference BLAS geometry at discrete gates. Scratch rows
         # are zeros; historical projected keys and values come only from cache.
         scratch = x.new_zeros(self.limit,m.dim)

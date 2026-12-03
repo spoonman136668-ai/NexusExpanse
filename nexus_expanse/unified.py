@@ -123,6 +123,8 @@ class NexusExpanseUnified:
         self.stream = _stream_for(backbone, fast_decode=fast_decode)
         # The reader calls the runtime without retaining the active model in a cycle.
         self.reader = _PrefillPatchReader(proxy(self), counts, kv_cache=self.stream)
+        if getattr(backbone, "ngram", None) is not None:
+            self.reader.minimum_probability = 2.0
         self._history = deque(maxlen=self.episodic.max_order)
         self._previous = None
 
@@ -193,6 +195,9 @@ class NexusExpanseUnified:
                 shape["ffn_kind"] = "dense"
             if model.readout is not None:
                 shape["untied_readout"] = True
+            if model.ngram is not None:
+                shape.update(ngram_hash_buckets=model.ngram.table.num_embeddings,
+                             ngram_orders=model.ngram.orders, ngram_hash_dim=model.ngram.table.embedding_dim)
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)
         if isinstance(model, HybridDeltaAttentionCore):
             return "hybrid", dict(dim=model.dim, n_heads=model.n_heads, ffn_mult=model.ffn_mult,
@@ -305,6 +310,8 @@ class NexusExpanseUnified:
                            or not torch.isfinite(t).all() or (t < 0).any()
                            or not torch.isclose(t.sum(), t.new_tensor(1.0)) for t in (patch, memory))):
                 raise ValueError("invalid preceding forecast")
+        if getattr(backbone, "ngram", None) is not None and pending is not None:
+            raise ValueError("n-gram snapshots require an event for every observed byte")
         restored.reader.events.extend(events)
         restored.reader.previous, restored.reader.pending = previous, pending
         restored.reader.deep_calls = calls

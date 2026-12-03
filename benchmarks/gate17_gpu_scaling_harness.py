@@ -104,6 +104,9 @@ def add_optimizer_arguments(parser):
 def add_scaling_arguments(parser):
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
+    parser.add_argument("--ngram-hash-buckets", type=int, default=0, help="enable raw-byte suffix hashing")
+    parser.add_argument("--ngram-orders", default="2,3,4", help="comma-separated backward suffix lengths")
+    parser.add_argument("--ngram-hash-dim", type=int, default=32, help="rank of the n-gram embedding table")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
                         help="micro-batches per optimizer update")
     parser.add_argument("--grad-checkpoint", action="store_true",
@@ -287,7 +290,10 @@ def initialize_from_snapshot(model, snapshot):
             raise ValueError("initial snapshot position embeddings do not match training geometry")
         target[:len(source)].copy_(source)
         state["pos_emb.weight"] = target
-    model.load_state_dict(state, strict=True)
+    add_ngram = getattr(model, "ngram", None) is not None and getattr(snapshot.backbone, "ngram", None) is None
+    initialized = model.load_state_dict(state, strict=not add_ngram)
+    if initialized.unexpected_keys or any(not name.startswith("ngram.") for name in initialized.missing_keys):
+        raise ValueError("initial snapshot tensors do not match training geometry")
 
 
 @torch.no_grad()
@@ -485,7 +491,9 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
     if init_skill_sha256 is not None:
         identity["init_skill_sha256"] = init_skill_sha256
     if init_snapshot_sha256 is not None:
-        identity.update(init_snapshot_sha256=init_snapshot_sha256, snapshot_architecture=snapshot_architecture)
+        identity["init_snapshot_sha256"] = init_snapshot_sha256
+    if snapshot_architecture is not None:
+        identity["snapshot_architecture"] = snapshot_architecture
     # The legacy identity already means a constant rate of 0.003.
     if args.lr != DEFAULT_LR or args.lr_schedule != "constant":
         identity.update(lr=args.lr, lr_schedule=args.lr_schedule)
@@ -506,7 +514,7 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
 
 
 def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None, initial_snapshot=None, guard):
-    options = {} if initial_snapshot is None else dict(snapshot_architecture=spec.identity["snapshot_architecture"])
+    options = dict(snapshot_architecture=spec.identity.get("snapshot_architecture"))
     model = model_for(geometry, backbone, torch.device("cpu") if skill is not None or initial_snapshot is not None else device,
                       use_sdpa=args.use_sdpa, **options)
     prior = None
@@ -749,6 +757,38 @@ def main(argv=None):
         except (ValueError, OSError) as exc:
             p.error(str(exc))
 
+        if args.ngram_hash_buckets:
+            from nexus_expanse.byte_ngram import MAX_BUCKETS, MAX_HASH_DIM, parse_orders
+
+            try:
+                orders = parse_orders(args.ngram_orders)
+            except ValueError as exc:
+                p.error(str(exc))
+            if not (1 <= args.ngram_hash_buckets <= MAX_BUCKETS and 1 <= args.ngram_hash_dim <= MAX_HASH_DIM):
+                p.error("n-gram buckets must be in 1..32768 and width in 1..64")
+            if orders[-1] > geometry.context:
+                p.error("n-gram orders cannot exceed the context length")
+            if skill is not None or args.smoke:
+                p.error("n-gram options require attention training without a standalone skill or smoke mode")
+            options = dict(ngram_hash_buckets=args.ngram_hash_buckets, ngram_orders=list(orders),
+                           ngram_hash_dim=args.ngram_hash_dim)
+            if snapshot is None:
+                backbone = "causal_attention_skill" if args.skill_backbone else "causal_attention_monarch"
+                config = dict(dim=geometry.dim, n_layers=geometry.layers, n_heads=geometry.n_heads,
+                              ffn_mult=2, max_seq_len=geometry.context)
+                if args.skill_backbone:
+                    config.update(ffn_kind="dense", untied_readout=True)
+                architecture = dict(kind="attention", config=config)
+            if architecture["kind"] != "attention":
+                p.error("n-gram options require the attention backbone")
+            config = architecture["config"]
+            if "ngram_hash_buckets" in config:
+                existing = dict(config, ngram_orders=list(config["ngram_orders"]))
+                if any(existing[key] != value for key, value in options.items()):
+                    p.error("n-gram options contradict the initial snapshot")
+            config.update(options)
+        if architecture is not None and "ngram_orders" in architecture["config"]:
+            architecture["config"]["ngram_orders"] = list(architecture["config"]["ngram_orders"])
         if geometry.dim % geometry.n_heads:
             p.error("training dimension must be divisible by the head count")
         if snapshot is None and backbone == "hybrid" and geometry.layers != 2:

@@ -131,6 +131,9 @@ class NexusExpanseByteCore(nn.Module):
         fixed_eval_geometry: bool = False,
         use_sdpa: bool = False,
         untied_readout: bool = False,
+        ngram_hash_buckets: int = 0,
+        ngram_orders: str = "2,3,4",
+        ngram_hash_dim: int = 32,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -162,6 +165,14 @@ class NexusExpanseByteCore(nn.Module):
         self.out_norm = nn.LayerNorm(dim)
         self.readout = nn.Linear(dim, 256, bias=False) if untied_readout else None
 
+        self.ngram = None
+        if ngram_hash_buckets:
+            from nexus_expanse.byte_ngram import ByteNgramHash
+
+            self.ngram = ByteNgramHash(dim, ngram_hash_buckets, ngram_orders, ngram_hash_dim)
+            if self.ngram.tail_size >= max_seq_len:
+                raise ValueError("n-gram orders cannot exceed the context length")
+
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
         self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
@@ -177,7 +188,8 @@ class NexusExpanseByteCore(nn.Module):
 
     def _backbone_inputs(self, tokens):
         # Exact short-prefix comparisons require the same kernel geometry.
-        fixed = self.fixed_eval_geometry or self.use_sdpa or any(layer.ffn.enable_skip for layer in self.layers)
+        fixed = (self.fixed_eval_geometry or self.use_sdpa or self.ngram is not None
+                 or any(layer.ffn.enable_skip for layer in self.layers))
         if not self.training and fixed:
             if tokens.shape[1] > self.max_seq_len:
                 raise ValueError("input exceeds position embedding length")
@@ -185,9 +197,12 @@ class NexusExpanseByteCore(nn.Module):
         t = tokens.shape[1]
         pos = torch.arange(t, device=tokens.device).unsqueeze(0)
         mask = None
-        if not self.use_sdpa:
+        if not self.use_sdpa or (self.ngram is not None and not self.training):
             mask = torch.triu(torch.ones((t, t), dtype=torch.bool, device=tokens.device), diagonal=1)
-        x = self.drop(self.emb(tokens) + self.pos_emb(pos))
+        embedded = self.emb(tokens)
+        if self.ngram is not None:
+            embedded = embedded + self.ngram(tokens)
+        x = self.drop(embedded + self.pos_emb(pos))
 
         return x, mask
 
@@ -202,9 +217,10 @@ class NexusExpanseByteCore(nn.Module):
 
         total_aux = torch.zeros((), device=tokens.device)
         skips: List[float] = []
+        fixed_always_on = not self.training and (self.fixed_eval_geometry or self.use_sdpa or self.ngram is not None)
         for index, layer in enumerate(self.layers):
             valid_length = length
-            if (self.fixed_eval_geometry or self.use_sdpa) and not self.training and not layer.ffn.enable_skip:
+            if fixed_always_on and not layer.ffn.enable_skip:
                 # Always-on FFNs also keep the same matrix shapes for a short prefix.
                 valid_length = x.shape[1]
             args = (x, mask, self.out_norm, self.readout_weight, targets, valid_length)
