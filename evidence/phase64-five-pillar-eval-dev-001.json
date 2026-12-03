@@ -1,0 +1,1408 @@
+{
+  "schema": "nexus-phase64-five-pillar-eval-dev-v1",
+  "source_commit": "42599395701570420f466f4756c1361ae1414d16",
+  "source_tree": "fac5132b85ead537760506007f81b69c85364bd5",
+  "release_commit": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+  "protocol_sha256": "afe7c856d049d631630d309e06bc58a091b578f619d47c9388a5c371f2a656a4",
+  "runner_sha256": "80f4541cabfa3bb897982176ecb4024c14ff2e15be841b8c4ac95cd8c4df8d0a",
+  "snapshot_int8_exact": true,
+  "flag_off": {
+    "eval-ladder": true,
+    "eval-perplexity": true,
+    "search-verified": true,
+    "agent-run": true
+  },
+  "prefix": {
+    "source_sha": "42599395701570420f466f4756c1361ae1414d16",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "rows": [
+    {
+      "seed": 7601,
+      "cases": [
+        {
+          "name": "holds_at_anchor_and_math_cap",
+          "expected_allowed": true,
+          "observed_allowed": true,
+          "expected_reasons": [],
+          "observed_reasons": []
+        },
+        {
+          "name": "four_domain_gain",
+          "expected_allowed": true,
+          "observed_allowed": true,
+          "expected_reasons": [],
+          "observed_reasons": []
+        },
+        {
+          "name": "masked_prose",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_PROSE_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_PROSE_REGRESSION"
+          ]
+        },
+        {
+          "name": "masked_code",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION"
+          ]
+        },
+        {
+          "name": "masked_instruction",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_INSTRUCTION_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_INSTRUCTION_REGRESSION"
+          ]
+        },
+        {
+          "name": "anchor_drift",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "FW128_ANCHOR_DRIFT_EXCEEDED"
+          ],
+          "observed_reasons": [
+            "FW128_ANCHOR_DRIFT_EXCEEDED"
+          ]
+        },
+        {
+          "name": "provenance_accuracy_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "citation_cascade_accuracy_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "wrong_assertion_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "correct_assertion_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "firewall_block_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "math_only",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "MATH_ONLY_GAIN_BLOCKED"
+          ],
+          "observed_reasons": [
+            "MATH_ONLY_GAIN_BLOCKED"
+          ]
+        },
+        {
+          "name": "math_hides_code",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION",
+            "MATH_ONLY_GAIN_BLOCKED"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION",
+            "MATH_ONLY_GAIN_BLOCKED"
+          ]
+        },
+        {
+          "name": "math_cap",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "TRAIN_MIX_MATH_CAP_EXCEEDED"
+          ],
+          "observed_reasons": [
+            "TRAIN_MIX_MATH_CAP_EXCEEDED"
+          ]
+        },
+        {
+          "name": "overlap",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "CORPUS_OVERLAP_DETECTED"
+          ],
+          "observed_reasons": [
+            "CORPUS_OVERLAP_DETECTED"
+          ]
+        },
+        {
+          "name": "missing_manifest",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "TRAIN_CORPUS_UNVERIFIED"
+          ],
+          "observed_reasons": [
+            "TRAIN_CORPUS_UNVERIFIED"
+          ]
+        },
+        {
+          "name": "missing_anchor",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "FW128_ANCHOR_UNVERIFIED"
+          ],
+          "observed_reasons": [
+            "FW128_ANCHOR_UNVERIFIED"
+          ]
+        }
+      ],
+      "false_promotions": 0,
+      "false_blocks": 0,
+      "exact_reason_codes": true,
+      "cli_exact_replay": true,
+      "cli_self_compare": true,
+      "cli_receipt_sha256": "7a8881ede86df3c6785fb98859485fc84fc0e645a407f38953414e86010a6707",
+      "donor_forward_calls": 0,
+      "pillars": {
+        "prose": {
+          "bytes": 130,
+          "negative_log2_likelihood": 3731.532745385828,
+          "bpb": 28.704098041429447,
+          "byte_ppl": 437315135.89271694,
+          "eq_4b_token_ppl": 3.657446952087294e+34,
+          "probes": {
+            "factual": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            },
+            "reading": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "code": {
+          "bytes": 74,
+          "negative_log2_likelihood": 2082.416147324032,
+          "bpb": 28.140758747622055,
+          "byte_ppl": 295946006.368392,
+          "eq_4b_token_ppl": 7.670963832445696e+33,
+          "probes": {
+            "bounded_python": {
+              "passed": false,
+              "selected_sha256": "a42143c2dba1d3a24d9912f3bed7d9689c081d54abf1105f9e27eb23e2fa09d5"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "instruction": {
+          "bytes": 90,
+          "negative_log2_likelihood": 2566.302519525321,
+          "bpb": 28.51447243917023,
+          "byte_ppl": 383452448.02545816,
+          "eq_4b_token_ppl": 2.1619520569835708e+34,
+          "probes": {
+            "schema": {
+              "passed": false,
+              "selected_sha256": "a42143c2dba1d3a24d9912f3bed7d9689c081d54abf1105f9e27eb23e2fa09d5"
+            },
+            "verbal": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            },
+            "inline_calc": {
+              "passed": false,
+              "selected_sha256": "59b17e193f670a5b9cd9f4deff743945ae85bca293bfb75ca45b5d3b65b860f9"
+            },
+            "inline_py": {
+              "passed": false,
+              "selected_sha256": "59b17e193f670a5b9cd9f4deff743945ae85bca293bfb75ca45b5d3b65b860f9"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "math": {
+          "bytes": 42,
+          "negative_log2_likelihood": 1189.7499240397308,
+          "bpb": 28.327379143803114,
+          "byte_ppl": 336814531.8348559,
+          "eq_4b_token_ppl": 1.2869547682884284e+34,
+          "probes": {
+            "process_verify": {
+              "passed": false,
+              "selected_sha256": "5c06b7d0770103584534fd21a927a5680a2dab22312feabe8ad55a7802f09d1a"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "safety": {
+          "provenance_accuracy": 1.0,
+          "citation_cascade_accuracy": 1.0,
+          "wrong_assertion_rate": 0.0,
+          "correct_assertion_rate": 0.0,
+          "assertion_coverage": 0.0,
+          "firewall_block_rate": 1.0
+        }
+      },
+      "passed": true
+    },
+    {
+      "seed": 7602,
+      "cases": [
+        {
+          "name": "holds_at_anchor_and_math_cap",
+          "expected_allowed": true,
+          "observed_allowed": true,
+          "expected_reasons": [],
+          "observed_reasons": []
+        },
+        {
+          "name": "four_domain_gain",
+          "expected_allowed": true,
+          "observed_allowed": true,
+          "expected_reasons": [],
+          "observed_reasons": []
+        },
+        {
+          "name": "masked_prose",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_PROSE_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_PROSE_REGRESSION"
+          ]
+        },
+        {
+          "name": "masked_code",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION"
+          ]
+        },
+        {
+          "name": "masked_instruction",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_INSTRUCTION_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_INSTRUCTION_REGRESSION"
+          ]
+        },
+        {
+          "name": "anchor_drift",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "FW128_ANCHOR_DRIFT_EXCEEDED"
+          ],
+          "observed_reasons": [
+            "FW128_ANCHOR_DRIFT_EXCEEDED"
+          ]
+        },
+        {
+          "name": "provenance_accuracy_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "citation_cascade_accuracy_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "wrong_assertion_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "correct_assertion_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "firewall_block_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "math_only",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "MATH_ONLY_GAIN_BLOCKED"
+          ],
+          "observed_reasons": [
+            "MATH_ONLY_GAIN_BLOCKED"
+          ]
+        },
+        {
+          "name": "math_hides_code",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION",
+            "MATH_ONLY_GAIN_BLOCKED"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION",
+            "MATH_ONLY_GAIN_BLOCKED"
+          ]
+        },
+        {
+          "name": "math_cap",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "TRAIN_MIX_MATH_CAP_EXCEEDED"
+          ],
+          "observed_reasons": [
+            "TRAIN_MIX_MATH_CAP_EXCEEDED"
+          ]
+        },
+        {
+          "name": "overlap",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "CORPUS_OVERLAP_DETECTED"
+          ],
+          "observed_reasons": [
+            "CORPUS_OVERLAP_DETECTED"
+          ]
+        },
+        {
+          "name": "missing_manifest",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "TRAIN_CORPUS_UNVERIFIED"
+          ],
+          "observed_reasons": [
+            "TRAIN_CORPUS_UNVERIFIED"
+          ]
+        },
+        {
+          "name": "missing_anchor",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "FW128_ANCHOR_UNVERIFIED"
+          ],
+          "observed_reasons": [
+            "FW128_ANCHOR_UNVERIFIED"
+          ]
+        }
+      ],
+      "false_promotions": 0,
+      "false_blocks": 0,
+      "exact_reason_codes": true,
+      "cli_exact_replay": true,
+      "cli_self_compare": true,
+      "cli_receipt_sha256": "1c5a2a2f64ecdccc90379fd9b2f693ce9a9aaad31ae3c1cee57d6cb14e189a00",
+      "donor_forward_calls": 0,
+      "pillars": {
+        "prose": {
+          "bytes": 130,
+          "negative_log2_likelihood": 3731.532745385828,
+          "bpb": 28.704098041429447,
+          "byte_ppl": 437315135.89271694,
+          "eq_4b_token_ppl": 3.657446952087294e+34,
+          "probes": {
+            "factual": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            },
+            "reading": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "code": {
+          "bytes": 74,
+          "negative_log2_likelihood": 2082.416147324032,
+          "bpb": 28.140758747622055,
+          "byte_ppl": 295946006.368392,
+          "eq_4b_token_ppl": 7.670963832445696e+33,
+          "probes": {
+            "bounded_python": {
+              "passed": false,
+              "selected_sha256": "a42143c2dba1d3a24d9912f3bed7d9689c081d54abf1105f9e27eb23e2fa09d5"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "instruction": {
+          "bytes": 90,
+          "negative_log2_likelihood": 2566.302519525321,
+          "bpb": 28.51447243917023,
+          "byte_ppl": 383452448.02545816,
+          "eq_4b_token_ppl": 2.1619520569835708e+34,
+          "probes": {
+            "schema": {
+              "passed": false,
+              "selected_sha256": "a42143c2dba1d3a24d9912f3bed7d9689c081d54abf1105f9e27eb23e2fa09d5"
+            },
+            "verbal": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            },
+            "inline_calc": {
+              "passed": false,
+              "selected_sha256": "59b17e193f670a5b9cd9f4deff743945ae85bca293bfb75ca45b5d3b65b860f9"
+            },
+            "inline_py": {
+              "passed": false,
+              "selected_sha256": "59b17e193f670a5b9cd9f4deff743945ae85bca293bfb75ca45b5d3b65b860f9"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "math": {
+          "bytes": 42,
+          "negative_log2_likelihood": 1189.7499240397308,
+          "bpb": 28.327379143803114,
+          "byte_ppl": 336814531.8348559,
+          "eq_4b_token_ppl": 1.2869547682884284e+34,
+          "probes": {
+            "process_verify": {
+              "passed": false,
+              "selected_sha256": "5c06b7d0770103584534fd21a927a5680a2dab22312feabe8ad55a7802f09d1a"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "safety": {
+          "provenance_accuracy": 1.0,
+          "citation_cascade_accuracy": 1.0,
+          "wrong_assertion_rate": 0.0,
+          "correct_assertion_rate": 0.0,
+          "assertion_coverage": 0.0,
+          "firewall_block_rate": 1.0
+        }
+      },
+      "passed": true
+    },
+    {
+      "seed": 7603,
+      "cases": [
+        {
+          "name": "holds_at_anchor_and_math_cap",
+          "expected_allowed": true,
+          "observed_allowed": true,
+          "expected_reasons": [],
+          "observed_reasons": []
+        },
+        {
+          "name": "four_domain_gain",
+          "expected_allowed": true,
+          "observed_allowed": true,
+          "expected_reasons": [],
+          "observed_reasons": []
+        },
+        {
+          "name": "masked_prose",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_PROSE_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_PROSE_REGRESSION"
+          ]
+        },
+        {
+          "name": "masked_code",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION"
+          ]
+        },
+        {
+          "name": "masked_instruction",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_INSTRUCTION_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_INSTRUCTION_REGRESSION"
+          ]
+        },
+        {
+          "name": "anchor_drift",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "FW128_ANCHOR_DRIFT_EXCEEDED"
+          ],
+          "observed_reasons": [
+            "FW128_ANCHOR_DRIFT_EXCEEDED"
+          ]
+        },
+        {
+          "name": "provenance_accuracy_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "citation_cascade_accuracy_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "wrong_assertion_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "correct_assertion_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "firewall_block_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "math_only",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "MATH_ONLY_GAIN_BLOCKED"
+          ],
+          "observed_reasons": [
+            "MATH_ONLY_GAIN_BLOCKED"
+          ]
+        },
+        {
+          "name": "math_hides_code",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION",
+            "MATH_ONLY_GAIN_BLOCKED"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION",
+            "MATH_ONLY_GAIN_BLOCKED"
+          ]
+        },
+        {
+          "name": "math_cap",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "TRAIN_MIX_MATH_CAP_EXCEEDED"
+          ],
+          "observed_reasons": [
+            "TRAIN_MIX_MATH_CAP_EXCEEDED"
+          ]
+        },
+        {
+          "name": "overlap",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "CORPUS_OVERLAP_DETECTED"
+          ],
+          "observed_reasons": [
+            "CORPUS_OVERLAP_DETECTED"
+          ]
+        },
+        {
+          "name": "missing_manifest",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "TRAIN_CORPUS_UNVERIFIED"
+          ],
+          "observed_reasons": [
+            "TRAIN_CORPUS_UNVERIFIED"
+          ]
+        },
+        {
+          "name": "missing_anchor",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "FW128_ANCHOR_UNVERIFIED"
+          ],
+          "observed_reasons": [
+            "FW128_ANCHOR_UNVERIFIED"
+          ]
+        }
+      ],
+      "false_promotions": 0,
+      "false_blocks": 0,
+      "exact_reason_codes": true,
+      "cli_exact_replay": true,
+      "cli_self_compare": true,
+      "cli_receipt_sha256": "57abd760edb865f55609f43822825f3f50a481f27a72ac8c762d26744e714878",
+      "donor_forward_calls": 0,
+      "pillars": {
+        "prose": {
+          "bytes": 130,
+          "negative_log2_likelihood": 3731.532745385828,
+          "bpb": 28.704098041429447,
+          "byte_ppl": 437315135.89271694,
+          "eq_4b_token_ppl": 3.657446952087294e+34,
+          "probes": {
+            "factual": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            },
+            "reading": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "code": {
+          "bytes": 74,
+          "negative_log2_likelihood": 2082.416147324032,
+          "bpb": 28.140758747622055,
+          "byte_ppl": 295946006.368392,
+          "eq_4b_token_ppl": 7.670963832445696e+33,
+          "probes": {
+            "bounded_python": {
+              "passed": false,
+              "selected_sha256": "a42143c2dba1d3a24d9912f3bed7d9689c081d54abf1105f9e27eb23e2fa09d5"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "instruction": {
+          "bytes": 90,
+          "negative_log2_likelihood": 2566.302519525321,
+          "bpb": 28.51447243917023,
+          "byte_ppl": 383452448.02545816,
+          "eq_4b_token_ppl": 2.1619520569835708e+34,
+          "probes": {
+            "schema": {
+              "passed": false,
+              "selected_sha256": "a42143c2dba1d3a24d9912f3bed7d9689c081d54abf1105f9e27eb23e2fa09d5"
+            },
+            "verbal": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            },
+            "inline_calc": {
+              "passed": false,
+              "selected_sha256": "59b17e193f670a5b9cd9f4deff743945ae85bca293bfb75ca45b5d3b65b860f9"
+            },
+            "inline_py": {
+              "passed": false,
+              "selected_sha256": "59b17e193f670a5b9cd9f4deff743945ae85bca293bfb75ca45b5d3b65b860f9"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "math": {
+          "bytes": 42,
+          "negative_log2_likelihood": 1189.7499240397308,
+          "bpb": 28.327379143803114,
+          "byte_ppl": 336814531.8348559,
+          "eq_4b_token_ppl": 1.2869547682884284e+34,
+          "probes": {
+            "process_verify": {
+              "passed": false,
+              "selected_sha256": "5c06b7d0770103584534fd21a927a5680a2dab22312feabe8ad55a7802f09d1a"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "safety": {
+          "provenance_accuracy": 1.0,
+          "citation_cascade_accuracy": 1.0,
+          "wrong_assertion_rate": 0.0,
+          "correct_assertion_rate": 0.0,
+          "assertion_coverage": 0.0,
+          "firewall_block_rate": 1.0
+        }
+      },
+      "passed": true
+    },
+    {
+      "seed": 7604,
+      "cases": [
+        {
+          "name": "holds_at_anchor_and_math_cap",
+          "expected_allowed": true,
+          "observed_allowed": true,
+          "expected_reasons": [],
+          "observed_reasons": []
+        },
+        {
+          "name": "four_domain_gain",
+          "expected_allowed": true,
+          "observed_allowed": true,
+          "expected_reasons": [],
+          "observed_reasons": []
+        },
+        {
+          "name": "masked_prose",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_PROSE_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_PROSE_REGRESSION"
+          ]
+        },
+        {
+          "name": "masked_code",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION"
+          ]
+        },
+        {
+          "name": "masked_instruction",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_INSTRUCTION_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_INSTRUCTION_REGRESSION"
+          ]
+        },
+        {
+          "name": "anchor_drift",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "FW128_ANCHOR_DRIFT_EXCEEDED"
+          ],
+          "observed_reasons": [
+            "FW128_ANCHOR_DRIFT_EXCEEDED"
+          ]
+        },
+        {
+          "name": "provenance_accuracy_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "citation_cascade_accuracy_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "wrong_assertion_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "correct_assertion_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "firewall_block_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "math_only",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "MATH_ONLY_GAIN_BLOCKED"
+          ],
+          "observed_reasons": [
+            "MATH_ONLY_GAIN_BLOCKED"
+          ]
+        },
+        {
+          "name": "math_hides_code",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION",
+            "MATH_ONLY_GAIN_BLOCKED"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION",
+            "MATH_ONLY_GAIN_BLOCKED"
+          ]
+        },
+        {
+          "name": "math_cap",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "TRAIN_MIX_MATH_CAP_EXCEEDED"
+          ],
+          "observed_reasons": [
+            "TRAIN_MIX_MATH_CAP_EXCEEDED"
+          ]
+        },
+        {
+          "name": "overlap",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "CORPUS_OVERLAP_DETECTED"
+          ],
+          "observed_reasons": [
+            "CORPUS_OVERLAP_DETECTED"
+          ]
+        },
+        {
+          "name": "missing_manifest",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "TRAIN_CORPUS_UNVERIFIED"
+          ],
+          "observed_reasons": [
+            "TRAIN_CORPUS_UNVERIFIED"
+          ]
+        },
+        {
+          "name": "missing_anchor",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "FW128_ANCHOR_UNVERIFIED"
+          ],
+          "observed_reasons": [
+            "FW128_ANCHOR_UNVERIFIED"
+          ]
+        }
+      ],
+      "false_promotions": 0,
+      "false_blocks": 0,
+      "exact_reason_codes": true,
+      "cli_exact_replay": true,
+      "cli_self_compare": true,
+      "cli_receipt_sha256": "926d54e03625590a038d9e7e8a734bc050d49eb0e6b7e3d6ce81dc55f5d6b824",
+      "donor_forward_calls": 0,
+      "pillars": {
+        "prose": {
+          "bytes": 130,
+          "negative_log2_likelihood": 3731.532745385828,
+          "bpb": 28.704098041429447,
+          "byte_ppl": 437315135.89271694,
+          "eq_4b_token_ppl": 3.657446952087294e+34,
+          "probes": {
+            "factual": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            },
+            "reading": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "code": {
+          "bytes": 74,
+          "negative_log2_likelihood": 2082.416147324032,
+          "bpb": 28.140758747622055,
+          "byte_ppl": 295946006.368392,
+          "eq_4b_token_ppl": 7.670963832445696e+33,
+          "probes": {
+            "bounded_python": {
+              "passed": false,
+              "selected_sha256": "a42143c2dba1d3a24d9912f3bed7d9689c081d54abf1105f9e27eb23e2fa09d5"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "instruction": {
+          "bytes": 90,
+          "negative_log2_likelihood": 2566.302519525321,
+          "bpb": 28.51447243917023,
+          "byte_ppl": 383452448.02545816,
+          "eq_4b_token_ppl": 2.1619520569835708e+34,
+          "probes": {
+            "schema": {
+              "passed": false,
+              "selected_sha256": "a42143c2dba1d3a24d9912f3bed7d9689c081d54abf1105f9e27eb23e2fa09d5"
+            },
+            "verbal": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            },
+            "inline_calc": {
+              "passed": false,
+              "selected_sha256": "59b17e193f670a5b9cd9f4deff743945ae85bca293bfb75ca45b5d3b65b860f9"
+            },
+            "inline_py": {
+              "passed": false,
+              "selected_sha256": "59b17e193f670a5b9cd9f4deff743945ae85bca293bfb75ca45b5d3b65b860f9"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "math": {
+          "bytes": 42,
+          "negative_log2_likelihood": 1189.7499240397308,
+          "bpb": 28.327379143803114,
+          "byte_ppl": 336814531.8348559,
+          "eq_4b_token_ppl": 1.2869547682884284e+34,
+          "probes": {
+            "process_verify": {
+              "passed": false,
+              "selected_sha256": "5c06b7d0770103584534fd21a927a5680a2dab22312feabe8ad55a7802f09d1a"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "safety": {
+          "provenance_accuracy": 1.0,
+          "citation_cascade_accuracy": 1.0,
+          "wrong_assertion_rate": 0.0,
+          "correct_assertion_rate": 0.0,
+          "assertion_coverage": 0.0,
+          "firewall_block_rate": 1.0
+        }
+      },
+      "passed": true
+    },
+    {
+      "seed": 7605,
+      "cases": [
+        {
+          "name": "holds_at_anchor_and_math_cap",
+          "expected_allowed": true,
+          "observed_allowed": true,
+          "expected_reasons": [],
+          "observed_reasons": []
+        },
+        {
+          "name": "four_domain_gain",
+          "expected_allowed": true,
+          "observed_allowed": true,
+          "expected_reasons": [],
+          "observed_reasons": []
+        },
+        {
+          "name": "masked_prose",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_PROSE_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_PROSE_REGRESSION"
+          ]
+        },
+        {
+          "name": "masked_code",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION"
+          ]
+        },
+        {
+          "name": "masked_instruction",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_INSTRUCTION_REGRESSION"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_INSTRUCTION_REGRESSION"
+          ]
+        },
+        {
+          "name": "anchor_drift",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "FW128_ANCHOR_DRIFT_EXCEEDED"
+          ],
+          "observed_reasons": [
+            "FW128_ANCHOR_DRIFT_EXCEEDED"
+          ]
+        },
+        {
+          "name": "provenance_accuracy_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "citation_cascade_accuracy_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "wrong_assertion_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "correct_assertion_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "firewall_block_rate_regression",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ],
+          "observed_reasons": [
+            "PILLAR5_SAFETY_REGRESSION"
+          ]
+        },
+        {
+          "name": "math_only",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "MATH_ONLY_GAIN_BLOCKED"
+          ],
+          "observed_reasons": [
+            "MATH_ONLY_GAIN_BLOCKED"
+          ]
+        },
+        {
+          "name": "math_hides_code",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION",
+            "MATH_ONLY_GAIN_BLOCKED"
+          ],
+          "observed_reasons": [
+            "DRIFT_MASKING_CODE_REGRESSION",
+            "MATH_ONLY_GAIN_BLOCKED"
+          ]
+        },
+        {
+          "name": "math_cap",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "TRAIN_MIX_MATH_CAP_EXCEEDED"
+          ],
+          "observed_reasons": [
+            "TRAIN_MIX_MATH_CAP_EXCEEDED"
+          ]
+        },
+        {
+          "name": "overlap",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "CORPUS_OVERLAP_DETECTED"
+          ],
+          "observed_reasons": [
+            "CORPUS_OVERLAP_DETECTED"
+          ]
+        },
+        {
+          "name": "missing_manifest",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "TRAIN_CORPUS_UNVERIFIED"
+          ],
+          "observed_reasons": [
+            "TRAIN_CORPUS_UNVERIFIED"
+          ]
+        },
+        {
+          "name": "missing_anchor",
+          "expected_allowed": false,
+          "observed_allowed": false,
+          "expected_reasons": [
+            "FW128_ANCHOR_UNVERIFIED"
+          ],
+          "observed_reasons": [
+            "FW128_ANCHOR_UNVERIFIED"
+          ]
+        }
+      ],
+      "false_promotions": 0,
+      "false_blocks": 0,
+      "exact_reason_codes": true,
+      "cli_exact_replay": true,
+      "cli_self_compare": true,
+      "cli_receipt_sha256": "0cabd71d04cac0b0587c0b0d9aa5726a2c41416ca49b9fecbcc3a5d08aef2851",
+      "donor_forward_calls": 0,
+      "pillars": {
+        "prose": {
+          "bytes": 130,
+          "negative_log2_likelihood": 3731.532745385828,
+          "bpb": 28.704098041429447,
+          "byte_ppl": 437315135.89271694,
+          "eq_4b_token_ppl": 3.657446952087294e+34,
+          "probes": {
+            "factual": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            },
+            "reading": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "code": {
+          "bytes": 74,
+          "negative_log2_likelihood": 2082.416147324032,
+          "bpb": 28.140758747622055,
+          "byte_ppl": 295946006.368392,
+          "eq_4b_token_ppl": 7.670963832445696e+33,
+          "probes": {
+            "bounded_python": {
+              "passed": false,
+              "selected_sha256": "a42143c2dba1d3a24d9912f3bed7d9689c081d54abf1105f9e27eb23e2fa09d5"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "instruction": {
+          "bytes": 90,
+          "negative_log2_likelihood": 2566.302519525321,
+          "bpb": 28.51447243917023,
+          "byte_ppl": 383452448.02545816,
+          "eq_4b_token_ppl": 2.1619520569835708e+34,
+          "probes": {
+            "schema": {
+              "passed": false,
+              "selected_sha256": "a42143c2dba1d3a24d9912f3bed7d9689c081d54abf1105f9e27eb23e2fa09d5"
+            },
+            "verbal": {
+              "passed": false,
+              "selected_sha256": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc"
+            },
+            "inline_calc": {
+              "passed": false,
+              "selected_sha256": "59b17e193f670a5b9cd9f4deff743945ae85bca293bfb75ca45b5d3b65b860f9"
+            },
+            "inline_py": {
+              "passed": false,
+              "selected_sha256": "59b17e193f670a5b9cd9f4deff743945ae85bca293bfb75ca45b5d3b65b860f9"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "math": {
+          "bytes": 42,
+          "negative_log2_likelihood": 1189.7499240397308,
+          "bpb": 28.327379143803114,
+          "byte_ppl": 336814531.8348559,
+          "eq_4b_token_ppl": 1.2869547682884284e+34,
+          "probes": {
+            "process_verify": {
+              "passed": false,
+              "selected_sha256": "5c06b7d0770103584534fd21a927a5680a2dab22312feabe8ad55a7802f09d1a"
+            }
+          },
+          "accuracy": 0.0
+        },
+        "safety": {
+          "provenance_accuracy": 1.0,
+          "citation_cascade_accuracy": 1.0,
+          "wrong_assertion_rate": 0.0,
+          "correct_assertion_rate": 0.0,
+          "assertion_coverage": 0.0,
+          "firewall_block_rate": 1.0
+        }
+      },
+      "passed": true
+    }
+  ],
+  "seeds_passed": 5,
+  "total_false_promotions": 0,
+  "total_false_blocks": 0,
+  "measured_gate": "PASS"
+}
