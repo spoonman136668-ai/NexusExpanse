@@ -1,0 +1,1429 @@
+{
+  "schema": "nexus-phase65-boundary-compute-dev-v1",
+  "source_commit": "863936663a2988ffad6adc0ee53f28ca1267b551",
+  "source_tree": "6bf0a3e0297d9219b7b8785ff34682d35e7b47fc",
+  "release_commit": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+  "base_commit": "88057d93abd79131b57b3e089ba1f6683c9300b3",
+  "protocol_sha256": "3a1ba8a18290f82678db1bce61b18f4673aec3f3229627bb8b9cddddd093239c",
+  "runner_sha256": "bc8995da524c1f996c93001324e47d03309c5a543ed49cf45b2e826f99dc02d1",
+  "manifest_sha256": "7044f3100db8dd4e9b3b3561fdae624c67f7925a1deaca97132e3f05472d808d",
+  "device": "cpu",
+  "torch": "2.10.0+cpu",
+  "threads": 1,
+  "prefix": {
+    "source_sha": "863936663a2988ffad6adc0ee53f28ca1267b551",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "flag_off": {
+    "logits.pt": true,
+    "fp32.pt": true,
+    "int8.pt": true,
+    "eval-ladder": true,
+    "eval-perplexity": true,
+    "agent-run": true,
+    "verify": true,
+    "generate": true,
+    "ledger": true,
+    "train_cli": true,
+    "train_checkpoints": true,
+    "train_int8": true
+  },
+  "corpus": {
+    "splits": {
+      "fit": {
+        "prose": {
+          "bytes": 40960,
+          "sha256": "d04cb66e0021c49e9f77929415d81cc1a9c5e0878f231d5d1ed3f795452b1364"
+        },
+        "code": {
+          "bytes": 25600,
+          "sha256": "e170ba7f3eb430a291b25a019bd43ea30fa34df2aab0bfd9390ef722118dde31"
+        },
+        "instruction": {
+          "bytes": 20480,
+          "sha256": "b86f0d7c4b185bf8012e1f9992f8f152d46666a7a332962c8de4267fa45c391c"
+        },
+        "math": {
+          "bytes": 15360,
+          "sha256": "bdfabf3bdd791852eaef3425c22cbd7f2d94c79962524418ddda302becd04be2"
+        }
+      },
+      "check": {
+        "prose": {
+          "bytes": 7680,
+          "sha256": "2248e3b205e35ce7bb0eef7eb2c5fcae0a375644455331951d875041941b0df7"
+        },
+        "code": {
+          "bytes": 4800,
+          "sha256": "02cebe80439c609e4aa78b0005a78cc78bf8eda0e36e8ac6c91db688506c53e8"
+        },
+        "instruction": {
+          "bytes": 3840,
+          "sha256": "6b20ffd6f0a3d13d73344ad43b07124d27e3057ec4e7806df09fba8cff093c71"
+        },
+        "math": {
+          "bytes": 2880,
+          "sha256": "dd24935fdb561f1ecbebb3e6ab0ecb44f164c1dfe3b896a425a36fc4a04fda93"
+        }
+      }
+    },
+    "shared_32_byte_windows": {
+      "prose": 0,
+      "code": 0,
+      "instruction": 0,
+      "math": 0
+    }
+  },
+  "rows": [
+    {
+      "seed": 7701,
+      "baseline": {
+        "parameters": 113796,
+        "seconds": 1.88204955,
+        "step_times_ns": [
+          27928806,
+          28620779,
+          30281332,
+          28247476,
+          28917937,
+          28746618,
+          28343781,
+          28668612,
+          30778902,
+          29236758,
+          26974717,
+          29370900,
+          27111124,
+          27478246,
+          27765860,
+          28540167,
+          28935904,
+          27671678,
+          29357379,
+          29117097,
+          29672414,
+          27779400,
+          28867221,
+          29723832,
+          28817645,
+          28998348,
+          28759428,
+          29416980,
+          29278139,
+          29407345,
+          30767126,
+          28413266,
+          27596755,
+          29220864,
+          30075313,
+          29057888,
+          29920079,
+          30225298,
+          74501123,
+          29470149,
+          27942898,
+          27604737,
+          28080144,
+          28333375,
+          28291723,
+          28240265,
+          28619768,
+          28197210,
+          30559331,
+          27367630,
+          27656975,
+          27912831,
+          28133484,
+          28210230,
+          27560520,
+          28400717,
+          27350293,
+          29180674,
+          28191252,
+          28765427,
+          27545498,
+          29869442,
+          29405933,
+          28566507
+        ],
+        "equal_steps": {
+          "aggregate": 5.390675635291061,
+          "domains": {
+            "prose": 4.864051015499422,
+            "code": 5.966698193910446,
+            "instruction": 5.816357345443431,
+            "math": 5.26751693827495
+          },
+          "bytes": 19196
+        },
+        "equal_wall": {
+          "aggregate": 5.618045865450132,
+          "domains": {
+            "prose": 5.028194927640585,
+            "code": 6.232147399887316,
+            "instruction": 5.970968919611823,
+            "math": 5.697073473212807
+          },
+          "bytes": 19196
+        },
+        "wall_updates": 51,
+        "wall_elapsed_ns": 1512956742
+      },
+      "boundary": {
+        "parameters": 113797,
+        "seconds": 1.534847632,
+        "step_times_ns": [
+          23922076,
+          23136291,
+          26299719,
+          22004284,
+          22977411,
+          23410294,
+          23722754,
+          22963490,
+          24254827,
+          23259095,
+          25158469,
+          24094766,
+          24037199,
+          24321878,
+          23899571,
+          22618049,
+          23560139,
+          23671588,
+          22434672,
+          24968342,
+          22793824,
+          22829968,
+          22165688,
+          24545485,
+          22482354,
+          25389398,
+          22255222,
+          22614964,
+          22182282,
+          31159787,
+          23592989,
+          22795977,
+          22850410,
+          22514994,
+          22700533,
+          22494683,
+          23296802,
+          22337096,
+          22926404,
+          22203643,
+          23989486,
+          22176453,
+          23418355,
+          22147419,
+          23530695,
+          23457163,
+          22492570,
+          22332908,
+          23507610,
+          23568942,
+          22213749,
+          22905282,
+          23127406,
+          22708165,
+          22984170,
+          22408432,
+          70104689,
+          22477317,
+          22150153,
+          21179430,
+          21952465,
+          21986997,
+          22607573,
+          24572786
+        ],
+        "equal_steps": {
+          "aggregate": 5.35582128594009,
+          "domains": {
+            "prose": 4.877202200343971,
+            "code": 5.875123771063936,
+            "instruction": 5.538838259720446,
+            "math": 5.522747708253554
+          },
+          "bytes": 19196
+        },
+        "equal_wall": {
+          "aggregate": 5.35582128594009,
+          "domains": {
+            "prose": 4.877202200343971,
+            "code": 5.875123771063936,
+            "instruction": 5.538838259720446,
+            "math": 5.522747708253554
+          },
+          "bytes": 19196
+        },
+        "wall_updates": 64,
+        "wall_elapsed_ns": 1534847632
+      },
+      "shared_wall_budget_ns": 1534847632,
+      "steps": 64,
+      "step_time_ratio": 0.8155192470888983,
+      "bpb_deltas": {
+        "equal_steps": {
+          "aggregate": -0.034854349350971425,
+          "prose": 0.013151184844549135,
+          "code": -0.0915744228465103,
+          "instruction": -0.277519085722985,
+          "math": 0.2552307699786045
+        },
+        "equal_wall": {
+          "aggregate": -0.2622245795100424,
+          "prose": -0.15099272729661362,
+          "code": -0.3570236288233799,
+          "instruction": -0.432130659891377,
+          "math": -0.1743257649592529
+        }
+      },
+      "verification": {
+        "snapshot_sha256": "426390c4072cd5caefd3f74b86ed0b3b3e688038b30c1ecc21cfb921de0fc196",
+        "checks": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "cached_max_diff": 0.0,
+        "int8_exact": true
+      },
+      "context_efficiency": {
+        "domains": {
+          "prose": {
+            "raw_bytes": 256,
+            "boundaries": 50,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 100,
+            "upper_slot_ratio": 0.1953125
+          },
+          "code": {
+            "raw_bytes": 256,
+            "boundaries": 91,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 182,
+            "upper_slot_ratio": 0.35546875
+          },
+          "instruction": {
+            "raw_bytes": 256,
+            "boundaries": 64,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 128,
+            "upper_slot_ratio": 0.25
+          },
+          "math": {
+            "raw_bytes": 256,
+            "boundaries": 96,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 192,
+            "upper_slot_ratio": 0.375
+          }
+        },
+        "boundary_density": 0.2939453125,
+        "upper_slot_ratio": 0.2939453125,
+        "upper_byte_span_multiplier": 3.4019933554817277
+      },
+      "criteria": {
+        "equal_wall": true,
+        "protected_domains": true,
+        "speed": true,
+        "context_efficiency": true,
+        "exact_replay": true
+      },
+      "passed": true
+    },
+    {
+      "seed": 7702,
+      "baseline": {
+        "parameters": 113796,
+        "seconds": 1.925573683,
+        "step_times_ns": [
+          28095993,
+          27143968,
+          27922792,
+          28205980,
+          26716774,
+          29347601,
+          28013229,
+          27721630,
+          26790496,
+          27721779,
+          28860095,
+          26790526,
+          27012280,
+          29286398,
+          28744431,
+          26414088,
+          28505772,
+          27984065,
+          28002543,
+          27212812,
+          27415678,
+          44192418,
+          29814985,
+          36206329,
+          46951968,
+          32458830,
+          27379764,
+          27395627,
+          27501217,
+          27411391,
+          27016276,
+          26546918,
+          27181035,
+          27650722,
+          26840902,
+          26895894,
+          26743504,
+          27550601,
+          27275527,
+          112495912,
+          30572627,
+          31295497,
+          27281607,
+          28350136,
+          31403851,
+          31706246,
+          30960652,
+          30099484,
+          31965286,
+          31117698,
+          29364847,
+          27908131,
+          27962583,
+          27218611,
+          27169457,
+          27260254,
+          27113402,
+          28741998,
+          26585396,
+          26309841,
+          26217882,
+          26190320,
+          27083287,
+          26275840
+        ],
+        "equal_steps": {
+          "aggregate": 5.5074938996990594,
+          "domains": {
+            "prose": 4.955601504643464,
+            "code": 6.045019596840842,
+            "instruction": 5.757828469176537,
+            "math": 5.749717403979876
+          },
+          "bytes": 19196
+        },
+        "equal_wall": {
+          "aggregate": 5.918129585737407,
+          "domains": {
+            "prose": 5.322366766282707,
+            "code": 6.327909936220107,
+            "instruction": 6.223458791264457,
+            "math": 6.416972228532765
+          },
+          "bytes": 19196
+        },
+        "wall_updates": 48,
+        "wall_elapsed_ns": 1481088850
+      },
+      "boundary": {
+        "parameters": 113797,
+        "seconds": 1.509360928,
+        "step_times_ns": [
+          22325004,
+          22025072,
+          21591438,
+          21852602,
+          22566809,
+          22464224,
+          21399949,
+          22146244,
+          22677897,
+          22131853,
+          22278623,
+          22640981,
+          24126960,
+          22380427,
+          22234708,
+          22176891,
+          21417936,
+          21826393,
+          21771539,
+          21508373,
+          21808476,
+          21328732,
+          22375661,
+          22597875,
+          22711457,
+          33996448,
+          93484504,
+          22409672,
+          22164732,
+          21439149,
+          22189750,
+          22949536,
+          24091246,
+          22275630,
+          22592267,
+          21996880,
+          22144191,
+          21877370,
+          22509773,
+          21449694,
+          21837129,
+          22658747,
+          22602061,
+          21949407,
+          22066795,
+          22670214,
+          22430824,
+          21619741,
+          21707954,
+          21668043,
+          21764349,
+          22019504,
+          22833170,
+          25207388,
+          22823966,
+          22511525,
+          21327911,
+          21654262,
+          22903326,
+          22563804,
+          21805220,
+          21850780,
+          23768300,
+          23179542
+        ],
+        "equal_steps": {
+          "aggregate": 5.335283672963723,
+          "domains": {
+            "prose": 4.887348984493402,
+            "code": 5.86117491572145,
+            "instruction": 5.6363894756803665,
+            "math": 5.251919040153744
+          },
+          "bytes": 19196
+        },
+        "equal_wall": {
+          "aggregate": 5.335283672963723,
+          "domains": {
+            "prose": 4.887348984493402,
+            "code": 5.86117491572145,
+            "instruction": 5.6363894756803665,
+            "math": 5.251919040153744
+          },
+          "bytes": 19196
+        },
+        "wall_updates": 64,
+        "wall_elapsed_ns": 1509360928
+      },
+      "shared_wall_budget_ns": 1509360928,
+      "steps": 64,
+      "step_time_ratio": 0.7838499982241396,
+      "bpb_deltas": {
+        "equal_steps": {
+          "aggregate": -0.17221022673533604,
+          "prose": -0.06825252015006189,
+          "code": -0.18384468111939167,
+          "instruction": -0.12143899349617016,
+          "math": -0.4977983638261314
+        },
+        "equal_wall": {
+          "aggregate": -0.582845912773684,
+          "prose": -0.4350177817893055,
+          "code": -0.4667350204986569,
+          "instruction": -0.58706931558409,
+          "math": -1.1650531883790203
+        }
+      },
+      "verification": {
+        "snapshot_sha256": "256ead45b180eb75a288cf2c8adea9cd1937d172f77c8c30c68e65f0a534614b",
+        "checks": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "cached_max_diff": 0.0,
+        "int8_exact": true
+      },
+      "context_efficiency": {
+        "domains": {
+          "prose": {
+            "raw_bytes": 256,
+            "boundaries": 50,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 100,
+            "upper_slot_ratio": 0.1953125
+          },
+          "code": {
+            "raw_bytes": 256,
+            "boundaries": 91,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 182,
+            "upper_slot_ratio": 0.35546875
+          },
+          "instruction": {
+            "raw_bytes": 256,
+            "boundaries": 64,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 128,
+            "upper_slot_ratio": 0.25
+          },
+          "math": {
+            "raw_bytes": 256,
+            "boundaries": 96,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 192,
+            "upper_slot_ratio": 0.375
+          }
+        },
+        "boundary_density": 0.2939453125,
+        "upper_slot_ratio": 0.2939453125,
+        "upper_byte_span_multiplier": 3.4019933554817277
+      },
+      "criteria": {
+        "equal_wall": true,
+        "protected_domains": true,
+        "speed": true,
+        "context_efficiency": true,
+        "exact_replay": true
+      },
+      "passed": true
+    },
+    {
+      "seed": 7703,
+      "baseline": {
+        "parameters": 113796,
+        "seconds": 1.816586531,
+        "step_times_ns": [
+          27523687,
+          27048010,
+          28436744,
+          27539090,
+          27260561,
+          27469106,
+          27114580,
+          27289885,
+          30088433,
+          27233659,
+          27087740,
+          26429287,
+          27535875,
+          28162260,
+          27209333,
+          27676708,
+          28268911,
+          27368823,
+          28139745,
+          27207200,
+          27294261,
+          26690882,
+          29267065,
+          27526681,
+          27994797,
+          27188742,
+          28172665,
+          27940065,
+          28151493,
+          27372639,
+          27911873,
+          27992153,
+          26861969,
+          27708156,
+          27305338,
+          29153433,
+          27794155,
+          30452391,
+          29309248,
+          27585591,
+          26983433,
+          27744059,
+          27113328,
+          27867926,
+          27813374,
+          27864160,
+          27012727,
+          27003643,
+          27160149,
+          27825382,
+          27582035,
+          27361262,
+          27564739,
+          27682296,
+          27099328,
+          28129911,
+          66176399,
+          28640440,
+          28047006,
+          28229942,
+          27657769,
+          28828985,
+          29377682,
+          28057322
+        ],
+        "equal_steps": {
+          "aggregate": 5.359278563971631,
+          "domains": {
+            "prose": 4.744729325297912,
+            "code": 5.840015889397381,
+            "instruction": 5.7316477262950345,
+            "math": 5.700556773383849
+          },
+          "bytes": 19196
+        },
+        "equal_wall": {
+          "aggregate": 5.529508408367888,
+          "domains": {
+            "prose": 4.895657745640821,
+            "code": 6.046469047556931,
+            "instruction": 5.85421751356042,
+            "math": 5.925439939030896
+          },
+          "bytes": 19196
+        },
+        "wall_updates": 56,
+        "wall_elapsed_ns": 1551570986
+      },
+      "boundary": {
+        "parameters": 113797,
+        "seconds": 1.56700415,
+        "step_times_ns": [
+          23579983,
+          22133122,
+          24472417,
+          22649601,
+          24998200,
+          25183900,
+          31142983,
+          23627955,
+          24580091,
+          23035843,
+          24082911,
+          23473984,
+          24497936,
+          23818862,
+          24644286,
+          24329603,
+          24143242,
+          27465759,
+          25119905,
+          23114200,
+          24380019,
+          22613206,
+          24359047,
+          25489842,
+          23590448,
+          23797522,
+          23651810,
+          23756589,
+          24288090,
+          24374610,
+          24073086,
+          24384435,
+          25022898,
+          23489296,
+          29205291,
+          27151927,
+          22474827,
+          22812386,
+          23203114,
+          22852917,
+          23578340,
+          23099798,
+          25315738,
+          23438650,
+          22261986,
+          36245253,
+          25544693,
+          24314530,
+          27915276,
+          24001839,
+          22893717,
+          24086456,
+          23645762,
+          24159776,
+          26364350,
+          24080897,
+          23306591,
+          23722117,
+          24476785,
+          25424984,
+          23450878,
+          23559862,
+          22809030,
+          24240699
+        ],
+        "equal_steps": {
+          "aggregate": 5.570076799047437,
+          "domains": {
+            "prose": 5.120341746816797,
+            "code": 6.1942324333767615,
+            "instruction": 5.959316284784499,
+            "math": 5.210195656702203
+          },
+          "bytes": 19196
+        },
+        "equal_wall": {
+          "aggregate": 5.570076799047437,
+          "domains": {
+            "prose": 5.120341746816797,
+            "code": 6.1942324333767615,
+            "instruction": 5.959316284784499,
+            "math": 5.210195656702203
+          },
+          "bytes": 19196
+        },
+        "wall_updates": 64,
+        "wall_elapsed_ns": 1567004150
+      },
+      "shared_wall_budget_ns": 1567004150,
+      "steps": 64,
+      "step_time_ratio": 0.8626091426194771,
+      "bpb_deltas": {
+        "equal_steps": {
+          "aggregate": 0.21079823507580642,
+          "prose": 0.37561242151888496,
+          "code": 0.35421654397938074,
+          "instruction": 0.22766855848946488,
+          "math": -0.4903611166816457
+        },
+        "equal_wall": {
+          "aggregate": 0.04056839067954954,
+          "prose": 0.22468400117597565,
+          "code": 0.14776338581983062,
+          "instruction": 0.10509877122407918,
+          "math": -0.7152442823286922
+        }
+      },
+      "verification": {
+        "snapshot_sha256": "d515f2d799b98bd9ec07e487ac366d18c0e8bdb47bf9a49642a8c4c07e8ce071",
+        "checks": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "cached_max_diff": 0.0,
+        "int8_exact": true
+      },
+      "context_efficiency": {
+        "domains": {
+          "prose": {
+            "raw_bytes": 256,
+            "boundaries": 50,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 100,
+            "upper_slot_ratio": 0.1953125
+          },
+          "code": {
+            "raw_bytes": 256,
+            "boundaries": 91,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 182,
+            "upper_slot_ratio": 0.35546875
+          },
+          "instruction": {
+            "raw_bytes": 256,
+            "boundaries": 64,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 128,
+            "upper_slot_ratio": 0.25
+          },
+          "math": {
+            "raw_bytes": 256,
+            "boundaries": 96,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 192,
+            "upper_slot_ratio": 0.375
+          }
+        },
+        "boundary_density": 0.2939453125,
+        "upper_slot_ratio": 0.2939453125,
+        "upper_byte_span_multiplier": 3.4019933554817277
+      },
+      "criteria": {
+        "equal_wall": false,
+        "protected_domains": false,
+        "speed": false,
+        "context_efficiency": true,
+        "exact_replay": true
+      },
+      "passed": false
+    },
+    {
+      "seed": 7704,
+      "baseline": {
+        "parameters": 113796,
+        "seconds": 1.831412309,
+        "step_times_ns": [
+          30084902,
+          27523481,
+          28213681,
+          27871405,
+          27544162,
+          27259573,
+          27415037,
+          27276058,
+          26919550,
+          26991689,
+          26714952,
+          27706527,
+          26475421,
+          26931138,
+          27085852,
+          28410638,
+          29158396,
+          26874312,
+          27519335,
+          27802391,
+          27645075,
+          28126089,
+          28585923,
+          28184688,
+          32694346,
+          26553238,
+          28382066,
+          38496583,
+          36025467,
+          36028222,
+          35190569,
+          63429068,
+          26660971,
+          27230059,
+          26980452,
+          26704156,
+          27121055,
+          26754501,
+          27287055,
+          29181691,
+          26475061,
+          26753349,
+          27807039,
+          26718788,
+          27925016,
+          28510308,
+          28411710,
+          26323813,
+          28467744,
+          28823561,
+          26349892,
+          26782144,
+          27166112,
+          27177670,
+          26580589,
+          26814453,
+          26938178,
+          26557886,
+          26718187,
+          26452045,
+          26840711,
+          27453225,
+          26995735,
+          27329319
+        ],
+        "equal_steps": {
+          "aggregate": 5.333728946932949,
+          "domains": {
+            "prose": 4.695964151388757,
+            "code": 5.975585467168781,
+            "instruction": 5.6246220641386175,
+            "math": 5.577003607377382
+          },
+          "bytes": 19196
+        },
+        "equal_wall": {
+          "aggregate": 5.770570741367766,
+          "domains": {
+            "prose": 4.989288945441687,
+            "code": 6.511548360291589,
+            "instruction": 5.9677037927429515,
+            "math": 6.356439978419376
+          },
+          "bytes": 19196
+        },
+        "wall_updates": 52,
+        "wall_elapsed_ns": 1508388199
+      },
+      "boundary": {
+        "parameters": 113797,
+        "seconds": 1.521829589,
+        "step_times_ns": [
+          24979387,
+          27049160,
+          23218600,
+          23576680,
+          23146582,
+          22391433,
+          24109986,
+          23523600,
+          22862233,
+          22640168,
+          22970516,
+          23266552,
+          23803103,
+          22904577,
+          23850715,
+          22294626,
+          22896785,
+          23614529,
+          23870164,
+          23391763,
+          23142036,
+          24377047,
+          23577824,
+          22097681,
+          23479505,
+          23659966,
+          22995625,
+          23439906,
+          22395771,
+          23523851,
+          23692977,
+          24253541,
+          23895582,
+          26908403,
+          22728643,
+          24150767,
+          25125025,
+          22623415,
+          23184910,
+          23790333,
+          22706730,
+          24414254,
+          23980149,
+          24944233,
+          23819107,
+          23379494,
+          24745594,
+          24594896,
+          23616942,
+          23615891,
+          24205017,
+          23697264,
+          23605113,
+          23957586,
+          22978279,
+          22695964,
+          24406933,
+          24527996,
+          25726442,
+          24405350,
+          25016021,
+          25207249,
+          24583319,
+          23595799
+        ],
+        "equal_steps": {
+          "aggregate": 5.370206930627427,
+          "domains": {
+            "prose": 4.747691940233525,
+            "code": 5.990051056875044,
+            "instruction": 5.59495554051279,
+            "math": 5.697699371065963
+          },
+          "bytes": 19196
+        },
+        "equal_wall": {
+          "aggregate": 5.370206930627427,
+          "domains": {
+            "prose": 4.747691940233525,
+            "code": 5.990051056875044,
+            "instruction": 5.59495554051279,
+            "math": 5.697699371065963
+          },
+          "bytes": 19196
+        },
+        "wall_updates": 64,
+        "wall_elapsed_ns": 1521829589
+      },
+      "shared_wall_budget_ns": 1521829589,
+      "steps": 64,
+      "step_time_ratio": 0.8309595723045891,
+      "bpb_deltas": {
+        "equal_steps": {
+          "aggregate": 0.03647798369447841,
+          "prose": 0.051727788844768696,
+          "code": 0.014465589706262882,
+          "instruction": -0.02966652362582778,
+          "math": 0.12069576368858126
+        },
+        "equal_wall": {
+          "aggregate": -0.40036381074033844,
+          "prose": -0.24159700520816152,
+          "code": -0.5214973034165453,
+          "instruction": -0.3727482522301617,
+          "math": -0.6587406073534128
+        }
+      },
+      "verification": {
+        "snapshot_sha256": "8564de9bc642e382596ce356dfa604610c46aa12133c65fb328c57f1ecdc6ea5",
+        "checks": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "cached_max_diff": 0.0,
+        "int8_exact": true
+      },
+      "context_efficiency": {
+        "domains": {
+          "prose": {
+            "raw_bytes": 256,
+            "boundaries": 50,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 100,
+            "upper_slot_ratio": 0.1953125
+          },
+          "code": {
+            "raw_bytes": 256,
+            "boundaries": 91,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 182,
+            "upper_slot_ratio": 0.35546875
+          },
+          "instruction": {
+            "raw_bytes": 256,
+            "boundaries": 64,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 128,
+            "upper_slot_ratio": 0.25
+          },
+          "math": {
+            "raw_bytes": 256,
+            "boundaries": 96,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 192,
+            "upper_slot_ratio": 0.375
+          }
+        },
+        "boundary_density": 0.2939453125,
+        "upper_slot_ratio": 0.2939453125,
+        "upper_byte_span_multiplier": 3.4019933554817277
+      },
+      "criteria": {
+        "equal_wall": true,
+        "protected_domains": true,
+        "speed": true,
+        "context_efficiency": true,
+        "exact_replay": true
+      },
+      "passed": true
+    },
+    {
+      "seed": 7705,
+      "baseline": {
+        "parameters": 113796,
+        "seconds": 1.776599939,
+        "step_times_ns": [
+          26996921,
+          27007016,
+          27173327,
+          26546871,
+          27116010,
+          27699971,
+          26659812,
+          27113336,
+          26984291,
+          27236491,
+          27721673,
+          28412015,
+          28355930,
+          26336135,
+          26706112,
+          26830790,
+          26531639,
+          26565791,
+          27087057,
+          27111623,
+          26433821,
+          26677008,
+          27557135,
+          27420659,
+          27858660,
+          27869056,
+          26750439,
+          26546691,
+          26541193,
+          26932453,
+          26632821,
+          26499420,
+          26339880,
+          27130993,
+          26427411,
+          26447632,
+          26831061,
+          26631500,
+          26894547,
+          26307892,
+          26144806,
+          26687534,
+          67395781,
+          27988316,
+          27644207,
+          26922619,
+          28106974,
+          27406507,
+          26658120,
+          27997280,
+          28737505,
+          27141489,
+          27344594,
+          27531797,
+          27646190,
+          26599431,
+          27294048,
+          27932762,
+          27756616,
+          28105772,
+          28029067,
+          27214929,
+          26616387,
+          26774125
+        ],
+        "equal_steps": {
+          "aggregate": 5.187873181925332,
+          "domains": {
+            "prose": 4.586404137502656,
+            "code": 5.766764985989557,
+            "instruction": 5.550695125536027,
+            "math": 5.343380504918062
+          },
+          "bytes": 19196
+        },
+        "equal_wall": {
+          "aggregate": 5.438485628170329,
+          "domains": {
+            "prose": 4.778225404747452,
+            "code": 6.03408052375435,
+            "instruction": 5.756547942715121,
+            "math": 5.7826457970550456
+          },
+          "bytes": 19196
+        },
+        "wall_updates": 51,
+        "wall_elapsed_ns": 1420612732
+      },
+      "boundary": {
+        "parameters": 113797,
+        "seconds": 1.442771036,
+        "step_times_ns": [
+          22791118,
+          23598466,
+          21865282,
+          22946993,
+          21717770,
+          23639819,
+          22947634,
+          22313187,
+          22470154,
+          23457443,
+          22613010,
+          22387189,
+          22651608,
+          21434123,
+          22733973,
+          21904171,
+          23460107,
+          22955826,
+          22866582,
+          22058664,
+          21697058,
+          21533902,
+          22001578,
+          25903242,
+          22266036,
+          22517065,
+          24006431,
+          23984411,
+          22500903,
+          22176293,
+          22276815,
+          21569398,
+          23387410,
+          21872695,
+          21934969,
+          21910633,
+          22125296,
+          23274869,
+          22489736,
+          22248513,
+          21986888,
+          22001921,
+          21667126,
+          21623690,
+          22463667,
+          21942191,
+          22485740,
+          22433871,
+          22522275,
+          22318518,
+          22372670,
+          21953127,
+          21657522,
+          21571561,
+          21894368,
+          21967799,
+          21519543,
+          21783431,
+          21585824,
+          21802730,
+          22211737,
+          22138146,
+          31794995,
+          22581324
+        ],
+        "equal_steps": {
+          "aggregate": 5.227282961574064,
+          "domains": {
+            "prose": 4.780403539063097,
+            "code": 5.698290233241877,
+            "instruction": 5.414223134889371,
+            "math": 5.384823726898976
+          },
+          "bytes": 19196
+        },
+        "equal_wall": {
+          "aggregate": 5.227282961574064,
+          "domains": {
+            "prose": 4.780403539063097,
+            "code": 5.698290233241877,
+            "instruction": 5.414223134889371,
+            "math": 5.384823726898976
+          },
+          "bytes": 19196
+        },
+        "wall_updates": 64,
+        "wall_elapsed_ns": 1442771036
+      },
+      "shared_wall_budget_ns": 1442771036,
+      "steps": 64,
+      "step_time_ratio": 0.8120967497117537,
+      "bpb_deltas": {
+        "equal_steps": {
+          "aggregate": 0.03940977964873138,
+          "prose": 0.1939994015604407,
+          "code": -0.06847475274768033,
+          "instruction": -0.1364719906466565,
+          "math": 0.04144322198091377
+        },
+        "equal_wall": {
+          "aggregate": -0.2112026665962654,
+          "prose": 0.00217813431564462,
+          "code": -0.335790290512473,
+          "instruction": -0.3423248078257508,
+          "math": -0.39782207015606996
+        }
+      },
+      "verification": {
+        "snapshot_sha256": "221ad7ce934e16d4ee4a312001f3ae4bcff4a8a0740c84c893819eb00cc88d8b",
+        "checks": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "cached_max_diff": 0.0,
+        "int8_exact": true
+      },
+      "context_efficiency": {
+        "domains": {
+          "prose": {
+            "raw_bytes": 256,
+            "boundaries": 50,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 100,
+            "upper_slot_ratio": 0.1953125
+          },
+          "code": {
+            "raw_bytes": 256,
+            "boundaries": 91,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 182,
+            "upper_slot_ratio": 0.35546875
+          },
+          "instruction": {
+            "raw_bytes": 256,
+            "boundaries": 64,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 128,
+            "upper_slot_ratio": 0.25
+          },
+          "math": {
+            "raw_bytes": 256,
+            "boundaries": 96,
+            "upper_slots_dense": 512,
+            "upper_slots_boundary": 192,
+            "upper_slot_ratio": 0.375
+          }
+        },
+        "boundary_density": 0.2939453125,
+        "upper_slot_ratio": 0.2939453125,
+        "upper_byte_span_multiplier": 3.4019933554817277
+      },
+      "criteria": {
+        "equal_wall": true,
+        "protected_domains": false,
+        "speed": true,
+        "context_efficiency": true,
+        "exact_replay": true
+      },
+      "passed": false
+    }
+  ],
+  "mean_bpb_deltas": {
+    "equal_steps": {
+      "aggregate": 0.01592428446654175,
+      "prose": 0.11324765532371632,
+      "code": 0.004957655394412263,
+      "instruction": -0.0674856070004349,
+      "math": -0.11415794497193552
+    },
+    "equal_wall": {
+      "aggregate": -0.28321371578815613,
+      "prose": -0.12014907576049208,
+      "code": -0.3066565714862449,
+      "instruction": -0.3258348528614601,
+      "math": -0.6222371826352896
+    }
+  },
+  "donor_forward_calls": 0,
+  "seeds_passed": 3,
+  "mean_train_ratio": 0.8210069419897715,
+  "mean_boundary_density": 0.2939453125,
+  "mean_upper_slot_ratio": 0.2939453125,
+  "measured_gate": "FAIL"
+}
