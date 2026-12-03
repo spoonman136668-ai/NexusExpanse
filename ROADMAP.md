@@ -10,10 +10,10 @@ All releases below are frozen, tagged, and verified with `donor_forward_calls ==
 
 | Tag | Commit | Verified Milestone | Protocol |
 | :--- | :--- | :--- | :--- |
-| **`v3.12.0`** | `d278f33` | Phase 53 Plato's Key Bridge + Phase 54 WSD LR Schedule & EMA | `docs/PHASE54_WSD_EMA_PREREG.md` |
+| **`v3.12.0`** | `d278f33` | Phase 54 WSD LR Schedule & EMA | `docs/PHASE54_WSD_EMA_PREREG.md` |
 | **`v3.13.0`** | `575efb7` | Phase 55 Epistemic Memory | `docs/PHASE55_EPISTEMIC_MEMORY_PREREG.md` |
 | **`v3.14.0`** | `98906d7` | Phase 56 Abstention & Tool Data Firewall | `docs/PHASE56_ABSTENTION_AND_DATA_FIREWALL_PREREG.md` |
-| **`v3.15.0`** (`main`) | `cfd3308d` | Phase 57 Bounded Harbor Harness Bridge | `docs/PHASE57_HARBOR_BRIDGE_PREREG.md` |
+| **`v3.15.0`** | `cfd3308d` | Phase 57 Bounded Harbor Harness Bridge | `docs/PHASE57_HARBOR_BRIDGE_PREREG.md` |
 
 ### Active Unmerged `v3.16` Audit Branches (Phase Slot Registry)
 
@@ -28,9 +28,9 @@ To prevent phase numbering collisions, the following unmerged audit branches alr
 
 ## Stage 1 — Phase 60: `CS-SB` + `Byte-Rho` (Cached-Stem Split-Backprop + Excess-Surprisal Byte Filtering)
 
-- **Audit Branch:** `dev/v3.16-phase60-cssb-byterho` (frozen CPU audit at `08ce2fc7`; live RTX 5070 Ti qualification gated by the 4-domain anti-drift corpus override).
+- **Audit Branch:** `dev/v3.16-phase60-cssb-byterho` (frozen CPU audit at `08ce2fc7`; CPU engineering missed its parity tolerances, and RTX 5070 Ti qualification remains open).
 - **Cached-Stem Split-Backprop (`--cache-stem-layers 9`):**
-  - Deterministically freeze lower representation layers `L01–L09` (byte/position embeddings + first 9 blocks) and cache `h_09` activations + base reference losses in capped rolling shards under `nexus_out/stem_cache/` with cryptographic SHA-256 manifests and automatic post-export cleanup.
+  - Deterministically freeze lower representation layers `L01–L09` (byte/position embeddings + first 9 blocks) and cache `h_09` activations + base reference losses in capped rolling shards under `nexus_out/stem_cache/` with cryptographic SHA-256 manifests and cleanup of the completed run directory and stem cache immediately after the exported INT8 snapshot passes `verify`.
   - Train upper layers `L10–L15` + untied LM head with **AdamW + WSD + EMA**, then re-stitch the exact frozen stem with trained upper weights on INT8 snapshot export (verifying exact `0.0` frozen-weight diff and exact INT8 repack).
 - **Excess-Surprisal Byte Filtering (`--byte-rho-topk 0.30 --byte-rho-anchor 0.05`):**
   - Rank valid byte positions by excess surprisal (`current_loss - base_reference_loss`) against the generalist `v3.15.0` base model, selecting top `30%` plus a seeded `5%` inverse-inclusion-weighted anchor sample from the complement to preserve general byte distributions.
@@ -67,7 +67,7 @@ To prevent phase numbering collisions, the following unmerged audit branches alr
 
 ## Stage 3 — Phase 61: Universal Chunk-Wise Shared Fast Weights (`uTTT`)
 
-- **Audit Branch:** `dev/v3.16-phase61-uttt-chunk-memory` (`acd8206`).
+- **Audit Branch:** `dev/v3.16-phase61-uttt-chunk-memory` (`acd8206`). The frozen CPU recall gate passed 0/5 seeds.
 - **Design & Opt-In Contract:**
   - Opt-in chunk-wise shared fast weights via `--uttt-chunk-size`, `--uttt-dim`, and `--uttt-layers`.
   - Flag-off (`0`) preserves byte-for-byte parity with `v3.15.0`.
@@ -85,4 +85,5 @@ Future post-Phase-61 research tracks prioritized for bloat-free generalist capab
 1. **Causal Delimiter-Gated Fast-Weight Memory (`CD-FWM`) & Decoupled Context Windows:** Selective delimiter-triggered working-memory updates coupled cleanly across the `L09 -> L10` boundary and `Fast-KV` eviction windows.
 2. **Two-Lane Consolidation + Paged Orthogonal Modules:** Separate plastic working updates from consolidated long-term weights while explicitly guarding against the **Orthogonality Dilemma** — ensuring strict subspace orthogonality never degrades cross-domain transfer or compositional generalization across prose, code, and reasoning.
 3. **Deep-Layer `L10–L14` RAM/NVMe Prefetching:** Asynchronously prefetch upper-stack expert/module weights from host RAM/NVMe hidden behind the frozen `L01–L09` stem compute window, scaling effective generalist capacity without inflating active RTX 5070 Ti 12 GiB VRAM.
-4. **Looped-Core / Predictive-State Extensions & Modular Multi-Specialist Routing:** Recurrent latent depth / predictive-state refinement and compositional multi-specialist routing across the `L09 -> L10` boundary without hardcoded single-specialist-per-prompt ceilings or dense parameter bloat.
+4. **Native Byte Self-Speculative Decoding:** Test byte-level draft and verification paths while preserving deterministic decode behavior and prefix causality.
+5. **Looped-Core / Predictive-State Extensions & Modular Multi-Specialist Routing:** Recurrent latent depth / predictive-state refinement and compositional multi-specialist routing across the `L09 -> L10` boundary without hardcoded single-specialist-per-prompt ceilings or dense parameter bloat.

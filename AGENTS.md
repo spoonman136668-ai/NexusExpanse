@@ -7,7 +7,7 @@ This document defines the mandatory operating guardrails, custody contracts, and
 ## 1. General AGI & Anti-Drift Guardrails
 
 ### 1.1 North Star
-NexusExpanse is a **compact, bloat-free, general-purpose raw-byte AGI core** (~139M baseline + bloat-free capacity and memory mechanisms) targeting local consumer GPUs (**RTX 5070 Ti 12 GiB**, BF16 / INT8). It is **never** a dense subword/token model and **never** a math-only specialist.
+NexusExpanse is a **compact, bloat-free, general-purpose raw-byte AGI core** (~139M baseline + bloat-free capacity and memory mechanisms) targeting local consumer GPUs (**RTX 5070 Ti 12 GiB**, BF16 / INT8). It is **never** a dense subword/token model and **never** a math-only specialist. General-purpose capability is a research goal.
 
 ### 1.2 Hard 15% Math Byte Cap
 Math and formal verification content must **never exceed 15% of total raw UTF-8 training bytes** — measured strictly by **actual UTF-8 bytes** (never row counts) — in any generalist training run, multi-domain corpus build, or architectural qualification gate. Runs violating this cap fail closed before GPU compute is dispatched.
@@ -30,7 +30,8 @@ Every branch, training harness, inference path, and exported artifact must uphol
 - **Bit-Exact INT8 Snapshot Replay:** Deterministic restore and exact INT8 repack parity across `verify`, `generate`, `Fast-KV` (`--fast-kv-cache`), and `--specialist-bank` routing; omitted/flag-off paths must retain byte-for-byte parity with the baseline release.
 - **Zero Forgetting:** `<= +0.01 BPB` anchor drift on held-out `fw128` relative to the warm-start base snapshot.
 - **Modular `L09 -> L10` Boundary:** Preserve the clean split boundary between lower representation layers (`L01–L09`) and upper reasoning/readout layers (`L10–L15` + LM head) with **no hardcoded single-specialist-per-prompt ceiling**.
-- **Zero Mind-Palace Runtime Coupling:** NexusExpanse runtime, CLI, training, and evaluation modules must remain completely self-contained with zero runtime imports, shared state, or hidden hooks into Mind-Palace or external orchestration repos.
+- **Zero Mind-Palace Runtime Coupling:** NexusExpanse runtime, CLI, training, and evaluation modules must remain completely self-contained with zero runtime imports, shared state, or hidden hooks into external orchestration. Mind-Palace is an optional external add-on.
+- **Post-export cleanup:** Immediately after the exported INT8 `.pt` passes `verify`, delete the completed run’s owned `*_run/` directory and stem cache. Keep the verified export, its SHA-256 manifest, and the immutable receipt outside those paths.
 - **Implementation Guardrails:**
   - Always call `.copy()` on packed/read-only NumPy byte buffers before converting to PyTorch tensors (`torch.from_numpy(...)`).
   - Always use `float32` (never `float16`) for CPU fallback paths when CUDA autocast is disabled.
@@ -56,4 +57,4 @@ Before creating a phase branch or dispatching GPU compute, verify and record all
 - **Worktree Isolation:** Run concurrent phases and docs-only syncs in clean, isolated git worktrees so active training/audit checkouts and `../nexus_out/` artifacts are never disturbed.
 - **Zero Reference Peeking & Leakage Firewall:** All train/eval/anchor streams must verify exact `0` shared 32-byte windows against each other and against excluded benchmark packs (`eval_ladder_pack.jsonl`, `livebench_official.jsonl`).
 - **Release Discipline:** Never merge to `main` or tag a release without explicit owner approval after all preregistered engineering and scientific gates pass.
-- **Verified Milestone Baseline:** `main` is anchored at annotated tag `v3.15.0` (`cfd3308d988a2901ef4f95a454d0f6ab42f8439c`), incorporating verified milestones `v3.12.0` (Phase 53–54 WSD+EMA), `v3.13.0` (Phase 55 Epistemic Memory), `v3.14.0` (Phase 56 Abstention & Tool Data Firewall), and `v3.15.0` (Phase 57 Bounded Harbor Bridge). See `ROADMAP.md` for post-`v3.15.0` phase numbering and active audit branches.
+- **Verified Milestone Baseline:** The runtime baseline is annotated tag `v3.15.0` (`cfd3308d988a2901ef4f95a454d0f6ab42f8439c`), incorporating verified milestones `v3.12.0` (Phase 54 WSD+EMA), `v3.13.0` (Phase 55 Epistemic Memory), `v3.14.0` (Phase 56 Abstention & Tool Data Firewall), and `v3.15.0` (Phase 57 Bounded Harbor Bridge). See `ROADMAP.md` for post-`v3.15.0` phase numbering and active audit branches.
