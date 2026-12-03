@@ -123,6 +123,8 @@ class NexusExpanseUnified:
         self.stream = _stream_for(backbone, fast_decode=fast_decode)
         # The reader calls the runtime without retaining the active model in a cycle.
         self.reader = _PrefillPatchReader(proxy(self), counts, kv_cache=self.stream)
+        if getattr(backbone, "uttt", None) is not None:
+            self.reader.minimum_probability = 2.0
         self._history = deque(maxlen=self.episodic.max_order)
         self._previous = None
 
@@ -193,6 +195,9 @@ class NexusExpanseUnified:
                 shape["ffn_kind"] = "dense"
             if model.readout is not None:
                 shape["untied_readout"] = True
+            if model.uttt is not None:
+                shape.update(uttt_chunk_size=model.uttt.chunk_size, uttt_dim=model.uttt.dim,
+                             uttt_layers=model.uttt.layers)
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)
         if isinstance(model, HybridDeltaAttentionCore):
             return "hybrid", dict(dim=model.dim, n_heads=model.n_heads, ffn_mult=model.ffn_mult,
@@ -231,6 +236,8 @@ class NexusExpanseUnified:
             preceding_forecast=self._previous,
             delta_state=self.stream.states if kind == "delta" else None,
         )
+        if getattr(self.backbone, "uttt", None) is not None:
+            payload["uttt_cursor"] = self.stream.cursor()
         if self.sleep_budget:
             payload["sleep_budget"] = True
         if snapshot_quant != "fp32":
@@ -324,7 +331,11 @@ class NexusExpanseUnified:
                 active = backbone if device.type == "cpu" else deepcopy(backbone).to(device)
             restored.stream = _stream_for(active, fast_decode=fast_decode, **cache_options)
             restored.reader.cache = restored.stream
-        if saved["kind"] in ("attention", "hybrid"):
+        if getattr(backbone, "uttt", None) is not None:
+            if pending is not None:
+                raise ValueError("uTTT requires one cache update per byte")
+            restored.stream.restore_cursor(saved.get("uttt_cursor"), len(events))
+        elif saved["kind"] in ("attention", "hybrid"):
             if events and getattr(restored.stream, "batched", False):
                 restored.stream.rebuild(events)
             else:

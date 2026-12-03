@@ -131,6 +131,9 @@ class NexusExpanseByteCore(nn.Module):
         fixed_eval_geometry: bool = False,
         use_sdpa: bool = False,
         untied_readout: bool = False,
+        uttt_chunk_size: int = 0,
+        uttt_dim: int = 64,
+        uttt_layers: int = 0,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -161,6 +164,14 @@ class NexusExpanseByteCore(nn.Module):
         )
         self.out_norm = nn.LayerNorm(dim)
         self.readout = nn.Linear(dim, 256, bias=False) if untied_readout else None
+        self.uttt = None
+        if uttt_chunk_size or uttt_layers:
+            if not (1 <= uttt_chunk_size <= 4096 and 1 <= uttt_dim <= 256 and 1 <= uttt_layers <= n_layers):
+                raise ValueError("uTTT requires a chunk size in 1..4096, a width in 1..256 and positive top-layer count")
+            from nexus_expanse.uttt import UniversalMemory
+
+            self.uttt = UniversalMemory(dim, uttt_chunk_size, uttt_dim, uttt_layers)
+
 
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
@@ -168,6 +179,15 @@ class NexusExpanseByteCore(nn.Module):
 
     def new_kv_cache(self, *, batched=False, **cache_options):
         """Create an independent inference stream for frozen weights."""
+        if self.uttt is not None:
+            from nexus_expanse.kv_cache import _bf16_model
+            from nexus_expanse.uttt import ChunkStream
+
+            if cache_options.get("kv_evict_stride", 1) != 1:
+                raise ValueError("uTTT uses exact single-byte eviction")
+            if cache_options.get("fast_bf16_decode") and self.emb.weight.dtype == torch.float32:
+                return ChunkStream(_bf16_model(self, self.emb.weight.device))
+            return ChunkStream(self)
         from nexus_expanse.kv_cache import CausalKVCache
         return CausalKVCache(self, batched=batched, **cache_options)
 
@@ -195,6 +215,13 @@ class NexusExpanseByteCore(nn.Module):
         self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, List[float]]:
         """Run the tokenless Monarch neural backbone; returns (logits, hidden, aux_loss, skip_rates)."""
+        if self.uttt is not None:
+            if probe is not None or self.grad_checkpoint:
+                raise ValueError("uTTT does not support layer intervention probes or gradient checkpointing")
+            from nexus_expanse.uttt import stream_forward
+
+            logits, hidden = stream_forward(self, tokens)
+            return logits, hidden, hidden.new_zeros(()), [0.0] * len(self.layers)
         length = tokens.shape[1]
         x, mask = self._backbone_inputs(tokens)
         if probe is not None:
