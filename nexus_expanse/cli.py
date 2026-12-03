@@ -1188,6 +1188,14 @@ def train_command(args):
         command.extend(("--init-skill", str(args.init_skill)))
     if args.init_snapshot:
         command.extend(("--init-snapshot", str(args.init_snapshot)))
+    if args.cache_stem_layers:
+        command.extend(("--cache-stem-layers", str(args.cache_stem_layers)))
+    for name in ("byte_rho_topk", "byte_rho_anchor"):
+        value = getattr(args, name)
+        if value is not None:
+            command.extend(("--" + name.replace("_", "-"), str(value)))
+    if args.byte_rho_skip_threshold:
+        command.append("--byte-rho-skip-threshold")
     if args.skill_backbone:
         command.append("--skill-backbone")
     if args.grad_checkpoint:
@@ -1427,6 +1435,7 @@ def parser():
     train.add_argument("--layers", type=int, choices=scaling.TRAIN_LAYERS)
     scaling.add_lr_arguments(train)
     scaling.add_optimizer_arguments(train)
+    scaling.add_stem_arguments(train)
     scaling.add_scaling_arguments(train)
     initial = train.add_mutually_exclusive_group()
     initial.add_argument("--init-skill", type=Path, help="start from a verified local standalone byte skill")

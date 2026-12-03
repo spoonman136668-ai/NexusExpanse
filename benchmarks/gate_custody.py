@@ -166,7 +166,7 @@ class EpochRun:
         return record
 
     def advance(self, model, optimizer, epoch_limit, train_epoch, cold, evaluate, initial_hash,
-                *, epoch_metrics=None, ema=None):
+                *, epoch_metrics=None, ema=None, training_state=None):
         with writer(self.directory, self.name):
             if self.receipt.exists():
                 return self.read()
@@ -181,8 +181,12 @@ class EpochRun:
                 restored = torch.load(self.paths(completed)[1], weights_only=True, map_location="cpu")
                 model.load_state_dict(restored["model"])
                 optimizer.load_state_dict(restored["optimizer"])
+                steps = completed * self.steps_per_epoch
+                if training_state is not None:
+                    training_state.load_state_dict(restored["training_state"], steps)
+                    steps = training_state.optimizer_steps
                 if ema is not None:
-                    ema.load_state_dict(restored["ema"], completed * self.steps_per_epoch)
+                    ema.load_state_dict(restored["ema"], steps)
                 torch.set_rng_state(restored["rng"])
                 if self.device.type == "cuda":
                     torch.cuda.set_rng_state(restored["cuda_rng"], self.device)
@@ -211,6 +215,8 @@ class EpochRun:
                     state["cuda_rng"] = torch.cuda.get_rng_state(self.device)
                 if ema is not None:
                     state["ema"] = ema.state_dict()
+                if training_state is not None:
+                    state["training_state"] = training_state.state_dict()
                 save_pt(checkpoint, state)
                 del state
                 data.update(sha256=digest(checkpoint), losses=losses,
