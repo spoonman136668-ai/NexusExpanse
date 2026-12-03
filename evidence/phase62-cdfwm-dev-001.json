@@ -1,0 +1,463 @@
+{
+  "schema": "nexus-phase62-cdfwm-dev-v1",
+  "source_commit": "4370623bee4ecfda079b4efafe2b2353d99f1900",
+  "source_tree": "8fbb7b944dcb2518209e50b1c5a95a619ff8e6fd",
+  "release_commit": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+  "docs_commit": "88057d93abd79131b57b3e089ba1f6683c9300b3",
+  "prereg_sha256": "3abbfdf8aabe59520abc1591b27b791904580f90a7e5518398f5d2347c68ee66",
+  "runner_sha256": "e5d336776291a30e984fd5e822b81c99e872eea2511fcc5c59bde714bb2e4a26",
+  "device": "cpu",
+  "torch": "2.10.0+cpu",
+  "threads": 1,
+  "prefix": {
+    "source_sha": "4370623bee4ecfda079b4efafe2b2353d99f1900",
+    "torch": "2.10.0+cpu",
+    "seeds": 100,
+    "fails": [],
+    "max_diff": 0.0
+  },
+  "flag_off": {
+    "logits.pt": true,
+    "fp32.pt": true,
+    "int8.pt": true,
+    "eval-ladder": true,
+    "eval-perplexity": true,
+    "agent-run": true,
+    "verify": true,
+    "generate": true,
+    "ledger": true,
+    "train_cli": true,
+    "train_checkpoints": true,
+    "train_int8": true
+  },
+  "rows": [
+    {
+      "seed": 7401,
+      "corpus": {
+        "fit_sha256": "44feb811cd44c05e0c9b1a5cc12e7a527f62747a4f56de9aeee61858404ea99b",
+        "check_sha256": "ef5993188812e1b1ce562bb0dbe7363fc9fecce7493a934a9b592f144b3340eb",
+        "math_utf8_bytes": 0,
+        "fit_utf8_bytes": 12672,
+        "check_utf8_bytes": 3168,
+        "shared_32_byte_windows": 0
+      },
+      "baseline": {
+        "exact_matches": 2,
+        "tasks": 96,
+        "accuracy": 0.020833333333333332,
+        "target_bpb": 6.946329192733665,
+        "by_domain": {
+          "needle": {
+            "correct": 1,
+            "rows": 48,
+            "target_bpb": 7.147211578937259
+          },
+          "variable_binding": {
+            "correct": 1,
+            "rows": 48,
+            "target_bpb": 6.7454468065300714
+          }
+        },
+        "train_seconds": 3.2019819439956336,
+        "eval_seconds": 0.14854578700033017
+      },
+      "cdfwm": {
+        "exact_matches": 2,
+        "tasks": 96,
+        "accuracy": 0.020833333333333332,
+        "target_bpb": 6.963186315900072,
+        "by_domain": {
+          "needle": {
+            "correct": 1,
+            "rows": 48,
+            "target_bpb": 7.166112730241058
+          },
+          "variable_binding": {
+            "correct": 1,
+            "rows": 48,
+            "target_bpb": 6.7602599015590865
+          }
+        },
+        "train_seconds": 4.115084778000892,
+        "eval_seconds": 0.22695072499482194
+      },
+      "recall_gain": 0.0,
+      "target_bpb_delta": 0.01685712316640675,
+      "train_ratio": 1.285168014678381,
+      "eval_ratio": 1.5278166387466614,
+      "snapshot_sha256": "05315df2477942e6ce4b3b64b071df3e45ade39d81fb310beb047cfa8378878f",
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "cached_full_exact": true,
+      "int8_repack_exact": true,
+      "bytes_at_observations": {
+        "512": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        },
+        "2048": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        },
+        "4096": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        }
+      },
+      "fixed_memory": true,
+      "passed": false
+    },
+    {
+      "seed": 7402,
+      "corpus": {
+        "fit_sha256": "4ba09051dfbe405d77ef4230c8c1fef7bd878fee5a0632754d34feb12b76c446",
+        "check_sha256": "426e765e9b61bff20d072c667b8d32dc96af28e3752b6369a7ecea499a18198b",
+        "math_utf8_bytes": 0,
+        "fit_utf8_bytes": 12672,
+        "check_utf8_bytes": 3168,
+        "shared_32_byte_windows": 0
+      },
+      "baseline": {
+        "exact_matches": 8,
+        "tasks": 96,
+        "accuracy": 0.08333333333333333,
+        "target_bpb": 6.757545112419554,
+        "by_domain": {
+          "needle": {
+            "correct": 5,
+            "rows": 48,
+            "target_bpb": 6.530701787417456
+          },
+          "variable_binding": {
+            "correct": 3,
+            "rows": 48,
+            "target_bpb": 6.984388437421652
+          }
+        },
+        "train_seconds": 2.8917581280038576,
+        "eval_seconds": 0.14822184100194136
+      },
+      "cdfwm": {
+        "exact_matches": 8,
+        "tasks": 96,
+        "accuracy": 0.08333333333333333,
+        "target_bpb": 6.757972618293937,
+        "by_domain": {
+          "needle": {
+            "correct": 5,
+            "rows": 48,
+            "target_bpb": 6.534303620074476
+          },
+          "variable_binding": {
+            "correct": 3,
+            "rows": 48,
+            "target_bpb": 6.9816416165133965
+          }
+        },
+        "train_seconds": 4.337287783004285,
+        "eval_seconds": 0.22121189699828392
+      },
+      "recall_gain": 0.0,
+      "target_bpb_delta": 0.00042750587438256105,
+      "train_ratio": 1.4998791707376502,
+      "eval_ratio": 1.492437926171667,
+      "snapshot_sha256": "c0e25b21c9d0251b1ca8cd00c6fb0412311cdbdc4190544deb71661d6cd164e8",
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "cached_full_exact": true,
+      "int8_repack_exact": true,
+      "bytes_at_observations": {
+        "512": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        },
+        "2048": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        },
+        "4096": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        }
+      },
+      "fixed_memory": true,
+      "passed": false
+    },
+    {
+      "seed": 7403,
+      "corpus": {
+        "fit_sha256": "6dc5f10572b4d723b22f2f6982e8217e4d1a025adcad674b3578eb01803acaff",
+        "check_sha256": "4ca922e97f7ed52e2c900e63b948ebee68e8ce7b44d6df8cdff28fed7c9bf7f4",
+        "math_utf8_bytes": 0,
+        "fit_utf8_bytes": 12672,
+        "check_utf8_bytes": 3168,
+        "shared_32_byte_windows": 0
+      },
+      "baseline": {
+        "exact_matches": 11,
+        "tasks": 96,
+        "accuracy": 0.11458333333333333,
+        "target_bpb": 7.479558134063437,
+        "by_domain": {
+          "needle": {
+            "correct": 2,
+            "rows": 48,
+            "target_bpb": 7.8598000803008485
+          },
+          "variable_binding": {
+            "correct": 9,
+            "rows": 48,
+            "target_bpb": 7.099316187826026
+          }
+        },
+        "train_seconds": 3.1729779170054826,
+        "eval_seconds": 0.15407297199999448
+      },
+      "cdfwm": {
+        "exact_matches": 11,
+        "tasks": 96,
+        "accuracy": 0.11458333333333333,
+        "target_bpb": 7.471621793992947,
+        "by_domain": {
+          "needle": {
+            "correct": 2,
+            "rows": 48,
+            "target_bpb": 7.855389527891921
+          },
+          "variable_binding": {
+            "correct": 9,
+            "rows": 48,
+            "target_bpb": 7.087854060093972
+          }
+        },
+        "train_seconds": 4.478476830998261,
+        "eval_seconds": 0.25111132000165526
+      },
+      "recall_gain": 0.0,
+      "target_bpb_delta": -0.007936340070489933,
+      "train_ratio": 1.4114427985760616,
+      "eval_ratio": 1.6298207060071785,
+      "snapshot_sha256": "fe5be34ce6ede7e9757fb5cbd4050ecb83f89c4d50423295db5e91b0c4d10dd7",
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "cached_full_exact": true,
+      "int8_repack_exact": true,
+      "bytes_at_observations": {
+        "512": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        },
+        "2048": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        },
+        "4096": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        }
+      },
+      "fixed_memory": true,
+      "passed": false
+    },
+    {
+      "seed": 7404,
+      "corpus": {
+        "fit_sha256": "92df023140c115f41f3db90af2529059111581ec01be1f4daf5a6ce8bcfc599e",
+        "check_sha256": "f98fef484da268dfdcf6e931870f6a0ad48d10954aeb3c7fc2122edf6001ff4b",
+        "math_utf8_bytes": 0,
+        "fit_utf8_bytes": 12672,
+        "check_utf8_bytes": 3168,
+        "shared_32_byte_windows": 0
+      },
+      "baseline": {
+        "exact_matches": 8,
+        "tasks": 96,
+        "accuracy": 0.08333333333333333,
+        "target_bpb": 7.162315797598522,
+        "by_domain": {
+          "needle": {
+            "correct": 4,
+            "rows": 48,
+            "target_bpb": 7.357232177303123
+          },
+          "variable_binding": {
+            "correct": 4,
+            "rows": 48,
+            "target_bpb": 6.967399417893921
+          }
+        },
+        "train_seconds": 3.0512564240052598,
+        "eval_seconds": 0.18162726100126747
+      },
+      "cdfwm": {
+        "exact_matches": 8,
+        "tasks": 96,
+        "accuracy": 0.08333333333333333,
+        "target_bpb": 7.156133135955105,
+        "by_domain": {
+          "needle": {
+            "correct": 4,
+            "rows": 48,
+            "target_bpb": 7.353408830991792
+          },
+          "variable_binding": {
+            "correct": 4,
+            "rows": 48,
+            "target_bpb": 6.958857440918417
+          }
+        },
+        "train_seconds": 4.5387913349986775,
+        "eval_seconds": 0.23345822100236546
+      },
+      "recall_gain": 0.0,
+      "target_bpb_delta": -0.006182661643417298,
+      "train_ratio": 1.4875155359905121,
+      "eval_ratio": 1.285369936844097,
+      "snapshot_sha256": "f285bf665cd9a37be21b74892b9cfd46793a52d7647aa0f3ffaa040f91cb4cbd",
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "cached_full_exact": true,
+      "int8_repack_exact": true,
+      "bytes_at_observations": {
+        "512": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        },
+        "2048": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        },
+        "4096": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        }
+      },
+      "fixed_memory": true,
+      "passed": false
+    },
+    {
+      "seed": 7405,
+      "corpus": {
+        "fit_sha256": "c149765ca3d6e66444f9011d6a29c98c55569051fd3da355ca46c141bb3236c4",
+        "check_sha256": "73f7153c5c66166d928bb1974952be2889dc52a2dabb0ee1b5925f6d389af694",
+        "math_utf8_bytes": 0,
+        "fit_utf8_bytes": 12672,
+        "check_utf8_bytes": 3168,
+        "shared_32_byte_windows": 0
+      },
+      "baseline": {
+        "exact_matches": 9,
+        "tasks": 96,
+        "accuracy": 0.09375,
+        "target_bpb": 5.685731546693266,
+        "by_domain": {
+          "needle": {
+            "correct": 6,
+            "rows": 48,
+            "target_bpb": 4.8923591109243105
+          },
+          "variable_binding": {
+            "correct": 3,
+            "rows": 48,
+            "target_bpb": 6.479103982462223
+          }
+        },
+        "train_seconds": 2.8826448039981187,
+        "eval_seconds": 0.166279167002358
+      },
+      "cdfwm": {
+        "exact_matches": 10,
+        "tasks": 96,
+        "accuracy": 0.10416666666666667,
+        "target_bpb": 5.677664657458884,
+        "by_domain": {
+          "needle": {
+            "correct": 7,
+            "rows": 48,
+            "target_bpb": 4.8845084755415
+          },
+          "variable_binding": {
+            "correct": 3,
+            "rows": 48,
+            "target_bpb": 6.470820839376268
+          }
+        },
+        "train_seconds": 4.175353791004454,
+        "eval_seconds": 0.2236525240004994
+      },
+      "recall_gain": 0.010416666666666671,
+      "target_bpb_delta": -0.00806688923438248,
+      "train_ratio": 1.448445464114551,
+      "eval_ratio": 1.3450423647920233,
+      "snapshot_sha256": "0c99b5aa2360473e2dfd81e149164408cbb5576fd0bebc6b0af250120b02e23c",
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "cached_full_exact": true,
+      "int8_repack_exact": true,
+      "bytes_at_observations": {
+        "512": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        },
+        "2048": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        },
+        "4096": {
+          "fast_weight_bytes": 1024,
+          "all_cache_tensor_bytes": 5120
+        }
+      },
+      "fixed_memory": true,
+      "passed": false
+    }
+  ],
+  "donor_forward_calls": 0,
+  "seeds_passed": 0,
+  "measured_gate": "FAIL"
+}
