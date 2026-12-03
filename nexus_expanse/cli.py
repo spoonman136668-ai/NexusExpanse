@@ -1182,6 +1182,9 @@ def train_command(args):
                         "--muon-momentum", str(args.muon_momentum)))
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
+    if args.boundary_upper_start != -1:
+        for name in ("boundary_upper_start", "boundary_mode", "boundary_stride_cap"):
+            command.extend(("--" + name.replace("_", "-"), str(getattr(args, name))))
     if args.use_sdpa:
         command.append("--use-sdpa")
     if args.init_skill:

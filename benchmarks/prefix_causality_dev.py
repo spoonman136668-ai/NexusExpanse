@@ -27,7 +27,39 @@ def run():
     return {'source_sha':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
             'torch':str(torch.__version__),'seeds':100,'fails':fails,'max_diff':max_diff}
 
-if __name__=='__main__':
-    result=run()
+@torch.inference_mode()
+def run_boundary():
+    """Check all prefix logits and hidden states before and after the rolling byte window fills."""
+    torch.set_num_threads(1)
+    failures = []
+    max_diff = 0.0
+    cuts = (1, 4, 5, 6, 8, 15, 20)
+    with torch.random.fork_rng(devices=[]):
+        for seed in range(100):
+            torch.manual_seed(seed)
+            model = NexusExpanseByteCore(
+                dim=32, n_layers=2, n_heads=4, ffn_mult=2, max_seq_len=16,
+                enable_skip=False, dropout=0.0, boundary_upper_start=1, boundary_stride_cap=4,
+            ).eval()
+            tokens = torch.randint(0, 256, (1, 32))
+            tokens[0, [3, 7, 14, 16]] = torch.tensor([32, 10, 61, 59])
+            full = model.forward_neural(tokens)[:2]
+            diff = max(
+                float((a - b[:, :cut]).abs().max())
+                for cut in cuts for a, b in zip(model.forward_neural(tokens[:, :cut])[:2], full, strict=True)
+            )
+            max_diff = max(max_diff, diff)
+            if diff != 0.0:
+                failures.append(dict(seed=seed, max_diff=diff))
+    return dict(source_sha=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                torch=str(torch.__version__), seeds=100, fails=failures, max_diff=max_diff)
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--boundary", action="store_true", help="probe boundary-selective compute")
+    result = run_boundary() if parser.parse_args().boundary else run()
     print(json.dumps(result))
-    sys.exit(bool(result['fails']))
+    sys.exit(bool(result["fails"]))

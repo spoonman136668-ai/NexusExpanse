@@ -104,6 +104,9 @@ def add_optimizer_arguments(parser):
 def add_scaling_arguments(parser):
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
+    parser.add_argument("--boundary-upper-start", type=int, default=-1, help="first boundary-only layer, or -1")
+    parser.add_argument("--boundary-mode", choices=("structural",), default="structural")
+    parser.add_argument("--boundary-stride-cap", type=int, default=16, help="maximum gap between upper updates")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
                         help="micro-batches per optimizer update")
     parser.add_argument("--grad-checkpoint", action="store_true",
@@ -287,7 +290,11 @@ def initialize_from_snapshot(model, snapshot):
             raise ValueError("initial snapshot position embeddings do not match training geometry")
         target[:len(source)].copy_(source)
         state["pos_emb.weight"] = target
-    model.load_state_dict(state, strict=True)
+    add_boundary = (getattr(model, "boundary_gate", None) is not None
+                    and getattr(snapshot.backbone, "boundary_gate", None) is None)
+    initialized = model.load_state_dict(state, strict=not add_boundary)
+    if initialized.unexpected_keys or set(initialized.missing_keys) != ({"boundary_gate"} if add_boundary else set()):
+        raise ValueError("initial snapshot tensors do not match training geometry")
 
 
 @torch.no_grad()
@@ -485,7 +492,9 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
     if init_skill_sha256 is not None:
         identity["init_skill_sha256"] = init_skill_sha256
     if init_snapshot_sha256 is not None:
-        identity.update(init_snapshot_sha256=init_snapshot_sha256, snapshot_architecture=snapshot_architecture)
+        identity["init_snapshot_sha256"] = init_snapshot_sha256
+    if snapshot_architecture is not None:
+        identity["snapshot_architecture"] = snapshot_architecture
     # The legacy identity already means a constant rate of 0.003.
     if args.lr != DEFAULT_LR or args.lr_schedule != "constant":
         identity.update(lr=args.lr, lr_schedule=args.lr_schedule)
@@ -506,7 +515,7 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
 
 
 def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None, initial_snapshot=None, guard):
-    options = {} if initial_snapshot is None else dict(snapshot_architecture=spec.identity["snapshot_architecture"])
+    options = dict(snapshot_architecture=spec.identity.get("snapshot_architecture"))
     model = model_for(geometry, backbone, torch.device("cpu") if skill is not None or initial_snapshot is not None else device,
                       use_sdpa=args.use_sdpa, **options)
     prior = None
@@ -749,6 +758,26 @@ def main(argv=None):
         except (ValueError, OSError) as exc:
             p.error(str(exc))
 
+        if args.boundary_upper_start != -1:
+            if not (0 <= args.boundary_upper_start < geometry.layers and 1 <= args.boundary_stride_cap <= 4096):
+                p.error("invalid boundary upper-layer index or stride cap")
+            if skill is not None or args.smoke:
+                p.error("boundary compute requires attention training without a standalone skill or smoke mode")
+            options = dict(boundary_upper_start=args.boundary_upper_start, boundary_mode=args.boundary_mode,
+                           boundary_stride_cap=args.boundary_stride_cap)
+            if snapshot is None:
+                backbone = "causal_attention_skill" if args.skill_backbone else "causal_attention_monarch"
+                config = dict(dim=geometry.dim, n_layers=geometry.layers, n_heads=geometry.n_heads,
+                              ffn_mult=2, max_seq_len=geometry.context)
+                if args.skill_backbone:
+                    config.update(ffn_kind="dense", untied_readout=True)
+                architecture = dict(kind="attention", config=config)
+            if architecture["kind"] != "attention":
+                p.error("boundary compute requires the attention backbone")
+            config = architecture["config"]
+            if "boundary_upper_start" in config and any(config[key] != value for key, value in options.items()):
+                p.error("boundary options contradict the initial snapshot")
+            config.update(options)
         if geometry.dim % geometry.n_heads:
             p.error("training dimension must be divisible by the head count")
         if snapshot is None and backbone == "hybrid" and geometry.layers != 2:
