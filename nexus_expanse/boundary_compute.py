@@ -25,9 +25,10 @@ def training_forward(model, tokens, targets):
     skips, aux = [], hidden.new_zeros(())
     start = model.boundary_upper_start
 
-    def advance(layer, x, attention_mask, labels=None):
+    def advance(layer, x, attention_mask, labels=None, position_ids=None):
         args = (x, attention_mask, model.out_norm, model.readout_weight, labels, x.shape[1])
-        return checkpoint(layer, *args, use_reentrant=False) if model.grad_checkpoint else layer(*args)
+        options = {} if position_ids is None else dict(position_ids=position_ids)
+        return checkpoint(layer, *args, use_reentrant=False, **options) if model.grad_checkpoint else layer(*args, **options)
 
     for layer in model.layers[:start]:
         hidden, loss, skipped = advance(layer, hidden, mask, targets)
@@ -40,13 +41,17 @@ def training_forward(model, tokens, targets):
     width = int(counts[:, -1].max()) + 1
     upper = hidden.new_zeros(hidden.shape[0], width, model.dim)
     upper[rows, ranks] = hidden[rows, positions]
+    upper_positions = None
+    if model.diff_attn_upper:
+        upper_positions = torch.zeros(tokens.shape[0], width, dtype=torch.long, device=tokens.device)
+        upper_positions[rows, ranks] = positions
     # Padding is a trailing suffix in every row. The causal mask excludes it
     # for each real boundary, while padded queries retain valid attention.
     upper_mask = None if model.use_sdpa else torch.ones(
         width, width, dtype=torch.bool, device=tokens.device,
     ).triu(1)
     for layer in model.layers[start:]:
-        upper, _, skipped = advance(layer, upper, upper_mask)
+        upper, _, skipped = advance(layer, upper, upper_mask, position_ids=upper_positions)
         skips.append(skipped)
     carried = upper.gather(1, counts.unsqueeze(-1).expand(-1, -1, model.dim))
     output = model.out_norm(hidden + model.boundary_gate.tanh() * carried)
@@ -105,6 +110,9 @@ class BoundaryKVCache:
         attention = layer.attn
         packed = F.linear(layer.attn_norm(hidden), attention.in_proj_weight, attention.in_proj_bias)
         q, k, v = packed.unflatten(-1, (3, attention.num_heads, -1)).unsqueeze(3).unbind(1)
+        if hasattr(layer, "diff_attn"):
+            positions = torch.tensor([[self.position]], device=self.device)
+            q, k = (layer.diff_attn.rotary(part, positions) for part in (q, k))
         keys, values = self.kv[index]
         if index < self.model.boundary_upper_start:
             keys[:, :, slot:slot + 1].copy_(k)
@@ -115,7 +123,10 @@ class BoundaryKVCache:
             keys = torch.cat((keys, k), dim=2)
             values = torch.cat((values, v), dim=2)
             self.kv[index] = (keys, values)
-        attended = F.scaled_dot_product_attention(q, keys, values).reshape(1, -1)
+        if hasattr(layer, "diff_attn"):
+            attended = layer.diff_attn(q, keys, values).reshape(1, -1)
+        else:
+            attended = F.scaled_dot_product_attention(q, keys, values).reshape(1, -1)
         hidden = hidden + attention.out_proj(attended)
         ffn = layer.ffn
         normalized = layer.ffn_norm(hidden)

@@ -60,9 +60,20 @@ class NexusLayer(nn.Module):
         )
         return context.transpose(1, 2).reshape(batch, length, width)
 
-    def attention_residual(self, x, causal_mask):
+    def attention_residual(self, x, causal_mask, position_ids=None):
         h = self.attn_norm(x)
-        if self.use_sdpa and causal_mask is None:
+        if hasattr(self, "diff_attn"):
+            batch, length, width = h.shape
+            heads = self.attn.num_heads
+            packed = F.linear(h, self.attn.in_proj_weight, self.attn.in_proj_bias)
+            q, k, v = (part.reshape(batch, length, heads, width // heads).transpose(1, 2)
+                       for part in packed.chunk(3, -1))
+            q, k = (self.diff_attn.rotary(part, position_ids) for part in (q, k))
+            context = self.diff_attn(q, k, v, causal=causal_mask is None,
+                                     exclusion_mask=causal_mask,
+                                     dropout_p=self.attn.dropout if self.training else 0.0)
+            attn = self.attn.out_proj(context.transpose(1, 2).reshape(batch, length, width))
+        elif self.use_sdpa and causal_mask is None:
             attn = self.attn.out_proj(self.sdpa_context(h))
         else:
             attn, _ = self.attn(h, h, h, attn_mask=causal_mask, need_weights=False)
@@ -79,9 +90,10 @@ class NexusLayer(nn.Module):
         *,
         probe=None,
         probe_index=0,
+        position_ids=None,
     ) -> Tuple[torch.Tensor, torch.Tensor, float]:
         before = x
-        x = self.attention_residual(x, causal_mask)
+        x = self.attention_residual(x, causal_mask, position_ids)
         if probe is not None and probe.decompose:
             context = self.sdpa_context(self.attn_norm(before))[0, probe.position]
             x = probe.attention(probe_index, before, x, context, self.attn.out_proj, self.attn.num_heads)
@@ -134,6 +146,7 @@ class NexusExpanseByteCore(nn.Module):
         boundary_upper_start: int = -1,
         boundary_mode: str = "structural",
         boundary_stride_cap: int = 16,
+        diff_attn_upper: bool = False,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -181,6 +194,14 @@ class NexusExpanseByteCore(nn.Module):
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
         self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
+        if type(diff_attn_upper) is not bool or (diff_attn_upper and boundary_upper_start < 0):
+            raise ValueError("differential upper attention requires boundary compute")
+        self.diff_attn_upper = diff_attn_upper
+        if diff_attn_upper:
+            from nexus_expanse.differential_attention import DifferentialAttention
+
+            for index in range(boundary_upper_start, n_layers):
+                self.layers[index].diff_attn = DifferentialAttention(n_heads, dim // n_heads, index)
 
     def new_kv_cache(self, *, batched=False, **cache_options):
         """Create an independent inference stream for frozen weights."""
