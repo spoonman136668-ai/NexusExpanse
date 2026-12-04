@@ -132,12 +132,12 @@ def decode_seed(seed):
     return rows
 
 
-def decode_prefix():
+def decode_prefix(*, enabled):
     payloads = {boundary: fixture(boundary, LOOPING, 8201) for boundary in (False, True)}
     failures = []
     for index in range(100):
         branch, boundary = bool(index & 1), bool(index & 2)
-        options = GUARD if index & 4 else {}
+        options = GUARD if enabled else {}
         a = proposals(payloads[boundary], index, branch, True, length=32, **options)
         b = proposals(payloads[boundary], index, branch, True, length=48, **options)
         if any(x.raw != y.raw[:32] for x, y in zip(a.candidates, b.candidates, strict=True)):
@@ -152,7 +152,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--pytest-log", type=Path, required=True)
     args = parser.parse_args()
-    assert git(ROOT, "rev-parse", "HEAD^") == BASE and not git(ROOT, "status", "--porcelain")
+    assert git(ROOT, "rev-parse", "HEAD^^") == BASE and not git(ROOT, "status", "--porcelain")
     for checkout, sha in ((args.parent, BASE), (args.release, RELEASE)):
         assert git(checkout, "rev-parse", "HEAD") == sha and not git(checkout, "status", "--porcelain")
     torch.set_num_threads(1)
@@ -175,7 +175,8 @@ def main():
             parity[label] = cli_parity(directory, checkout, env) | training_parity(directory, checkout)
         parity["parent"].update(boundary_flag_off(fixture(True, CLEAN, 8201), work, args.parent))
         prefix = dict(legacy=run(), boundary=run_boundary(), fp8_configured=run(fp8_train=True),
-                      fp8_boundary=run_boundary(fp8_train=True), decode=decode_prefix())
+                      fp8_boundary=run_boundary(fp8_train=True), decode_off=decode_prefix(enabled=False),
+                      decode_guarded=decode_prefix(enabled=True))
     print("Running bare offline pytest -q", file=sys.stderr, flush=True)
     with args.pytest_log.open("wb") as log:
         suite = subprocess.run(["pytest", "-q"], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)

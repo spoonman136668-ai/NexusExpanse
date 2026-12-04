@@ -46,7 +46,7 @@ def test_guard_penalizes_signs_and_masks_only_generated_matches():
     assert adjusted[5] == 0 and torch.isclose(adjusted.sum(), torch.tensor(1.0))
 
 
-@pytest.mark.parametrize("boundary,branch", itertools.product((False, True), repeat=2))
+@pytest.mark.parametrize("boundary,branch", tuple(itertools.product((False, True), repeat=2)))
 def test_guard_preserves_clean_answers_and_breaks_native_cache_loops(boundary, branch):
     payload = fixture(boundary, LOOPING, 900)
     old = proposals(payload, 900, branch, True)
