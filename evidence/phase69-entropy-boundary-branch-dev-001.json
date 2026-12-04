@@ -1,0 +1,2115 @@
+{
+  "schema": "nexus-phase69-entropy-boundary-branch-dev-v1",
+  "source_commit": "27886124d9c5389fee5856f4c3021e0464a83831",
+  "source_tree": "b83f3806484adbba748e856ba90ab63440da4481",
+  "base_commit": "54c243dfbffe9a9f3efff72e38706d9640ffb7b0",
+  "release_commit": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+  "protocol_sha256": "42c8a042e6cb7e4fe785ab83235150c0d2212c263e0b9279c4132d3669fd71d0",
+  "runner_sha256": "c935e67a621ce1e16d6c7fc7f59accd78ca02a30715e4dccf05456d9070b2bf9",
+  "fixture_artifacts": {
+    "dense": {
+      "snapshot_sha256": "ca67eca98f935faaf9f03bad7c458245fdbe4b2b4532eaed5a4f4c3a57a5fa0f",
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "int8_exact": true,
+      "entropy_bits": [
+        3.7855595744876923e-06,
+        1.8003578586441647e-06,
+        1.8003578628851359e-06,
+        1.8003611493674104e-06,
+        1.8003611497674425e-06,
+        1.8003611486470356e-06,
+        1.8003644359366598e-06,
+        1.8003644375367934e-06,
+        2.9682824660000215
+      ]
+    },
+    "boundary": {
+      "snapshot_sha256": "4d64084394f4f9ff4ffae0e96382011a30ae98142f99a92a8b5222b4d7b375d0",
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      },
+      "int8_exact": true,
+      "entropy_bits": [
+        3.785559581615523e-06,
+        1.8003808665814036e-06,
+        1.800384155464775e-06,
+        1.8003841547443957e-06,
+        1.8003841560648311e-06,
+        1.8003841429026564e-06,
+        1.8003874279913519e-06,
+        1.800384141302506e-06,
+        2.9682833312962353
+      ]
+    }
+  },
+  "prefix": {
+    "legacy": {
+      "source_sha": "27886124d9c5389fee5856f4c3021e0464a83831",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "boundary": {
+      "source_sha": "27886124d9c5389fee5856f4c3021e0464a83831",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "branch": {
+      "seeds": 100,
+      "max_diff": 0.0,
+      "fails": []
+    }
+  },
+  "flag_off": {
+    "phase65": {
+      "logits.pt": true,
+      "fp32.pt": true,
+      "int8.pt": true,
+      "eval-ladder": true,
+      "eval-perplexity": true,
+      "agent-run": true,
+      "verify": true,
+      "generate": true,
+      "ledger": true,
+      "train_cli": true,
+      "train_checkpoints": true,
+      "train_int8": true,
+      "boundary": true,
+      "boundary_fast_kv": true
+    },
+    "v315": {
+      "logits.pt": true,
+      "fp32.pt": true,
+      "int8.pt": true,
+      "eval-ladder": true,
+      "eval-perplexity": true,
+      "agent-run": true,
+      "verify": true,
+      "generate": true,
+      "ledger": true,
+      "train_cli": true,
+      "train_checkpoints": true,
+      "train_int8": true
+    }
+  },
+  "rows": [
+    {
+      "seed": 8101,
+      "snapshots": {
+        "dense": {
+          "decoded_byte_ratio": 0.3,
+          "wall_clock_ratio": 0.5100337863628807,
+          "accuracy_delta": 0.5,
+          "baseline_wall_s": 0.3631642999989708,
+          "branching_wall_s": 0.1852260630003002,
+          "greedy_exact": 10,
+          "task_count": 10,
+          "tasks": [
+            {
+              "id": 0,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 1,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 2,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 3,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 4,
+              "domain": "code",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 5,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 6,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 7,
+              "domain": "instruction",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 8,
+              "domain": "instruction",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 9,
+              "domain": "math",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            }
+          ]
+        },
+        "boundary": {
+          "decoded_byte_ratio": 0.3,
+          "wall_clock_ratio": 0.11996624060809243,
+          "accuracy_delta": 0.5,
+          "baseline_wall_s": 1.6426907519999077,
+          "branching_wall_s": 0.1970674339991092,
+          "greedy_exact": 10,
+          "task_count": 10,
+          "tasks": [
+            {
+              "id": 0,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 1,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 2,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 3,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 4,
+              "domain": "code",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 5,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 6,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 7,
+              "domain": "instruction",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 8,
+              "domain": "instruction",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 9,
+              "domain": "math",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seed": 8102,
+      "snapshots": {
+        "dense": {
+          "decoded_byte_ratio": 0.3,
+          "wall_clock_ratio": 0.8180914491899648,
+          "accuracy_delta": 0.5,
+          "baseline_wall_s": 0.22528545699969982,
+          "branching_wall_s": 0.18430410599830793,
+          "greedy_exact": 10,
+          "task_count": 10,
+          "tasks": [
+            {
+              "id": 0,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 1,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 2,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 3,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 4,
+              "domain": "code",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 5,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 6,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 7,
+              "domain": "instruction",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 8,
+              "domain": "instruction",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 9,
+              "domain": "math",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            }
+          ]
+        },
+        "boundary": {
+          "decoded_byte_ratio": 0.3,
+          "wall_clock_ratio": 0.11940394076327729,
+          "accuracy_delta": 0.5,
+          "baseline_wall_s": 1.710153515001366,
+          "branching_wall_s": 0.20419906900133356,
+          "greedy_exact": 10,
+          "task_count": 10,
+          "tasks": [
+            {
+              "id": 0,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 1,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 2,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 3,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 4,
+              "domain": "code",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 5,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 6,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 7,
+              "domain": "instruction",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 8,
+              "domain": "instruction",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 9,
+              "domain": "math",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seed": 8103,
+      "snapshots": {
+        "dense": {
+          "decoded_byte_ratio": 0.3,
+          "wall_clock_ratio": 0.791625632321527,
+          "accuracy_delta": 0.5,
+          "baseline_wall_s": 0.2383918020004785,
+          "branching_wall_s": 0.18871706099889707,
+          "greedy_exact": 10,
+          "task_count": 10,
+          "tasks": [
+            {
+              "id": 0,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 1,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 2,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 3,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 4,
+              "domain": "code",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 5,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 6,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 7,
+              "domain": "instruction",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 8,
+              "domain": "instruction",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 9,
+              "domain": "math",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            }
+          ]
+        },
+        "boundary": {
+          "decoded_byte_ratio": 0.3,
+          "wall_clock_ratio": 0.13112240816462675,
+          "accuracy_delta": 0.5,
+          "baseline_wall_s": 1.5694409360003192,
+          "branching_wall_s": 0.2057888750005077,
+          "greedy_exact": 10,
+          "task_count": 10,
+          "tasks": [
+            {
+              "id": 0,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 1,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 2,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 3,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 4,
+              "domain": "code",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 5,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 6,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 7,
+              "domain": "instruction",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 8,
+              "domain": "instruction",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 9,
+              "domain": "math",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seed": 8104,
+      "snapshots": {
+        "dense": {
+          "decoded_byte_ratio": 0.3,
+          "wall_clock_ratio": 0.8389625898874413,
+          "accuracy_delta": 0.5,
+          "baseline_wall_s": 0.2326269590012089,
+          "branching_wall_s": 0.19516531600129383,
+          "greedy_exact": 10,
+          "task_count": 10,
+          "tasks": [
+            {
+              "id": 0,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 1,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 2,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 3,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 4,
+              "domain": "code",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 5,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 6,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 7,
+              "domain": "instruction",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 8,
+              "domain": "instruction",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 9,
+              "domain": "math",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            }
+          ]
+        },
+        "boundary": {
+          "decoded_byte_ratio": 0.3,
+          "wall_clock_ratio": 0.14783301921633868,
+          "accuracy_delta": 0.5,
+          "baseline_wall_s": 1.6896390490001068,
+          "branching_wall_s": 0.249784441999509,
+          "greedy_exact": 10,
+          "task_count": 10,
+          "tasks": [
+            {
+              "id": 0,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 1,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 2,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 3,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 4,
+              "domain": "code",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 5,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 6,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 7,
+              "domain": "instruction",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 8,
+              "domain": "instruction",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 9,
+              "domain": "math",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seed": 8105,
+      "snapshots": {
+        "dense": {
+          "decoded_byte_ratio": 0.3,
+          "wall_clock_ratio": 0.7172583071798375,
+          "accuracy_delta": 0.5,
+          "baseline_wall_s": 0.25443448500118393,
+          "branching_wall_s": 0.18249524800012296,
+          "greedy_exact": 10,
+          "task_count": 10,
+          "tasks": [
+            {
+              "id": 0,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 1,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 2,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 3,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 4,
+              "domain": "code",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 5,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 6,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 7,
+              "domain": "instruction",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 8,
+              "domain": "instruction",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 9,
+              "domain": "math",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682824660000215,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            }
+          ]
+        },
+        "boundary": {
+          "decoded_byte_ratio": 0.3,
+          "wall_clock_ratio": 0.1488039693805875,
+          "accuracy_delta": 0.5,
+          "baseline_wall_s": 1.4988885910006502,
+          "branching_wall_s": 0.2230405720001727,
+          "greedy_exact": 10,
+          "task_count": 10,
+          "tasks": [
+            {
+              "id": 0,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 1,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 2,
+              "domain": "prose",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 3,
+              "domain": "prose",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 4,
+              "domain": "code",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 5,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 6,
+              "domain": "code",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 7,
+              "domain": "instruction",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 8,
+              "domain": "instruction",
+              "baseline_correct": false,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            },
+            {
+              "id": 9,
+              "domain": "math",
+              "baseline_correct": true,
+              "branching_correct": true,
+              "exact_greedy": true,
+              "dense_decoded_bytes": 80,
+              "branch_decoded_bytes": 24,
+              "fork": {
+                "decoded_bytes": 24,
+                "shared_prefix_bytes": 8,
+                "fork_position": 8,
+                "entropy_bits": 2.9682833312962353,
+                "prompt_prefills": 1,
+                "kv_forks": 7,
+                "repair_bytes": 0
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "dense": {
+      "decoded_byte_ratio_mean": 0.3,
+      "wall_clock_ratio_mean": 0.7351943529883302,
+      "greedy_exact": 50,
+      "domains": {
+        "prose": {
+          "tasks": 20,
+          "baseline_correct": 10,
+          "branching_correct": 20
+        },
+        "code": {
+          "tasks": 15,
+          "baseline_correct": 5,
+          "branching_correct": 15
+        },
+        "instruction": {
+          "tasks": 10,
+          "baseline_correct": 5,
+          "branching_correct": 10
+        },
+        "math": {
+          "tasks": 5,
+          "baseline_correct": 5,
+          "branching_correct": 5
+        }
+      }
+    },
+    "boundary": {
+      "decoded_byte_ratio_mean": 0.3,
+      "wall_clock_ratio_mean": 0.1334259156265845,
+      "greedy_exact": 50,
+      "domains": {
+        "prose": {
+          "tasks": 20,
+          "baseline_correct": 10,
+          "branching_correct": 20
+        },
+        "code": {
+          "tasks": 15,
+          "baseline_correct": 5,
+          "branching_correct": 15
+        },
+        "instruction": {
+          "tasks": 10,
+          "baseline_correct": 5,
+          "branching_correct": 10
+        },
+        "math": {
+          "tasks": 5,
+          "baseline_correct": 5,
+          "branching_correct": 5
+        }
+      }
+    }
+  },
+  "math_byte_share": 0.1,
+  "decoded_passes": 5,
+  "speed_passes": 3,
+  "accuracy_and_greedy_ok": true,
+  "donor_forward_calls": 0,
+  "measured_gate": "FAIL"
+}
