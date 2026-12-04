@@ -48,7 +48,7 @@ class NexusLayer(nn.Module):
             ffn_kind=ffn_kind,
         )
 
-    def sdpa_context(self, hidden):
+    def sdpa_context(self, hidden, causal_mask=None):
         """Compute the causal context before the existing output projection."""
         batch, length, width = hidden.shape
         heads = self.attn.num_heads
@@ -56,14 +56,15 @@ class NexusLayer(nn.Module):
         q, k, v = (part.reshape(batch, length, heads, width // heads).transpose(1, 2)
                    for part in packed.chunk(3, dim=-1))
         context = F.scaled_dot_product_attention(
-            q, k, v, is_causal=True, dropout_p=self.attn.dropout if self.training else 0.0,
+            q, k, v, attn_mask=None if causal_mask is None else ~causal_mask,
+            is_causal=causal_mask is None, dropout_p=self.attn.dropout if self.training else 0.0,
         )
         return context.transpose(1, 2).reshape(batch, length, width)
 
     def attention_residual(self, x, causal_mask):
         h = self.attn_norm(x)
-        if self.use_sdpa and causal_mask is None:
-            attn = self.attn.out_proj(self.sdpa_context(h))
+        if self.use_sdpa:
+            attn = self.attn.out_proj(self.sdpa_context(h, causal_mask))
         else:
             attn, _ = self.attn(h, h, h, attn_mask=causal_mask, need_weights=False)
         return x + self.drop(attn)
@@ -134,6 +135,8 @@ class NexusExpanseByteCore(nn.Module):
         boundary_upper_start: int = -1,
         boundary_mode: str = "structural",
         boundary_stride_cap: int = 16,
+        lower_swa_window: int = 0,
+        lower_swa_sinks: Optional[int] = None,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -169,6 +172,15 @@ class NexusExpanseByteCore(nn.Module):
         self.boundary_mode = boundary_mode
         self.boundary_stride_cap = boundary_stride_cap
         self.boundary_gate = None
+        if lower_swa_sinks is None:
+            lower_swa_sinks = 4 if lower_swa_window else 0
+        if (type(lower_swa_window) is not int or not 0 <= lower_swa_window <= 4096
+                or type(lower_swa_sinks) is not int or not 0 <= lower_swa_sinks <= 4096
+                or (lower_swa_window == 0 and lower_swa_sinks != 0)
+                or (lower_swa_window > 0 and not 0 < boundary_upper_start < n_layers)):
+            raise ValueError("invalid lower SWA configuration")
+        self.lower_swa_window = lower_swa_window
+        self.lower_swa_sinks = lower_swa_sinks
         if boundary_upper_start != -1:
             from nexus_expanse.boundary_compute import BOUNDARY_MODES
 

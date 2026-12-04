@@ -1185,6 +1185,10 @@ def train_command(args):
     if args.boundary_upper_start != -1:
         for name in ("boundary_upper_start", "boundary_mode", "boundary_stride_cap"):
             command.extend(("--" + name.replace("_", "-"), str(getattr(args, name))))
+    if args.lower_swa_window or args.lower_swa_sinks is not None:
+        command.extend(("--lower-swa-window", str(args.lower_swa_window)))
+        if args.lower_swa_sinks is not None:
+            command.extend(("--lower-swa-sinks", str(args.lower_swa_sinks)))
     if args.use_sdpa:
         command.append("--use-sdpa")
     if args.init_skill:

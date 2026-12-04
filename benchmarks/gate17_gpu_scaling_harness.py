@@ -107,6 +107,8 @@ def add_scaling_arguments(parser):
     parser.add_argument("--boundary-upper-start", type=int, default=-1, help="first boundary-only layer, or -1")
     parser.add_argument("--boundary-mode", choices=("structural",), default="structural")
     parser.add_argument("--boundary-stride-cap", type=int, default=16, help="maximum gap between upper updates")
+    parser.add_argument("--lower-swa-window", type=int, default=0, help="lower attention window; 0 disables SWA")
+    parser.add_argument("--lower-swa-sinks", type=int, default=None, help="initial sinks; default 4 with SWA, else 0")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
                         help="micro-batches per optimizer update")
     parser.add_argument("--grad-checkpoint", action="store_true",
@@ -758,6 +760,11 @@ def main(argv=None):
         except (ValueError, OSError) as exc:
             p.error(str(exc))
 
+        sinks = args.lower_swa_sinks if args.lower_swa_sinks is not None else (4 if args.lower_swa_window else 0)
+        if (not 0 <= args.lower_swa_window <= 4096 or not 0 <= sinks <= 4096
+                or (not args.lower_swa_window and sinks)
+                or (args.lower_swa_window and args.boundary_upper_start <= 0)):
+            p.error("invalid lower SWA configuration; enable a nonempty boundary lower stem")
         if args.boundary_upper_start != -1:
             if not (0 <= args.boundary_upper_start < geometry.layers and 1 <= args.boundary_stride_cap <= 4096):
                 p.error("invalid boundary upper-layer index or stride cap")
@@ -765,6 +772,8 @@ def main(argv=None):
                 p.error("boundary compute requires attention training without a standalone skill or smoke mode")
             options = dict(boundary_upper_start=args.boundary_upper_start, boundary_mode=args.boundary_mode,
                            boundary_stride_cap=args.boundary_stride_cap)
+            if args.lower_swa_window:
+                options.update(lower_swa_window=args.lower_swa_window, lower_swa_sinks=sinks)
             if snapshot is None:
                 backbone = "causal_attention_skill" if args.skill_backbone else "causal_attention_monarch"
                 config = dict(dim=geometry.dim, n_layers=geometry.layers, n_heads=geometry.n_heads,
@@ -775,7 +784,7 @@ def main(argv=None):
             if architecture["kind"] != "attention":
                 p.error("boundary compute requires the attention backbone")
             config = architecture["config"]
-            if "boundary_upper_start" in config and any(config[key] != value for key, value in options.items()):
+            if "boundary_upper_start" in config and any(config.get(key) != value for key, value in options.items()):
                 p.error("boundary options contradict the initial snapshot")
             config.update(options)
         if geometry.dim % geometry.n_heads:

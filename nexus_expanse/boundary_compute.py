@@ -10,6 +10,13 @@ STRUCTURAL = frozenset(b" \n\t\r.,;:()[]{}=+-*/<>")
 BOUNDARY_MODES = ("structural",)
 
 
+def lower_swa_mask(length, window, sinks, device=None):
+    """MHA-style exclusion mask: causal union of initial sinks and W bytes."""
+    query = torch.arange(length, device=device)[:, None]
+    key = torch.arange(length, device=device)[None, :]
+    return (key > query) | ((key >= sinks) & (key < query - window + 1))
+
+
 def boundary_mask(tokens, stride_cap):
     positions = torch.arange(tokens.shape[1], device=tokens.device)
     # Work directly on byte IDs. A mask on 256 entries is shared by all lanes.
@@ -24,6 +31,9 @@ def training_forward(model, tokens, targets):
     hidden, mask = model._backbone_inputs(tokens)
     skips, aux = [], hidden.new_zeros(())
     start = model.boundary_upper_start
+    if model.lower_swa_window:
+        mask = lower_swa_mask(tokens.shape[1], model.lower_swa_window,
+                              model.lower_swa_sinks, tokens.device)
 
     def advance(layer, x, attention_mask, labels=None):
         args = (x, attention_mask, model.out_norm, model.readout_weight, labels, x.shape[1])
@@ -77,6 +87,9 @@ class BoundaryKVCache:
         self.model = model
         self.device = model.emb.weight.device
         self.limit = model.max_seq_len
+        self.window = model.lower_swa_window
+        self.sinks = model.lower_swa_sinks
+        self.lower_capacity = self.sinks + self.window if self.window else self.limit
         self.reset()
 
     def reset(self):
@@ -86,11 +99,12 @@ class BoundaryKVCache:
         self.boundary_positions = deque()
         self.kv = []
         for index, layer in enumerate(self.model.layers):
-            slots = self.limit if index < self.model.boundary_upper_start else 0
+            slots = self.lower_capacity if index < self.model.boundary_upper_start else 0
             heads = layer.attn.num_heads
             shape = (1, heads, slots, self.model.dim // heads)
             weight = self.model.emb.weight
-            self.kv.append((weight.new_empty(shape), weight.new_empty(shape)))
+            allocate = weight.new_zeros if self.window else weight.new_empty
+            self.kv.append((allocate(shape), allocate(shape)))
 
     @property
     def tensor_bytes(self):
@@ -101,15 +115,25 @@ class BoundaryKVCache:
     def upper_slots(self):
         return tuple(pair[0].shape[2] for pair in self.kv[self.model.boundary_upper_start:])
 
+    @property
+    def lower_slots(self):
+        return tuple(pair[0].shape[2] for pair in self.kv[:self.model.boundary_upper_start])
+
     def _layer(self, index, layer, hidden, slot):
         attention = layer.attn
         packed = F.linear(layer.attn_norm(hidden), attention.in_proj_weight, attention.in_proj_bias)
         q, k, v = packed.unflatten(-1, (3, attention.num_heads, -1)).unsqueeze(3).unbind(1)
         keys, values = self.kv[index]
         if index < self.model.boundary_upper_start:
+            if self.window:
+                slot = min(self.position, self.lower_capacity - 1)
+                if self.position >= self.lower_capacity:
+                    # Chronological order, pinned sinks, no duplicate overlap slots.
+                    for tensor in (keys, values):
+                        tensor[:, :, self.sinks:-1].copy_(tensor[:, :, self.sinks + 1:].clone())
             keys[:, :, slot:slot + 1].copy_(k)
             values[:, :, slot:slot + 1].copy_(v)
-            resident = min(self.position + 1, self.limit)
+            resident = min(self.position + 1, self.lower_capacity)
             keys, values = keys[:, :, :resident], values[:, :, :resident]
         else:
             keys = torch.cat((keys, k), dim=2)
@@ -127,7 +151,7 @@ class BoundaryKVCache:
         model = self.model
         pos = self.position
         slot = pos % self.limit
-        if self.boundary_positions and pos - self.boundary_positions[0] >= self.limit:
+        if not self.window and self.boundary_positions and pos - self.boundary_positions[0] >= self.limit:
             self.boundary_positions.popleft()
             for index in range(model.boundary_upper_start, len(model.layers)):
                 keys, values = self.kv[index]
@@ -179,7 +203,8 @@ class BoundaryKVCache:
         if (type(position) is not int or position <= self.limit or event_count != self.limit
                 or type(last_boundary) is not int or not 0 <= last_boundary < position
                 or position - last_boundary > self.model.boundary_stride_cap
-                or any(type(slot) is not int or not position - self.limit <= slot < position for slot in positions)
+                or any(type(slot) is not int or not (0 if self.window else position - self.limit) <= slot < position
+                       for slot in positions)
                 or tuple(sorted(set(positions))) != positions
                 or (positions and positions[-1] != last_boundary)
                 or (not positions and last_boundary >= position - self.limit)):
@@ -195,7 +220,7 @@ class BoundaryKVCache:
         self.upper_hidden = restored(carried, (1, self.model.dim))
         for index, (pair, layer) in enumerate(zip(kv, self.model.layers, strict=True)):
             heads = layer.attn.num_heads
-            slots = self.limit if index < self.model.boundary_upper_start else len(positions)
+            slots = self.lower_capacity if index < self.model.boundary_upper_start else len(positions)
             keys, values = pair
             shape = (1, heads, slots, self.model.dim // heads)
             self.kv[index] = restored(keys, shape), restored(values, shape)

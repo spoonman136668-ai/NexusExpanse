@@ -198,6 +198,8 @@ class NexusExpanseUnified:
             if model.boundary_gate is not None:
                 shape.update(boundary_upper_start=model.boundary_upper_start, boundary_mode=model.boundary_mode,
                              boundary_stride_cap=model.boundary_stride_cap)
+            if model.lower_swa_window:
+                shape.update(lower_swa_window=model.lower_swa_window, lower_swa_sinks=model.lower_swa_sinks)
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)
         if isinstance(model, HybridDeltaAttentionCore):
             return "hybrid", dict(dim=model.dim, n_heads=model.n_heads, ffn_mult=model.ffn_mult,
