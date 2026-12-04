@@ -1,0 +1,721 @@
+{
+  "schema": "nexus-phase70-fp8-and-rep-guard-dev-v1",
+  "source_commit": "220a80cc61d22a50ab991da2f8edb148acb7e1e1",
+  "base_commit": "a0f2fb221235f51120e4c9f916ca4747a41f2d47",
+  "release_commit": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+  "protocol_sha256": "848cd8d06fbad2c14853b602c204983975eb93f4f75fd740ce186050af5a83a7",
+  "runner_sha256": "73e7881a673a6a40a881a31b44d8d587b48d8fa983f79161c51bdfd0cf0851dc",
+  "torch": "2.10.0+cpu",
+  "cpu_simulation": true,
+  "corpus": {
+    "splits": {
+      "fit": {
+        "prose": {
+          "bytes": 40960,
+          "sha256": "d04cb66e0021c49e9f77929415d81cc1a9c5e0878f231d5d1ed3f795452b1364"
+        },
+        "code": {
+          "bytes": 25600,
+          "sha256": "e170ba7f3eb430a291b25a019bd43ea30fa34df2aab0bfd9390ef722118dde31"
+        },
+        "instruction": {
+          "bytes": 20480,
+          "sha256": "b86f0d7c4b185bf8012e1f9992f8f152d46666a7a332962c8de4267fa45c391c"
+        },
+        "math": {
+          "bytes": 15360,
+          "sha256": "bdfabf3bdd791852eaef3425c22cbd7f2d94c79962524418ddda302becd04be2"
+        }
+      },
+      "check": {
+        "prose": {
+          "bytes": 7680,
+          "sha256": "2248e3b205e35ce7bb0eef7eb2c5fcae0a375644455331951d875041941b0df7"
+        },
+        "code": {
+          "bytes": 4800,
+          "sha256": "02cebe80439c609e4aa78b0005a78cc78bf8eda0e36e8ac6c91db688506c53e8"
+        },
+        "instruction": {
+          "bytes": 3840,
+          "sha256": "6b20ffd6f0a3d13d73344ad43b07124d27e3057ec4e7806df09fba8cff093c71"
+        },
+        "math": {
+          "bytes": 2880,
+          "sha256": "dd24935fdb561f1ecbebb3e6ab0ecb44f164c1dfe3b896a425a36fc4a04fda93"
+        }
+      }
+    },
+    "shared_32_byte_windows": {
+      "prose": 0,
+      "code": 0,
+      "instruction": 0,
+      "math": 0
+    }
+  },
+  "seeds": [
+    {
+      "seed": 8201,
+      "decode": [
+        {
+          "boundary": false,
+          "entropy_branching": false,
+          "fork_position": null,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": false,
+          "entropy_branching": true,
+          "fork_position": 0,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": true,
+          "entropy_branching": false,
+          "fork_position": null,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": true,
+          "entropy_branching": true,
+          "fork_position": 0,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        }
+      ],
+      "training": {
+        "fp32": {
+          "updates": 64,
+          "nonfinite": 0,
+          "bpb": {
+            "aggregate": 5.661292267474567,
+            "domains": {
+              "prose": 4.9401819631024315,
+              "code": 6.194367185779559,
+              "instruction": 6.169753197694635,
+              "math": 6.018082119233213
+            },
+            "bytes": 19196
+          },
+          "export": {
+            "sha256": "b4dda1cdf5cf2a66cfc8d2f7ec9107edc0969c2278105e676a780602389b0dfe",
+            "native_verify": {
+              "command": "verify",
+              "status": "PASS",
+              "snapshot_bytes": 233777,
+              "snapshot_sha256": "b4dda1cdf5cf2a66cfc8d2f7ec9107edc0969c2278105e676a780602389b0dfe",
+              "donor_forward_calls": 0,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            }
+          }
+        },
+        "fp8": {
+          "updates": 64,
+          "nonfinite": 0,
+          "bpb": {
+            "aggregate": 5.665048077858167,
+            "domains": {
+              "prose": 4.946571790073564,
+              "code": 6.188335144193236,
+              "instruction": 6.175900770636322,
+              "math": 6.027938419984119
+            },
+            "bytes": 19196
+          },
+          "export": {
+            "sha256": "f9de12be88c70ec7496e70ab4c7f3605e03265a6e7c57fcdaabe97dc5472fd77",
+            "native_verify": {
+              "command": "verify",
+              "status": "PASS",
+              "snapshot_bytes": 233777,
+              "snapshot_sha256": "f9de12be88c70ec7496e70ab4c7f3605e03265a6e7c57fcdaabe97dc5472fd77",
+              "donor_forward_calls": 0,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            }
+          }
+        },
+        "bpb_delta": 0.0037558103835992895,
+        "domain_deltas": {
+          "prose": 0.006389826971132884,
+          "code": -0.006032041586322201,
+          "instruction": 0.006147572941687329,
+          "math": 0.009856300750906044
+        }
+      }
+    },
+    {
+      "seed": 8202,
+      "decode": [
+        {
+          "boundary": false,
+          "entropy_branching": false,
+          "fork_position": null,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": false,
+          "entropy_branching": true,
+          "fork_position": 0,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": true,
+          "entropy_branching": false,
+          "fork_position": null,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": true,
+          "entropy_branching": true,
+          "fork_position": 0,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        }
+      ],
+      "training": {
+        "fp32": {
+          "updates": 64,
+          "nonfinite": 0,
+          "bpb": {
+            "aggregate": 5.189893114755184,
+            "domains": {
+              "prose": 4.6336801146458315,
+              "code": 5.880279958729354,
+              "instruction": 5.4601243706181535,
+              "math": 5.162305540024281
+            },
+            "bytes": 19196
+          },
+          "export": {
+            "sha256": "e340b4e9e48e7b106ff9615a81f1b28e4d142ff5e9146e38d803e331ec57d277",
+            "native_verify": {
+              "command": "verify",
+              "status": "PASS",
+              "snapshot_bytes": 233777,
+              "snapshot_sha256": "e340b4e9e48e7b106ff9615a81f1b28e4d142ff5e9146e38d803e331ec57d277",
+              "donor_forward_calls": 0,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            }
+          }
+        },
+        "fp8": {
+          "updates": 64,
+          "nonfinite": 0,
+          "bpb": {
+            "aggregate": 5.212472229386223,
+            "domains": {
+              "prose": 4.639913898638005,
+              "code": 5.901034232431787,
+              "instruction": 5.487480496783828,
+              "math": 5.225153587726096
+            },
+            "bytes": 19196
+          },
+          "export": {
+            "sha256": "47ee5b8547391ddf75f548fdd575198bdb917d107e540a4712e98683059bb7ea",
+            "native_verify": {
+              "command": "verify",
+              "status": "PASS",
+              "snapshot_bytes": 233777,
+              "snapshot_sha256": "47ee5b8547391ddf75f548fdd575198bdb917d107e540a4712e98683059bb7ea",
+              "donor_forward_calls": 0,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            }
+          }
+        },
+        "bpb_delta": 0.022579114631039232,
+        "domain_deltas": {
+          "prose": 0.006233783992173336,
+          "code": 0.020754273702432435,
+          "instruction": 0.02735612616567451,
+          "math": 0.06284804770181474
+        }
+      }
+    },
+    {
+      "seed": 8203,
+      "decode": [
+        {
+          "boundary": false,
+          "entropy_branching": false,
+          "fork_position": null,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": false,
+          "entropy_branching": true,
+          "fork_position": 0,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": true,
+          "entropy_branching": false,
+          "fork_position": null,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": true,
+          "entropy_branching": true,
+          "fork_position": 0,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        }
+      ],
+      "training": {
+        "fp32": {
+          "updates": 64,
+          "nonfinite": 0,
+          "bpb": {
+            "aggregate": 5.390393997448109,
+            "domains": {
+              "prose": 4.7945091455144,
+              "code": 6.040796804427369,
+              "instruction": 5.804268540751697,
+              "math": 5.34372929983193
+            },
+            "bytes": 19196
+          },
+          "export": {
+            "sha256": "073cdcfa65e6494dd3906447dae2c02e5c764eeb6f17c499d50754070591b455",
+            "native_verify": {
+              "command": "verify",
+              "status": "PASS",
+              "snapshot_bytes": 233777,
+              "snapshot_sha256": "073cdcfa65e6494dd3906447dae2c02e5c764eeb6f17c499d50754070591b455",
+              "donor_forward_calls": 0,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            }
+          }
+        },
+        "fp8": {
+          "updates": 64,
+          "nonfinite": 0,
+          "bpb": {
+            "aggregate": 5.416274275305257,
+            "domains": {
+              "prose": 4.813587486686707,
+              "code": 6.0783047981310006,
+              "instruction": 5.855161783700199,
+              "math": 5.335016278095437
+            },
+            "bytes": 19196
+          },
+          "export": {
+            "sha256": "1c5e4d175389f72981398e6312452d9205986dd74d6bd294756a0c8e3d3330d1",
+            "native_verify": {
+              "command": "verify",
+              "status": "PASS",
+              "snapshot_bytes": 233777,
+              "snapshot_sha256": "1c5e4d175389f72981398e6312452d9205986dd74d6bd294756a0c8e3d3330d1",
+              "donor_forward_calls": 0,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            }
+          }
+        },
+        "bpb_delta": 0.02588027785714786,
+        "domain_deltas": {
+          "prose": 0.01907834117230678,
+          "code": 0.037507993703631115,
+          "instruction": 0.050893242948501616,
+          "math": -0.008713021736492799
+        }
+      }
+    },
+    {
+      "seed": 8204,
+      "decode": [
+        {
+          "boundary": false,
+          "entropy_branching": false,
+          "fork_position": null,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": false,
+          "entropy_branching": true,
+          "fork_position": 0,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": true,
+          "entropy_branching": false,
+          "fork_position": null,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": true,
+          "entropy_branching": true,
+          "fork_position": 0,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        }
+      ],
+      "training": {
+        "fp32": {
+          "updates": 64,
+          "nonfinite": 0,
+          "bpb": {
+            "aggregate": 5.270373303838983,
+            "domains": {
+              "prose": 4.610945588318969,
+              "code": 5.877425479351529,
+              "instruction": 5.543661083677653,
+              "math": 5.652919413735759
+            },
+            "bytes": 19196
+          },
+          "export": {
+            "sha256": "84a424ced6c960d49cc80307ee8dd8b53adec2e173e4f869cf1c4cf8432a98f5",
+            "native_verify": {
+              "command": "verify",
+              "status": "PASS",
+              "snapshot_bytes": 233777,
+              "snapshot_sha256": "84a424ced6c960d49cc80307ee8dd8b53adec2e173e4f869cf1c4cf8432a98f5",
+              "donor_forward_calls": 0,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            }
+          }
+        },
+        "fp8": {
+          "updates": 64,
+          "nonfinite": 0,
+          "bpb": {
+            "aggregate": 5.249112841652881,
+            "domains": {
+              "prose": 4.601242301983634,
+              "code": 5.843206791066231,
+              "instruction": 5.51563868373088,
+              "math": 5.631449869491732
+            },
+            "bytes": 19196
+          },
+          "export": {
+            "sha256": "cff1fae9b9acf9bbd7de20c9760422b8f54fea684e0b1dce1f097a98bb9d5313",
+            "native_verify": {
+              "command": "verify",
+              "status": "PASS",
+              "snapshot_bytes": 233777,
+              "snapshot_sha256": "cff1fae9b9acf9bbd7de20c9760422b8f54fea684e0b1dce1f097a98bb9d5313",
+              "donor_forward_calls": 0,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            }
+          }
+        },
+        "bpb_delta": -0.02126046218610167,
+        "domain_deltas": {
+          "prose": -0.009703286335335015,
+          "code": -0.03421868828529817,
+          "instruction": -0.02802239994677347,
+          "math": -0.02146954424402736
+        }
+      }
+    },
+    {
+      "seed": 8205,
+      "decode": [
+        {
+          "boundary": false,
+          "entropy_branching": false,
+          "fork_position": null,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": false,
+          "entropy_branching": true,
+          "fork_position": 0,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": true,
+          "entropy_branching": false,
+          "fork_position": null,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        },
+        {
+          "boundary": true,
+          "entropy_branching": true,
+          "fork_position": 0,
+          "looping_before": 8,
+          "looping_after": 0,
+          "clean_preserved": 8,
+          "int8_exact": true
+        }
+      ],
+      "training": {
+        "fp32": {
+          "updates": 64,
+          "nonfinite": 0,
+          "bpb": {
+            "aggregate": 5.858844647777682,
+            "domains": {
+              "prose": 5.111862815342529,
+              "code": 6.601166047607177,
+              "instruction": 6.366463329348186,
+              "math": 5.936970724519125
+            },
+            "bytes": 19196
+          },
+          "export": {
+            "sha256": "3d8283ed37dc514b8f68df5b3f01eb190d89e9618c3b04a246646757aed6c0d4",
+            "native_verify": {
+              "command": "verify",
+              "status": "PASS",
+              "snapshot_bytes": 233777,
+              "snapshot_sha256": "3d8283ed37dc514b8f68df5b3f01eb190d89e9618c3b04a246646757aed6c0d4",
+              "donor_forward_calls": 0,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            }
+          }
+        },
+        "fp8": {
+          "updates": 64,
+          "nonfinite": 0,
+          "bpb": {
+            "aggregate": 5.881425519290878,
+            "domains": {
+              "prose": 5.1188751171130304,
+              "code": 6.599968064984815,
+              "instruction": 6.428838647641903,
+              "math": 5.987649854754199
+            },
+            "bytes": 19196
+          },
+          "export": {
+            "sha256": "c922e154023e1c1f925165ed6c5dea27370197f5adb249feaf5d97e348e48017",
+            "native_verify": {
+              "command": "verify",
+              "status": "PASS",
+              "snapshot_bytes": 233777,
+              "snapshot_sha256": "c922e154023e1c1f925165ed6c5dea27370197f5adb249feaf5d97e348e48017",
+              "donor_forward_calls": 0,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            }
+          }
+        },
+        "bpb_delta": 0.02258087151319632,
+        "domain_deltas": {
+          "prose": 0.0070123017705014945,
+          "code": -0.001197982622361593,
+          "instruction": 0.06237531829371701,
+          "math": 0.05067913023507398
+        }
+      }
+    }
+  ],
+  "prefix": {
+    "legacy": {
+      "source_sha": "220a80cc61d22a50ab991da2f8edb148acb7e1e1",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "boundary": {
+      "source_sha": "220a80cc61d22a50ab991da2f8edb148acb7e1e1",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "fp8_configured": {
+      "source_sha": "220a80cc61d22a50ab991da2f8edb148acb7e1e1",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "fp8_boundary": {
+      "source_sha": "220a80cc61d22a50ab991da2f8edb148acb7e1e1",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "decode_off": {
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "decode_guarded": {
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    }
+  },
+  "flag_off": {
+    "parent": {
+      "logits.pt": true,
+      "fp32.pt": true,
+      "int8.pt": true,
+      "eval-ladder": true,
+      "eval-perplexity": true,
+      "agent-run": true,
+      "verify": true,
+      "generate": true,
+      "ledger": true,
+      "train_cli": true,
+      "train_checkpoints": true,
+      "train_int8": true,
+      "boundary": true,
+      "boundary_fast_kv": true
+    },
+    "v315": {
+      "logits.pt": true,
+      "fp32.pt": true,
+      "int8.pt": true,
+      "eval-ladder": true,
+      "eval-perplexity": true,
+      "agent-run": true,
+      "verify": true,
+      "generate": true,
+      "ledger": true,
+      "train_cli": true,
+      "train_checkpoints": true,
+      "train_int8": true
+    }
+  },
+  "aggregate": {
+    "loops_remaining": 0,
+    "clean_preserved": 160,
+    "clean_total": 160,
+    "bpbs_within_limit": 5
+  },
+  "pytest": "1196 passed in 553.17s (0:09:13)",
+  "donor_forward_calls": 0,
+  "engineering": "PASS",
+  "scientific_gate": "PASS",
+  "deployment": "DEV_ONLY_CUDA_PENDING"
+}
