@@ -7,6 +7,7 @@ import math
 import torch
 import torch.nn.functional as F
 
+from nexus_expanse.boundary_compute import BoundaryKVCache
 from nexus_expanse.kv_cache import CausalKVCache
 
 WINDOW = 12
@@ -27,7 +28,7 @@ class HiddenTap:
     def attach(self, model):
         self.model = model
         stream = model.stream
-        backbone = stream.model if isinstance(stream, CausalKVCache) else stream.backbone
+        backbone = stream.model if isinstance(stream, (CausalKVCache, BoundaryKVCache)) else stream.backbone
 
         def capture(_module, args):
             rows = args[0].detach()

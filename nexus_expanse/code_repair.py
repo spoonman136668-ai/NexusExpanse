@@ -134,7 +134,9 @@ def select_and_repair(engine, prompt, public, *, candidates, max_bytes, stop_byt
                       temperature, top_p, max_code_repairs, waves=None):
     if type(max_code_repairs) is not int or not 0 <= max_code_repairs <= MAX_CODE_REPAIRS:
         raise ValueError(f"max_code_repairs must be in 0..{MAX_CODE_REPAIRS}")
-    pool = []
+    from nexus_expanse.verified_search import merged_branching
+
+    pool, rollouts = [], []
     donor_calls = 0
     for end in waves or (candidates,):
         # Use the same serial lane offsets for full-budget and staged replay.
@@ -142,6 +144,7 @@ def select_and_repair(engine, prompt, public, *, candidates, max_bytes, stop_byt
                             stop_bytes=stop_bytes, seed=seed, temperature=temperature, top_p=top_p,
                             allow_think=public.allow_think, preserve_leading_indent=True,
                             candidate_offset=len(pool))
+        rollouts.append(result)
         donor_calls += result.donor_forward_calls
         pool.extend(result.candidates)
         if any(candidate.verification.passed for candidate in pool):
@@ -157,6 +160,7 @@ def select_and_repair(engine, prompt, public, *, candidates, max_bytes, stop_byt
         result = engine.run(amended, public, candidates=1, max_bytes=remaining, stop_bytes=stop_bytes,
                             seed=seed, temperature=0, top_p=1, allow_think=public.allow_think,
                             preserve_leading_indent=True)
+        rollouts.append(result)
         donor_calls += result.donor_forward_calls
         candidate = result.selected
         remaining -= len(candidate.raw)
@@ -166,7 +170,7 @@ def select_and_repair(engine, prompt, public, *, candidates, max_bytes, stop_byt
     return SearchResult(tuple(pool), donor_calls,
                         dict(selected_index=index, code_repairs_applied=repairs,
                              public_doctests_checked=len(public.cases),
-                             public_passed=pool[index].verification.passed))
+                             public_passed=pool[index].verification.passed), merged_branching(rollouts))
 
 
 def _pick(pool):

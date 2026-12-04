@@ -382,6 +382,8 @@ class ReplayContext:
             if engine.snapshot_sha256 not in self.policy["snapshot_sha256s"]:
                 raise ValueError("policy has no replay binding to this snapshot")
             candidates, temperature, top_p = config["K"], config["temperature"], config["top_p"]
+        if getattr(engine, "entropy_branching", False) and candidates > 8:
+            raise ValueError("entropy branching supports at most 8 candidates")
         if not _number(temperature, 0.01, 5) or not _number(top_p, 0.01, 1):
             raise ValueError("replay sampling profile outside supported bounds")
         if code_repair:
@@ -429,7 +431,7 @@ class ReplayContext:
             pool = list(result.candidates)
             pool[index] = replace(pool[index], verification=grade(pool[index]))
             return SearchResult(tuple(pool), result.donor_forward_calls,
-                                dict(selected_index=index, policy_sha256=self.policy_sha))
+                                dict(selected_index=index, policy_sha256=self.policy_sha), getattr(result, "branching", None))
         if process:
             result = grade_process(result, verify, stop_bytes)
         return result
@@ -462,6 +464,9 @@ class ReplayContext:
                            adapt=engine.adapt, engram=None if engine.engram is None else engine.engram.index_sha256,
                            engram_alpha=engine.engram_alpha)
             context.update(getattr(engine, "decode_options", {}))
+            if getattr(engine, "entropy_branching", False):
+                context.update(entropy_branching=True, branch_entropy_threshold=engine.branch_entropy_threshold,
+                               branch_boundary_only=engine.branch_boundary_only)
             if getattr(engine, "inline_tools", False):
                 context.update(inline_tools=True, max_inline_tools=engine.max_inline_tools)
             row = dict(schema=STAGED_TRACE_SCHEMA, trace_kind="native", mode="checker",
@@ -477,10 +482,11 @@ class ReplayContext:
                     allow_think, process, math_task, verifier_kind, repair):
         from nexus_expanse.process_verifier import inspect_candidate, process_answer
         from nexus_expanse.self_monitor import DecodeMonitor
-        from nexus_expanse.verified_search import SearchResult, process_selection, ungraded_candidate, verification_input
+        from nexus_expanse.verified_search import (SearchResult, merged_branching, process_selection,
+                                                   ungraded_candidate, verification_input)
 
         checker = not process and verifier_kind in staged_replay.CHECKERS
-        pool, features, signals = [], [], []
+        pool, features, signals, rollouts = [], [], [], []
         report = {}
         old = engine.monitor_factory
         try:
@@ -492,6 +498,7 @@ class ReplayContext:
                                     candidates=end - offset, candidate_offset=offset, max_bytes=max_bytes,
                                     stop_bytes=stop_bytes, seed=seed, temperature=config["temperature"],
                                     top_p=config["top_p"], allow_think=allow_think or process, **repair)
+                rollouts.append(result)
                 if result.donor_forward_calls:
                     raise ValueError("replay forbids donor forwards")
                 for candidate in result.candidates:
@@ -531,6 +538,9 @@ class ReplayContext:
                            engram_alpha=engine.engram_alpha)
             context.update(repair)
             context.update(getattr(engine, "decode_options", {}))
+            if getattr(engine, "entropy_branching", False):
+                context.update(entropy_branching=True, branch_entropy_threshold=engine.branch_entropy_threshold,
+                               branch_boundary_only=engine.branch_boundary_only)
             if getattr(engine, "inline_tools", False):
                 context.update(inline_tools=True, max_inline_tools=engine.max_inline_tools)
             rows = [dict(**f, answer=s["answer"], checker_pass=s["checker_pass"],
@@ -543,10 +553,12 @@ class ReplayContext:
                                       baseline_index=index, candidates=rows))
             self._append_trace(row)
         digest = sha(canonical([(sha(candidate.raw), candidate.logprob) for candidate in pool]))
+        branching = merged_branching(rollouts)
+        decoded = (sum(f["bytes"] for f in features) if branching is None else branching["decoded_bytes"])
         report.update(selected_index=index, policy_sha256=self.policy_sha,
-                      staged=dict(mode=mode, drawn=len(pool), decoded_bytes=sum(f["bytes"] for f in features),
+                      staged=dict(mode=mode, drawn=len(pool), decoded_bytes=decoded,
                                   proposal_sha256=digest))
-        return SearchResult(tuple(pool), 0, report)
+        return SearchResult(tuple(pool), 0, report, branching)
 
     def _append_trace(self, row):
         line = canonical(row) + b"\n"

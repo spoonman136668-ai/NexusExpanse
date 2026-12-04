@@ -314,7 +314,9 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         if process and not repair and replay is None:
             result = grade_process(result, task.verify, task.stop)
         selected = result.selected
-        decoded += sum(len(candidate.raw) for candidate in result.candidates)
+        branching = getattr(result, "branching", None)
+        decoded += (sum(len(candidate.raw) for candidate in result.candidates) if branching is None
+                    else branching["decoded_bytes"])
         donor_calls += result.donor_forward_calls
         counts[suite]["total"] += 1
         refused = decision.get("abstained", False)
@@ -326,6 +328,8 @@ def evaluate(engine, pack, *, candidates, allow_think=False, agent_engine=None,
         tasks.append(dict(suite=suite, id=task.id, category=task.category, mode=task.mode,
                           selected_hex=selected.raw.hex(), greedy_hex=result.candidates[0].raw.hex(),
                           proposals_sha256=proposal_sha, **selected.verification._asdict()))
+        if branching is not None:
+            tasks[-1]["branching"] = branching
         if selected.inline is not None:
             tasks[-1].update(selected.inline)
         if data_firewall and selected.inline is not None:

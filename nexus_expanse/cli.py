@@ -454,6 +454,13 @@ def abstention_thresholds(args):
     return Thresholds(args.abstain_max_bpb, args.abstain_min_consensus)
 
 
+def add_entropy_branching_arguments(parser):
+    parser.add_argument("--entropy-branching", action="store_true", help="share a greedy prefix before forking")
+    parser.add_argument("--branch-entropy-threshold", type=float, default=1.0, help="fork at this entropy in bits")
+    parser.add_argument("--branch-boundary-only", action=argparse.BooleanOptionalAction, default=True,
+                        help="fork only after an observed boundary")
+
+
 def kv_decode_options(args):
     options = dict(fast_kv_cache=getattr(args, "fast_kv_cache", False),
                    kv_evict_stride=getattr(args, "kv_evict_stride", 1),
@@ -463,6 +470,9 @@ def kv_decode_options(args):
         options.update(inline_tools=True, max_inline_tools=args.max_inline_tools)
         if getattr(args, "data_firewall", False):
             options["data_firewall"] = True
+    if getattr(args, "entropy_branching", False):
+        options.update(entropy_branching=True, branch_entropy_threshold=args.branch_entropy_threshold,
+                       branch_boundary_only=args.branch_boundary_only)
     return options
 
 
@@ -546,6 +556,8 @@ def search_verified_command(args):
                       snapshot_sha256=engine.snapshot_sha256, device=device.type, always_wake=args.always_wake,
                       no_episodic=bool(args.no_episodic), adapt=bool(args.adapt), allow_think=allow_think,
                       donor_forward_calls=result.donor_forward_calls, wall_ms=(time.perf_counter() - start) * 1000)
+        if result.branching is not None:
+            report["branching"] = result.branching
         if result.process is not None and "staged" in result.process:
             report["staged_replay"] = result.process["staged"]
         if engram is not None:
@@ -571,6 +583,8 @@ def search_verified_command(args):
                 report.update(verified=False, selected_text=REFUSAL.decode("ascii"), selected_hex=REFUSAL.hex(),
                               selected_logprob=None, passed_tests=0, error=report["abstention_reason"])
                 report.pop("staged_replay", None)
+                if result.branching is not None:
+                    report.update(decode_options)
                 emit(report)
                 return
         if args.self_monitor:
@@ -1494,6 +1508,7 @@ def parser():
     add_process_repair_arguments(search)
     add_code_repair_arguments(search)
     add_kv_decode_arguments(search)
+    add_entropy_branching_arguments(search)
     add_inline_arguments(search)
     add_abstention_arguments(search)
     search.set_defaults(handler=search_verified_command)
@@ -1654,6 +1669,7 @@ def parser():
     add_process_repair_arguments(ladder)
     add_code_repair_arguments(ladder)
     add_kv_decode_arguments(ladder)
+    add_entropy_branching_arguments(ladder)
     add_inline_arguments(ladder)
     add_abstention_arguments(ladder)
     ladder.set_defaults(handler=eval_ladder_command)

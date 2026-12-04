@@ -332,12 +332,26 @@ class SearchResult:
     candidates: tuple[ByteCandidate, ...]
     donor_forward_calls: int
     process: dict | None = None
+    branching: dict | None = None
+
+    @property
+    def decoded_byte_count(self):
+        if self.branching is not None:
+            return self.branching["decoded_bytes"]
+        return sum(len(candidate.raw) for candidate in self.candidates)
 
     @property
     def selected(self):
         if self.process is not None:
             return self.candidates[self.process["selected_index"]]
         return max(self.candidates, key=lambda c: (c.verification.passed, c.logprob))
+
+
+def merged_branching(runs):
+    records = [run.branching for run in runs if getattr(run, "branching", None) is not None]
+    if not records:
+        return None
+    return dict(decoded_bytes=sum(run.decoded_byte_count for run in runs), rollouts=records)
 
 
 def _after_leading_stop(raw, stop):
@@ -374,7 +388,7 @@ def grade_process(result, verify, stop):
     selected = verify(process_answer(verification_input(result.candidates[index].raw, stop)))
     candidates = list(result.candidates)
     candidates[index] = replace(candidates[index], verification=selected)
-    return SearchResult(tuple(candidates), result.donor_forward_calls, report)
+    return replace(result, candidates=tuple(candidates), process=report)
 
 
 class _Continuation:
@@ -427,7 +441,8 @@ class VerifiedByteSearch:
     def __init__(self, snapshot, *, expected_sha256=None, device="cpu", always_wake=False,
                  no_episodic=False, engram=None, engram_alpha=0.35, adapt=False, batch_candidates=True,
                  monitor_factory=None, fast_kv_cache=False, kv_evict_stride=1, fast_bf16_decode=False,
-                 inline_tools=False, max_inline_tools=3, data_firewall=False):
+                 inline_tools=False, max_inline_tools=3, data_firewall=False,
+                 entropy_branching=False, branch_entropy_threshold=1.0, branch_boundary_only=True):
         if type(snapshot) is not bytes or not 1 <= len(snapshot) <= NexusExpanseUnified.SNAPSHOT_LIMIT:
             raise ValueError("expected a bounded unified snapshot")
         self.snapshot_sha256 = hashlib.sha256(snapshot).hexdigest()
@@ -451,6 +466,11 @@ class VerifiedByteSearch:
         self.decode_options = (dict(fast_kv_cache=fast_kv_cache, kv_evict_stride=kv_evict_stride,
                                     fast_bf16_decode=fast_bf16_decode)
                                if fast_kv_cache or kv_evict_stride != 1 or fast_bf16_decode else {})
+        if entropy_branching and (not math.isfinite(branch_entropy_threshold) or not 0 <= branch_entropy_threshold <= 8):
+            raise ValueError("branch entropy threshold must be finite and in 0..8 bits")
+        self.entropy_branching = entropy_branching
+        self.branch_entropy_threshold = branch_entropy_threshold
+        self.branch_boundary_only = branch_boundary_only
         self.engram = engram
         self.engram_alpha = engram_alpha
 
@@ -504,12 +524,24 @@ class VerifiedByteSearch:
         offset = 0 if candidate_offset is None else candidate_offset
         if type(offset) is not int or not 0 <= offset <= 64 - candidates:
             raise ValueError("invalid candidate offset")
+        if self.entropy_branching:
+            from nexus_expanse.entropy_branching import MAX_BRANCHES
+
+            if offset + candidates > MAX_BRANCHES:
+                raise ValueError("entropy branching supports at most 8 candidates")
         generators = [None if index == 0 else torch.Generator().manual_seed((seed + index) % 2**64)
                       for index in range(offset, offset + candidates)]
         with forbid_donor_forward() as guard:
             rows = None
             inline_states = []
-            if (candidate_offset is None and self.batch_candidates and candidates > 1
+            branching = None
+            if self.entropy_branching:
+                from nexus_expanse.entropy_branching import decode
+
+                rows, inline_states, branching = decode(
+                    self, prompt, max_bytes, stop_bytes, temperature, top_p, generators, allow_think, offset,
+                )
+            elif (candidate_offset is None and self.batch_candidates and candidates > 1
                     and self.always_wake and self.no_episodic and not self.adapt and not self.inline_tools):
                 try:
                     rows = self._batch(prompt, max_bytes, stop_bytes, temperature, top_p, generators, allow_think)
@@ -533,6 +565,7 @@ class VerifiedByteSearch:
                                                   allow_think=allow_think, **options)
                     rows.append((raw, logprob, time.perf_counter() - start, None if monitor is None else monitor.report()))
             proposals = []
+            repair_bytes = [] if branching is not None else None
             for index, (raw, logprob, seconds, *telemetry) in enumerate(rows):
                 start = time.perf_counter()
                 monitor_report = telemetry[0] if telemetry else None
@@ -540,7 +573,8 @@ class VerifiedByteSearch:
                 if process_repair:
                     raw, logprob, monitor_report, count = self._repair(
                         prompt, raw, logprob, monitor_report, max_bytes, stop_bytes, max_repairs, allow_think,
-                        inline_states[index] if self.inline_tools else None)
+                        inline_states[index] if self.inline_tools else None,
+                        **({"work": repair_bytes} if repair_bytes is not None else {}))
                 if self.inline_tools and self.data_firewall:
                     inline_states[index].finish(raw)
                 verification = (ungraded_candidate(raw) if process_repair else
@@ -552,10 +586,13 @@ class VerifiedByteSearch:
                                                     **({"firewall_events": inline_states[index].firewall_events}
                                                        if self.data_firewall else {}))
                                                if self.inline_tools else None))
-        result = SearchResult(tuple(proposals), guard.donor_forward_calls)
+        if branching is not None:
+            branching["decoded_bytes"] += sum(repair_bytes)
+            branching["repair_bytes"] = sum(repair_bytes)
+        result = SearchResult(tuple(proposals), guard.donor_forward_calls, branching=branching)
         return grade_process(result, verifier, stop_bytes) if process_repair else result
 
-    def _repair(self, prompt, raw, logprob, monitor_report, length, stop, limit, allow_think, inline_state=None):
+    def _repair(self, prompt, raw, logprob, monitor_report, length, stop, limit, allow_think, inline_state=None, *, work=None):
         from nexus_expanse.process_verifier import first_false_rhs
 
         count = 0
@@ -570,7 +607,8 @@ class VerifiedByteSearch:
             monitor = None if self.monitor_factory is None else self.monitor_factory()
             raw, logprob = self._proposal(prompt, length, stop, 0, 1, None, allow_think=allow_think,
                                           monitor=monitor, prefix=prefix,
-                                          **({"inline_state": inline_state} if inline_state is not None else {}))
+                                          **({"inline_state": inline_state} if inline_state is not None else {}),
+                                          **({"work": work} if work is not None else {}))
             monitor_report = None if monitor is None else monitor.report()
             count += 1
         return raw, logprob, monitor_report, count
@@ -635,7 +673,7 @@ class VerifiedByteSearch:
         raise AssertionError("candidate batch exceeded the byte budget")
 
     def _proposal(self, prompt, length, stop_bytes, temperature, top_p, generator, *, allow_think=False,
-                  monitor=None, prefix=b"", inline_state=None):
+                  monitor=None, prefix=b"", inline_state=None, work=None):
         draft = _Continuation(stop_bytes, allow_think)
         if monitor is None:
             forecasts = self._forecasts(prompt)
@@ -663,4 +701,6 @@ class VerifiedByteSearch:
                 if (stopped and pos + 1 >= len(prefix)) or pos + 1 == length:
                     break
                 probs = trace.send(byte)
+        if work is not None:
+            work.append(len(draft.output))
         return draft.finish()
