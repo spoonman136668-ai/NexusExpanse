@@ -55,15 +55,16 @@ class NexusLayer(nn.Module):
         packed = F.linear(hidden, self.attn.in_proj_weight, self.attn.in_proj_bias)
         q, k, v = (part.reshape(batch, length, heads, width // heads).transpose(1, 2)
                    for part in packed.chunk(3, dim=-1))
+        options = {} if causal_mask is None else dict(attn_mask=~causal_mask)
         context = F.scaled_dot_product_attention(
-            q, k, v, attn_mask=None if causal_mask is None else ~causal_mask,
+            q, k, v, **options,
             is_causal=causal_mask is None, dropout_p=self.attn.dropout if self.training else 0.0,
         )
         return context.transpose(1, 2).reshape(batch, length, width)
 
     def attention_residual(self, x, causal_mask):
         h = self.attn_norm(x)
-        if self.use_sdpa:
+        if self.use_sdpa and (causal_mask is None or getattr(self, "lower_swa", False)):
             attn = self.attn.out_proj(self.sdpa_context(h, causal_mask))
         else:
             attn, _ = self.attn(h, h, h, attn_mask=causal_mask, need_weights=False)
@@ -181,6 +182,9 @@ class NexusExpanseByteCore(nn.Module):
             raise ValueError("invalid lower SWA configuration")
         self.lower_swa_window = lower_swa_window
         self.lower_swa_sinks = lower_swa_sinks
+        if lower_swa_window:
+            for layer in self.layers[:boundary_upper_start]:
+                layer.lower_swa = True
         if boundary_upper_start != -1:
             from nexus_expanse.boundary_compute import BOUNDARY_MODES
 

@@ -33,16 +33,19 @@ def run_boundary(lower_swa_window=0, lower_swa_sinks=None):
     torch.set_num_threads(1)
     failures = []
     max_diff = 0.0
-    cuts = (1, 4, 5, 6, 8, 15, 20)
+    length = max(32, 4 * lower_swa_window)
+    cuts = tuple(sorted({cut for cut in (1, 4, 5, 6, 8, 15, 20, lower_swa_window - 1,
+                                         lower_swa_window, lower_swa_window + 1, 3 * lower_swa_window)
+                         if 0 < cut < length}))
     with torch.random.fork_rng(devices=[]):
         for seed in range(100):
             torch.manual_seed(seed)
             model = NexusExpanseByteCore(
-                dim=32, n_layers=2, n_heads=4, ffn_mult=2, max_seq_len=16,
+                dim=32, n_layers=2, n_heads=4, ffn_mult=2, max_seq_len=max(16, length // 2),
                 enable_skip=False, dropout=0.0, boundary_upper_start=1, boundary_stride_cap=4,
                 lower_swa_window=lower_swa_window, lower_swa_sinks=lower_swa_sinks,
             ).eval()
-            tokens = torch.randint(0, 256, (1, 32))
+            tokens = torch.randint(0, 256, (1, length))
             tokens[0, [3, 7, 14, 16]] = torch.tensor([32, 10, 61, 59])
             full = model.forward_neural(tokens)[:2]
             diff = max(

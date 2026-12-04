@@ -117,13 +117,12 @@ def test_exact_int8_replay_at_and_after_sink_window_eviction():
 @pytest.mark.parametrize('context', [2048, 4096])
 @torch.inference_mode()
 def test_extended_position_buffers(context):
-    model = core(max_seq_len=context).eval()
+    model = core(max_seq_len=context, boundary_stride_cap=64).eval()
     cache = model.new_kv_cache(fast_kv_cache=True)
-    # Exercise the last embedding and wrap without quadratic global upper work.
-    cache.position = context - 1
-    cache.last_boundary = context - 2
-    cache.upper_hidden = torch.zeros(1, model.dim)
-    assert torch.isfinite(cache.append(255)).all()
+    sequence = torch.full((1, context), 97)
+    full = model.forward_neural(sequence)[0][0]
+    for t in range(context):
+        assert torch.equal(cache.append(97), full[t])
     assert torch.isfinite(cache.append(0)).all()
     assert model.pos_emb.num_embeddings == context
 
