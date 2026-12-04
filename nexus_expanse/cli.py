@@ -28,6 +28,7 @@ from nexus_expanse.jepa import state_hash
 from nexus_expanse.livebench_eval import VERIFIERS, builtin_dev_suite, evaluate_budgets, load_tasks_jsonl
 from nexus_expanse.patching import CompactBigram
 from nexus_expanse.snapshot_io import read_snapshot, snapshot_checks
+from nexus_expanse.repetition_guard import RepetitionGuard
 from nexus_expanse.specialist_bank import ROUTE_MODES, RoutedSearch, load_bank as load_specialist_bank, pack_bank
 from nexus_expanse.snapshot_quant import SNAPSHOT_QUANTS
 from nexus_expanse.self_distill import builtin_train_suite, harvest_verified_traces, load_harvest_tasks, write_harvest
@@ -151,7 +152,8 @@ def repetition_adjusted_logs(probabilities, recent, penalty):
 
 
 def continuation(model, forecast, length, *, adapt=False, temperature=0.0, top_p=1.0, seed=42,
-                 repetition_penalty=1.0, repeat_window=64, prompt=b"", forecast_filter=None, monitor=None, hidden_tap=None):
+                 repetition_penalty=1.0, repeat_window=64, prompt=b"", forecast_filter=None, monitor=None, hidden_tap=None,
+                 repetition_guard=None):
     if not math.isfinite(repetition_penalty) or repetition_penalty < 1.0:
         raise ValueError("repetition penalty must be finite and at least 1.0")
     if type(repeat_window) is not int or not 1 <= repeat_window <= MAX_REPEAT_WINDOW:
@@ -163,6 +165,8 @@ def continuation(model, forecast, length, *, adapt=False, temperature=0.0, top_p
         forecast_probs = forecast.mixed
         if forecast_filter is not None:
             forecast_probs = forecast_filter(forecast_probs, output)
+        if repetition_guard is not None:
+            forecast_probs = repetition_guard.probabilities(forecast_probs, output)
         if generator is None:
             scores = (forecast_probs if recent is None else
                       repetition_adjusted_logs(forecast_probs, recent, repetition_penalty))
@@ -306,7 +310,10 @@ def generate_command(args):
                                always_wake=args.always_wake, no_episodic=args.no_episodic)
             data = bank.snapshot(route)
             routing = dict(specialist_bank_sha256=bank.sha256, route_mode=mode, routing=route.report())
-        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device)
+        generate_options = kv_decode_options(args)
+        for field in ("repetition_penalty", "rep_window", "no_repeat_ngram"):
+            generate_options.pop(field, None)
+        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device, **generate_options)
         model.no_episodic = args.no_episodic
         if args.always_wake:
             model.reader.minimum_probability = 2.0
@@ -318,6 +325,10 @@ def generate_command(args):
             monitor, tap = DecodeMonitor(artifact), HiddenTap()
             scope = tap.attach(model)
             options = dict(monitor=monitor, hidden_tap=tap)
+        generated_only = args.command == "decode" or args.rep_window is not None or args.no_repeat_ngram
+        window = args.repeat_window if args.rep_window is None else args.rep_window
+        if generated_only:
+            options["repetition_guard"] = RepetitionGuard(args.repetition_penalty, window, args.no_repeat_ngram)
         with scope:
             start = time.perf_counter()
             forecast = model.prefill(prompt, adapt=args.adapt)
@@ -325,7 +336,8 @@ def generate_command(args):
             start = time.perf_counter()
             generated = continuation(model, forecast, args.max_bytes, adapt=args.adapt,
                                      temperature=args.temperature, top_p=args.top_p, seed=args.seed, prompt=prompt,
-                                     repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
+                                     repetition_penalty=1.0 if generated_only else args.repetition_penalty,
+                                     repeat_window=args.repeat_window,
                                      forecast_filter=forecast_filter, **options)
             elapsed = time.perf_counter() - start
         engram_report = ({} if engram is None else dict(engram_hits=hits, engram_hit_rate=hits / len(generated),
@@ -336,7 +348,9 @@ def generate_command(args):
             generated_hex=generated.hex(), generated_text=generated.decode("utf-8", errors="replace"),
             device=device.type, prefill_ms=prefill_elapsed * 1000,
             ms_per_byte=elapsed * 1000 / len(generated), snapshot_sha256=hashlib.sha256(data).hexdigest(),
-            repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
+            repetition_penalty=args.repetition_penalty, repeat_window=window,
+            **({"no_repeat_ngram": args.no_repeat_ngram} if args.no_repeat_ngram else {}),
+            **generate_options,
             always_wake=bool(args.always_wake), no_episodic=bool(args.no_episodic),
             donor_forward_calls=guard.donor_forward_calls,
             **engram_report, **monitor_report, **routing,
@@ -461,6 +475,12 @@ def add_entropy_branching_arguments(parser):
                         help="fork only after an observed boundary")
 
 
+def add_repetition_arguments(parser):
+    parser.add_argument("--repetition-penalty", type=parse_repetition_penalty, default=1.0)
+    parser.add_argument("--rep-window", type=int, default=64)
+    parser.add_argument("--no-repeat-ngram", type=int, default=0)
+
+
 def kv_decode_options(args):
     options = dict(fast_kv_cache=getattr(args, "fast_kv_cache", False),
                    kv_evict_stride=getattr(args, "kv_evict_stride", 1),
@@ -470,6 +490,12 @@ def kv_decode_options(args):
         options.update(inline_tools=True, max_inline_tools=args.max_inline_tools)
         if getattr(args, "data_firewall", False):
             options["data_firewall"] = True
+    penalty = getattr(args, "repetition_penalty", 1.0)
+    window = getattr(args, "rep_window", None)
+    ngram = getattr(args, "no_repeat_ngram", 0)
+    guard = RepetitionGuard(penalty, 64 if window is None else window, ngram)
+    if guard.enabled:
+        options.update(repetition_penalty=guard.penalty, rep_window=guard.window, no_repeat_ngram=guard.ngram)
     if getattr(args, "entropy_branching", False):
         options.update(entropy_branching=True, branch_entropy_threshold=args.branch_entropy_threshold,
                        branch_boundary_only=args.branch_boundary_only)
@@ -1209,6 +1235,8 @@ def train_command(args):
         command.append("--skill-backbone")
     if args.grad_checkpoint:
         command.append("--grad-checkpoint")
+    if args.fp8_train:
+        command.append("--fp8-train")
     if args.keep_last_checkpoint:
         command.append("--keep-last-checkpoint")
     if args.until_complete:
@@ -1465,7 +1493,7 @@ def parser():
     stream.add_argument("--save-snapshot", type=Path)
     stream.set_defaults(handler=stream_command)
 
-    generate = sub.add_parser("generate", help="generate UTF-8 text and raw bytes from a unified snapshot")
+    generate = sub.add_parser("generate", aliases=["decode"], help="generate UTF-8 text and raw bytes from a unified snapshot")
     add_bank_source_arguments(generate)
     generate.add_argument("--route-domain", help="specialist name to match in explicit routing mode")
     generate.add_argument("--snapshot-sha256")
@@ -1478,7 +1506,9 @@ def parser():
     generate.add_argument("--temperature", type=float, default=0.0)
     generate.add_argument("--top-p", type=float, default=0.9)
     generate.add_argument("--seed", type=int, default=42)
-    generate.add_argument("--repetition-penalty", type=parse_repetition_penalty, default=1.0)
+    add_repetition_arguments(generate)
+    generate.set_defaults(rep_window=None)
+    add_kv_decode_arguments(generate)
     generate.add_argument("--repeat-window", type=int, choices=range(1, MAX_REPEAT_WINDOW + 1), default=64,
                           metavar="1..512")
     generate.add_argument("--always-wake", action="store_true", help="keep every observed byte on the neural path")
@@ -1509,6 +1539,7 @@ def parser():
     add_code_repair_arguments(search)
     add_kv_decode_arguments(search)
     add_entropy_branching_arguments(search)
+    add_repetition_arguments(search)
     add_inline_arguments(search)
     add_abstention_arguments(search)
     search.set_defaults(handler=search_verified_command)
@@ -1670,6 +1701,7 @@ def parser():
     add_code_repair_arguments(ladder)
     add_kv_decode_arguments(ladder)
     add_entropy_branching_arguments(ladder)
+    add_repetition_arguments(ladder)
     add_inline_arguments(ladder)
     add_abstention_arguments(ladder)
     ladder.set_defaults(handler=eval_ladder_command)

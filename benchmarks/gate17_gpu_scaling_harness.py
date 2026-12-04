@@ -102,6 +102,7 @@ def add_optimizer_arguments(parser):
 
 
 def add_scaling_arguments(parser):
+    parser.add_argument("--fp8-train", action="store_true", help="use native FP8 Transformer projections")
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
     parser.add_argument("--boundary-upper-start", type=int, default=-1, help="first boundary-only layer, or -1")
@@ -501,6 +502,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
     if args.lr_schedule == "wsd":
         identity.update(wsd_warmup_frac=args.wsd_warmup_frac, wsd_decay_frac=args.wsd_decay_frac,
                         min_lr_ratio=args.min_lr_ratio)
+    if args.fp8_train:
+        identity["fp8_train"] = True
     if args.ema_decay:
         identity["ema_decay"] = args.ema_decay
     if args.optimizer == "muon":
@@ -529,6 +532,10 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     if initial_snapshot is not None:
         initialize_from_snapshot(model, initial_snapshot)
         model.to(device)
+    if args.fp8_train:
+        from nexus_expanse.fp8 import enable_fp8_training
+
+        enable_fp8_training(model)
     if args.optimizer == "muon":
         optimizer = MuonAdamW(model, lr=args.lr, muon_lr=args.muon_lr, momentum=args.muon_momentum)
         optimizer_rates = ((optimizer.adamw, args.lr), (optimizer.muon, args.muon_lr))
@@ -687,6 +694,8 @@ def main(argv=None):
         p.error(str(exc))
     if not 0 <= args.ema_decay < 1:
         p.error("EMA decay must be in [0, 1)")
+    if args.smoke and args.fp8_train:
+        p.error("the frozen smoke profile uses disabled FP8")
     if args.smoke and args.ema_decay:
         p.error("the frozen smoke profile uses disabled EMA")
     try:

@@ -464,6 +464,7 @@ class ReplayContext:
                            adapt=engine.adapt, engram=None if engine.engram is None else engine.engram.index_sha256,
                            engram_alpha=engine.engram_alpha)
             context.update(getattr(engine, "decode_options", {}))
+            context.update(getattr(engine, "repetition_options", {}))
             if getattr(engine, "entropy_branching", False):
                 context.update(entropy_branching=True, branch_entropy_threshold=engine.branch_entropy_threshold,
                                branch_boundary_only=engine.branch_boundary_only)
@@ -538,6 +539,7 @@ class ReplayContext:
                            engram_alpha=engine.engram_alpha)
             context.update(repair)
             context.update(getattr(engine, "decode_options", {}))
+            context.update(getattr(engine, "repetition_options", {}))
             if getattr(engine, "entropy_branching", False):
                 context.update(entropy_branching=True, branch_entropy_threshold=engine.branch_entropy_threshold,
                                branch_boundary_only=engine.branch_boundary_only)

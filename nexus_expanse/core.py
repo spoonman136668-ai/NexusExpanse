@@ -48,21 +48,31 @@ class NexusLayer(nn.Module):
             ffn_kind=ffn_kind,
         )
 
-    def sdpa_context(self, hidden):
+    def sdpa_context(self, hidden, causal_mask=None):
         """Compute the causal context before the existing output projection."""
         batch, length, width = hidden.shape
         heads = self.attn.num_heads
-        packed = F.linear(hidden, self.attn.in_proj_weight, self.attn.in_proj_bias)
+        if self.training and getattr(self, "fp8_train", False):
+            from nexus_expanse.fp8 import FP8Linear
+
+            packed = FP8Linear.apply(hidden, self.attn.in_proj_weight, self.attn.in_proj_bias)
+        else:
+            packed = F.linear(hidden, self.attn.in_proj_weight, self.attn.in_proj_bias)
         q, k, v = (part.reshape(batch, length, heads, width // heads).transpose(1, 2)
                    for part in packed.chunk(3, dim=-1))
         context = F.scaled_dot_product_attention(
-            q, k, v, is_causal=True, dropout_p=self.attn.dropout if self.training else 0.0,
+            q, k, v, attn_mask=None if causal_mask is None else ~causal_mask,
+            is_causal=causal_mask is None, dropout_p=self.attn.dropout if self.training else 0.0,
         )
         return context.transpose(1, 2).reshape(batch, length, width)
 
     def attention_residual(self, x, causal_mask):
         h = self.attn_norm(x)
-        if self.use_sdpa and causal_mask is None:
+        if self.training and getattr(self, "fp8_train", False):
+            from nexus_expanse.fp8 import project
+
+            attn = project(self.attn.out_proj, self.sdpa_context(h, causal_mask))
+        elif self.use_sdpa and causal_mask is None:
             attn = self.attn.out_proj(self.sdpa_context(h))
         else:
             attn, _ = self.attn(h, h, h, attn_mask=causal_mask, need_weights=False)

@@ -62,6 +62,7 @@ class _Lane:
         self.suffix = prompt[-self.engram.max_order:] if self.engram is not None else b""
         self.last_byte = prompt[-1]
         self.draft = _Continuation(stop, allow_think)
+        self.repetition = engine.repetition
         self.inline = InlineTools(engine.max_inline_tools, data_firewall=engine.data_firewall) if engine.inline_tools else None
         if self.inline is not None and engine.data_firewall:
             self.inline.prepare(prompt)
@@ -91,7 +92,7 @@ class _Lane:
         probs = self.forecast.mixed
         if self.engram is not None:
             probs, _ = engram_forecast(probs, self.suffix, self.engram, self.engram_alpha)
-        return probs
+        return self.repetition.probabilities(probs, self.draft.output)
 
     def at_boundary(self):
         stream = self.model.stream

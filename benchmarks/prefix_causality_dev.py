@@ -9,7 +9,7 @@ from benchmarks.ablation_dev import CONFIG, TRAIN
 from nexus_expanse.core import NexusExpanseByteCore
 
 
-def run():
+def run(*, fp8_train=False):
     torch.set_num_threads(1)
     fails=[]
     max_diff = 0.0
@@ -17,6 +17,10 @@ def run():
         torch.manual_seed(seed)
         m=NexusExpanseByteCore(**CONFIG,ffn_kind='monarch',enable_skip=True)
         x=torch.tensor(list(TRAIN[:32]))[None]
+        if fp8_train:
+            from nexus_expanse.fp8 import enable_fp8_training
+
+            enable_fp8_training(m)
         m.calibrate_gates([(x[:,:-1],x[:,1:])]); m.eval()
         with torch.inference_mode():
             a=m.forward_neural(x)[0]; b=m.forward_neural(x[:,:13])[0]
@@ -28,7 +32,7 @@ def run():
             'torch':str(torch.__version__),'seeds':100,'fails':fails,'max_diff':max_diff}
 
 @torch.inference_mode()
-def run_boundary():
+def run_boundary(*, fp8_train=False):
     """Check all prefix logits and hidden states before and after the rolling byte window fills."""
     torch.set_num_threads(1)
     failures = []
@@ -41,6 +45,10 @@ def run_boundary():
                 dim=32, n_layers=2, n_heads=4, ffn_mult=2, max_seq_len=16,
                 enable_skip=False, dropout=0.0, boundary_upper_start=1, boundary_stride_cap=4,
             ).eval()
+            if fp8_train:
+                from nexus_expanse.fp8 import enable_fp8_training
+
+                enable_fp8_training(model)
             tokens = torch.randint(0, 256, (1, 32))
             tokens[0, [3, 7, 14, 16]] = torch.tensor([32, 10, 61, 59])
             full = model.forward_neural(tokens)[:2]
@@ -60,6 +68,8 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--boundary", action="store_true", help="probe boundary-selective compute")
-    result = run_boundary() if parser.parse_args().boundary else run()
+    parser.add_argument("--fp8-train", action="store_true", help="configure FP8 training on the eval backbone")
+    args = parser.parse_args()
+    result = (run_boundary if args.boundary else run)(fp8_train=args.fp8_train)
     print(json.dumps(result))
     sys.exit(bool(result["fails"]))

@@ -52,6 +52,20 @@ class DirectMonarchLinear(nn.Module):
         return out
 
 
+    def forward_fp8(self, x: torch.Tensor) -> torch.Tensor:
+        from nexus_expanse.fp8 import FP8Linear
+
+        groups = x.reshape(-1, self.n_blocks, self.b_in).unbind(1)
+        projected = [FP8Linear.apply(group, first.T, None)
+                     for group, first in zip(groups, self.b1.unbind(), strict=True)]
+        # The intervening transpose is the same butterfly permutation as forward().
+        middle = torch.stack(projected, dim=1).unbind(-1)
+        blocks = [FP8Linear.apply(group, second.T, None)
+                  for group, second in zip(middle, self.b2.unbind(), strict=True)]
+        result = torch.cat(blocks, dim=-1).reshape(*x.shape[:-1], self.out_dim)
+        return result if self.bias is None else result + self.bias.to(result.dtype)
+
+
 class CausalGatedMonarchFFN(nn.Module):
     """Full-rank DirectMonarch FFN with strictly causal pre-FFN uncertainty gating."""
 
@@ -103,6 +117,13 @@ class CausalGatedMonarchFFN(nn.Module):
                     block = F.pad(group, (0, 0, 0, 32 - len(group)))
                     deltas.append(self.fc2(F.silu(self.fc1(block)))[:len(group)])
                 updated = torch.cat(deltas)
+            elif self.training and getattr(self, "fp8_train", False):
+                from nexus_expanse.fp8 import project
+
+                if isinstance(self.fc1, DirectMonarchLinear):
+                    updated = self.fc2.forward_fp8(F.silu(self.fc1.forward_fp8(selected)))
+                else:
+                    updated = project(self.fc2, F.silu(project(self.fc1, selected)))
             else:
                 updated = self.fc2(F.silu(self.fc1(selected)))
             out[deep] = updated.to(dtype=out.dtype)

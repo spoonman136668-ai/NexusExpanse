@@ -442,7 +442,8 @@ class VerifiedByteSearch:
                  no_episodic=False, engram=None, engram_alpha=0.35, adapt=False, batch_candidates=True,
                  monitor_factory=None, fast_kv_cache=False, kv_evict_stride=1, fast_bf16_decode=False,
                  inline_tools=False, max_inline_tools=3, data_firewall=False,
-                 entropy_branching=False, branch_entropy_threshold=1.0, branch_boundary_only=True):
+                 entropy_branching=False, branch_entropy_threshold=1.0, branch_boundary_only=True,
+                 repetition_penalty=1.0, rep_window=64, no_repeat_ngram=0):
         if type(snapshot) is not bytes or not 1 <= len(snapshot) <= NexusExpanseUnified.SNAPSHOT_LIMIT:
             raise ValueError("expected a bounded unified snapshot")
         self.snapshot_sha256 = hashlib.sha256(snapshot).hexdigest()
@@ -468,6 +469,11 @@ class VerifiedByteSearch:
                                if fast_kv_cache or kv_evict_stride != 1 or fast_bf16_decode else {})
         if entropy_branching and (not math.isfinite(branch_entropy_threshold) or not 0 <= branch_entropy_threshold <= 8):
             raise ValueError("branch entropy threshold must be finite and in 0..8 bits")
+        from nexus_expanse.repetition_guard import RepetitionGuard
+
+        self.repetition = RepetitionGuard(repetition_penalty, rep_window, no_repeat_ngram)
+        self.repetition_options = (dict(repetition_penalty=repetition_penalty, rep_window=rep_window,
+                                        no_repeat_ngram=no_repeat_ngram) if self.repetition.enabled else {})
         self.entropy_branching = entropy_branching
         self.branch_entropy_threshold = branch_entropy_threshold
         self.branch_boundary_only = branch_boundary_only
@@ -653,6 +659,7 @@ class VerifiedByteSearch:
                 if store is not None:
                     suffix = context + bytes(draft.output[-store.max_order:])
                     probs, _ = engram_forecast(probs, suffix, store, self.engram_alpha)
+                probs = self.repetition.probabilities(probs, draft.output)
                 byte = _sample(probs, temperature, top_p, generators[k])
                 observed[k] = byte
                 if monitors is not None:
@@ -688,6 +695,8 @@ class VerifiedByteSearch:
             for pos in range(length):
                 forced = pos < len(prefix)
                 injected = bool(pending) and not forced
+                if not forced and not injected:
+                    probs = self.repetition.probabilities(probs, draft.output)
                 byte = prefix[pos] if forced else pending.pop(0) if injected else _sample(probs, temperature, top_p, generator)
                 if monitor is not None:
                     monitor.observe(byte, probs, tap.current())
