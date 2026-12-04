@@ -1,5 +1,7 @@
 # Nexus Expanse v2.3.0-dev
 
+Phase 67 development results: [readable report](docs/PHASE67_DIFF_ATTENTION_RESULTS.md) · [full receipt](evidence/phase67-diff-attention-dev-001.json).
+
 Nexus Expanse is an independent raw-byte research prototype. The current development branch includes raw-byte streaming, resumable training, checkpoint assimilation, SSD Engram lookup, deterministic verified search, and verified trace harvesting. [Architecture](docs/ARCHITECTURE_V1.md) · [Checkpoint transfer findings](docs/CHECKPOINT_TRANSFER_FINDINGS.md) · [Owner Colab receipts](docs/LIVE_COLAB_RECEIPTS.md)
 
 ## Quick start
