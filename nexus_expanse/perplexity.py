@@ -7,6 +7,9 @@ import json
 import math
 from pathlib import Path
 
+import torch
+from torch.nn import functional as F
+
 from nexus_expanse.corpus_firewall import check_windows
 from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.structured_verifiers import strict_json
@@ -18,6 +21,7 @@ SCHEMA = "nexus-eval-perplexity-v1"
 DOMAINS = ("math", "coding", "science", "prose", "tabular_json")
 MAX_PACK_BYTES = 16 * 1024 * 1024
 MAX_TARGET_BYTES = 64 * 1024
+CHUNKED_TOKEN_BUDGET = 8192
 BUILTIN = (
     ("math", "12 + 17 = 29\n41 - 19 = 22\n", "27 + 34 = 61\n18 * 3 = 54\n"),
     ("coding", "def square(x):\n    return x*x\n", "def negate(x):\n    return -x\n"),
@@ -97,6 +101,63 @@ def log_loss(model, row):
         if position + 1 < len(row.continuation):
             forecast = model.step(byte, adapt=False)
     return math.fsum(losses)
+
+
+def _window_logits(backbone, tokens):
+    from nexus_expanse.core import NexusExpanseByteCore
+
+    if not isinstance(backbone, NexusExpanseByteCore):
+        return backbone.forward_neural(tokens)[0]
+    # Unified snapshots have fully open attention FFN gates. Scoring contiguous
+    # rows can use the dense FFN directly without first doing a sparse gather.
+    hidden = backbone.emb(tokens) + backbone.pos_emb.weight[:tokens.shape[1]]
+    for layer in backbone.layers:
+        attention = layer.attn.out_proj(layer.sdpa_context(layer.attn_norm(hidden)))
+        hidden = hidden + attention
+        ffn = layer.ffn
+        hidden = hidden + ffn.fc2(F.silu(ffn.fc1(layer.ffn_norm(hidden))))
+    return F.linear(backbone.out_norm(hidden), backbone.readout_weight)
+
+
+@torch.inference_mode()
+def chunked_log_loss(backbone, row, *, context):
+    """Score each rated byte once in independent, non-overlapping causal windows."""
+    if backbone.training or not row.prompt or not row.continuation:
+        raise ValueError("chunked scoring requires an evaluation backbone and nonempty byte ranges")
+    from nexus_expanse.core import NexusExpanseByteCore
+
+    if isinstance(backbone, NexusExpanseByteCore) and any(
+            layer.ffn.enable_skip and not bool(torch.isneginf(layer.ffn.tau_eval))
+            for layer in backbone.layers):
+        raise ValueError("chunked attention scoring requires fully open FFN gates")
+    device = backbone.emb.weight.device
+    raw = torch.frombuffer(bytearray(row.prompt + row.continuation), dtype=torch.uint8).to(device)
+    first = len(row.prompt) - 1
+    length = raw.numel() - 1
+    batch_size = max(1, CHUNKED_TOKEN_BUDGET // context)
+    total = torch.zeros((), dtype=torch.float64, device=device)
+    previous = torch.are_deterministic_algorithms_enabled()
+    warn_only = torch.is_deterministic_algorithms_warn_only_enabled()
+    torch.use_deterministic_algorithms(True)
+    try:
+        for start in range(first // context * context, length, batch_size * context):
+            end = min(start + batch_size * context, length)
+            count = end - start
+            pad = (-count) % context
+            inputs = F.pad(raw[start:end], (0, pad)).view(-1, context).long()
+            targets = raw[start + 1:end + 1].long()
+            logits = _window_logits(backbone, inputs).flatten(0, 1)[:count]
+            first_rated = max(0, first - start)
+            loss = F.cross_entropy(
+                logits[first_rated:].float(), targets[first_rated:], reduction="none",
+            )
+            total += loss.sum(dtype=torch.float64)
+    finally:
+        torch.use_deterministic_algorithms(previous, warn_only=warn_only)
+    bits = total.item() / math.log(2)
+    if math.isnan(bits):
+        raise ValueError("invalid chunked byte likelihood")
+    return bits
 
 
 def metrics(bits, count):

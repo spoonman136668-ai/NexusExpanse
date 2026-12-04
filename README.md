@@ -29,6 +29,7 @@ Run `python -m nexus_expanse.cli <command> --help` for arguments and defaults.
 | `build-engram` | Builds an immutable on-disk index of exact byte suffixes and their observed successors. |
 | `search-verified` | Searches greedy and seeded byte continuations and applies the selected objective verifier. |
 | `eval-livebench` | Scores local five-category task files or the built-in offline suite. |
+| `eval-pillars` | Scores five offline pillars and checks comparable receipts for promotion drift. |
 | `harvest-verified` | Writes exact, independently re-verified continuations to a raw training stream. |
 | `solve` | Searches a bounded expression library and checks the output against the target bytes. |
 | `import-skill` | Converts a compatible static donor checkpoint into a verified native skill. |
@@ -36,6 +37,19 @@ Run `python -m nexus_expanse.cli <command> --help` for arguments and defaults.
 | `assimilate` | Trains a native byte skill from static donor-cache shards. |
 | `assimilate-zero-exec` | Initializes a native skill from local or streamed safetensors without running the donor. Offers configurable student width and depth. |
 | `weight-edit` | Inspects or ablates an attention subspace in a saved skill. |
+
+## Five-pillar BPB scoring
+
+```sh
+python -m nexus_expanse.cli eval-pillars --snapshot model.pt --device cuda \
+  --bpb-mode chunked --prose-eval eval-prose.bin --code-eval eval-code.bin \
+  --instruction-eval eval-instruction.bin --math-eval eval-math.bin \
+  --fw128-eval fw128.bin --corpus-manifest corpus_manifest.json
+```
+
+The default `--bpb-mode reference` retains the existing byte-stream scorer and receipt format. Chunked mode scores the same rated bytes in batched, independent causal context windows. Each window resets position and attention state. Its final position predicts the first byte of the following window. The routing prefix and end padding are excluded from the loss. Use a baseline receipt with the same BPB mode, resolved precision, context windows and inputs. Mixed scoring protocols are rejected.
+
+Chunked mode uses native CUDA BF16 where available and FP32 otherwise. Use `--bpb-dtype fp32` to select FP32 explicitly. The attention scorer uses causal SDPA, computes the loss in FP32 and accumulates it in FP64. The deterministic probes continue to use the existing verifier path. Corpus manifests may declare a top-level `math_share` fraction or nest `share_pct` (0–100) or `share` (0–1) under `train.domains.math`. The promotion gate still checks the reported overlap counts and the 15% cap.
 
 ## Phase 13 warm-start and generation
 

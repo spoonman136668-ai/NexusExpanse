@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from decimal import Decimal
 import hashlib
 import math
+import os
 from pathlib import Path
 import random
 from tempfile import TemporaryDirectory
@@ -19,6 +20,7 @@ from nexus_expanse.epistemic_memory import EpistemicStore, render_epistemic_cont
 from nexus_expanse.inline_tools import InlineTools
 from nexus_expanse.specialist_bank import RoutedSearch
 from nexus_expanse.structured_verifiers import strict_json
+from nexus_expanse.unified import NexusExpanseUnified
 from nexus_expanse.verified_search import Verification, VerifiedByteSearch, grade_process, make_verifier, ungraded_candidate
 
 SCHEMA = "nexus-eval-pillars-v1"
@@ -83,6 +85,21 @@ def _overlap_counts(value):
     raise ValueError("overlap must contain nonnegative integer counts")
 
 
+def _math_share(manifest):
+    if "math_share" in manifest:
+        return _number(manifest["math_share"], maximum=1)
+    math_domain = manifest
+    for key in ("train", "domains", "math"):
+        if not isinstance(math_domain, Mapping) or key not in math_domain:
+            raise ValueError("missing training math share")
+        math_domain = math_domain[key]
+    if not isinstance(math_domain, Mapping):
+        raise ValueError("invalid training math domain")
+    if "share_pct" in math_domain:
+        return _number(math_domain["share_pct"], maximum=100) / 100
+    return _number(math_domain.get("share"), maximum=1)
+
+
 def corpus_checks(manifest):
     if manifest is None:
         return {}, ["TRAIN_CORPUS_UNVERIFIED"]
@@ -90,7 +107,7 @@ def corpus_checks(manifest):
         return {}, ["TRAIN_CORPUS_UNVERIFIED"]
     reasons, summary = [], {}
     try:
-        share = _number(manifest.get("math_share"), maximum=1)
+        share = _math_share(manifest)
         summary["math_share"] = float(share)
         if share > Decimal("0.15"):
             reasons.append("TRAIN_MIX_MATH_CAP_EXCEEDED")
@@ -317,16 +334,35 @@ def _abstention(session, seed, candidates):
 
 
 def evaluate(*, snapshot=None, bank=None, paths=None, fw128_eval=None, fw128_bpb=None, device="cpu",
-             seed=7601, candidates=2, route_mode="prompt_bpb", fast_kv_cache=False):
+             seed=7601, candidates=2, route_mode="prompt_bpb", fast_kv_cache=False,
+             bpb_mode="reference", bpb_dtype="auto"):
     if (snapshot is None) == (bank is None):
         raise ValueError("exactly one snapshot or specialist bank is required")
     if fw128_eval is not None and fw128_bpb is not None:
         raise ValueError("supply either fw128 bytes or an anchor BPB")
     if fw128_bpb is not None:
         _number(fw128_bpb)
+    if bpb_mode not in ("reference", "chunked") or bpb_dtype not in ("auto", "fp32", "bf16"):
+        raise ValueError("invalid BPB mode or dtype")
+    if bpb_mode == "reference" and bpb_dtype != "auto":
+        raise ValueError("BPB dtype selection requires chunked mode")
+    resolved_dtype = None
+    if bpb_mode == "chunked":
+        target_device = torch.device(device)
+        if target_device.type == "cuda":
+            os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+            with torch.cuda.device(target_device):
+                supports_bf16 = torch.cuda.is_bf16_supported(including_emulation=False)
+        else:
+            supports_bf16 = False
+        if bpb_dtype == "bf16" and not supports_bf16:
+            raise ValueError("chunked BF16 scoring requires native CUDA BF16 support")
+        resolved_dtype = ("bf16" if supports_bf16 else "fp32") if bpb_dtype == "auto" else bpb_dtype
     options = dict(device=device, always_wake=True, no_episodic=True, batch_candidates=False)
     routed = None if bank is None else RoutedSearch(bank, route_mode, **options)
     routes, checked = [], set()
+    chunked_backbone, chunked_sha, chunked_context = None, None, None
+    contexts = {}
 
     @contextmanager
     def session(prompt, pillar, *, inline=False):
@@ -352,13 +388,26 @@ def evaluate(*, snapshot=None, bank=None, paths=None, fw128_eval=None, fw128_bpb
         return engine
 
     def score(domain, raw):
+        nonlocal chunked_backbone, chunked_sha, chunked_context
         if len(raw) < 2:
             raise ValueError("evaluation stream needs at least two bytes")
         # Bank routing sees only a fixed unscored prefix, never the rated bytes.
         split = min(32, max(1, len(raw) // 4))
         sample = perplexity.ByteRatings(domain, domain, raw[:split], raw[split:])
         with session(sample.prompt, domain) as engine:
-            bits = perplexity.log_loss(engine._restore(), sample)
+            if bpb_mode == "reference":
+                bits = perplexity.log_loss(engine._restore(), sample)
+            else:
+                if chunked_sha != engine.snapshot_sha256:
+                    chunked_backbone = None
+                    dtype = torch.bfloat16 if resolved_dtype == "bf16" else torch.float32
+                    recovered = NexusExpanseUnified.restore(engine.snapshot)
+                    chunked_context = recovered.max_seq_len
+                    chunked_backbone = recovered.backbone.to(device, dtype=dtype)
+                    del recovered
+                    chunked_sha = engine.snapshot_sha256
+                contexts[domain] = chunked_context
+                bits = perplexity.chunked_log_loss(chunked_backbone, sample, context=chunked_context)
         return perplexity.metrics(bits, len(sample.continuation))
 
     with forbid_donor_forward() as guard:
@@ -368,6 +417,13 @@ def evaluate(*, snapshot=None, bank=None, paths=None, fw128_eval=None, fw128_bpb
             raw = BUILTIN[key] if path is None else _read(path, MAX_STREAM_BYTES)
             streams[key] = _sha(raw)
             pillars[key] = dict(**score(key, raw), probes={})
+        anchor_source = None if fw128_bpb is None else "supplied_bpb"
+        if bpb_mode == "chunked":
+            if fw128_eval is not None:
+                raw = _read(fw128_eval, MAX_STREAM_BYTES)
+                anchor_source = _sha(raw)
+                fw128_bpb = score("fw128", raw)["bpb"]
+            chunked_backbone = None
         for key, name, prompt, verify, stop, mode in probe_specs(seed):
             with session(prompt, key, inline=mode in ("calc", "py")) as engine:
                 pillars[key]["probes"][name] = _probe(engine, prompt, verify, stop, mode, seed, candidates)
@@ -377,13 +433,15 @@ def evaluate(*, snapshot=None, bank=None, paths=None, fw128_eval=None, fw128_bpb
             root = Path(temp)
             pillars["safety"] = dict(**_provenance(root, seed), **_abstention(session, seed, candidates),
                                      firewall_block_rate=_firewall(root))
-        anchor_source = None if fw128_bpb is None else "supplied_bpb"
-        if fw128_eval is not None:
+        if bpb_mode == "reference" and fw128_eval is not None:
             raw = _read(fw128_eval, MAX_STREAM_BYTES)
             anchor_source = _sha(raw)
             fw128_bpb = score("fw128", raw)["bpb"]
     source = dict(snapshot_sha256=_sha(snapshot)) if bank is None else dict(**routed.source(), routing=routes)
     key = dict(stream_sha256=streams, fw128_source=anchor_source, seed=seed, candidates=candidates,
                device=str(device))
+    if bpb_mode == "chunked":
+        key["bpb_protocol"] = dict(mode=bpb_mode, dtype=resolved_dtype, context_windows=contexts,
+                                   batch_token_budget=perplexity.CHUNKED_TOKEN_BUDGET)
     return dict(schema=SCHEMA, comparison_key=key, pillars=pillars, fw128_bpb=fw128_bpb,
                 donor_forward_calls=guard.donor_forward_calls, **source)

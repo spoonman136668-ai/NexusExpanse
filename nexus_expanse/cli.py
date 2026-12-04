@@ -807,6 +807,7 @@ def eval_pillars_command(args):
         route_mode=args.route_mode or "prompt_bpb", fast_kv_cache=args.fast_kv_cache,
         paths={domain: getattr(args, domain + "_eval") for domain in five_pillar_eval.DOMAINS},
         fw128_eval=args.fw128_eval, fw128_bpb=args.fw128_bpb,
+        bpb_mode=args.bpb_mode, bpb_dtype=args.bpb_dtype,
     )
     gate = five_pillar_eval.check_promotion_gate(
         report, baseline, corpus_manifest=manifest, max_fw128_drift=args.max_fw128_drift,
@@ -1665,6 +1666,10 @@ def parser():
     pillars.add_argument("--seed", type=int, default=7601)
     pillars.add_argument("--candidates", type=int, choices=range(1, 65), default=2, metavar="1..64")
     pillars.add_argument("--fast-kv-cache", action="store_true", help="verify Fast-KV compatibility before scoring")
+    pillars.add_argument("--bpb-mode", choices=("reference", "chunked"), default="reference",
+                         help="byte-stream reference or batched independent causal windows")
+    pillars.add_argument("--bpb-dtype", choices=("auto", "fp32", "bf16"), default="auto",
+                         help="chunked BPB precision; auto uses native CUDA BF16 when available")
     for domain in ("prose", "code", "instruction", "math"):
         pillars.add_argument(f"--{domain}-eval", type=Path, help="held-out raw bytes; defaults to an offline fixture")
     anchor = pillars.add_mutually_exclusive_group()

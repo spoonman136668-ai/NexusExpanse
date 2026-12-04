@@ -80,3 +80,100 @@ def test_eval_pillars_cli_snapshot_bank_fast_kv_and_baseline(tmp_path, capsys):
                             *compare, "--fast-kv-cache"))
     assert bank["promotion_allowed"] and bank["routing"]
     assert bank["pillars"] == receipt["pillars"]
+
+
+def test_antigravity_nested_corpus_manifest_math_share():
+    manifest = {"train": {"domains": {"math": {"share_pct": 14.79}}},
+                "shared_32_byte_windows": {"train_vs_eval": 0}}
+    summary, reasons = corpus_checks(manifest)
+    assert summary["math_share"] == 0.1479
+    assert reasons == []
+    math_domain = manifest["train"]["domains"]["math"]
+    math_domain["share_pct"] = 15.01
+    assert corpus_checks(manifest)[1] == ["TRAIN_MIX_MATH_CAP_EXCEEDED"]
+    math_domain["share_pct"] = 15
+    assert corpus_checks(manifest)[1] == []
+    math_domain["share_pct"] = 100.01
+    assert corpus_checks(manifest)[1] == ["TRAIN_CORPUS_UNVERIFIED"]
+    math_domain.clear()
+    math_domain["share"] = 0.12
+    assert corpus_checks(manifest)[0]["math_share"] == 0.12
+    manifest["math_share"] = 0.2
+    assert corpus_checks(manifest)[1] == ["TRAIN_MIX_MATH_CAP_EXCEEDED"]
+    manifest["math_share"] = None
+    assert corpus_checks(manifest)[1] == ["TRAIN_CORPUS_UNVERIFIED"]
+
+
+@torch.inference_mode()
+def test_chunked_scores_shifted_bytes_across_real_batch_and_window_edges(monkeypatch):
+    import math
+    from torch.nn.functional import cross_entropy
+    from nexus_expanse import perplexity
+    from nexus_expanse.donor_assimilation import forbid_donor_forward
+
+    model = default_model().backbone
+    context = model.max_seq_len
+    row = perplexity.ByteRatings("id", "prose", bytes(range(35)), bytes(range(35, 151)))
+    raw = row.prompt + row.continuation
+    windows = []
+    score = perplexity._window_logits
+
+    def record(backbone, inputs):
+        windows.append(inputs.tolist())
+        return score(backbone, inputs)
+
+    monkeypatch.setattr(perplexity, "CHUNKED_TOKEN_BUDGET", 2 * context)
+    monkeypatch.setattr(perplexity, "_window_logits", record)
+    expected = 0.0
+    for start in range(0, len(raw) - 1, context):
+        source = raw[start:start + context]
+        target = raw[start + 1:start + context + 1]
+        first = max(0, len(row.prompt) - start - 1)
+        if first >= len(target):
+            continue
+        logits = model.forward_neural(torch.tensor([list(source)]))[0][0]
+        loss = cross_entropy(logits[first:len(target)].float(), torch.tensor(list(target[first:])),
+                             reduction="none")
+        expected += loss.sum(dtype=torch.float64).item() / math.log(2)
+    with forbid_donor_forward() as guard:
+        first = perplexity.chunked_log_loss(model, row, context=context)
+        assert [len(batch) for batch in windows] == [2, 2]
+        assert windows[0][0] == list(raw[context:2 * context])
+        assert first == perplexity.chunked_log_loss(model, row, context=context)
+        assert guard.donor_forward_calls == 0
+    assert first == pytest.approx(expected, rel=1e-7, abs=1e-5)
+    assert math.isfinite(perplexity.chunked_log_loss(model.to(torch.bfloat16), row, context=context))
+
+
+def test_chunked_eval_pillars_replays_and_rejects_mixed_baseline_protocol(tmp_path, capsys):
+    snapshot = tmp_path / "model.pt"
+    snapshot.write_bytes(default_model().snapshot(snapshot_quant="int8"))
+    data = tmp_path / "eval.bin"
+    data.write_bytes(bytes(range(251)) * 2)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({
+        "train": {"domains": {"math": {"share_pct": 14.79}}}, "shared_32_byte_windows": {"train_vs_eval": 0},
+    }), encoding="utf-8")
+    base = ["eval-pillars", "--snapshot", str(snapshot), "--candidates", "1",
+            "--prose-eval", str(data), "--fw128-eval", str(data), "--corpus-manifest", str(manifest)]
+
+    def run(*args):
+        main([*base, *args])
+        return capsys.readouterr().out
+
+    chunked = run("--bpb-mode", "chunked")
+    assert run("--bpb-mode", "chunked", "--bpb-dtype", "fp32") == chunked
+    report = json.loads(chunked)
+    assert report["donor_forward_calls"] == 0
+    assert report["pillars"]["prose"]["bytes"] == len(data.read_bytes()) - 32
+    assert report["fw128_bpb"] == report["pillars"]["prose"]["bpb"]
+    assert report["comparison_key"]["bpb_protocol"]["dtype"] == "fp32"
+
+    # A valid frozen reference-format receipt must not be used for a chunked decision.
+    baseline = tmp_path / "baseline.json"
+    del report["comparison_key"]["bpb_protocol"]
+    baseline.write_text(json.dumps(report), encoding="utf-8")
+    assert json.loads(run("--bpb-mode", "chunked", "--baseline-receipt", str(baseline)))["blocking_reasons"] == [
+        "BASELINE_PROTOCOL_MISMATCH"]
+    baseline.write_text(chunked, encoding="utf-8")
+    assert json.loads(run("--bpb-mode", "chunked", "--baseline-receipt", str(baseline)))["promotion_allowed"]
