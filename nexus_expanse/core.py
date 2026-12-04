@@ -134,6 +134,9 @@ class NexusExpanseByteCore(nn.Module):
         boundary_upper_start: int = -1,
         boundary_mode: str = "structural",
         boundary_stride_cap: int = 16,
+        upper_moe_experts: int = 0,
+        upper_moe_top_k: int = 2,
+        upper_moe_aux_weight: float = 0.01,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -177,6 +180,18 @@ class NexusExpanseByteCore(nn.Module):
                     or not 1 <= boundary_stride_cap <= 4096):
                 raise ValueError("invalid boundary compute configuration")
             self.boundary_gate = nn.Parameter(torch.tensor(0.5))
+
+        self.upper_moe_experts = upper_moe_experts
+        if type(upper_moe_experts) is not int or upper_moe_experts != 0:
+            from nexus_expanse.upper_moe import SparseUpperFFN, validate_upper_moe
+
+            hidden_dim = dim * ffn_mult
+            validate_upper_moe(upper_moe_experts, upper_moe_top_k, upper_moe_aux_weight, hidden_dim,
+                               boundary=self.boundary_gate is not None, ffn_kind=ffn_kind)
+            self.upper_moe_top_k = upper_moe_top_k
+            self.upper_moe_aux_weight = upper_moe_aux_weight
+            for layer in self.layers[boundary_upper_start:]:
+                layer.ffn = SparseUpperFFN(dim, hidden_dim, upper_moe_experts, upper_moe_top_k)
 
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)

@@ -20,6 +20,15 @@ def boundary_mask(tokens, stride_cap):
     return (positions - recent).remainder(stride_cap) == 0
 
 
+def _moe_boundary_layer(layer, hidden, mask, valid):
+    hidden = layer.attention_residual(hidden, mask)
+    normalized = layer.ffn_norm(hidden)
+    selected, balance = layer.ffn(normalized[valid])
+    delta = torch.zeros_like(hidden)
+    delta[valid] = selected
+    return hidden + layer.ffn_drop(delta), balance
+
+
 def training_forward(model, tokens, targets):
     hidden, mask = model._backbone_inputs(tokens)
     skips, aux = [], hidden.new_zeros(())
@@ -45,9 +54,20 @@ def training_forward(model, tokens, targets):
     upper_mask = None if model.use_sdpa else torch.ones(
         width, width, dtype=torch.bool, device=tokens.device,
     ).triu(1)
-    for layer in model.layers[start:]:
-        upper, _, skipped = advance(layer, upper, upper_mask)
-        skips.append(skipped)
+    if model.upper_moe_experts:
+        valid = torch.arange(width, device=tokens.device) <= counts[:, -1, None]
+        balance = hidden.new_zeros((), dtype=torch.float32)
+        for layer in model.layers[start:]:
+            args = (layer, upper, upper_mask, valid)
+            upper, layer_balance = (checkpoint(_moe_boundary_layer, *args, use_reentrant=False)
+                                    if model.grad_checkpoint else _moe_boundary_layer(*args))
+            balance = balance + layer_balance
+            skips.append(0.0)
+        aux = aux + balance * (model.upper_moe_aux_weight * len(model.layers) / (len(model.layers) - start))
+    else:
+        for layer in model.layers[start:]:
+            upper, _, skipped = advance(layer, upper, upper_mask)
+            skips.append(skipped)
     carried = upper.gather(1, counts.unsqueeze(-1).expand(-1, -1, model.dim))
     output = model.out_norm(hidden + model.boundary_gate.tanh() * carried)
     return F.linear(output, model.readout_weight), output, aux / len(model.layers), skips
@@ -119,7 +139,9 @@ class BoundaryKVCache:
         hidden = hidden + attention.out_proj(attended)
         ffn = layer.ffn
         normalized = layer.ffn_norm(hidden)
-        if not ffn.enable_skip or bool((ffn.gate_scores(normalized) >= ffn.tau_eval).item()):
+        if self.model.upper_moe_experts and index >= self.model.boundary_upper_start:
+            hidden = hidden + ffn(normalized)[0]
+        elif not ffn.enable_skip or bool((ffn.gate_scores(normalized) >= ffn.tau_eval).item()):
             hidden = hidden + ffn.fc2(F.silu(ffn.fc1(normalized)))
         return hidden
 

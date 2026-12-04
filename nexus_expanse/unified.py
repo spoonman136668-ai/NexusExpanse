@@ -115,7 +115,9 @@ class NexusExpanseUnified:
         self.reasoning = (SleepHopfieldMemory if sleep_budget else HopfieldVSAMemory)(self.backbone)
         self.arbitrator = ReliabilityArbitrator()
         if isinstance(backbone, NexusExpanseByteCore):
-            for layer in backbone.layers:
+            dense_layers = (backbone.layers[:backbone.boundary_upper_start]
+                            if backbone.upper_moe_experts else backbone.layers)
+            for layer in dense_layers:
                 if not isinstance(layer.ffn.fc1, (DirectMonarchLinear, torch.nn.Linear)):
                     raise ValueError("unsupported unified attention feed-forward layout")
                 layer.ffn.enable_skip = True
@@ -187,17 +189,25 @@ class NexusExpanseUnified:
     def _config(self):
         model = self.backbone
         layer = model.layers[0]
-        fc1 = layer.ffn.fc1
-        hidden = fc1.out_features if isinstance(fc1, torch.nn.Linear) else fc1.out_dim
+        moe = getattr(model, "upper_moe_experts", 0)
+        if moe and model.boundary_upper_start == 0:
+            hidden, dense = layer.ffn.hidden_dim, True
+        else:
+            fc1 = layer.ffn.fc1
+            dense = isinstance(fc1, torch.nn.Linear)
+            hidden = fc1.out_features if dense else fc1.out_dim
         shape = dict(n_layers=len(model.layers), dim=model.dim, ffn_mult=hidden // model.dim)
         if isinstance(model, NexusExpanseByteCore):
-            if isinstance(fc1, torch.nn.Linear):
+            if dense:
                 shape["ffn_kind"] = "dense"
             if model.readout is not None:
                 shape["untied_readout"] = True
             if model.boundary_gate is not None:
                 shape.update(boundary_upper_start=model.boundary_upper_start, boundary_mode=model.boundary_mode,
                              boundary_stride_cap=model.boundary_stride_cap)
+            if moe:
+                shape.update(upper_moe_experts=moe, upper_moe_top_k=model.upper_moe_top_k,
+                             upper_moe_aux_weight=model.upper_moe_aux_weight)
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)
         if isinstance(model, HybridDeltaAttentionCore):
             return "hybrid", dict(dim=model.dim, n_heads=model.n_heads, ffn_mult=model.ffn_mult,

@@ -28,7 +28,7 @@ def run():
             'torch':str(torch.__version__),'seeds':100,'fails':fails,'max_diff':max_diff}
 
 @torch.inference_mode()
-def run_boundary():
+def run_boundary(*, moe=False):
     """Check all prefix logits and hidden states before and after the rolling byte window fills."""
     torch.set_num_threads(1)
     failures = []
@@ -37,9 +37,10 @@ def run_boundary():
     with torch.random.fork_rng(devices=[]):
         for seed in range(100):
             torch.manual_seed(seed)
+            options = dict(ffn_kind="dense", upper_moe_experts=8) if moe else {}
             model = NexusExpanseByteCore(
                 dim=32, n_layers=2, n_heads=4, ffn_mult=2, max_seq_len=16,
-                enable_skip=False, dropout=0.0, boundary_upper_start=1, boundary_stride_cap=4,
+                enable_skip=False, dropout=0.0, boundary_upper_start=1, boundary_stride_cap=4, **options,
             ).eval()
             tokens = torch.randint(0, 256, (1, 32))
             tokens[0, [3, 7, 14, 16]] = torch.tensor([32, 10, 61, 59])
@@ -59,7 +60,10 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--boundary", action="store_true", help="probe boundary-selective compute")
-    result = run_boundary() if parser.parse_args().boundary else run()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--boundary", action="store_true", help="probe dense boundary-selective compute")
+    mode.add_argument("--upper-moe", action="store_true", help="probe sparse upper boundary FFNs")
+    args = parser.parse_args()
+    result = run_boundary(moe=args.upper_moe) if args.boundary or args.upper_moe else run()
     print(json.dumps(result))
     sys.exit(bool(result["fails"]))

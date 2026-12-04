@@ -107,6 +107,9 @@ def add_scaling_arguments(parser):
     parser.add_argument("--boundary-upper-start", type=int, default=-1, help="first boundary-only layer, or -1")
     parser.add_argument("--boundary-mode", choices=("structural",), default="structural")
     parser.add_argument("--boundary-stride-cap", type=int, default=16, help="maximum gap between upper updates")
+    parser.add_argument("--upper-moe-experts", type=int, default=0, help="experts per upper boundary FFN")
+    parser.add_argument("--upper-moe-top-k", type=int, default=2)
+    parser.add_argument("--upper-moe-aux-weight", type=float, default=0.01)
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
                         help="micro-batches per optimizer update")
     parser.add_argument("--grad-checkpoint", action="store_true",
@@ -292,8 +295,19 @@ def initialize_from_snapshot(model, snapshot):
         state["pos_emb.weight"] = target
     add_boundary = (getattr(model, "boundary_gate", None) is not None
                     and getattr(snapshot.backbone, "boundary_gate", None) is None)
-    initialized = model.load_state_dict(state, strict=not add_boundary)
-    if initialized.unexpected_keys or set(initialized.missing_keys) != ({"boundary_gate"} if add_boundary else set()):
+    missing = {"boundary_gate"} if add_boundary else set()
+    if getattr(model, "upper_moe_experts", 0) and not getattr(snapshot.backbone, "upper_moe_experts", 0):
+        for index in range(model.boundary_upper_start, len(model.layers)):
+            prefix = f"layers.{index}.ffn."
+            bias = state[prefix + "fc2.bias"]
+            for name in tuple(state):
+                if name.startswith(prefix):
+                    del state[name]
+            state[prefix + "output_bias"] = bias
+            missing.update(prefix + name for name, _ in model.layers[index].ffn.named_parameters()
+                           if name != "output_bias")
+    initialized = model.load_state_dict(state, strict=not missing)
+    if initialized.unexpected_keys or set(initialized.missing_keys) != missing:
         raise ValueError("initial snapshot tensors do not match training geometry")
 
 
@@ -368,13 +382,17 @@ def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None,
             outputs, hidden = forward_with_pre_norm(model, batch[:, :-1])
             out = outputs[0]
         else:
-            out = model.forward_neural(batch[:, :-1])[0]
+            outputs = model.forward_neural(batch[:, :-1])
+            out = outputs[0]
         if alpha:
             log_native = out[keep].float().log_softmax(-1) + math.log1p(-alpha)
             log_prior = prior[batch[:, :-1][keep]] + math.log(alpha)
             loss = F.nll_loss(torch.logaddexp(log_native, log_prior), batch[:, 1:][keep], reduction=reduction)
         else:
             loss = F.cross_entropy(out[keep], batch[:, 1:][keep], reduction=reduction)
+    if model.training and getattr(model, "upper_moe_experts", 0):
+        balance = outputs[2]
+        loss = loss + (balance * keep.sum() if reduction == "sum" else balance)
     if regularize:
         penalty = vicreg.penalty(hidden, keep)
         loss = loss + (penalty * keep.sum() if reduction == "sum" else penalty)
@@ -769,6 +787,8 @@ def main(argv=None):
                 backbone = "causal_attention_skill" if args.skill_backbone else "causal_attention_monarch"
                 config = dict(dim=geometry.dim, n_layers=geometry.layers, n_heads=geometry.n_heads,
                               ffn_mult=2, max_seq_len=geometry.context)
+                if args.upper_moe_experts:
+                    config["ffn_kind"] = "dense"
                 if args.skill_backbone:
                     config.update(ffn_kind="dense", untied_readout=True)
                 architecture = dict(kind="attention", config=config)
@@ -777,6 +797,22 @@ def main(argv=None):
             config = architecture["config"]
             if "boundary_upper_start" in config and any(config[key] != value for key, value in options.items()):
                 p.error("boundary options contradict the initial snapshot")
+            config.update(options)
+        if args.upper_moe_experts:
+            from nexus_expanse.upper_moe import validate_upper_moe
+
+            config = {} if architecture is None or architecture["kind"] != "attention" else architecture["config"]
+            try:
+                validate_upper_moe(args.upper_moe_experts, args.upper_moe_top_k, args.upper_moe_aux_weight,
+                                   config.get("ffn_mult", 2) * geometry.dim,
+                                   boundary=config.get("boundary_upper_start", -1) >= 0,
+                                   ffn_kind=config.get("ffn_kind", "monarch"))
+            except ValueError as exc:
+                p.error(str(exc))
+            options = dict(upper_moe_experts=args.upper_moe_experts, upper_moe_top_k=args.upper_moe_top_k,
+                           upper_moe_aux_weight=args.upper_moe_aux_weight)
+            if "upper_moe_experts" in config and any(config[key] != value for key, value in options.items()):
+                p.error("upper MoE options contradict the initial snapshot")
             config.update(options)
         if geometry.dim % geometry.n_heads:
             p.error("training dimension must be divisible by the head count")
