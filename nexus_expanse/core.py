@@ -60,9 +60,10 @@ class NexusLayer(nn.Module):
             packed = F.linear(hidden, self.attn.in_proj_weight, self.attn.in_proj_bias)
         q, k, v = (part.reshape(batch, length, heads, width // heads).transpose(1, 2)
                    for part in packed.chunk(3, dim=-1))
+        mask_options = {} if causal_mask is None else {"attn_mask": ~causal_mask}
         context = F.scaled_dot_product_attention(
-            q, k, v, attn_mask=None if causal_mask is None else ~causal_mask,
-            is_causal=causal_mask is None, dropout_p=self.attn.dropout if self.training else 0.0,
+            q, k, v, is_causal=causal_mask is None,
+            dropout_p=self.attn.dropout if self.training else 0.0, **mask_options,
         )
         return context.transpose(1, 2).reshape(batch, length, width)
 

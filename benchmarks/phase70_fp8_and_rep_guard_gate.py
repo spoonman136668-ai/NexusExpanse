@@ -152,7 +152,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--pytest-log", type=Path, required=True)
     args = parser.parse_args()
-    assert git(ROOT, "rev-parse", "HEAD^^") == BASE and not git(ROOT, "status", "--porcelain")
+    assert git(ROOT, "rev-parse", "HEAD^^^") == BASE and not git(ROOT, "status", "--porcelain")
     for checkout, sha in ((args.parent, BASE), (args.release, RELEASE)):
         assert git(checkout, "rev-parse", "HEAD") == sha and not git(checkout, "status", "--porcelain")
     torch.set_num_threads(1)

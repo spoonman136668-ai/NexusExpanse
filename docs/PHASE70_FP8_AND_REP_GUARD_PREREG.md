@@ -11,3 +11,5 @@ The inference prefix probes use evaluation mode. FP8 training scales each flatte
 Require bare offline pytest with zero failures, skips, or warnings. Save the full frozen receipt and report engineering, scientific gate, and deployment separately.
 
 The initial freeze at `fbc5973` was superseded to fix a pytest parametrization warning and to run 100 decode probes in each guard mode. The final run repeats all five seeds with the original implementation, corpus, and thresholds.
+
+The suite at `8bd7382` caught an explicit null SDPA mask keyword on the flag-off path. The final freeze restores the original call signature where no mask is supplied and repeats all qualification checks. The earlier seeded BPB deltas were +0.003756, +0.022579, +0.025880, −0.021260, and +0.022581. The fixture recorded zero remaining loops in each seed. The final run uses the same corpus and thresholds.
