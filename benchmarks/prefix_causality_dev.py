@@ -56,6 +56,35 @@ def run_boundary(lower_dim=0, lower_heads=0):
                 torch=str(torch.__version__), seeds=100, fails=failures, max_diff=max_diff)
 
 
+@torch.inference_mode()
+def run_snapshots(snapshots):
+    """Probe strict prefix causality of native exported weights."""
+    from nexus_expanse.unified import NexusExpanseUnified
+
+    torch.set_num_threads(1)
+    models = [NexusExpanseUnified.restore(raw).backbone for raw in snapshots]
+    if not models:
+        raise ValueError("supply one or more snapshots")
+    maximum, failures = 0.0, []
+    for seed in range(100):
+        model = models[seed % len(models)]
+        length = min(32, model.max_seq_len)
+        if model.boundary_gate is not None:
+            length = max(length, min(model.max_seq_len + 3, 99))
+        generator = torch.Generator().manual_seed(seed)
+        raw = torch.randint(0, 256, (1, length), generator=generator)
+        raw[0, 0] = 32
+        full = model.forward_neural(raw)[:2]
+        cuts = sorted({1, length // 2, length - 1} - {0, length})
+        differences = (float((x - y[:, :cut]).abs().max()) for cut in cuts
+                       for x, y in zip(model.forward_neural(raw[:, :cut])[:2], full, strict=True))
+        diff = max(differences, default=0.0)
+        maximum = max(maximum, diff)
+        if diff != 0:
+            failures.append(dict(seed=seed, max_diff=diff))
+    return dict(seeds=100, max_diff=maximum, fails=failures)
+
+
 if __name__ == "__main__":
     import argparse
 
@@ -63,9 +92,18 @@ if __name__ == "__main__":
     parser.add_argument("--boundary", action="store_true", help="probe boundary-selective compute")
     parser.add_argument("--lower-dim", type=int, default=0)
     parser.add_argument("--lower-heads", type=int, default=0)
+    parser.add_argument("--snapshot", action="append", type=Path, help="probe an exported native snapshot")
     args = parser.parse_args()
+    if args.snapshot and (args.boundary or args.lower_dim or args.lower_heads):
+        parser.error("snapshot probes use the saved geometry")
     if (args.lower_dim or args.lower_heads) and not args.boundary:
         parser.error("lower geometry requires --boundary")
-    result = run_boundary(args.lower_dim, args.lower_heads) if args.boundary else run()
+    if args.snapshot:
+        from nexus_expanse.snapshot_io import read_snapshot
+        from nexus_expanse.unified import NexusExpanseUnified
+
+        result = run_snapshots([read_snapshot(path, NexusExpanseUnified.SNAPSHOT_LIMIT) for path in args.snapshot])
+    else:
+        result = run_boundary(args.lower_dim, args.lower_heads) if args.boundary else run()
     print(json.dumps(result))
     sys.exit(bool(result["fails"]))

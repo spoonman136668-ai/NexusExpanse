@@ -1360,6 +1360,21 @@ def weight_edit_command(args):
     return 0
 
 
+
+def edit_weights_command(args):
+    from nexus_expanse.weight_surgery import edit_snapshots, load_edits
+
+    if args.out_snapshot.exists():
+        raise FileExistsError(args.out_snapshot)
+    raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
+    edits = load_edits(args.edits_jsonl)
+    result = edit_snapshots(raw, edits, args.anchor_bin.read_bytes(),
+                            edit_layer=args.edit_layer, null_reg=args.null_reg)
+    encoded, receipt = result["protected"]
+    atomic_bytes(args.out_snapshot, encoded)
+    emit(dict(command="edit-weights", status="PASS", saved_snapshot=str(args.out_snapshot), **receipt))
+
+
 def route_prefix_check(route, raw, original):
     cut = raw.size(1) // 2
     alternate = raw.clone()
@@ -1774,6 +1789,15 @@ def parser():
     edit.add_argument("--retain-hex", default=bytes(range(128, 152)).hex())
     edit.add_argument("--out", type=Path, required=True)
     edit.set_defaults(handler=weight_edit_command)
+
+    surgery = sub.add_parser("edit-weights", help="apply a local null-space protected edit to a native snapshot")
+    surgery.add_argument("--snapshot", type=Path, required=True)
+    surgery.add_argument("--edits-jsonl", type=Path, required=True)
+    surgery.add_argument("--anchor-bin", type=Path, required=True)
+    surgery.add_argument("--edit-layer", type=int, help="zero-based upper layer (default: middle of upper span)")
+    surgery.add_argument("--null-reg", type=float, default=0.1, help="positive preservation damping")
+    surgery.add_argument("--out-snapshot", type=Path, required=True)
+    surgery.set_defaults(handler=edit_weights_command)
 
     route = sub.add_parser("route-stream", help="forecast raw bytes with a saved multi-skill bank")
     bank_source = route.add_mutually_exclusive_group(required=True)
