@@ -109,6 +109,9 @@ def add_scaling_arguments(parser):
     parser.add_argument("--boundary-stride-cap", type=int, default=16, help="maximum gap between upper updates")
     parser.add_argument("--lower-dim", type=int, default=0, help="compact byte width (0 keeps the full width)")
     parser.add_argument("--lower-heads", type=int, default=0, help="compact attention heads (0 scales automatically)")
+    parser.add_argument("--soft-mtp-horizon", type=int, default=1, help="next-byte-only at 1")
+    parser.add_argument("--soft-mtp-weight", type=float, default=0.3, help="mean auxiliary loss weight")
+    parser.add_argument("--soft-mtp-mode", choices=("soft", "hard"), default="soft")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
                         help="micro-batches per optimizer update")
     parser.add_argument("--grad-checkpoint", action="store_true",
@@ -294,8 +297,16 @@ def initialize_from_snapshot(model, snapshot):
         state["pos_emb.weight"] = target
     add_boundary = (getattr(model, "boundary_gate", None) is not None
                     and getattr(snapshot.backbone, "boundary_gate", None) is None)
-    initialized = model.load_state_dict(state, strict=not add_boundary)
-    if initialized.unexpected_keys or set(initialized.missing_keys) != ({"boundary_gate"} if add_boundary else set()):
+    missing = {"boundary_gate"} if add_boundary else set()
+    source_mtp = getattr(snapshot.backbone, "mtp_proj", None)
+    target_mtp = getattr(model, "mtp_proj", None)
+    if source_mtp is None and target_mtp is not None:
+        missing.update("mtp_proj." + name for name in target_mtp.state_dict())
+    elif source_mtp is not None and target_mtp is None:
+        for name in source_mtp.state_dict():
+            state.pop("mtp_proj." + name)
+    initialized = model.load_state_dict(state, strict=not missing)
+    if initialized.unexpected_keys or set(initialized.missing_keys) != missing:
         raise ValueError("initial snapshot tensors do not match training geometry")
 
 
@@ -365,18 +376,23 @@ def training_rows(data, geometry, step, *, focus_domain="all"):
 
 def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None):
     regularize = vicreg is not None and vicreg.weight and model.training
+    use_mtp = model.training and getattr(model, "mtp_proj", None) is not None
     with torch.autocast(device.type, dtype=torch.bfloat16, enabled=dtype == "bf16"):
         if regularize:
             outputs, hidden = forward_with_pre_norm(model, batch[:, :-1])
-            out = outputs[0]
         else:
-            out = model.forward_neural(batch[:, :-1])[0]
+            outputs = model.forward_neural(batch[:, :-1])
+        out = outputs[0]
         if alpha:
             log_native = out[keep].float().log_softmax(-1) + math.log1p(-alpha)
             log_prior = prior[batch[:, :-1][keep]] + math.log(alpha)
             loss = F.nll_loss(torch.logaddexp(log_native, log_prior), batch[:, 1:][keep], reduction=reduction)
         else:
             loss = F.cross_entropy(out[keep], batch[:, 1:][keep], reduction=reduction)
+        if use_mtp:
+            from nexus_expanse.soft_mtp import auxiliary_loss
+
+            loss = loss + auxiliary_loss(model, outputs[1], out, batch[:, 1:], keep, reduction=reduction)
     if regularize:
         penalty = vicreg.penalty(hidden, keep)
         loss = loss + (penalty * keep.sum() if reduction == "sum" else penalty)
@@ -683,7 +699,12 @@ def main(argv=None):
     action.add_argument("--cold", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--cold-init-snapshot-sha256", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
+    from nexus_expanse.soft_mtp import OPTIONS, validate
+
     try:
+        validate(args.soft_mtp_horizon, args.soft_mtp_weight, args.soft_mtp_mode)
+        if args.smoke and args.soft_mtp_horizon != 1:
+            raise ValueError("the frozen smoke profile does not use soft MTP")
         validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
     except ValueError as exc:
         p.error(str(exc))
@@ -793,6 +814,23 @@ def main(argv=None):
             if "boundary_upper_start" in config and any(config[key] != value for key, value in options.items()):
                 p.error("boundary options contradict the initial snapshot")
             config.update(options)
+        if args.soft_mtp_horizon > 1:
+            if architecture is None:
+                backbone = "causal_attention_skill" if skill or args.skill_backbone else "causal_attention_monarch"
+                config = dict(dim=geometry.dim, n_layers=geometry.layers, n_heads=geometry.n_heads,
+                              ffn_mult=2, max_seq_len=geometry.context)
+                if backbone == "causal_attention_skill":
+                    config.update(ffn_kind="dense", untied_readout=True)
+                architecture = dict(kind="attention", config=config)
+            if architecture["kind"] != "attention":
+                p.error("soft MTP requires the attention backbone")
+            config = architecture["config"]
+            if config.get("soft_mtp_horizon", args.soft_mtp_horizon) != args.soft_mtp_horizon:
+                p.error("soft MTP horizon differs from the initial snapshot")
+            config.update((name, getattr(args, name)) for name in OPTIONS)
+        elif architecture is not None:
+            for name in OPTIONS:
+                architecture["config"].pop(name, None)
         if geometry.dim % geometry.n_heads:
             p.error("training dimension must be divisible by the head count")
         if snapshot is None and backbone == "hybrid" and geometry.layers != 2:

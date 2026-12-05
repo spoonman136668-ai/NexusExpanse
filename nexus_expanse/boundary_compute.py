@@ -1,6 +1,7 @@
 """Causal byte-local and compact boundary attention."""
 
 from collections import deque
+from copy import copy
 
 import torch
 from torch.nn import functional as F
@@ -106,6 +107,7 @@ class BoundaryKVCache:
     def reset(self):
         self.position = 0
         self.upper_hidden = None
+        self.last_hidden = None
         self.last_boundary = 0
         self.boundary_positions = deque()
         self.kv = []
@@ -168,7 +170,91 @@ class BoundaryKVCache:
             self.boundary_positions.append(pos)
         hidden = model.out_norm(lower + model.boundary_gate.tanh() * self.upper_hidden)
         self.position += 1
+        if model.mtp_proj is not None:
+            self.last_hidden = hidden[0]
         return F.linear(hidden, model.readout_weight)[0], hidden[0]
+
+    @torch.inference_mode()
+    def forward_block(self, raw):
+        """Run one causal block, keeping the scalar attention geometry for parity.
+
+        Lower layers see every query. Upper layers see only real boundaries.
+        Only touched ring slots are journaled, and any greedy prefix can commit.
+        """
+        if self.probe is not None or type(raw) is not bytes or not 1 <= len(raw) <= self.limit:
+            raise ValueError("expected an unprobed byte block fitting the boundary cache")
+        model, start = self.model, self.position
+        cut = model.boundary_upper_start
+        positions = tuple(range(start, start + len(raw)))
+        slots = torch.tensor([pos % self.limit for pos in positions], device=self.device)
+        lower_kv = self.kv[:cut]
+        before = [tuple(t.index_select(2, slots) for t in pair) for pair in lower_kv]
+        staged = copy(self)
+        staged.kv = self.kv.copy()
+        lower = [(model.emb.weight[byte] + model.pos_emb.weight[pos % self.limit])[None]
+                 for pos, byte in zip(positions, raw, strict=True)]
+        try:
+            for index, layer in enumerate(model.layers[:cut]):
+                for step, pos in enumerate(positions):
+                    staged.position = pos
+                    lower[step] = staged._layer(index, layer, lower[step], pos % self.limit)
+            after = [tuple(t.index_select(2, slots) for t in pair) for pair in lower_kv]
+        finally:
+            for pair, saved in zip(lower_kv, before, strict=True):
+                for tensor, previous in zip(pair, saved, strict=True):
+                    tensor.index_copy_(2, slots, previous)
+
+        boundaries = self.boundary_positions.copy()
+        last_boundary = self.last_boundary
+        upper, evictions, metadata = {}, [], []
+        for step, (pos, byte) in enumerate(zip(positions, raw, strict=True)):
+            evict = bool(boundaries and pos - boundaries[0] >= self.limit)
+            if evict:
+                boundaries.popleft()
+            evictions.append(evict)
+            if pos == 0 or byte in STRUCTURAL or pos - last_boundary == model.boundary_stride_cap:
+                vector = lower[step]
+                upper[step] = vector if model.boundary_up_proj is None else model.boundary_up_proj(vector)
+                last_boundary = pos
+                boundaries.append(pos)
+            metadata.append((last_boundary, tuple(boundaries)))
+
+        upper_kv = []
+        for index in range(cut, len(model.layers)):
+            history = []
+            for step, pos in enumerate(positions):
+                if evictions[step]:
+                    staged.kv[index] = tuple(t[:, :, 1:].clone() for t in staged.kv[index])
+                if step in upper:
+                    staged.position = pos
+                    upper[step] = staged._layer(index, model.layers[index], upper[step], pos % self.limit)
+                history.append(staged.kv[index])
+            upper_kv.append(history)
+
+        carried, records, logits = self.upper_hidden, [], []
+        gain = model.boundary_gate.tanh()
+        for step, vector in enumerate(lower):
+            if step in upper:
+                carried = upper[step] if model.boundary_down_proj is None else model.boundary_down_proj(upper[step])
+            hidden = model.out_norm(vector + gain * carried)
+            records.append((carried, hidden[0]))
+            logits.append(F.linear(hidden, model.readout_weight)[0])
+
+        @torch.inference_mode()
+        def commit(count):
+            if self.position != start or not 1 <= count <= len(raw):
+                raise ValueError("invalid or stale boundary block commit")
+            for pair, replacements in zip(lower_kv, after, strict=True):
+                for tensor, replacement in zip(pair, replacements, strict=True):
+                    tensor.index_copy_(2, slots[:count], replacement[:, :, :count])
+            index = count - 1
+            self.kv[cut:] = [history[index] for history in upper_kv]
+            self.upper_hidden, self.last_hidden = records[index]
+            self.last_boundary, retained = metadata[index]
+            self.boundary_positions = deque(retained)
+            self.position += count
+
+        return logits, commit
 
     @torch.inference_mode()
     def _observe(self, byte):

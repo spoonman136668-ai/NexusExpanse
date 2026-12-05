@@ -136,6 +136,9 @@ class NexusExpanseByteCore(nn.Module):
         boundary_stride_cap: int = 16,
         lower_dim: int = 0,
         lower_heads: int = 0,
+        soft_mtp_horizon: int = 1,
+        soft_mtp_weight: float = 0.3,
+        soft_mtp_mode: str = "soft",
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -194,6 +197,19 @@ class NexusExpanseByteCore(nn.Module):
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
         self.fast_weights = HebbianFastWeightAdapter(dim=byte_dim, vocab_size=256, lr=fast_lr)
+        from nexus_expanse.soft_mtp import projections, validate
+
+        validate(soft_mtp_horizon, soft_mtp_weight, soft_mtp_mode)
+        self.soft_mtp_horizon = soft_mtp_horizon
+        self.soft_mtp_weight = soft_mtp_weight
+        self.soft_mtp_mode = soft_mtp_mode
+        self.mtp_proj = projections(byte_dim, max_seq_len, soft_mtp_horizon) if soft_mtp_horizon > 1 else None
+
+    def draft_bytes(self, hidden, count):
+        if not count:
+            return []
+        return [int(F.linear(hidden + project(hidden), self.readout_weight).argmax())
+                for project in self.mtp_proj[:count]]
 
     def new_kv_cache(self, *, batched=False, **cache_options):
         """Create an independent inference stream for frozen weights."""

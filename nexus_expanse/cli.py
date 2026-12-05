@@ -278,6 +278,8 @@ def generate_command(args):
             raise ValueError(f"expected between 1 and {MAX_STREAM_CHUNK} prompt bytes")
     else:
         prompt = parsed_hex(args.prompt_hex, MAX_STREAM_CHUNK)
+    if args.speculative_mtp and (args.temperature or args.adapt or args.engram_index or args.self_monitor):
+        raise ValueError("--speculative-mtp requires greedy decoding without adaptation, engram or monitoring")
     bank = selected_bank(args)
     if args.route_domain is not None and (bank is None or args.route_mode != "explicit"):
         raise ValueError("--route-domain requires --specialist-bank and --route-mode explicit")
@@ -306,7 +308,8 @@ def generate_command(args):
                                always_wake=args.always_wake, no_episodic=args.no_episodic)
             data = bank.snapshot(route)
             routing = dict(specialist_bank_sha256=bank.sha256, route_mode=mode, routing=route.report())
-        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device)
+        cache_options = {"fast_kv_cache": True} if args.fast_kv_cache else {}
+        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device, **cache_options)
         model.no_episodic = args.no_episodic
         if args.always_wake:
             model.reader.minimum_probability = 2.0
@@ -318,15 +321,29 @@ def generate_command(args):
             monitor, tap = DecodeMonitor(artifact), HiddenTap()
             scope = tap.attach(model)
             options = dict(monitor=monitor, hidden_tap=tap)
+        speculative = {}
         with scope:
             start = time.perf_counter()
             forecast = model.prefill(prompt, adapt=args.adapt)
             prefill_elapsed = time.perf_counter() - start
             start = time.perf_counter()
-            generated = continuation(model, forecast, args.max_bytes, adapt=args.adapt,
-                                     temperature=args.temperature, top_p=args.top_p, seed=args.seed, prompt=prompt,
-                                     repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
-                                     forecast_filter=forecast_filter, **options)
+            if args.speculative_mtp:
+                from nexus_expanse.soft_mtp import speculative_continuation
+
+                def choose(probabilities, output):
+                    if args.repetition_penalty > 1:
+                        window = args.repeat_window
+                        recent = (prompt[-window:] + output[-window:])[-window:]
+                        probabilities = repetition_adjusted_logs(probabilities, recent, args.repetition_penalty)
+                    return int(probabilities.argmax())
+
+                generated, report = speculative_continuation(model, forecast, args.max_bytes, choose)
+                speculative["speculative_mtp"] = report
+            else:
+                generated = continuation(model, forecast, args.max_bytes, adapt=args.adapt,
+                                         temperature=args.temperature, top_p=args.top_p, seed=args.seed, prompt=prompt,
+                                         repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
+                                         forecast_filter=forecast_filter, **options)
             elapsed = time.perf_counter() - start
         engram_report = ({} if engram is None else dict(engram_hits=hits, engram_hit_rate=hits / len(generated),
                                                        engram_index_sha256=engram.index_sha256))
@@ -339,7 +356,7 @@ def generate_command(args):
             repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
             always_wake=bool(args.always_wake), no_episodic=bool(args.no_episodic),
             donor_forward_calls=guard.donor_forward_calls,
-            **engram_report, **monitor_report, **routing,
+            **engram_report, **monitor_report, **routing, **speculative,
         ))
 
 
@@ -1202,6 +1219,11 @@ def train_command(args):
     for name in ("lower_dim", "lower_heads"):
         if getattr(args, name):
             command.extend(("--" + name.replace("_", "-"), str(getattr(args, name))))
+    from nexus_expanse.soft_mtp import OPTIONS
+
+    if (args.soft_mtp_horizon, args.soft_mtp_weight, args.soft_mtp_mode) != (1, 0.3, "soft"):
+        for name in OPTIONS:
+            command.extend(("--" + name.replace("_", "-"), str(getattr(args, name))))
     if args.use_sdpa:
         command.append("--use-sdpa")
     if args.init_skill:
@@ -1484,6 +1506,8 @@ def parser():
     generate.add_argument("--repetition-penalty", type=parse_repetition_penalty, default=1.0)
     generate.add_argument("--repeat-window", type=int, choices=range(1, MAX_REPEAT_WINDOW + 1), default=64,
                           metavar="1..512")
+    generate.add_argument("--speculative-mtp", action="store_true", help="verify a greedy boundary byte draft")
+    generate.add_argument("--fast-kv-cache", action="store_true", help="use the native fast cache")
     generate.add_argument("--always-wake", action="store_true", help="keep every observed byte on the neural path")
     generate.add_argument("--no-episodic", action="store_true", help="bypass episodic memory during decode")
     generate.add_argument("--adapt", action="store_true", help="adapt online memory in the restored session")
