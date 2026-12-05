@@ -54,8 +54,8 @@ def fork_runtime(runtime, *, adapt):
 
 
 class _Lane:
-    def __init__(self, engine, prompt, stop, allow_think):
-        self.model = engine._restore()
+    def __init__(self, engine, model, prompt, stop, allow_think):
+        self.model = model
         self.engram = engine.engram
         self.engram_alpha = engine.engram_alpha
         self.adapt = engine.adapt
@@ -124,8 +124,13 @@ class _Lane:
 
 
 def decode(engine, prompt, length, stop, temperature, top_p, generators, allow_think, offset):
+    with engine._prompt_runtime(prompt) as model:
+        return _decode(engine, model, prompt, length, stop, temperature, top_p, generators, allow_think, offset)
+
+
+def _decode(engine, model, prompt, length, stop, temperature, top_p, generators, allow_think, offset):
     started = time.perf_counter()
-    trunk = _Lane(engine, prompt, stop, allow_think)
+    trunk = _Lane(engine, model, prompt, stop, allow_think)
     qualifying_entropy = None
     choices = None
     with trunk.capture():

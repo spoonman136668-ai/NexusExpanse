@@ -34,6 +34,7 @@ class NexusLayer(nn.Module):
     ) -> None:
         super().__init__()
         self.use_sdpa = use_sdpa
+        self.qkv_adapter = None
         self.attn_norm = nn.LayerNorm(dim)
         self.attn = nn.MultiheadAttention(dim, n_heads, dropout=dropout, batch_first=True)
         self.drop = nn.Dropout(dropout)
@@ -48,11 +49,17 @@ class NexusLayer(nn.Module):
             ffn_kind=ffn_kind,
         )
 
+    def project_qkv(self, hidden, *, bias=False):
+        packed = F.linear(hidden, self.attn.in_proj_weight, self.attn.in_proj_bias if bias else None)
+        if self.qkv_adapter is not None:
+            packed = packed + self.qkv_adapter(hidden).to(packed.dtype)
+        return packed
+
     def sdpa_context(self, hidden):
         """Compute the causal context before the existing output projection."""
         batch, length, width = hidden.shape
         heads = self.attn.num_heads
-        packed = F.linear(hidden, self.attn.in_proj_weight, self.attn.in_proj_bias)
+        packed = self.project_qkv(hidden, bias=True)
         q, k, v = (part.reshape(batch, length, heads, width // heads).transpose(1, 2)
                    for part in packed.chunk(3, dim=-1))
         context = F.scaled_dot_product_attention(
@@ -62,7 +69,7 @@ class NexusLayer(nn.Module):
 
     def attention_residual(self, x, causal_mask):
         h = self.attn_norm(x)
-        if self.use_sdpa and causal_mask is None:
+        if self.qkv_adapter is not None or (self.use_sdpa and causal_mask is None):
             attn = self.attn.out_proj(self.sdpa_context(h))
         else:
             attn, _ = self.attn(h, h, h, attn_mask=causal_mask, need_weights=False)
@@ -208,10 +215,10 @@ class NexusExpanseByteCore(nn.Module):
     def readout_weight(self):
         return self.emb.weight if self.readout is None else self.readout.weight
 
-    def _backbone_inputs(self, tokens):
+    def _backbone_inputs(self, tokens, *, pad_eval=True):
         # Exact short-prefix comparisons require the same kernel geometry.
         fixed = self.fixed_eval_geometry or self.use_sdpa or any(layer.ffn.enable_skip for layer in self.layers)
-        if not self.training and fixed:
+        if pad_eval and not self.training and fixed:
             if tokens.shape[1] > self.max_seq_len:
                 raise ValueError("input exceeds position embedding length")
             tokens = F.pad(tokens, (0, self.max_seq_len - tokens.shape[1]))

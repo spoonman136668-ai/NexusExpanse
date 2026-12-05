@@ -113,8 +113,7 @@ class CausalKVCache:
         self.reset()
         self.history.extend(events)
         for i, layer in enumerate(m.layers):
-            weight = layer.attn.in_proj_weight
-            packed = F.linear(layer.attn_norm(x), weight)
+            packed = layer.project_qkv(layer.attn_norm(x))
             q, k, v = _project(packed, layer.attn)
             keys, values = self.kv[i]
             keys[:, :length].copy_(k[0, :, :length])
@@ -160,7 +159,7 @@ class CausalKVCache:
         x = (m.emb.weight[byte] + m.pos_emb.weight[pos])[None]
         for layer, (keys, values) in zip(m.layers, self.kv, strict=True):
             attn = layer.attn
-            q, k, v = _project(F.linear(layer.attn_norm(x), attn.in_proj_weight)[:, None], attn)
+            q, k, v = _project(layer.project_qkv(layer.attn_norm(x))[:, None], attn)
             context = _write_attention(q, k, v, keys[None], values[None], pos).reshape(1, -1)
             x = x + attn.out_proj(context)
             h = layer.ffn_norm(x)
@@ -179,7 +178,7 @@ class CausalKVCache:
             attn = layer.attn
             scratch.zero_()
             scratch[pos] = layer.attn_norm(x)
-            packed = F.linear(scratch,attn.in_proj_weight)[None]
+            packed = layer.project_qkv(scratch)[None]
             q,k,v = _project(packed, attn)
             keys,values = self.kv[i]
             keys[:,pos] = k[0,:,pos]
@@ -262,7 +261,7 @@ class CandidateKVCache:
         split = []
         for i, layer in enumerate(model.layers):
             attn = layer.attn
-            q, k, v = _project(F.linear(layer.attn_norm(x), attn.in_proj_weight), attn)
+            q, k, v = _project(layer.project_qkv(layer.attn_norm(x)), attn)
             if refill and self.fast_kv_cache:
                 keys, values = self.kv[i]
                 keys[:, :, :length].copy_(k)
@@ -284,7 +283,7 @@ class CandidateKVCache:
         x = model.emb(byte) + model.pos_emb.weight[pos]
         for layer, (keys, values) in zip(model.layers, self.kv, strict=True):
             attn = layer.attn
-            q, k, v = _project(F.linear(layer.attn_norm(x), attn.in_proj_weight)[:, None], attn)
+            q, k, v = _project(layer.project_qkv(layer.attn_norm(x))[:, None], attn)
             context = _write_attention(q, k, v, keys, values, pos).reshape(self.count, -1)
             x = self._feed_forward(layer, x + attn.out_proj(context))
         return F.linear(model.out_norm(x), model.readout_weight)
@@ -327,7 +326,7 @@ class CandidateKVCache:
         x = model.emb(byte) + model.pos_emb.weight[pos]
         for layer, (prefix_k, prefix_v, keys, values) in zip(model.layers, self.kv, strict=True):
             attn = layer.attn
-            packed = F.linear(layer.attn_norm(x), attn.in_proj_weight)[:, None]
+            packed = layer.project_qkv(layer.attn_norm(x))[:, None]
             q, k, v = _project(packed, attn)
             keys[:, :, slot:slot + 1].copy_(k)
             values[:, :, slot:slot + 1].copy_(v)

@@ -134,7 +134,10 @@ def select_and_repair(engine, prompt, public, *, candidates, max_bytes, stop_byt
                       temperature, top_p, max_code_repairs, waves=None):
     if type(max_code_repairs) is not int or not 0 <= max_code_repairs <= MAX_CODE_REPAIRS:
         raise ValueError(f"max_code_repairs must be in 0..{MAX_CODE_REPAIRS}")
-    from nexus_expanse.verified_search import merged_branching
+    from nexus_expanse.verified_search import VerifiedByteSearch, merged_branching
+
+    if isinstance(engine, VerifiedByteSearch):
+        engine = engine.for_prompt(prompt)
 
     pool, rollouts = [], []
     donor_calls = 0

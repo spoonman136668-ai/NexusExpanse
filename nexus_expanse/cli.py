@@ -306,7 +306,7 @@ def generate_command(args):
                                always_wake=args.always_wake, no_episodic=args.no_episodic)
             data = bank.snapshot(route)
             routing = dict(specialist_bank_sha256=bank.sha256, route_mode=mode, routing=route.report())
-        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device)
+        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device, **kv_decode_options(args))
         model.no_episodic = args.no_episodic
         if args.always_wake:
             model.reader.minimum_probability = 2.0
@@ -318,7 +318,10 @@ def generate_command(args):
             monitor, tap = DecodeMonitor(artifact), HiddenTap()
             scope = tap.attach(model)
             options = dict(monitor=monitor, hidden_tap=tap)
-        with scope:
+        from nexus_expanse.ttt_lora import adapted_runtime
+
+        ttt, ttt_report = ttt_options(args)
+        with adapted_runtime(model, prompt, ttt), scope:
             start = time.perf_counter()
             forecast = model.prefill(prompt, adapt=args.adapt)
             prefill_elapsed = time.perf_counter() - start
@@ -339,7 +342,7 @@ def generate_command(args):
             repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
             always_wake=bool(args.always_wake), no_episodic=bool(args.no_episodic),
             donor_forward_calls=guard.donor_forward_calls,
-            **engram_report, **monitor_report, **routing,
+            **engram_report, **monitor_report, **routing, **ttt_report,
         ))
 
 
@@ -431,6 +434,21 @@ def add_kv_decode_arguments(parser):
     parser.add_argument("--fast-bf16-decode", action="store_true", help="keep active decode weights in BF16")
 
 
+def add_ttt_arguments(parser):
+    parser.add_argument("--ttt-steps", type=int, default=0, help="prompt-only next-byte LoRA updates")
+    parser.add_argument("--ttt-rank", type=int, default=8, help="rank of the temporary upper-layer adapter")
+    parser.add_argument("--ttt-lr", type=float, default=1e-3, help="learning rate for prompt adaptation")
+
+
+def ttt_options(args):
+    from nexus_expanse.ttt_lora import TTTOptions
+
+    options = TTTOptions(getattr(args, "ttt_steps", 0), getattr(args, "ttt_rank", 8),
+                         getattr(args, "ttt_lr", 1e-3))
+    report = dict(ttt_steps=options.steps, ttt_rank=options.rank, ttt_lr=options.lr) if options.steps else {}
+    return options, report
+
+
 def add_inline_arguments(parser):
     parser.add_argument("--inline-tools", action="store_true")
     parser.add_argument("--max-inline-tools", type=int, default=3)
@@ -486,7 +504,7 @@ def search_verified_command(args):
     if args.verifier == "arithmetic" and args.tests_json is not None:
         raise ValueError("arithmetic does not take test cases")
     code_options = code_repair_options(args)
-    decode_options = kv_decode_options(args)
+    decode_options = {**kv_decode_options(args), **ttt_options(args)[1]}
     tests = spec = None
     if code_options:
         from nexus_expanse.code_repair import PublicPython
@@ -839,7 +857,7 @@ def eval_ladder_command(args):
         raise ValueError("eval-ladder requires Git source provenance") from exc
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     device = scaling.device_for(args.device, "fp32")
-    decode_options = kv_decode_options(args)
+    decode_options = {**kv_decode_options(args), **ttt_options(args)[1]}
     options = dict(device=device, always_wake=args.always_wake, no_episodic=args.no_episodic, **decode_options)
     engine, router = None, None
     if bank is None:
@@ -1468,7 +1486,7 @@ def parser():
     stream.add_argument("--save-snapshot", type=Path)
     stream.set_defaults(handler=stream_command)
 
-    generate = sub.add_parser("generate", help="generate UTF-8 text and raw bytes from a unified snapshot")
+    generate = sub.add_parser("generate", aliases=["decode"], help="generate UTF-8 text and raw bytes from a unified snapshot")
     add_bank_source_arguments(generate)
     generate.add_argument("--route-domain", help="specialist name to match in explicit routing mode")
     generate.add_argument("--snapshot-sha256")
@@ -1489,6 +1507,8 @@ def parser():
     generate.add_argument("--adapt", action="store_true", help="adapt online memory in the restored session")
     add_engram_arguments(generate)
     add_monitor_arguments(generate)
+    add_kv_decode_arguments(generate)
+    add_ttt_arguments(generate)
     generate.set_defaults(handler=generate_command)
 
     specialist_bank = sub.add_parser("pack-specialist-bank", help="verify and pin named native snapshots")
@@ -1511,6 +1531,7 @@ def parser():
     add_process_repair_arguments(search)
     add_code_repair_arguments(search)
     add_kv_decode_arguments(search)
+    add_ttt_arguments(search)
     add_entropy_branching_arguments(search)
     add_inline_arguments(search)
     add_abstention_arguments(search)
@@ -1672,6 +1693,7 @@ def parser():
     add_process_repair_arguments(ladder)
     add_code_repair_arguments(ladder)
     add_kv_decode_arguments(ladder)
+    add_ttt_arguments(ladder)
     add_entropy_branching_arguments(ladder)
     add_inline_arguments(ladder)
     add_abstention_arguments(ladder)

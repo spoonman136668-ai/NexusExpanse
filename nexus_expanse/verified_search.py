@@ -1,5 +1,6 @@
 """Bounded test-time byte search with a pure, deterministic AST interpreter."""
 from contextlib import closing, nullcontext
+from copy import copy
 from dataclasses import dataclass, replace
 import ast
 import hashlib
@@ -17,6 +18,7 @@ from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.expr_verifier import MAX_DEPTH, MAX_NODES, MAX_SOURCE, MAX_VALUE
 from nexus_expanse.kv_cache import CausalKVCache
 from nexus_expanse.structured_verifiers import MAX_TEXT, STRUCTURED, THINK_CLOSE, THINK_OPEN, final_answer
+from nexus_expanse.ttt_lora import TTTOptions, adapted_runtime, fit
 from nexus_expanse.unified import NexusExpanseUnified
 
 MAX_CASES = 32
@@ -442,7 +444,8 @@ class VerifiedByteSearch:
                  no_episodic=False, engram=None, engram_alpha=0.35, adapt=False, batch_candidates=True,
                  monitor_factory=None, fast_kv_cache=False, kv_evict_stride=1, fast_bf16_decode=False,
                  inline_tools=False, max_inline_tools=3, data_firewall=False,
-                 entropy_branching=False, branch_entropy_threshold=1.0, branch_boundary_only=True):
+                 entropy_branching=False, branch_entropy_threshold=1.0, branch_boundary_only=True,
+                 ttt_steps=0, ttt_rank=8, ttt_lr=1e-3):
         if type(snapshot) is not bytes or not 1 <= len(snapshot) <= NexusExpanseUnified.SNAPSHOT_LIMIT:
             raise ValueError("expected a bounded unified snapshot")
         self.snapshot_sha256 = hashlib.sha256(snapshot).hexdigest()
@@ -473,6 +476,9 @@ class VerifiedByteSearch:
         self.branch_boundary_only = branch_boundary_only
         self.engram = engram
         self.engram_alpha = engram_alpha
+        self.ttt = TTTOptions(ttt_steps, ttt_rank, ttt_lr)
+        self._prompt_adapter = None
+        self._prompt_fitted = False
 
     def _restore(self):
         model = NexusExpanseUnified.restore(self.snapshot, fast_decode=True, decode_device=self.device,
@@ -482,9 +488,23 @@ class VerifiedByteSearch:
             model.reader.minimum_probability = 2.0
         return model
 
+    def for_prompt(self, prompt):
+        if not self.ttt.steps or self._prompt_fitted:
+            return self
+        if type(prompt) is not bytes or not 1 <= len(prompt) <= MAX_PROMPT:
+            raise ValueError("expected a bounded raw-byte prompt")
+        engine = copy(self)
+        with forbid_donor_forward():
+            model = self._restore()
+            engine._prompt_adapter = fit(getattr(model.stream, "model", None), prompt, self.ttt)
+        engine._prompt_fitted = True
+        return engine
+
+    def _prompt_runtime(self, prompt):
+        return adapted_runtime(self._restore(), prompt, self.ttt, self._prompt_adapter, fitted=self._prompt_fitted)
+
     def _forecasts(self, prompt, tap=None):
-        model = self._restore()
-        with (tap.attach(model) if tap is not None else nullcontext()):
+        with self._prompt_runtime(prompt) as model, (tap.attach(model) if tap is not None else nullcontext()):
             forecast = model.prefill(prompt, adapt=self.adapt)
             store = self.engram
             suffix = prompt[-store.max_order:] if store is not None else b""
@@ -529,6 +549,7 @@ class VerifiedByteSearch:
 
             if offset + candidates > MAX_BRANCHES:
                 raise ValueError("entropy branching supports at most 8 candidates")
+        engine = self.for_prompt(prompt)
         generators = [None if index == 0 else torch.Generator().manual_seed((seed + index) % 2**64)
                       for index in range(offset, offset + candidates)]
         with forbid_donor_forward() as guard:
@@ -539,12 +560,12 @@ class VerifiedByteSearch:
                 from nexus_expanse.entropy_branching import decode
 
                 rows, inline_states, branching = decode(
-                    self, prompt, max_bytes, stop_bytes, temperature, top_p, generators, allow_think, offset,
+                    engine, prompt, max_bytes, stop_bytes, temperature, top_p, generators, allow_think, offset,
                 )
             elif (candidate_offset is None and self.batch_candidates and candidates > 1
                     and self.always_wake and self.no_episodic and not self.adapt and not self.inline_tools):
                 try:
-                    rows = self._batch(prompt, max_bytes, stop_bytes, temperature, top_p, generators, allow_think)
+                    rows = engine._batch(prompt, max_bytes, stop_bytes, temperature, top_p, generators, allow_think)
                 except torch.cuda.OutOfMemoryError:
                     # The batch has no external mutations. Retry at the original serial footprint.
                     rows = None
@@ -561,7 +582,7 @@ class VerifiedByteSearch:
                             state.prepare(prompt)
                         inline_states.append(state)
                         options["inline_state"] = state
-                    raw, logprob = self._proposal(prompt, max_bytes, stop_bytes, temperature, top_p, generator,
+                    raw, logprob = engine._proposal(prompt, max_bytes, stop_bytes, temperature, top_p, generator,
                                                   allow_think=allow_think, **options)
                     rows.append((raw, logprob, time.perf_counter() - start, None if monitor is None else monitor.report()))
             proposals = []
@@ -571,7 +592,7 @@ class VerifiedByteSearch:
                 monitor_report = telemetry[0] if telemetry else None
                 count = None
                 if process_repair:
-                    raw, logprob, monitor_report, count = self._repair(
+                    raw, logprob, monitor_report, count = engine._repair(
                         prompt, raw, logprob, monitor_report, max_bytes, stop_bytes, max_repairs, allow_think,
                         inline_states[index] if self.inline_tools else None,
                         **({"work": repair_bytes} if repair_bytes is not None else {}))
@@ -615,18 +636,18 @@ class VerifiedByteSearch:
 
     def _batch(self, prompt, length, stop_bytes, temperature, top_p, generators, allow_think):
         start = time.perf_counter()
-        model = self._restore()
-        if not isinstance(model.stream, CausalKVCache):
-            return None
-        if self.monitor_factory is None:
-            return self._batch_decode(model, prompt, length, stop_bytes, temperature, top_p, generators, allow_think, start)
+        with self._prompt_runtime(prompt) as model:
+            if not isinstance(model.stream, CausalKVCache):
+                return None
+            if self.monitor_factory is None:
+                return self._batch_decode(model, prompt, length, stop_bytes, temperature, top_p, generators, allow_think, start)
 
-        from nexus_expanse.self_monitor import HiddenTap
+            from nexus_expanse.self_monitor import HiddenTap
 
-        with HiddenTap().attach(model) as tap:
-            monitors = [self.monitor_factory() for _ in generators]
-            return self._batch_decode(model, prompt, length, stop_bytes, temperature, top_p, generators, allow_think, start,
-                                      tap=tap, monitors=monitors)
+            with HiddenTap().attach(model) as tap:
+                monitors = [self.monitor_factory() for _ in generators]
+                return self._batch_decode(model, prompt, length, stop_bytes, temperature, top_p, generators, allow_think, start,
+                                          tap=tap, monitors=monitors)
 
     def _batch_decode(self, model, prompt, length, stop_bytes, temperature, top_p, generators, allow_think, start,
                       *, tap=None, monitors=None):

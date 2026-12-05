@@ -36,8 +36,8 @@ def boundary_mask(tokens, stride_cap):
     return (positions - recent).remainder(stride_cap) == 0
 
 
-def training_forward(model, tokens, targets):
-    hidden, mask = model._backbone_inputs(tokens)
+def training_forward(model, tokens, targets=None, *, pad_eval=True):
+    hidden, mask = model._backbone_inputs(tokens, pad_eval=pad_eval)
     skips, aux = [], hidden.new_zeros(())
     start = model.boundary_upper_start
 
@@ -127,7 +127,7 @@ class BoundaryKVCache:
 
     def _layer(self, index, layer, hidden, slot):
         attention = layer.attn
-        packed = F.linear(layer.attn_norm(hidden), attention.in_proj_weight, attention.in_proj_bias)
+        packed = layer.project_qkv(layer.attn_norm(hidden), bias=True)
         q, k, v = packed.unflatten(-1, (3, attention.num_heads, -1)).unsqueeze(3).unbind(1)
         keys, values = self.kv[index]
         if index < self.model.boundary_upper_start:
