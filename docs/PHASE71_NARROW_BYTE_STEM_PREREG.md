@@ -1,0 +1,22 @@
+# Phase 71 narrow byte stem CPU preregistration
+
+Branch from Phase 69 commit `a0f2fb221235f51120e4c9f916ca4747a41f2d47`. Freeze the implementation, this protocol, the runner and tests in one direct child before measuring. The runner checks all three checkout revisions and records its commit, tree and file hashes in an external intent receipt before timing. Use a fresh external output path and `PYTHONHASHSEED=0`.
+
+## Arms and corpus
+
+- Arm A uses the uniform-width Phase 65 boundary model. Arm B uses width 64 and two automatically scaled heads in the first four layers, the byte/position embeddings and the tied byte readout. Both use 16 layers, width 128 and four heads in the upper 12 layers, the structural boundary mode with stride cap 16, DirectMonarch FFNs at multiplier 2, SDPA, FP32 CPU, and no dropout or FFN skipping. The seam projects only actual boundary positions in each direction.
+- Reuse the deterministic Phase 65 UTF-8 corpus and its pinned SHA-256 manifest in [PHASE65_CORPUS_MANIFEST.json](PHASE65_CORPUS_MANIFEST.json). Both splits are 40% prose, 25% code (Python, JavaScript and Rust), 20% non-math instruction and 15% math by bytes. Check exact sizes, hashes and zero shared 32-byte windows across all pairs of the eight streams. This is a synthetic four-domain CPU development gate. The anchor corpora and external exclusion packs are absent from the checkout. GPU capacity, anchor forgetting, and production promotion are outside this gate.
+- Seeds 8301–8305 each provide the same fixed sequence of 64 batches to both arms. Each batch has 20 independent 48-byte contexts sampled with replacement from the fit streams, weighted by domain byte share, with one next-byte target per context position. Use AdamW at 0.003, with one update per batch and single-threaded deterministic PyTorch. Warm each arm with two discarded updates on a disposable model, then reinitialize and alternate timed arm order by seed. Time each forward/backward/optimizer step with a monotonic nanosecond clock. Finish all timing before scoring or verification.
+- Score all within-domain held-out transitions in 48-byte blocks using the existing Phase 65 exact evaluator. Aggregate BPB is weighted by target bytes. Report all domain BPBs at 64 updates and at a shared wall budget per seed. The budget is the shorter measured 64-update duration. Replay deterministically through the largest whole update count whose observed elapsed time fits the budget. Evaluation and replay time do not enter the budget.
+- Measure FP32 key and value tensor bytes after observing the first 256 held-out bytes of each domain. Use the batched dense cache as a width-128, 16-layer reference. Count both tensors across every layer and sum across domains. Carried residual state is outside the KV count. Record all per-domain and total byte counts and upper boundary slots.
+
+## Decision rule
+
+- At least four seeds must have mean step time B/A ≤ 0.80.
+- At least four seeds must have strictly lower aggregate equal-wall BPB in B and zero equal-wall BPB increase in prose, code and instruction on those same seeds.
+- Every seed must show at least 20% additional total KV reduction in B relative to A.
+- Engineering requires the bare offline `pytest -q` suite with zero failures, skips or warnings, 100 zero-difference prefix probes each for dense, uniform boundary and narrow boundary, and exact INT8 verification and prefill, cached logits, Fast-KV, repack and post-eviction cursor replay in both arms for every seed. Verify byte-exact dense logits and FP32 and INT8 snapshots with the Phase 69 parent and v3.15.0, and boundary logits and snapshots, including rolling cursors, with the Phase 69 parent. Reuse the Phase 65 training parity test against both checkouts. All guarded forwards and CLI snapshot verification require zero donor calls. No external orchestration participates.
+- All scientific and engineering conditions must pass. Preserve failed and mixed measurements in the receipt.
+
+
+The initial runner at `7ccd5ed20a66fb585cabee2aaf5b43cce39311b1` stopped after timing and before its first KV or held-out result because the native dense cache requires enabled FFN gates. This revision allocates that reference with its gates fully open and validates it before timing. The full gate starts again from seed 8301 with the same arms, corpus and thresholds. The aborted run log has SHA-256 `b56e3e958dad82641f3552592e18c5fbabc5466ddb48d5d22923a0ae39016a68`.

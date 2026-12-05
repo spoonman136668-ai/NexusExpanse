@@ -134,6 +134,8 @@ class NexusExpanseByteCore(nn.Module):
         boundary_upper_start: int = -1,
         boundary_mode: str = "structural",
         boundary_stride_cap: int = 16,
+        lower_dim: int = 0,
+        lower_heads: int = 0,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -143,44 +145,55 @@ class NexusExpanseByteCore(nn.Module):
         self.max_seq_len = max_seq_len
         self.n_blocks = rank_safe_blocks(dim, dim * ffn_mult)
 
-        self.emb = nn.Embedding(256, dim)
-        self.pos_emb = nn.Embedding(max_seq_len, dim)
+        from nexus_expanse.boundary_compute import BOUNDARY_MODES, lower_geometry
+
+        if boundary_upper_start != -1 and (
+            type(boundary_upper_start) is not int or not 0 <= boundary_upper_start < n_layers
+            or boundary_mode not in BOUNDARY_MODES or type(boundary_stride_cap) is not int
+            or not 1 <= boundary_stride_cap <= 4096
+        ):
+            raise ValueError("invalid boundary compute configuration")
+
+        self.lower_dim = lower_dim
+        self.lower_heads = lower_geometry(dim, n_heads, boundary_upper_start, lower_dim, lower_heads)
+        byte_dim = lower_dim or dim
+        lower_blocks = self.n_blocks
+        if lower_dim and ffn_kind == "monarch":
+            lower_blocks = rank_safe_blocks(lower_dim, lower_dim * ffn_mult)
+
+        self.emb = nn.Embedding(256, byte_dim)
+        self.pos_emb = nn.Embedding(max_seq_len, byte_dim)
         self.drop = nn.Dropout(dropout)
         self.layers = nn.ModuleList(
             [
                 NexusLayer(
-                    dim=dim,
-                    n_heads=n_heads,
+                    dim=byte_dim if index < boundary_upper_start else dim,
+                    n_heads=(self.lower_heads or n_heads) if index < boundary_upper_start else n_heads,
                     ffn_mult=ffn_mult,
-                    n_blocks=self.n_blocks,
+                    n_blocks=lower_blocks if index < boundary_upper_start else self.n_blocks,
                     target_skip_rate=target_skip_rate,
                     enable_skip=enable_skip,
                     dropout=dropout,
                     ffn_kind=ffn_kind,
                     use_sdpa=use_sdpa,
                 )
-                for _ in range(n_layers)
+                for index in range(n_layers)
             ]
         )
-        self.out_norm = nn.LayerNorm(dim)
-        self.readout = nn.Linear(dim, 256, bias=False) if untied_readout else None
+        self.out_norm = nn.LayerNorm(byte_dim)
+        self.readout = nn.Linear(byte_dim, 256, bias=False) if untied_readout else None
 
         self.boundary_upper_start = boundary_upper_start
         self.boundary_mode = boundary_mode
         self.boundary_stride_cap = boundary_stride_cap
-        self.boundary_gate = None
-        if boundary_upper_start != -1:
-            from nexus_expanse.boundary_compute import BOUNDARY_MODES
+        self.boundary_gate = nn.Parameter(torch.tensor(0.5)) if boundary_upper_start != -1 else None
 
-            if (type(boundary_upper_start) is not int or not 0 <= boundary_upper_start < n_layers
-                    or boundary_mode not in BOUNDARY_MODES or type(boundary_stride_cap) is not int
-                    or not 1 <= boundary_stride_cap <= 4096):
-                raise ValueError("invalid boundary compute configuration")
-            self.boundary_gate = nn.Parameter(torch.tensor(0.5))
+        self.boundary_up_proj = nn.Linear(byte_dim, dim, bias=False) if lower_dim else None
+        self.boundary_down_proj = nn.Linear(dim, byte_dim, bias=False) if lower_dim else None
 
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
-        self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
+        self.fast_weights = HebbianFastWeightAdapter(dim=byte_dim, vocab_size=256, lr=fast_lr)
 
     def new_kv_cache(self, *, batched=False, **cache_options):
         """Create an independent inference stream for frozen weights."""
@@ -260,6 +273,11 @@ class NexusExpanseByteCore(nn.Module):
         was_training = self.training
         self.eval()
         try:
+            if self.lower_dim:
+                from nexus_expanse.boundary_compute import calibrate_gates
+
+                calibrate_gates(self, train_batches[:max_batches])
+                return
             for layer_idx, layer in enumerate(self.layers):
                 if not layer.ffn.enable_skip:
                     continue

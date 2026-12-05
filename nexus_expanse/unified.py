@@ -187,6 +187,8 @@ class NexusExpanseUnified:
     def _config(self):
         model = self.backbone
         layer = model.layers[0]
+        if isinstance(model, NexusExpanseByteCore) and model.lower_dim:
+            layer = model.layers[model.boundary_upper_start]
         fc1 = layer.ffn.fc1
         hidden = fc1.out_features if isinstance(fc1, torch.nn.Linear) else fc1.out_dim
         shape = dict(n_layers=len(model.layers), dim=model.dim, ffn_mult=hidden // model.dim)
@@ -198,6 +200,8 @@ class NexusExpanseUnified:
             if model.boundary_gate is not None:
                 shape.update(boundary_upper_start=model.boundary_upper_start, boundary_mode=model.boundary_mode,
                              boundary_stride_cap=model.boundary_stride_cap)
+            if model.lower_dim:
+                shape.update(lower_dim=model.lower_dim, lower_heads=model.lower_heads)
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)
         if isinstance(model, HybridDeltaAttentionCore):
             return "hybrid", dict(dim=model.dim, n_heads=model.n_heads, ffn_mult=model.ffn_mult,

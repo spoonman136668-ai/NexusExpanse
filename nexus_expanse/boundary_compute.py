@@ -10,6 +10,22 @@ STRUCTURAL = frozenset(b" \n\t\r.,;:()[]{}=+-*/<>")
 BOUNDARY_MODES = ("structural",)
 
 
+def lower_geometry(dim, n_heads, upper_start, lower_dim, lower_heads):
+    """Validate the optional lower width and resolve its head count."""
+    if type(lower_dim) is not int or type(lower_heads) is not int or lower_heads < 0:
+        raise ValueError("lower dimension and heads must be nonnegative integers")
+    if lower_dim == 0:
+        if lower_heads:
+            raise ValueError("lower heads require a lower dimension")
+        return 0
+    if type(upper_start) is not int or upper_start <= 0 or not 0 < lower_dim < dim:
+        raise ValueError("lower dimension must be smaller than dim and requires boundary_upper_start > 0")
+    heads = lower_heads or max(1, n_heads * lower_dim // dim)
+    if lower_dim % heads:
+        raise ValueError("lower dimension must be divisible by lower heads")
+    return heads
+
+
 def boundary_mask(tokens, stride_cap):
     positions = torch.arange(tokens.shape[1], device=tokens.device)
     # Work directly on byte IDs. A mask on 256 entries is shared by all lanes.
@@ -39,7 +55,11 @@ def training_forward(model, tokens, targets):
     ranks = counts[rows, positions]
     width = int(counts[:, -1].max()) + 1
     upper = hidden.new_zeros(hidden.shape[0], width, model.dim)
-    upper[rows, ranks] = hidden[rows, positions]
+    packed = hidden[rows, positions]
+    if model.boundary_up_proj is not None:
+        # Under autocast the projection can return BF16 while the residual is FP32.
+        packed = model.boundary_up_proj(packed).to(upper.dtype)
+    upper[rows, ranks] = packed
     # Padding is a trailing suffix in every row. The causal mask excludes it
     # for each real boundary, while padded queries retain valid attention.
     upper_mask = None if model.use_sdpa else torch.ones(
@@ -48,7 +68,11 @@ def training_forward(model, tokens, targets):
     for layer in model.layers[start:]:
         upper, _, skipped = advance(layer, upper, upper_mask)
         skips.append(skipped)
-    carried = upper.gather(1, counts.unsqueeze(-1).expand(-1, -1, model.dim))
+    if model.boundary_down_proj is not None:
+        compact = hidden.new_zeros(hidden.shape[0], width, hidden.shape[-1])
+        compact[rows, ranks] = model.boundary_down_proj(upper[rows, ranks]).to(compact.dtype)
+        upper = compact
+    carried = upper.gather(1, counts.unsqueeze(-1).expand(-1, -1, hidden.shape[-1]))
     output = model.out_norm(hidden + model.boundary_gate.tanh() * carried)
     return F.linear(output, model.readout_weight), output, aux / len(model.layers), skips
 
@@ -88,7 +112,7 @@ class BoundaryKVCache:
         for index, layer in enumerate(self.model.layers):
             slots = self.limit if index < self.model.boundary_upper_start else 0
             heads = layer.attn.num_heads
-            shape = (1, heads, slots, self.model.dim // heads)
+            shape = (1, heads, slots, layer.attn.head_dim)
             weight = self.model.emb.weight
             self.kv.append((weight.new_empty(shape), weight.new_empty(shape)))
 
@@ -136,10 +160,10 @@ class BoundaryKVCache:
         for index in range(model.boundary_upper_start):
             lower = self._layer(index, model.layers[index], lower, slot)
         if pos == 0 or byte in STRUCTURAL or pos - self.last_boundary == model.boundary_stride_cap:
-            upper = lower
+            upper = lower if model.boundary_up_proj is None else model.boundary_up_proj(lower)
             for index in range(model.boundary_upper_start, len(model.layers)):
                 upper = self._layer(index, model.layers[index], upper, slot)
-            self.upper_hidden = upper
+            self.upper_hidden = upper if model.boundary_down_proj is None else model.boundary_down_proj(upper)
             self.last_boundary = pos
             self.boundary_positions.append(pos)
         hidden = model.out_norm(lower + model.boundary_gate.tanh() * self.upper_hidden)
@@ -192,12 +216,12 @@ class BoundaryKVCache:
                 raise ValueError("invalid boundary cursor tensor")
             return tensor.to(device=weight.device, dtype=weight.dtype, copy=True)
 
-        self.upper_hidden = restored(carried, (1, self.model.dim))
+        self.upper_hidden = restored(carried, (1, weight.shape[1]))
         for index, (pair, layer) in enumerate(zip(kv, self.model.layers, strict=True)):
             heads = layer.attn.num_heads
             slots = self.limit if index < self.model.boundary_upper_start else len(positions)
             keys, values = pair
-            shape = (1, heads, slots, self.model.dim // heads)
+            shape = (1, heads, slots, layer.attn.head_dim)
             self.kv[index] = restored(keys, shape), restored(values, shape)
         self.position = position
         self.last_boundary = last_boundary
@@ -214,3 +238,21 @@ def evaluation_forward(model, tokens):
         hidden.append(torch.stack(features))
     output = torch.stack(hidden)
     return torch.stack(logits), output, output.new_zeros(()), [0.0] * len(model.layers)
+
+
+def calibrate_gates(model, batches):
+    """Collect scores on the actual byte and boundary queries for each layer."""
+    for layer in model.layers:
+        ffn = layer.ffn
+        if not ffn.enable_skip:
+            continue
+        scores = []
+        hook = layer.ffn_norm.register_forward_hook(
+            lambda _module, _inputs, output: scores.append(ffn.gate_scores(output).flatten())
+        )
+        try:
+            for tokens, _ in batches:
+                evaluation_forward(model, tokens)
+        finally:
+            hook.remove()
+        ffn.tau_eval.copy_(torch.quantile(torch.cat(scores), ffn.target_skip_rate))
