@@ -48,17 +48,22 @@ class NexusLayer(nn.Module):
             ffn_kind=ffn_kind,
         )
 
-    def sdpa_context(self, hidden):
+    def sdpa_context(self, hidden, *, value_residual=None):
         """Compute the causal context before the existing output projection."""
         batch, length, width = hidden.shape
         heads = self.attn.num_heads
         packed = F.linear(hidden, self.attn.in_proj_weight, self.attn.in_proj_bias)
         q, k, v = (part.reshape(batch, length, heads, width // heads).transpose(1, 2)
                    for part in packed.chunk(3, dim=-1))
+        if value_residual is not None:
+            base, alpha = value_residual
+            if base is not None:
+                v = torch.lerp(v, base, alpha.to(v.dtype))
         context = F.scaled_dot_product_attention(
             q, k, v, is_causal=True, dropout_p=self.attn.dropout if self.training else 0.0,
         )
-        return context.transpose(1, 2).reshape(batch, length, width)
+        result = context.transpose(1, 2).reshape(batch, length, width)
+        return result if value_residual is None else (result, v)
 
     def attention_residual(self, x, causal_mask):
         h = self.attn_norm(x)
@@ -79,9 +84,14 @@ class NexusLayer(nn.Module):
         *,
         probe=None,
         probe_index=0,
-    ) -> Tuple[torch.Tensor, torch.Tensor, float]:
+        value_residual=None,
+    ):
         before = x
-        x = self.attention_residual(x, causal_mask)
+        if value_residual is None:
+            x = self.attention_residual(x, causal_mask)
+        else:
+            context, values = self.sdpa_context(self.attn_norm(x), value_residual=value_residual)
+            x = x + self.drop(self.attn.out_proj(context))
         if probe is not None and probe.decompose:
             context = self.sdpa_context(self.attn_norm(before))[0, probe.position]
             x = probe.attention(probe_index, before, x, context, self.attn.out_proj, self.attn.num_heads)
@@ -102,7 +112,8 @@ class NexusLayer(nn.Module):
         x = x + mlp
         if probe is not None:
             x = probe.addition(probe_index, "mlp", x, mlp)
-        return x, aux, skip_rate
+        result = (x, aux, skip_rate)
+        return result if value_residual is None else (*result, values)
 
 
 class NexusExpanseByteCore(nn.Module):
@@ -136,6 +147,7 @@ class NexusExpanseByteCore(nn.Module):
         boundary_stride_cap: int = 16,
         lower_dim: int = 0,
         lower_heads: int = 0,
+        upper_value_residual: bool = False,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -153,6 +165,11 @@ class NexusExpanseByteCore(nn.Module):
             or not 1 <= boundary_stride_cap <= 4096
         ):
             raise ValueError("invalid boundary compute configuration")
+
+        if type(upper_value_residual) is not bool or (
+            upper_value_residual and not 0 <= boundary_upper_start < n_layers - 1
+        ):
+            raise ValueError("upper value residual requires at least two boundary layers")
 
         self.lower_dim = lower_dim
         self.lower_heads = lower_geometry(dim, n_heads, boundary_upper_start, lower_dim, lower_heads)
@@ -190,6 +207,9 @@ class NexusExpanseByteCore(nn.Module):
 
         self.boundary_up_proj = nn.Linear(byte_dim, dim, bias=False) if lower_dim else None
         self.boundary_down_proj = nn.Linear(dim, byte_dim, bias=False) if lower_dim else None
+        self.upper_value_residual = upper_value_residual
+        self.v_res_logit = (nn.Parameter(torch.full((n_layers - boundary_upper_start - 1,), math.log(0.25)))
+                            if upper_value_residual else None)
 
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
@@ -273,7 +293,7 @@ class NexusExpanseByteCore(nn.Module):
         was_training = self.training
         self.eval()
         try:
-            if self.lower_dim:
+            if self.lower_dim or self.upper_value_residual:
                 from nexus_expanse.boundary_compute import calibrate_gates
 
                 calibrate_gates(self, train_batches[:max_batches])

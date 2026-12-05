@@ -202,6 +202,8 @@ class NexusExpanseUnified:
                              boundary_stride_cap=model.boundary_stride_cap)
             if model.lower_dim:
                 shape.update(lower_dim=model.lower_dim, lower_heads=model.lower_heads)
+            if model.upper_value_residual:
+                shape["upper_value_residual"] = True
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)
         if isinstance(model, HybridDeltaAttentionCore):
             return "hybrid", dict(dim=model.dim, n_heads=model.n_heads, ffn_mult=model.ffn_mult,

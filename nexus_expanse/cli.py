@@ -1202,6 +1202,12 @@ def train_command(args):
     for name in ("lower_dim", "lower_heads"):
         if getattr(args, name):
             command.extend(("--" + name.replace("_", "-"), str(getattr(args, name))))
+    if args.upper_value_residual:
+        command.append("--upper-value-residual")
+    options = (args.goldilocks_pool_mult, args.goldilocks_low_pct, args.goldilocks_high_pct)
+    if options != (1, 0.40, 0.90):
+        for name, value in zip(("pool-mult", "low-pct", "high-pct"), options, strict=True):
+            command.extend(("--goldilocks-" + name, str(value)))
     if args.use_sdpa:
         command.append("--use-sdpa")
     if args.init_skill:

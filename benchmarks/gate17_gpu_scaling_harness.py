@@ -109,6 +109,10 @@ def add_scaling_arguments(parser):
     parser.add_argument("--boundary-stride-cap", type=int, default=16, help="maximum gap between upper updates")
     parser.add_argument("--lower-dim", type=int, default=0, help="compact byte width (0 keeps the full width)")
     parser.add_argument("--lower-heads", type=int, default=0, help="compact attention heads (0 scales automatically)")
+    parser.add_argument("--upper-value-residual", action="store_true", help="blend upper-layer values")
+    parser.add_argument("--goldilocks-pool-mult", type=int, default=1, help="candidate multiplier (1 disables selection)")
+    parser.add_argument("--goldilocks-low-pct", type=float, default=0.40, help="lower loss-rank fraction")
+    parser.add_argument("--goldilocks-high-pct", type=float, default=0.90, help="upper loss-rank fraction")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
                         help="micro-batches per optimizer update")
     parser.add_argument("--grad-checkpoint", action="store_true",
@@ -294,8 +298,11 @@ def initialize_from_snapshot(model, snapshot):
         state["pos_emb.weight"] = target
     add_boundary = (getattr(model, "boundary_gate", None) is not None
                     and getattr(snapshot.backbone, "boundary_gate", None) is None)
-    initialized = model.load_state_dict(state, strict=not add_boundary)
-    if initialized.unexpected_keys or set(initialized.missing_keys) != ({"boundary_gate"} if add_boundary else set()):
+    missing = {"boundary_gate"} if add_boundary else set()
+    if getattr(model, "v_res_logit", None) is not None and "v_res_logit" not in state:
+        missing.add("v_res_logit")
+    initialized = model.load_state_dict(state, strict=not missing)
+    if initialized.unexpected_keys or set(initialized.missing_keys) != missing:
         raise ValueError("initial snapshot tensors do not match training geometry")
 
 
@@ -361,6 +368,43 @@ def training_rows(data, geometry, step, *, focus_domain="all"):
         rows.extend((raw, shuffled_index(j, count, geometry.seed + i))
                     for j in range(start, start + batch_size))
     return rows
+
+
+
+def goldilocks_groups(data, geometry, focus_domain):
+    domains = corpus_domains(data, focus_domain)
+    if len(domains) == 1:
+        budget = geometry.batch_per_domain * (len(DOMAINS) if focus_domain != "all" else 1)
+        return ((domains[0], budget),)
+    # Retain the global batch size and reserve at most 15% actual math bytes.
+    # Full blocks have a fixed byte count; a domain shorter than one context
+    # uses its actual length. This is also conservative for target bytes.
+    if len(data["math"]) * 100 > 15 * sum(map(len, data.values())):
+        raise ValueError("Goldilocks generalist training exceeds the 15% math corpus byte cap")
+    total = len(domains) * geometry.batch_per_domain
+    nonmath = tuple(domain for domain in domains if domain != "math")
+    byte_lengths = {domain: min(geometry.context + 1, len(data[domain])) for domain in domains}
+    smallest = min(byte_lengths[domain] - 1 for domain in nonmath)
+    math_size = byte_lengths["math"] - 1
+    math_budget = min(15 * total // 100, 15 * total * smallest // (85 * math_size + 15 * smallest))
+    each, surplus = divmod(total - math_budget, len(nonmath))
+    quotas = [(domain, each + (index < surplus)) for index, domain in enumerate(nonmath)]
+    return tuple((name, size) for name, size in [("math", math_budget), *quotas] if size)
+
+
+def select_training_rows(model, data, geometry, step, groups, policy, dtype, device):
+    rows = []
+    for domain, blocks in groups:
+        raw = data[domain]
+        count = max(1, (len(raw) - 1) // geometry.context) if len(groups) > 1 else block_count(raw, geometry.context)
+        seed = geometry.seed + (0 if domain == STREAM else DOMAINS.index(domain))
+        candidates = blocks * policy.pool_mult
+        start = step * candidates
+        rows.extend((raw, shuffled_index(index, count, seed)) for index in range(start, start + candidates))
+    batch, keep, _ = make_batch(rows, geometry.context, device)
+    scores = policy.score(model, batch, keep, bf16=dtype == "bf16")
+    selected = policy.select(scores, [size for _, size in groups])
+    return [rows[index] for index in selected.tolist()]
 
 
 def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None):
@@ -513,6 +557,9 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity["keep_last_checkpoint"] = True
     if args.vicreg.weight:
         identity["vicreg"] = asdict(args.vicreg)
+    goldilocks = getattr(args, "goldilocks", None)
+    if goldilocks is not None and goldilocks.pool_mult > 1:
+        identity["goldilocks"] = asdict(goldilocks)
     return identity
 
 
@@ -542,6 +589,9 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     total_steps = geometry.epochs * geometry.steps_per_epoch
     epoch_trace = {}
     cold_report = {}
+    goldilocks = getattr(args, "goldilocks", None)
+    groups = (goldilocks_groups(train, geometry, args.focus_domain)
+              if goldilocks is not None and goldilocks.pool_mult > 1 else None)
 
     def epoch(number):
         epoch_bytes = 0
@@ -570,8 +620,13 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             alpha = prior_alpha * remaining / (geometry.steps_per_epoch - 1) if number == 1 and remaining > 0 else 0.0
             alphas.append(alpha)
             first_micro = index * geometry.grad_accum
-            microbatches = [training_rows(train, geometry, micro, focus_domain=args.focus_domain)
-                            for micro in range(first_micro, first_micro + geometry.grad_accum)]
+            indices = range(first_micro, first_micro + geometry.grad_accum)
+            if groups is None:
+                microbatches = [training_rows(train, geometry, micro, focus_domain=args.focus_domain)
+                                for micro in indices]
+            else:
+                microbatches = [select_training_rows(model, train, geometry, micro, groups, goldilocks, args.dtype,
+                                                      device) for micro in indices]
             if geometry.grad_accum == 1:
                 batch, keep, valid = make_batch(microbatches[0], geometry.context, device)
                 loss = update(model, optimizer, loss_for(model, batch, keep, args.dtype, device,
@@ -591,6 +646,9 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             epoch_trace["learning_rates"] = rates
             if muon_rates:
                 epoch_trace["muon_learning_rates"] = muon_rates
+        if groups is not None:
+            epoch_trace["goldilocks_gradient_blocks"] = dict(groups)
+            epoch_trace["goldilocks_candidates"] = sum(size for _, size in groups) * goldilocks.pool_mult
         return losses
 
     def metrics(number, seconds):
@@ -683,7 +741,12 @@ def main(argv=None):
     action.add_argument("--cold", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--cold-init-snapshot-sha256", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
+    from nexus_expanse.goldilocks import Goldilocks
+
     try:
+        args.goldilocks = Goldilocks(args.goldilocks_pool_mult, args.goldilocks_low_pct, args.goldilocks_high_pct)
+        if args.smoke and (args.goldilocks.pool_mult != 1 or args.upper_value_residual):
+            raise ValueError("the frozen smoke profile uses the original boundary and sampling options")
         validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
     except ValueError as exc:
         p.error(str(exc))
@@ -793,6 +856,17 @@ def main(argv=None):
             if "boundary_upper_start" in config and any(config[key] != value for key, value in options.items()):
                 p.error("boundary options contradict the initial snapshot")
             config.update(options)
+        if args.upper_value_residual:
+            if (architecture is None or architecture["kind"] != "attention"
+                    or not 0 <= architecture["config"].get("boundary_upper_start", -1) < geometry.layers - 1):
+                p.error("--upper-value-residual requires at least two boundary layers")
+            architecture["config"]["upper_value_residual"] = True
+        if args.goldilocks.pool_mult > 1:
+            try:
+                for _, blocks in goldilocks_groups(train, geometry, args.focus_domain):
+                    args.goldilocks.band(blocks)
+            except ValueError as exc:
+                p.error(str(exc))
         if geometry.dim % geometry.n_heads:
             p.error("training dimension must be divisible by the head count")
         if snapshot is None and backbone == "hybrid" and geometry.layers != 2:

@@ -28,7 +28,7 @@ def run():
             'torch':str(torch.__version__),'seeds':100,'fails':fails,'max_diff':max_diff}
 
 @torch.inference_mode()
-def run_boundary(lower_dim=0, lower_heads=0):
+def run_boundary(lower_dim=0, lower_heads=0, upper_value_residual=False, n_layers=2):
     """Check all prefix logits and hidden states before and after the rolling byte window fills."""
     torch.set_num_threads(1)
     failures = []
@@ -38,9 +38,9 @@ def run_boundary(lower_dim=0, lower_heads=0):
         for seed in range(100):
             torch.manual_seed(seed)
             model = NexusExpanseByteCore(
-                dim=32, n_layers=2, n_heads=4, ffn_mult=2, max_seq_len=16,
+                dim=32, n_layers=n_layers, n_heads=4, ffn_mult=2, max_seq_len=16,
                 enable_skip=False, dropout=0.0, boundary_upper_start=1, boundary_stride_cap=4,
-                lower_dim=lower_dim, lower_heads=lower_heads,
+                lower_dim=lower_dim, lower_heads=lower_heads, upper_value_residual=upper_value_residual,
             ).eval()
             tokens = torch.randint(0, 256, (1, 32))
             tokens[0, [3, 7, 14, 16]] = torch.tensor([32, 10, 61, 59])
@@ -63,9 +63,12 @@ if __name__ == "__main__":
     parser.add_argument("--boundary", action="store_true", help="probe boundary-selective compute")
     parser.add_argument("--lower-dim", type=int, default=0)
     parser.add_argument("--lower-heads", type=int, default=0)
+    parser.add_argument("--upper-value-residual", action="store_true")
     args = parser.parse_args()
-    if (args.lower_dim or args.lower_heads) and not args.boundary:
-        parser.error("lower geometry requires --boundary")
-    result = run_boundary(args.lower_dim, args.lower_heads) if args.boundary else run()
+    if (args.lower_dim or args.lower_heads or args.upper_value_residual) and not args.boundary:
+        parser.error("lower geometry and upper value residual require --boundary")
+    result = (run_boundary(args.lower_dim, args.lower_heads, args.upper_value_residual,
+                           n_layers=3 if args.upper_value_residual else 2)
+              if args.boundary else run())
     print(json.dumps(result))
     sys.exit(bool(result["fails"]))

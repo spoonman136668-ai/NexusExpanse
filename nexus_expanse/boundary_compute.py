@@ -41,9 +41,11 @@ def training_forward(model, tokens, targets):
     skips, aux = [], hidden.new_zeros(())
     start = model.boundary_upper_start
 
-    def advance(layer, x, attention_mask, labels=None):
+    def advance(layer, x, attention_mask, labels=None, **options):
         args = (x, attention_mask, model.out_norm, model.readout_weight, labels, x.shape[1])
-        return checkpoint(layer, *args, use_reentrant=False) if model.grad_checkpoint else layer(*args)
+        if model.grad_checkpoint:
+            return checkpoint(layer, *args, use_reentrant=False, **options)
+        return layer(*args, **options)
 
     for layer in model.layers[:start]:
         hidden, loss, skipped = advance(layer, hidden, mask, targets)
@@ -65,9 +67,18 @@ def training_forward(model, tokens, targets):
     upper_mask = None if model.use_sdpa else torch.ones(
         width, width, dtype=torch.bool, device=tokens.device,
     ).triu(1)
-    for layer in model.layers[start:]:
-        upper, _, skipped = advance(layer, upper, upper_mask)
-        skips.append(skipped)
+    if model.v_res_logit is None:
+        for layer in model.layers[start:]:
+            upper, _, skipped = advance(layer, upper, upper_mask)
+            skips.append(skipped)
+    else:
+        base = None
+        strengths = (None, *model.v_res_logit.sigmoid().unbind())
+        for layer, alpha in zip(model.layers[start:], strengths, strict=True):
+            upper, _, skipped, values = advance(layer, upper, upper_mask, value_residual=(base, alpha))
+            skips.append(skipped)
+            if base is None:
+                base = values
     if model.boundary_down_proj is not None:
         compact = hidden.new_zeros(hidden.shape[0], width, hidden.shape[-1])
         compact[rows, ranks] = model.boundary_down_proj(upper[rows, ranks]).to(compact.dtype)
@@ -125,10 +136,14 @@ class BoundaryKVCache:
     def upper_slots(self):
         return tuple(pair[0].shape[2] for pair in self.kv[self.model.boundary_upper_start:])
 
-    def _layer(self, index, layer, hidden, slot):
+    def _layer(self, index, layer, hidden, slot, *, value_residual=None):
         attention = layer.attn
         packed = F.linear(layer.attn_norm(hidden), attention.in_proj_weight, attention.in_proj_bias)
         q, k, v = packed.unflatten(-1, (3, attention.num_heads, -1)).unsqueeze(3).unbind(1)
+        if value_residual is not None:
+            base, alpha = value_residual
+            if base is not None:
+                v = torch.lerp(v, base, alpha.to(v.dtype))
         keys, values = self.kv[index]
         if index < self.model.boundary_upper_start:
             keys[:, :, slot:slot + 1].copy_(k)
@@ -145,7 +160,7 @@ class BoundaryKVCache:
         normalized = layer.ffn_norm(hidden)
         if not ffn.enable_skip or bool((ffn.gate_scores(normalized) >= ffn.tau_eval).item()):
             hidden = hidden + ffn.fc2(F.silu(ffn.fc1(normalized)))
-        return hidden
+        return hidden if value_residual is None else (hidden, v)
 
     def _step(self, byte):
         model = self.model
@@ -161,8 +176,16 @@ class BoundaryKVCache:
             lower = self._layer(index, model.layers[index], lower, slot)
         if pos == 0 or byte in STRUCTURAL or pos - self.last_boundary == model.boundary_stride_cap:
             upper = lower if model.boundary_up_proj is None else model.boundary_up_proj(lower)
-            for index in range(model.boundary_upper_start, len(model.layers)):
-                upper = self._layer(index, model.layers[index], upper, slot)
+            start = model.boundary_upper_start
+            if model.v_res_logit is None:
+                for index in range(start, len(model.layers)):
+                    upper = self._layer(index, model.layers[index], upper, slot)
+            else:
+                # Only this boundary's values cross layers. The cache stores the
+                # base as layer one's ordinary V and every later mixed V in place.
+                upper, base = self._layer(start, model.layers[start], upper, slot, value_residual=(None, None))
+                for index, alpha in enumerate(model.v_res_logit.sigmoid().unbind(), start + 1):
+                    upper, _ = self._layer(index, model.layers[index], upper, slot, value_residual=(base, alpha))
             self.upper_hidden = upper if model.boundary_down_proj is None else model.boundary_down_proj(upper)
             self.last_boundary = pos
             self.boundary_positions.append(pos)
