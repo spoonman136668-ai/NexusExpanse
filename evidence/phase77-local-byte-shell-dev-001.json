@@ -1,0 +1,2217 @@
+{
+  "schema": "nexus-phase77-local-byte-shell-dev-v1",
+  "frozen_commit": "49b3d766012ae64f0362abbd5f188f2615a6a340",
+  "frozen_tree": "1ae987c173554e9d0a575ff757b3f8481a060765",
+  "phase71_commit": "f2be574d721b4e677d3d2fe2eeaa585c3e0ef032",
+  "original_freeze": "bac874135573222c74812c03c95976f4f476e4bc",
+  "release_commit": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+  "protocol_sha256": "6cde77553f257d3f0b8460ad69af83121c885244a822230554e9a4af78d5cdb5",
+  "runner_sha256": "580cd3e83829a0d10d4ff905d28f179c36be38ea1713c2bced8e6c9787e7de3c",
+  "corpus_manifest_sha256": "7044f3100db8dd4e9b3b3561fdae624c67f7925a1deaca97132e3f05472d808d",
+  "corpus": {
+    "splits": {
+      "fit": {
+        "prose": {
+          "bytes": 40960,
+          "sha256": "d04cb66e0021c49e9f77929415d81cc1a9c5e0878f231d5d1ed3f795452b1364"
+        },
+        "code": {
+          "bytes": 25600,
+          "sha256": "e170ba7f3eb430a291b25a019bd43ea30fa34df2aab0bfd9390ef722118dde31"
+        },
+        "instruction": {
+          "bytes": 20480,
+          "sha256": "b86f0d7c4b185bf8012e1f9992f8f152d46666a7a332962c8de4267fa45c391c"
+        },
+        "math": {
+          "bytes": 15360,
+          "sha256": "bdfabf3bdd791852eaef3425c22cbd7f2d94c79962524418ddda302becd04be2"
+        }
+      },
+      "check": {
+        "prose": {
+          "bytes": 7680,
+          "sha256": "2248e3b205e35ce7bb0eef7eb2c5fcae0a375644455331951d875041941b0df7"
+        },
+        "code": {
+          "bytes": 4800,
+          "sha256": "02cebe80439c609e4aa78b0005a78cc78bf8eda0e36e8ac6c91db688506c53e8"
+        },
+        "instruction": {
+          "bytes": 3840,
+          "sha256": "6b20ffd6f0a3d13d73344ad43b07124d27e3057ec4e7806df09fba8cff093c71"
+        },
+        "math": {
+          "bytes": 2880,
+          "sha256": "dd24935fdb561f1ecbebb3e6ab0ecb44f164c1dfe3b896a425a36fc4a04fda93"
+        }
+      }
+    },
+    "shared_32_byte_windows": {
+      "prose": 0,
+      "code": 0,
+      "instruction": 0,
+      "math": 0
+    },
+    "pairwise_shared_32_byte_windows": {
+      "fit/prose vs fit/code": 0,
+      "fit/prose vs fit/instruction": 0,
+      "fit/prose vs fit/math": 0,
+      "fit/prose vs check/prose": 0,
+      "fit/prose vs check/code": 0,
+      "fit/prose vs check/instruction": 0,
+      "fit/prose vs check/math": 0,
+      "fit/code vs fit/instruction": 0,
+      "fit/code vs fit/math": 0,
+      "fit/code vs check/prose": 0,
+      "fit/code vs check/code": 0,
+      "fit/code vs check/instruction": 0,
+      "fit/code vs check/math": 0,
+      "fit/instruction vs fit/math": 0,
+      "fit/instruction vs check/prose": 0,
+      "fit/instruction vs check/code": 0,
+      "fit/instruction vs check/instruction": 0,
+      "fit/instruction vs check/math": 0,
+      "fit/math vs check/prose": 0,
+      "fit/math vs check/code": 0,
+      "fit/math vs check/instruction": 0,
+      "fit/math vs check/math": 0,
+      "check/prose vs check/code": 0,
+      "check/prose vs check/instruction": 0,
+      "check/prose vs check/math": 0,
+      "check/code vs check/instruction": 0,
+      "check/code vs check/math": 0,
+      "check/instruction vs check/math": 0
+    }
+  },
+  "external_exclusions": {
+    "checked": {},
+    "missing": [
+      "eval_ladder_pack.jsonl",
+      "livebench_official.jsonl"
+    ]
+  },
+  "geometry": {
+    "arms": {
+      "a": {
+        "dim": 128,
+        "lower_dim": 96,
+        "boundary_upper_start": 4
+      },
+      "b": {
+        "dim": 120,
+        "lower_dim": 112,
+        "boundary_upper_start": 0,
+        "local_byte_shell": true,
+        "local_conv_kernel": 5
+      }
+    },
+    "context": 220,
+    "steps": 64,
+    "train_context": 48,
+    "parameters": 1202513
+  },
+  "runtime": {
+    "device": "cpu",
+    "torch": "2.10.0+cpu",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "threads": 1,
+    "elapsed_seconds": 847.4540227629986
+  },
+  "rows": [
+    {
+      "seed": 8901,
+      "arms": {
+        "a": {
+          "parameters": 1202513,
+          "step_times_ns": [
+            125539772,
+            139330062,
+            154521071,
+            150117434,
+            126516251,
+            138219336,
+            124249210,
+            148503103,
+            133578276,
+            125626180,
+            127942463,
+            117377906,
+            117104094,
+            128917799,
+            128209741,
+            124367967,
+            151870777,
+            118585352,
+            130591114,
+            120936696,
+            116727096,
+            122065129,
+            203807197,
+            124303554,
+            125658051,
+            117471660,
+            132178656,
+            126331993,
+            129547603,
+            119903857,
+            129693619,
+            121233600,
+            120837348,
+            124557183,
+            120038413,
+            123879207,
+            122955868,
+            123781182,
+            126137958,
+            131142367,
+            128947279,
+            131740091,
+            121487877,
+            129964130,
+            139444245,
+            131990396,
+            139903477,
+            130553081,
+            120990939,
+            118650879,
+            120685480,
+            131757380,
+            127232298,
+            130153087,
+            128668221,
+            128723224,
+            135820366,
+            129557283,
+            162980642,
+            147968196,
+            155460755,
+            152564123,
+            124890097,
+            125624668
+          ],
+          "equal_steps": {
+            "aggregate": 5.181049823183873,
+            "domains": {
+              "prose": 4.697067781640588,
+              "code": 5.730479763919205,
+              "instruction": 5.458585757108235,
+              "math": 5.186024939921072
+            },
+            "bytes": 19196
+          },
+          "equal_wall": {
+            "aggregate": 5.218784179456296,
+            "domains": {
+              "prose": 4.684968212721552,
+              "code": 5.832127534379879,
+              "instruction": 5.47827762458789,
+              "math": 5.2742001962738145
+            },
+            "bytes": 19196
+          },
+          "wall_updates": 60,
+          "wall_elapsed_ns": 7831574716
+        },
+        "b": {
+          "parameters": 1202513,
+          "step_times_ns": [
+            145380245,
+            113801196,
+            119414585,
+            124545130,
+            119677208,
+            114265300,
+            112272917,
+            126549575,
+            118991044,
+            120196790,
+            119261992,
+            122234762,
+            111022518,
+            123684000,
+            110906111,
+            118784134,
+            117195531,
+            106011247,
+            117191958,
+            122402138,
+            118316428,
+            115326741,
+            118260060,
+            114922468,
+            130650459,
+            118920705,
+            127046232,
+            110766466,
+            124832163,
+            121185398,
+            114493578,
+            112538939,
+            118232695,
+            115738933,
+            114268506,
+            121378469,
+            120760227,
+            127046705,
+            117103309,
+            184481321,
+            117819129,
+            118220120,
+            117187095,
+            127214288,
+            111335858,
+            134081169,
+            181068547,
+            285388524,
+            127843259,
+            118618512,
+            112450525,
+            118070670,
+            136091754,
+            129349270,
+            116827677,
+            121567617,
+            130396544,
+            115852779,
+            120738682,
+            123953435,
+            105029760,
+            113480727,
+            102151643,
+            113197498
+          ],
+          "equal_steps": {
+            "aggregate": 5.2041077547167625,
+            "domains": {
+              "prose": 4.664034143494359,
+              "code": 5.850210815091737,
+              "instruction": 5.370051715446574,
+              "math": 5.346350828212974
+            },
+            "bytes": 19196
+          },
+          "equal_wall": {
+            "aggregate": 5.2041077547167625,
+            "domains": {
+              "prose": 4.664034143494359,
+              "code": 5.850210815091737,
+              "instruction": 5.370051715446574,
+              "math": 5.346350828212974
+            },
+            "bytes": 19196
+          },
+          "wall_updates": 64,
+          "wall_elapsed_ns": 7927993265
+        }
+      },
+      "shared_wall_budget_ns": 7927993265,
+      "step_time_ratio": 0.9449207633857473,
+      "bpb_deltas": {
+        "equal_steps": {
+          "aggregate": 0.023057931532889597,
+          "prose": -0.03303363814622973,
+          "code": 0.1197310511725318,
+          "instruction": -0.0885340416616609,
+          "math": 0.16032588829190164
+        },
+        "equal_wall": {
+          "aggregate": -0.0146764247395339,
+          "prose": -0.02093406922719332,
+          "code": 0.018083280711858052,
+          "instruction": -0.10822590914131602,
+          "math": 0.07215063193915938
+        }
+      },
+      "cache": {
+        "domains": {
+          "prose": {
+            "a": {
+              "attention_kv_bytes": 1216512,
+              "local_history_bytes": 0,
+              "cache_bytes": 1216896,
+              "allocated_cache_tensor_bytes": 1216896,
+              "boundaries": 44
+            },
+            "b": {
+              "attention_kv_bytes": 675840,
+              "local_history_bytes": 3584,
+              "cache_bytes": 679872,
+              "allocated_cache_tensor_bytes": 679872,
+              "boundaries": 44
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "code": {
+            "a": {
+              "attention_kv_bytes": 1646592,
+              "local_history_bytes": 0,
+              "cache_bytes": 1646976,
+              "allocated_cache_tensor_bytes": 1646976,
+              "boundaries": 79
+            },
+            "b": {
+              "attention_kv_bytes": 1213440,
+              "local_history_bytes": 3584,
+              "cache_bytes": 1217472,
+              "allocated_cache_tensor_bytes": 1217472,
+              "boundaries": 79
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "instruction": {
+            "a": {
+              "attention_kv_bytes": 1363968,
+              "local_history_bytes": 0,
+              "cache_bytes": 1364352,
+              "allocated_cache_tensor_bytes": 1364352,
+              "boundaries": 56
+            },
+            "b": {
+              "attention_kv_bytes": 860160,
+              "local_history_bytes": 3584,
+              "cache_bytes": 864192,
+              "allocated_cache_tensor_bytes": 864192,
+              "boundaries": 56
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "math": {
+            "a": {
+              "attention_kv_bytes": 1658880,
+              "local_history_bytes": 0,
+              "cache_bytes": 1659264,
+              "allocated_cache_tensor_bytes": 1659264,
+              "boundaries": 80
+            },
+            "b": {
+              "attention_kv_bytes": 1228800,
+              "local_history_bytes": 3584,
+              "cache_bytes": 1232832,
+              "allocated_cache_tensor_bytes": 1232832,
+              "boundaries": 80
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          }
+        },
+        "totals": {
+          "a": 5887488,
+          "b": 3994368,
+          "dense": 14417920
+        },
+        "reduction_vs_a": 0.3215496999739108,
+        "reduction_vs_dense": 0.722958096590909
+      },
+      "replay": {
+        "a": {
+          "snapshot_sha256": "14cc8733e53c7562ce2c172cb2554313324e77733ecbd8c2c7ddf20c4b11279e",
+          "snapshot_bytes": 1577639,
+          "checks": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cli_verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 1577639,
+            "snapshot_sha256": "14cc8733e53c7562ce2c172cb2554313324e77733ecbd8c2c7ddf20c4b11279e",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_exact": true,
+          "cursor_exact": true,
+          "int8_repack_exact": true,
+          "passed": true
+        },
+        "b": {
+          "snapshot_sha256": "d243cf6e234541176e3119140902715b2df3308ae477ba269d54133e3feeca90",
+          "snapshot_bytes": 1585863,
+          "checks": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cli_verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 1585863,
+            "snapshot_sha256": "d243cf6e234541176e3119140902715b2df3308ae477ba269d54133e3feeca90",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_exact": true,
+          "cursor_exact": true,
+          "int8_repack_exact": true,
+          "passed": true
+        }
+      },
+      "criteria": {
+        "speed": false,
+        "bpb_win": false,
+        "cache_reduction": false,
+        "exact_replay": true
+      }
+    },
+    {
+      "seed": 8902,
+      "arms": {
+        "b": {
+          "parameters": 1202513,
+          "step_times_ns": [
+            158378392,
+            106927155,
+            116480245,
+            112446916,
+            106482767,
+            117091677,
+            104959668,
+            121564756,
+            123962929,
+            121702962,
+            116194188,
+            118575097,
+            115963961,
+            145832195,
+            138240724,
+            140674668,
+            115240996,
+            115843864,
+            103679439,
+            120664175,
+            129020339,
+            123674097,
+            118204465,
+            126284756,
+            123350223,
+            137120267,
+            109507302,
+            149578732,
+            178226785,
+            121206206,
+            115873361,
+            130426133,
+            114071183,
+            131189199,
+            148305174,
+            118696423,
+            111641651,
+            115295069,
+            115080952,
+            116953801,
+            111410688,
+            120857556,
+            110267986,
+            116768245,
+            120687619,
+            118516193,
+            116383303,
+            121174209,
+            113232066,
+            116650787,
+            119946436,
+            129673146,
+            132703228,
+            144751171,
+            126342167,
+            123395228,
+            118051053,
+            131812716,
+            126640785,
+            114346152,
+            130626891,
+            115149990,
+            123154539,
+            120380624
+          ],
+          "equal_steps": {
+            "aggregate": 5.310057345177897,
+            "domains": {
+              "prose": 4.782219132606934,
+              "code": 5.837151134781869,
+              "instruction": 5.634338449740341,
+              "math": 5.406907424235818
+            },
+            "bytes": 19196
+          },
+          "equal_wall": {
+            "aggregate": 5.310057345177897,
+            "domains": {
+              "prose": 4.782219132606934,
+              "code": 5.837151134781869,
+              "instruction": 5.634338449740341,
+              "math": 5.406907424235818
+            },
+            "bytes": 19196
+          },
+          "wall_updates": 64,
+          "wall_elapsed_ns": 7877535670
+        },
+        "a": {
+          "parameters": 1202513,
+          "step_times_ns": [
+            168456020,
+            139895409,
+            148419735,
+            149084367,
+            176301553,
+            163458792,
+            142722861,
+            137299209,
+            149652140,
+            127987029,
+            139641914,
+            129145773,
+            148308627,
+            125486909,
+            138172297,
+            130990439,
+            135064022,
+            134009050,
+            121658110,
+            133016720,
+            161681946,
+            148433718,
+            146116390,
+            198747577,
+            148087900,
+            129628327,
+            123368578,
+            131035092,
+            148848295,
+            127708089,
+            123756587,
+            126768779,
+            120153676,
+            120243917,
+            131723745,
+            127776619,
+            121575048,
+            126695396,
+            138677875,
+            131065471,
+            140112536,
+            129425205,
+            132614077,
+            125958843,
+            134050794,
+            134997571,
+            140325912,
+            138207662,
+            124879553,
+            127077049,
+            118167005,
+            131989804,
+            141913559,
+            143218004,
+            145095076,
+            134401769,
+            123036905,
+            129301774,
+            137984161,
+            131618979,
+            137005707,
+            123921476,
+            128829116,
+            129246829
+          ],
+          "equal_steps": {
+            "aggregate": 5.284775343035021,
+            "domains": {
+              "prose": 4.802071863436432,
+              "code": 5.753189598839681,
+              "instruction": 5.660447353958857,
+              "math": 5.290525657829876
+            },
+            "bytes": 19196
+          },
+          "equal_wall": {
+            "aggregate": 5.375809476452791,
+            "domains": {
+              "prose": 4.85176701130161,
+              "code": 5.914537637871943,
+              "instruction": 5.725078938408563,
+              "math": 5.409821348212844
+            },
+            "bytes": 19196
+          },
+          "wall_updates": 57,
+          "wall_elapsed_ns": 7836335325
+        }
+      },
+      "shared_wall_budget_ns": 7877535670,
+      "step_time_ratio": 0.8998534013453593,
+      "bpb_deltas": {
+        "equal_steps": {
+          "aggregate": 0.02528200214287679,
+          "prose": -0.019852730829498455,
+          "code": 0.08396153594218791,
+          "instruction": -0.02610890421851675,
+          "math": 0.11638176640594278
+        },
+        "equal_wall": {
+          "aggregate": -0.06575213127489388,
+          "prose": -0.06954787869467616,
+          "code": -0.07738650309007422,
+          "instruction": -0.0907404886682226,
+          "math": -0.002913923977025945
+        }
+      },
+      "cache": {
+        "domains": {
+          "prose": {
+            "b": {
+              "attention_kv_bytes": 675840,
+              "local_history_bytes": 3584,
+              "cache_bytes": 679872,
+              "allocated_cache_tensor_bytes": 679872,
+              "boundaries": 44
+            },
+            "a": {
+              "attention_kv_bytes": 1216512,
+              "local_history_bytes": 0,
+              "cache_bytes": 1216896,
+              "allocated_cache_tensor_bytes": 1216896,
+              "boundaries": 44
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "code": {
+            "b": {
+              "attention_kv_bytes": 1213440,
+              "local_history_bytes": 3584,
+              "cache_bytes": 1217472,
+              "allocated_cache_tensor_bytes": 1217472,
+              "boundaries": 79
+            },
+            "a": {
+              "attention_kv_bytes": 1646592,
+              "local_history_bytes": 0,
+              "cache_bytes": 1646976,
+              "allocated_cache_tensor_bytes": 1646976,
+              "boundaries": 79
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "instruction": {
+            "b": {
+              "attention_kv_bytes": 860160,
+              "local_history_bytes": 3584,
+              "cache_bytes": 864192,
+              "allocated_cache_tensor_bytes": 864192,
+              "boundaries": 56
+            },
+            "a": {
+              "attention_kv_bytes": 1363968,
+              "local_history_bytes": 0,
+              "cache_bytes": 1364352,
+              "allocated_cache_tensor_bytes": 1364352,
+              "boundaries": 56
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "math": {
+            "b": {
+              "attention_kv_bytes": 1228800,
+              "local_history_bytes": 3584,
+              "cache_bytes": 1232832,
+              "allocated_cache_tensor_bytes": 1232832,
+              "boundaries": 80
+            },
+            "a": {
+              "attention_kv_bytes": 1658880,
+              "local_history_bytes": 0,
+              "cache_bytes": 1659264,
+              "allocated_cache_tensor_bytes": 1659264,
+              "boundaries": 80
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          }
+        },
+        "totals": {
+          "b": 3994368,
+          "a": 5887488,
+          "dense": 14417920
+        },
+        "reduction_vs_a": 0.3215496999739108,
+        "reduction_vs_dense": 0.722958096590909
+      },
+      "replay": {
+        "b": {
+          "snapshot_sha256": "7034c80eca3b4046a5c1d1d945ee8db0a8a3a0a0193e765cd388c10a41b6f01f",
+          "snapshot_bytes": 1585863,
+          "checks": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cli_verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 1585863,
+            "snapshot_sha256": "7034c80eca3b4046a5c1d1d945ee8db0a8a3a0a0193e765cd388c10a41b6f01f",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_exact": true,
+          "cursor_exact": true,
+          "int8_repack_exact": true,
+          "passed": true
+        },
+        "a": {
+          "snapshot_sha256": "445cfb13bcd4935e07b32b0bbd5ca7308d96b740cefc2d2be07842901af62dbd",
+          "snapshot_bytes": 1577639,
+          "checks": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cli_verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 1577639,
+            "snapshot_sha256": "445cfb13bcd4935e07b32b0bbd5ca7308d96b740cefc2d2be07842901af62dbd",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_exact": true,
+          "cursor_exact": true,
+          "int8_repack_exact": true,
+          "passed": true
+        }
+      },
+      "criteria": {
+        "speed": false,
+        "bpb_win": true,
+        "cache_reduction": false,
+        "exact_replay": true
+      }
+    },
+    {
+      "seed": 8903,
+      "arms": {
+        "a": {
+          "parameters": 1202513,
+          "step_times_ns": [
+            131506607,
+            122247431,
+            176725159,
+            131225329,
+            138708486,
+            140752232,
+            133318234,
+            135612110,
+            133665462,
+            142598567,
+            138617515,
+            135591312,
+            129712944,
+            133860872,
+            125741235,
+            130566225,
+            133464077,
+            128254250,
+            129017168,
+            131724007,
+            140103448,
+            125875455,
+            120166378,
+            121253276,
+            132945753,
+            123941764,
+            122942834,
+            131058318,
+            135612962,
+            136942047,
+            136696107,
+            127319534,
+            121656916,
+            130692403,
+            133524786,
+            127333056,
+            134655554,
+            126143288,
+            128589180,
+            126040314,
+            122323755,
+            125783084,
+            130629522,
+            131690345,
+            131544776,
+            121739560,
+            125851497,
+            126666941,
+            122098201,
+            122695368,
+            127846934,
+            128692052,
+            128665256,
+            127077119,
+            120365301,
+            136338895,
+            126893751,
+            129707697,
+            139904798,
+            126958848,
+            128237432,
+            118668052,
+            126616952,
+            123161480
+          ],
+          "equal_steps": {
+            "aggregate": 5.470267066773773,
+            "domains": {
+              "prose": 4.924665915262831,
+              "code": 6.097120354665739,
+              "instruction": 5.903448283235235,
+              "math": 5.302993577320288
+            },
+            "bytes": 19196
+          },
+          "equal_wall": {
+            "aggregate": 5.453245364903994,
+            "domains": {
+              "prose": 4.895354970889467,
+              "code": 6.0736947943945125,
+              "instruction": 5.830879398131381,
+              "math": 5.40349422560306
+            },
+            "bytes": 19196
+          },
+          "wall_updates": 57,
+          "wall_elapsed_ns": 7443304952
+        },
+        "b": {
+          "parameters": 1202513,
+          "step_times_ns": [
+            147599037,
+            117972289,
+            137341575,
+            115025776,
+            125020474,
+            144079947,
+            117203360,
+            122353383,
+            123582016,
+            126003425,
+            118702897,
+            123837284,
+            111978489,
+            113958572,
+            113816860,
+            113529007,
+            107742431,
+            116450130,
+            114348700,
+            108662358,
+            120244700,
+            112928074,
+            115156497,
+            116879569,
+            116987638,
+            110742803,
+            109476344,
+            114302134,
+            117942899,
+            118390761,
+            112226244,
+            110156731,
+            107633791,
+            111316804,
+            109184168,
+            113295646,
+            115473018,
+            110601671,
+            114619986,
+            108655080,
+            113888279,
+            110277074,
+            117714512,
+            119637832,
+            132588824,
+            122045907,
+            116504458,
+            113587977,
+            119076631,
+            110807410,
+            118314765,
+            114849973,
+            120370663,
+            122693568,
+            118708490,
+            188740515,
+            118407954,
+            114910501,
+            124504795,
+            116042055,
+            113186724,
+            106813097,
+            115559032,
+            113542629
+          ],
+          "equal_steps": {
+            "aggregate": 5.028103134997749,
+            "domains": {
+              "prose": 4.528715800416936,
+              "code": 5.565292125444605,
+              "instruction": 5.285761109291606,
+              "math": 5.121078617379642
+            },
+            "bytes": 19196
+          },
+          "equal_wall": {
+            "aggregate": 5.028103134997749,
+            "domains": {
+              "prose": 4.528715800416936,
+              "code": 5.565292125444605,
+              "instruction": 5.285761109291606,
+              "math": 5.121078617379642
+            },
+            "bytes": 19196
+          },
+          "wall_updates": 64,
+          "wall_elapsed_ns": 7568196233
+        }
+      },
+      "shared_wall_budget_ns": 7568196233,
+      "step_time_ratio": 0.907832012418485,
+      "bpb_deltas": {
+        "equal_steps": {
+          "aggregate": -0.4421639317760242,
+          "prose": -0.3959501148458946,
+          "code": -0.5318282292211336,
+          "instruction": -0.6176871739436294,
+          "math": -0.181914959940646
+        },
+        "equal_wall": {
+          "aggregate": -0.4251422299062453,
+          "prose": -0.3666391704725305,
+          "code": -0.5084026689499073,
+          "instruction": -0.5451182888397748,
+          "math": -0.2824156082234177
+        }
+      },
+      "cache": {
+        "domains": {
+          "prose": {
+            "a": {
+              "attention_kv_bytes": 1216512,
+              "local_history_bytes": 0,
+              "cache_bytes": 1216896,
+              "allocated_cache_tensor_bytes": 1216896,
+              "boundaries": 44
+            },
+            "b": {
+              "attention_kv_bytes": 675840,
+              "local_history_bytes": 3584,
+              "cache_bytes": 679872,
+              "allocated_cache_tensor_bytes": 679872,
+              "boundaries": 44
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "code": {
+            "a": {
+              "attention_kv_bytes": 1646592,
+              "local_history_bytes": 0,
+              "cache_bytes": 1646976,
+              "allocated_cache_tensor_bytes": 1646976,
+              "boundaries": 79
+            },
+            "b": {
+              "attention_kv_bytes": 1213440,
+              "local_history_bytes": 3584,
+              "cache_bytes": 1217472,
+              "allocated_cache_tensor_bytes": 1217472,
+              "boundaries": 79
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "instruction": {
+            "a": {
+              "attention_kv_bytes": 1363968,
+              "local_history_bytes": 0,
+              "cache_bytes": 1364352,
+              "allocated_cache_tensor_bytes": 1364352,
+              "boundaries": 56
+            },
+            "b": {
+              "attention_kv_bytes": 860160,
+              "local_history_bytes": 3584,
+              "cache_bytes": 864192,
+              "allocated_cache_tensor_bytes": 864192,
+              "boundaries": 56
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "math": {
+            "a": {
+              "attention_kv_bytes": 1658880,
+              "local_history_bytes": 0,
+              "cache_bytes": 1659264,
+              "allocated_cache_tensor_bytes": 1659264,
+              "boundaries": 80
+            },
+            "b": {
+              "attention_kv_bytes": 1228800,
+              "local_history_bytes": 3584,
+              "cache_bytes": 1232832,
+              "allocated_cache_tensor_bytes": 1232832,
+              "boundaries": 80
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          }
+        },
+        "totals": {
+          "a": 5887488,
+          "b": 3994368,
+          "dense": 14417920
+        },
+        "reduction_vs_a": 0.3215496999739108,
+        "reduction_vs_dense": 0.722958096590909
+      },
+      "replay": {
+        "a": {
+          "snapshot_sha256": "5ca88a29ded9bf454527d65161fb69ca92ad298a72e75f5b98fdda4442b16daa",
+          "snapshot_bytes": 1577639,
+          "checks": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cli_verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 1577639,
+            "snapshot_sha256": "5ca88a29ded9bf454527d65161fb69ca92ad298a72e75f5b98fdda4442b16daa",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_exact": true,
+          "cursor_exact": true,
+          "int8_repack_exact": true,
+          "passed": true
+        },
+        "b": {
+          "snapshot_sha256": "c04c628d466b514caf115da1759d47b9ea4f31e8f4262173c24000ee517886b6",
+          "snapshot_bytes": 1585863,
+          "checks": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cli_verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 1585863,
+            "snapshot_sha256": "c04c628d466b514caf115da1759d47b9ea4f31e8f4262173c24000ee517886b6",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_exact": true,
+          "cursor_exact": true,
+          "int8_repack_exact": true,
+          "passed": true
+        }
+      },
+      "criteria": {
+        "speed": false,
+        "bpb_win": true,
+        "cache_reduction": false,
+        "exact_replay": true
+      }
+    },
+    {
+      "seed": 8904,
+      "arms": {
+        "b": {
+          "parameters": 1202513,
+          "step_times_ns": [
+            150559338,
+            110837682,
+            111216521,
+            121702354,
+            118858140,
+            111989363,
+            112770193,
+            119691389,
+            115766742,
+            117699931,
+            151853760,
+            114884806,
+            106985452,
+            110664786,
+            116855865,
+            117698298,
+            117328577,
+            117475997,
+            117915228,
+            129318616,
+            114758301,
+            122195305,
+            119115784,
+            118000724,
+            111926716,
+            117123628,
+            113534344,
+            118095482,
+            119382226,
+            122266440,
+            113268035,
+            110804747,
+            106230230,
+            119440504,
+            113706848,
+            108535144,
+            110030143,
+            116588003,
+            116760844,
+            119203044,
+            119020965,
+            110755533,
+            123280655,
+            116984363,
+            114065403,
+            112967778,
+            115962868,
+            114256369,
+            116343913,
+            150813013,
+            133192353,
+            124138893,
+            116777536,
+            121446577,
+            126441499,
+            143376929,
+            142965077,
+            130402597,
+            139884576,
+            175122573,
+            124825147,
+            127794775,
+            296592763,
+            237695707
+          ],
+          "equal_steps": {
+            "aggregate": 5.419463094403612,
+            "domains": {
+              "prose": 4.9123678295851425,
+              "code": 5.868807417320569,
+              "instruction": 5.899250262975257,
+              "math": 5.383227662905178
+            },
+            "bytes": 19196
+          },
+          "equal_wall": {
+            "aggregate": 5.419463094403612,
+            "domains": {
+              "prose": 4.9123678295851425,
+              "code": 5.868807417320569,
+              "instruction": 5.899250262975257,
+              "math": 5.383227662905178
+            },
+            "bytes": 19196
+          },
+          "wall_updates": 64,
+          "wall_elapsed_ns": 8038147392
+        },
+        "a": {
+          "parameters": 1202513,
+          "step_times_ns": [
+            344450361,
+            170415284,
+            248176316,
+            346950335,
+            267919394,
+            278266231,
+            210660207,
+            185410012,
+            210814877,
+            196180424,
+            178635720,
+            164973862,
+            148677798,
+            152751241,
+            164003543,
+            176673115,
+            182276880,
+            218581811,
+            169185804,
+            156853233,
+            134072390,
+            167837876,
+            144346418,
+            160706722,
+            139325334,
+            147717565,
+            139547860,
+            137040183,
+            146606766,
+            133752605,
+            126390937,
+            132825080,
+            129643352,
+            133376824,
+            131331459,
+            133282956,
+            163947145,
+            145400782,
+            131794069,
+            144852387,
+            139323698,
+            140412443,
+            151875360,
+            136988416,
+            143835517,
+            126692226,
+            139006558,
+            141932688,
+            136265383,
+            125822019,
+            156685433,
+            135237984,
+            137318219,
+            135575232,
+            139778018,
+            132028016,
+            167128475,
+            142372913,
+            179836535,
+            134463932,
+            140813350,
+            142068351,
+            144587140,
+            136504533
+          ],
+          "equal_steps": {
+            "aggregate": 5.2923335785189,
+            "domains": {
+              "prose": 4.740627670004717,
+              "code": 5.889716498487925,
+              "instruction": 5.666227659763979,
+              "math": 5.2695234571744045
+            },
+            "bytes": 19196
+          },
+          "equal_wall": {
+            "aggregate": 5.462779519420582,
+            "domains": {
+              "prose": 5.012796577121387,
+              "code": 5.993533114743183,
+              "instruction": 5.632395411164726,
+              "math": 5.552108141010227
+            },
+            "bytes": 19196
+          },
+          "wall_updates": 47,
+          "wall_elapsed_ns": 7973789376
+        }
+      },
+      "shared_wall_budget_ns": 8038147392,
+      "step_time_ratio": 0.7727347601020964,
+      "bpb_deltas": {
+        "equal_steps": {
+          "aggregate": 0.12712951588471277,
+          "prose": 0.1717401595804251,
+          "code": -0.020909081167356014,
+          "instruction": 0.23302260321127832,
+          "math": 0.11370420573077311
+        },
+        "equal_wall": {
+          "aggregate": -0.04331642501696997,
+          "prose": -0.10042874753624442,
+          "code": -0.12472569742261452,
+          "instruction": 0.2668548518105309,
+          "math": -0.16888047810504947
+        }
+      },
+      "cache": {
+        "domains": {
+          "prose": {
+            "b": {
+              "attention_kv_bytes": 675840,
+              "local_history_bytes": 3584,
+              "cache_bytes": 679872,
+              "allocated_cache_tensor_bytes": 679872,
+              "boundaries": 44
+            },
+            "a": {
+              "attention_kv_bytes": 1216512,
+              "local_history_bytes": 0,
+              "cache_bytes": 1216896,
+              "allocated_cache_tensor_bytes": 1216896,
+              "boundaries": 44
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "code": {
+            "b": {
+              "attention_kv_bytes": 1213440,
+              "local_history_bytes": 3584,
+              "cache_bytes": 1217472,
+              "allocated_cache_tensor_bytes": 1217472,
+              "boundaries": 79
+            },
+            "a": {
+              "attention_kv_bytes": 1646592,
+              "local_history_bytes": 0,
+              "cache_bytes": 1646976,
+              "allocated_cache_tensor_bytes": 1646976,
+              "boundaries": 79
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "instruction": {
+            "b": {
+              "attention_kv_bytes": 860160,
+              "local_history_bytes": 3584,
+              "cache_bytes": 864192,
+              "allocated_cache_tensor_bytes": 864192,
+              "boundaries": 56
+            },
+            "a": {
+              "attention_kv_bytes": 1363968,
+              "local_history_bytes": 0,
+              "cache_bytes": 1364352,
+              "allocated_cache_tensor_bytes": 1364352,
+              "boundaries": 56
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "math": {
+            "b": {
+              "attention_kv_bytes": 1228800,
+              "local_history_bytes": 3584,
+              "cache_bytes": 1232832,
+              "allocated_cache_tensor_bytes": 1232832,
+              "boundaries": 80
+            },
+            "a": {
+              "attention_kv_bytes": 1658880,
+              "local_history_bytes": 0,
+              "cache_bytes": 1659264,
+              "allocated_cache_tensor_bytes": 1659264,
+              "boundaries": 80
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          }
+        },
+        "totals": {
+          "b": 3994368,
+          "a": 5887488,
+          "dense": 14417920
+        },
+        "reduction_vs_a": 0.3215496999739108,
+        "reduction_vs_dense": 0.722958096590909
+      },
+      "replay": {
+        "b": {
+          "snapshot_sha256": "227575e84b8db9f7c6281ccefcf2d734d1e65a61c87e2385392b4e378d2e9899",
+          "snapshot_bytes": 1585863,
+          "checks": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cli_verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 1585863,
+            "snapshot_sha256": "227575e84b8db9f7c6281ccefcf2d734d1e65a61c87e2385392b4e378d2e9899",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_exact": true,
+          "cursor_exact": true,
+          "int8_repack_exact": true,
+          "passed": true
+        },
+        "a": {
+          "snapshot_sha256": "360ecb03b2754e30066caba704eef99f73c35a9dacca0cafcd6419b831d1b1d1",
+          "snapshot_bytes": 1577639,
+          "checks": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cli_verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 1577639,
+            "snapshot_sha256": "360ecb03b2754e30066caba704eef99f73c35a9dacca0cafcd6419b831d1b1d1",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_exact": true,
+          "cursor_exact": true,
+          "int8_repack_exact": true,
+          "passed": true
+        }
+      },
+      "criteria": {
+        "speed": false,
+        "bpb_win": false,
+        "cache_reduction": false,
+        "exact_replay": true
+      }
+    },
+    {
+      "seed": 8905,
+      "arms": {
+        "a": {
+          "parameters": 1202513,
+          "step_times_ns": [
+            132480158,
+            149167417,
+            151618349,
+            146428280,
+            140885909,
+            125184659,
+            132577307,
+            125702862,
+            142822811,
+            134164657,
+            143563817,
+            138923869,
+            125674055,
+            132498020,
+            142223552,
+            135452894,
+            132930686,
+            137019081,
+            139499211,
+            135748966,
+            137242249,
+            158919365,
+            162205626,
+            137160243,
+            153817951,
+            141169305,
+            126538391,
+            129271668,
+            138103615,
+            132012011,
+            145625322,
+            136766009,
+            133652431,
+            124070886,
+            130370747,
+            136826730,
+            127501047,
+            131945695,
+            129779429,
+            137716800,
+            116108164,
+            121704478,
+            123673677,
+            137507468,
+            133708285,
+            136887073,
+            131869891,
+            121992772,
+            123871811,
+            135843490,
+            146858014,
+            135257527,
+            138178999,
+            125936571,
+            131537101,
+            129947974,
+            121290909,
+            130862891,
+            139481235,
+            142855823,
+            138700595,
+            137392556,
+            131449093,
+            138379719
+          ],
+          "equal_steps": {
+            "aggregate": 5.067303235577449,
+            "domains": {
+              "prose": 4.5588581942552,
+              "code": 5.521107337338491,
+              "instruction": 5.454387278108391,
+              "math": 5.150848893335703
+            },
+            "bytes": 19196
+          },
+          "equal_wall": {
+            "aggregate": 5.1105219632675265,
+            "domains": {
+              "prose": 4.589967990347792,
+              "code": 5.506272224396944,
+              "instruction": 5.588981829980244,
+              "math": 5.201289947491372
+            },
+            "bytes": 19196
+          },
+          "wall_updates": 58,
+          "wall_elapsed_ns": 7838299175
+        },
+        "b": {
+          "parameters": 1202513,
+          "step_times_ns": [
+            168910027,
+            130083695,
+            131333775,
+            124851415,
+            130636042,
+            117155912,
+            122578393,
+            117021532,
+            133290770,
+            139046247,
+            156584598,
+            128775587,
+            120079462,
+            116727930,
+            116737710,
+            117162748,
+            120003062,
+            116232654,
+            121947239,
+            108265613,
+            111466934,
+            114360479,
+            123294822,
+            124105514,
+            112510338,
+            121118487,
+            114104729,
+            114603150,
+            114104751,
+            131959119,
+            129948495,
+            124050767,
+            144829623,
+            117765136,
+            120910139,
+            125057275,
+            119609804,
+            121365776,
+            115804930,
+            136389870,
+            118595624,
+            126319185,
+            116151921,
+            122554030,
+            121799324,
+            127899961,
+            119580842,
+            119477360,
+            118444068,
+            142011847,
+            125984721,
+            116716031,
+            128780497,
+            112613109,
+            118346954,
+            117187489,
+            116685161,
+            127032725,
+            119351534,
+            120905097,
+            119845564,
+            128432705,
+            119926810,
+            116511435
+          ],
+          "equal_steps": {
+            "aggregate": 5.167322174442697,
+            "domains": {
+              "prose": 4.556193216853527,
+              "code": 5.841269780321937,
+              "instruction": 5.3544416235449015,
+              "math": 5.424436846068053
+            },
+            "bytes": 19196
+          },
+          "equal_wall": {
+            "aggregate": 5.167322174442697,
+            "domains": {
+              "prose": 4.556193216853527,
+              "code": 5.841269780321937,
+              "instruction": 5.3544416235449015,
+              "math": 5.424436846068053
+            },
+            "bytes": 19196
+          },
+          "wall_updates": 64,
+          "wall_elapsed_ns": 7895938543
+        }
+      },
+      "shared_wall_budget_ns": 7895938543,
+      "step_time_ratio": 0.9110812348371843,
+      "bpb_deltas": {
+        "equal_steps": {
+          "aggregate": 0.10001893886524815,
+          "prose": -0.002664977401673596,
+          "code": 0.3201624429834462,
+          "instruction": -0.09994565456348958,
+          "math": 0.2735879527323499
+        },
+        "equal_wall": {
+          "aggregate": 0.056800211175170645,
+          "prose": -0.033774773494265276,
+          "code": 0.3349975559249936,
+          "instruction": -0.23454020643534257,
+          "math": 0.22314689857668135
+        }
+      },
+      "cache": {
+        "domains": {
+          "prose": {
+            "a": {
+              "attention_kv_bytes": 1216512,
+              "local_history_bytes": 0,
+              "cache_bytes": 1216896,
+              "allocated_cache_tensor_bytes": 1216896,
+              "boundaries": 44
+            },
+            "b": {
+              "attention_kv_bytes": 675840,
+              "local_history_bytes": 3584,
+              "cache_bytes": 679872,
+              "allocated_cache_tensor_bytes": 679872,
+              "boundaries": 44
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "code": {
+            "a": {
+              "attention_kv_bytes": 1646592,
+              "local_history_bytes": 0,
+              "cache_bytes": 1646976,
+              "allocated_cache_tensor_bytes": 1646976,
+              "boundaries": 79
+            },
+            "b": {
+              "attention_kv_bytes": 1213440,
+              "local_history_bytes": 3584,
+              "cache_bytes": 1217472,
+              "allocated_cache_tensor_bytes": 1217472,
+              "boundaries": 79
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "instruction": {
+            "a": {
+              "attention_kv_bytes": 1363968,
+              "local_history_bytes": 0,
+              "cache_bytes": 1364352,
+              "allocated_cache_tensor_bytes": 1364352,
+              "boundaries": 56
+            },
+            "b": {
+              "attention_kv_bytes": 860160,
+              "local_history_bytes": 3584,
+              "cache_bytes": 864192,
+              "allocated_cache_tensor_bytes": 864192,
+              "boundaries": 56
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          },
+          "math": {
+            "a": {
+              "attention_kv_bytes": 1658880,
+              "local_history_bytes": 0,
+              "cache_bytes": 1659264,
+              "allocated_cache_tensor_bytes": 1659264,
+              "boundaries": 80
+            },
+            "b": {
+              "attention_kv_bytes": 1228800,
+              "local_history_bytes": 3584,
+              "cache_bytes": 1232832,
+              "allocated_cache_tensor_bytes": 1232832,
+              "boundaries": 80
+            },
+            "dense": {
+              "attention_kv_bytes": 3604480,
+              "local_history_bytes": 0,
+              "cache_bytes": 3604480,
+              "allocated_cache_tensor_bytes": 3652880,
+              "boundaries": null
+            }
+          }
+        },
+        "totals": {
+          "a": 5887488,
+          "b": 3994368,
+          "dense": 14417920
+        },
+        "reduction_vs_a": 0.3215496999739108,
+        "reduction_vs_dense": 0.722958096590909
+      },
+      "replay": {
+        "a": {
+          "snapshot_sha256": "8cf97bbaa9120c3c63a90ff982f2b5f8fdb3146ebf43e90a06020a75dc5fc34f",
+          "snapshot_bytes": 1577639,
+          "checks": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cli_verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 1577639,
+            "snapshot_sha256": "8cf97bbaa9120c3c63a90ff982f2b5f8fdb3146ebf43e90a06020a75dc5fc34f",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_exact": true,
+          "cursor_exact": true,
+          "int8_repack_exact": true,
+          "passed": true
+        },
+        "b": {
+          "snapshot_sha256": "de2c24c994e0046b344fa6fc9381ef805c107e86dc15cf3bcbefc8c8dac65ad3",
+          "snapshot_bytes": 1585863,
+          "checks": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cli_verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 1585863,
+            "snapshot_sha256": "de2c24c994e0046b344fa6fc9381ef805c107e86dc15cf3bcbefc8c8dac65ad3",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_exact": true,
+          "cursor_exact": true,
+          "int8_repack_exact": true,
+          "passed": true
+        }
+      },
+      "criteria": {
+        "speed": false,
+        "bpb_win": false,
+        "cache_reduction": false,
+        "exact_replay": true
+      }
+    }
+  ],
+  "summary": {
+    "speed_seeds": 0,
+    "bpb_winning_seeds": 2,
+    "cache_passing_seeds": 0,
+    "mean_step_time_ratio": 0.8872844344177745,
+    "mean_cache_reduction_vs_a": 0.3215496999739108,
+    "mean_cache_reduction_vs_dense": 0.722958096590909,
+    "mean_bpb_deltas": {
+      "equal_steps": {
+        "aggregate": -0.03333510867005938,
+        "prose": -0.055952260328574255,
+        "code": -0.005776456058064738,
+        "instruction": -0.11985063423520366,
+        "math": 0.09641697064406429
+      },
+      "equal_wall": {
+        "aggregate": -0.09841739995249447,
+        "prose": -0.11826492788498193,
+        "code": -0.07148680656514887,
+        "instruction": -0.142354008254825,
+        "math": -0.03178249595793048
+      }
+    }
+  },
+  "prefix": {
+    "dense": {
+      "source_sha": "49b3d766012ae64f0362abbd5f188f2615a6a340",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "boundary": {
+      "source_sha": "49b3d766012ae64f0362abbd5f188f2615a6a340",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "narrow": {
+      "source_sha": "49b3d766012ae64f0362abbd5f188f2615a6a340",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "shell": {
+      "source_sha": "49b3d766012ae64f0362abbd5f188f2615a6a340",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    }
+  },
+  "flag_off": {
+    "phase69_dense": {
+      "fp32.pt": true,
+      "int8.pt": true,
+      "logits.pt": true
+    },
+    "phase69_boundary": {
+      "fp32-cursor.pt": true,
+      "fp32.pt": true,
+      "int8-cursor.pt": true,
+      "int8.pt": true,
+      "logits.pt": true
+    },
+    "v3.15.0_dense": {
+      "fp32.pt": true,
+      "int8.pt": true,
+      "logits.pt": true
+    },
+    "phase69_train": {
+      "train_cli": true,
+      "train_checkpoints": true,
+      "train_int8": true
+    },
+    "v3.15.0_train": {
+      "train_cli": true,
+      "train_checkpoints": true,
+      "train_int8": true
+    }
+  },
+  "pytest": {
+    "command": "pytest -q",
+    "exit_code": 0,
+    "summary": "1208 passed in 757.87s (0:12:37)",
+    "sha256": "e2546429dc3184d6132e358bf14c2da13a14dcbf03e43f6968df1f33dc8cb6b4"
+  },
+  "donor_forward_calls": 0,
+  "engineering": "PASS",
+  "cpu_gate": "FAIL",
+  "scientific": "UNVERIFIED",
+  "deployment": "UNVERIFIED",
+  "gate_artifact_sha256": "6f285c6daf03c2d7ab18739d2d1c63390aa4c7f2224ee45268610d47738fdf1b",
+  "supplemental_generate_parity": {
+    "commit": "bac874135573222c74812c03c95976f4f476e4bc",
+    "tree": "51819dd9ee2225f73e0043af1f306ffa0136eb0b",
+    "check": "generate receipt bytes after removing the two timing fields",
+    "outcomes": {
+      "v3.15.0_dense": {
+        "equal": true,
+        "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728",
+        "donor_forward_calls": 0
+      },
+      "phase71_dense": {
+        "equal": true,
+        "snapshot_sha256": "7c7212180819c960051425301a57afae7253b1ba0b7cf29fd1c95f40a113f728",
+        "donor_forward_calls": 0
+      },
+      "phase71_narrow": {
+        "equal": true,
+        "snapshot_sha256": "de22a8c1a5e81a9bed76029e4e7c21e77f3afe932d92b00e7e1d9363494cfcfd",
+        "donor_forward_calls": 0
+      },
+      "shell_fast_kv": {
+        "equal": true,
+        "snapshot_sha256": "a90ac4eecaa09c71b7567e270895c9597fa138618fa987ba12402228f4bb0d31",
+        "donor_forward_calls": 0
+      }
+    },
+    "receipt_sha256": "1180f1fe8c7b77eb6d2ff46437a852665edc397c67afdf6340f9ade091d7b4a1"
+  },
+  "interrupted_attempt": {
+    "source_commit": "bac874135573222c74812c03c95976f4f476e4bc",
+    "outcome": "INFRASTRUCTURE_FIXTURE_ERROR_BEFORE_HELD_OUT_SCORING",
+    "cause": "The dense reference lacked the fully open FFN configuration required by native decode cache.",
+    "measurements": [
+      {
+        "seed": 8901,
+        "step_time_ratio": 0.8958341274491669
+      },
+      {
+        "seed": 8902,
+        "step_time_ratio": 0.9286466610968737
+      },
+      {
+        "seed": 8903,
+        "step_time_ratio": 0.8712796630791629
+      },
+      {
+        "seed": 8904,
+        "step_time_ratio": 0.8987390178535861
+      },
+      {
+        "seed": 8905,
+        "step_time_ratio": 0.9061498411833789
+      }
+    ],
+    "used_in_final_decision": false,
+    "log_sha256": "b23cad7c6c63964ddc1b998b54a09856a53bfb6956c9fe41c371a1e5a7ea7ce5",
+    "partial_pytest_log_sha256": "b012319bf94015468b51ad90164c51c174485b91d40c51f2753e1db6782cc94e"
+  }
+}
