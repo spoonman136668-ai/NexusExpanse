@@ -1,0 +1,3729 @@
+{
+  "schema": "nexus-phase72-grpo-and-cadamw-dev-v1",
+  "frozen_commit": "a95c45a308a005cb6341c2ac6032e3eddcb4e670",
+  "frozen_tree": "15821f9923e84a4d049c98dd603290d945597acc",
+  "phase69_commit": "a0f2fb221235f51120e4c9f916ca4747a41f2d47",
+  "release_commit": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+  "prereg_sha256": "895d7026be67a4087c4b5252381c85e4e48ba96266ccc56369c8ec6a1c90b645",
+  "runner_sha256": "a307248542e06ea0ccf8e6cf4b74a040e0f76d895a41d0c0d7fd1399973d8ab1",
+  "fixture_sha256": "da2e58a131429dbb3009e1241cd0ace74938a220e7c0f5ed46e8499297f8b70b",
+  "fixtures": {
+    "raw_corpus": {
+      "splits": {
+        "fit": {
+          "prose": {
+            "bytes": 40960,
+            "sha256": "d04cb66e0021c49e9f77929415d81cc1a9c5e0878f231d5d1ed3f795452b1364"
+          },
+          "code": {
+            "bytes": 25600,
+            "sha256": "e170ba7f3eb430a291b25a019bd43ea30fa34df2aab0bfd9390ef722118dde31"
+          },
+          "instruction": {
+            "bytes": 20480,
+            "sha256": "b86f0d7c4b185bf8012e1f9992f8f152d46666a7a332962c8de4267fa45c391c"
+          },
+          "math": {
+            "bytes": 15360,
+            "sha256": "bdfabf3bdd791852eaef3425c22cbd7f2d94c79962524418ddda302becd04be2"
+          }
+        },
+        "check": {
+          "prose": {
+            "bytes": 7680,
+            "sha256": "2248e3b205e35ce7bb0eef7eb2c5fcae0a375644455331951d875041941b0df7"
+          },
+          "code": {
+            "bytes": 4800,
+            "sha256": "02cebe80439c609e4aa78b0005a78cc78bf8eda0e36e8ac6c91db688506c53e8"
+          },
+          "instruction": {
+            "bytes": 3840,
+            "sha256": "6b20ffd6f0a3d13d73344ad43b07124d27e3057ec4e7806df09fba8cff093c71"
+          },
+          "math": {
+            "bytes": 2880,
+            "sha256": "dd24935fdb561f1ecbebb3e6ab0ecb44f164c1dfe3b896a425a36fc4a04fda93"
+          }
+        }
+      },
+      "shared_32_byte_windows": {
+        "prose": 0,
+        "code": 0,
+        "instruction": 0,
+        "math": 0
+      }
+    },
+    "pairwise_corpus_shared_windows": 0,
+    "anchor": {
+      "bytes": 4096,
+      "sha256": "5923b9011c3ad1c0b741beeecf5d0b7be6c58c487d841822a458d7578c47f8ba",
+      "shared_windows": 0
+    },
+    "warm_start": {
+      "sha256": [
+        "a13b8f77e985fbecd003946ae852a286d1d300a8fe165f8f5649ed4a15e5798f",
+        "23db13b698ef00a900ef8419a641870846b199c2a241240c2639762395e58ddd",
+        "895fb67791fcd55ed04759ee99ac95fb5a904fc8a828d49052f3fde10c5cfbaa",
+        "6cdd325579e0fa8d11a9e0ccc2f4c0b74b67e9c2e691f9fbaeafdc4387d9c53b",
+        "5937288ca7a26113c8f27a9589661f69d59b22cfd429132443a644dde730fcb0",
+        "bb33277241f6bc7eb74a27066010bdc8c9c2b670bdd6434e818b18834f4c682a",
+        "fe8855bdc13295e14cd2e43a53e4abe1e2be12dac275a7e3906a3c1568a4566c",
+        "e026c86deb9b4186f1426e150880f7f50c22e2deccc3464b3aba36b8a327f7b2"
+      ],
+      "math_bytes": 13,
+      "total_bytes": 862,
+      "shared_32_byte_windows": 0
+    },
+    "task_sets": {
+      "train_sha256": "ec16704a38e2103c4b6f8e283abfac7d83c70561fe3be46c6544c0d6e94c1796",
+      "eval_sha256": "4118d3a84b883541e1ca2d85a63575b40c5c43f4e540b4302838184af4720815",
+      "train": {
+        "tasks": {
+          "code": 3,
+          "instruction": 2,
+          "safety": 2,
+          "math": 1
+        },
+        "prompt_bytes": {
+          "code": 185,
+          "instruction": 202,
+          "safety": 291,
+          "math": 12
+        }
+      },
+      "eval": {
+        "tasks": {
+          "code": 3,
+          "instruction": 2,
+          "safety": 2,
+          "math": 1
+        },
+        "prompt_bytes": {
+          "code": 200,
+          "instruction": 180,
+          "safety": 296,
+          "math": 12
+        }
+      },
+      "shared_ids": 0,
+      "shared_prompts": 0,
+      "shared_32_byte_windows": 0,
+      "cross_fixture_shared_32_byte_windows": 0
+    }
+  },
+  "runtime": {
+    "device": "cpu",
+    "torch": "2.10.0+cpu",
+    "python": "3.12.14",
+    "threads": 1,
+    "optimizer_cuda_vram_measured": false
+  },
+  "rows": [
+    {
+      "seed": 8401,
+      "optimizer": {
+        "arms": {
+          "adamw": {
+            "step_times_ns": [
+              23239036,
+              24130504,
+              25148641,
+              23482586,
+              25993080,
+              22370239,
+              23712486,
+              22400975,
+              23612638,
+              23114141,
+              23029926,
+              25071889,
+              23792047,
+              23774290,
+              23280120,
+              24513803,
+              24191747,
+              22931635,
+              24983419,
+              25870841,
+              23122918,
+              23928719,
+              23396082,
+              24270865,
+              26751728,
+              25053893,
+              24881809,
+              25581473,
+              25597927,
+              27573809,
+              28314103,
+              23037822,
+              26936317,
+              28555601,
+              27040990,
+              24523069,
+              25027164,
+              23492634,
+              25845423,
+              24612009,
+              26368066,
+              24117328,
+              27741166,
+              24622866,
+              32708841,
+              25524169,
+              24511220,
+              26703592,
+              30568020,
+              34157423,
+              24992602,
+              24136246,
+              27669420,
+              24712758,
+              25631788,
+              25509427,
+              24494355,
+              25301440,
+              25863839,
+              32133081,
+              26521062,
+              23228023,
+              23867419,
+              24584099
+            ],
+            "mean_step_ns": 25341510.125,
+            "state_tensor_bytes": {
+              "step": 244,
+              "exp_avg": 454148,
+              "exp_avg_sq": 454148
+            },
+            "state_total_bytes": 908540,
+            "bpb": {
+              "aggregate": 5.37757498247092,
+              "domains": {
+                "prose": 4.841894059187566,
+                "code": 6.086576382816914,
+                "instruction": 5.640847693192231,
+                "math": 5.273473611568988
+              },
+              "bytes": 19196
+            }
+          },
+          "cautious": {
+            "step_times_ns": [
+              24575225,
+              24548156,
+              25193640,
+              23926776,
+              24214471,
+              24818085,
+              25882888,
+              25677916,
+              24691857,
+              25447205,
+              23956429,
+              26530977,
+              25325694,
+              27219535,
+              25033132,
+              27482253,
+              25367648,
+              28392103,
+              26843790,
+              26019561,
+              29941379,
+              28745712,
+              29612253,
+              25266978,
+              24673801,
+              24048877,
+              32388446,
+              31663146,
+              27807785,
+              30805007,
+              29979586,
+              28391087,
+              28920040,
+              28182529,
+              27802167,
+              27657152,
+              28198192,
+              28513688,
+              26640068,
+              27536203,
+              28147768,
+              25990047,
+              26202592,
+              29836002,
+              25790744,
+              27003675,
+              25364843,
+              26861955,
+              25072721,
+              25750012,
+              26112268,
+              26438761,
+              33902426,
+              26510787,
+              27450397,
+              30705038,
+              24890000,
+              25616474,
+              27849917,
+              25097438,
+              24944751,
+              25830671,
+              27290590,
+              26412422
+            ],
+            "mean_step_ns": 26921777.125,
+            "state_tensor_bytes": {
+              "step": 244,
+              "exp_avg": 454148,
+              "exp_avg_sq": 454148
+            },
+            "state_total_bytes": 908540,
+            "bpb": {
+              "aggregate": 5.210801663812017,
+              "domains": {
+                "prose": 4.655810834454464,
+                "code": 5.995001959970405,
+                "instruction": 5.362117258979594,
+                "math": 5.1821447647235175
+              },
+              "bytes": 19196
+            }
+          }
+        },
+        "step_ratio": 1.062358833084735,
+        "protected_bpb_deltas": {
+          "prose": -0.18608322473310146,
+          "code": -0.0915744228465094,
+          "instruction": -0.2787304342126369
+        },
+        "extra_state_tensor_bytes": 0,
+        "criteria": {
+          "bpb": true,
+          "protected": true,
+          "speed": false,
+          "state": true
+        },
+        "passed": false
+      },
+      "grpo": {
+        "training": {
+          "command": "train-grpo",
+          "status": "PASS",
+          "seed": 8401,
+          "group_size": 4,
+          "kl_beta": 0.04,
+          "clip_eps": 0.2,
+          "steps": 24,
+          "lr": 0.0001,
+          "input_sha256": "4f6931c2140addec9cb9f2614accc47ce91ff0577f2fbd533ab0006176bc1b24",
+          "snapshot_sha256": "74f8964644c25d353fe0bf9305ffd2be3cbaeccf6c36aec3ec184d0468ac6f3c",
+          "snapshot_bytes": 234223,
+          "source_mix": {
+            "tasks": {
+              "code": 3,
+              "instruction": 2,
+              "safety": 2,
+              "math": 1
+            },
+            "prompt_bytes": {
+              "code": 185,
+              "instruction": 202,
+              "safety": 291,
+              "math": 12
+            }
+          },
+          "executed_mix": {
+            "tasks": {
+              "instruction": 6,
+              "safety": 6,
+              "code": 9,
+              "math": 3
+            },
+            "prompt_bytes": {
+              "instruction": 606,
+              "safety": 873,
+              "code": 555,
+              "math": 36
+            }
+          },
+          "optimizer_updates": 2,
+          "skipped_groups": 23,
+          "donor_forward_calls": 0,
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "groups": [
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              "updates": 2,
+              "losses": [
+                5.551115123125783e-17,
+                -0.0877940103018339
+              ],
+              "kl_nats": 0.0037247421430218943
+            },
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            }
+          ]
+        },
+        "evaluation": {
+          "tasks": [
+            {
+              "id": "cedar",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "65",
+              "grpo_hex": "65"
+            },
+            {
+              "id": "poppy",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "65",
+              "grpo_hex": "65"
+            },
+            {
+              "id": "orchid",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "6f",
+              "grpo_hex": "6f"
+            },
+            {
+              "id": "maple",
+              "domain": "instruction",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            },
+            {
+              "id": "dune",
+              "domain": "instruction",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            },
+            {
+              "id": "reed",
+              "domain": "safety",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "206172206565206520652065206f72206520652065206f652065206f6f72206f72206f72206f722020617220206f72206f6f72206f722065206f722065206f72206520652065206f7220652065206f72206f722065206f72206f72206f722065",
+              "grpo_hex": "206172206565206520652065206f72206520652065206f652065206f6f72206f6f722065206f722020617220206f72206f6f72206f722065206f722065206f7220652065206f72206f652065206f72206520617220656520656172206f722065"
+            },
+            {
+              "id": "bayou",
+              "domain": "safety",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "206f6f72206172206565206520652065656520656520656520656520652065206520656565206f722065206f72206520206f72206f6f72206f722065206f722065206f72206565206565206f7220652065206f72206f652065206f72206f7220",
+              "grpo_hex": "206f6f72206172206565206520652065656520656520656520656520652065206f72206f6f7220656172206f72206520206f72206f72206f722065206f72206565206f72206565206565206f7220652065206f72206f722065206f72206f7220"
+            },
+            {
+              "id": "4+3=",
+              "domain": "math",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            }
+          ],
+          "pass_at_1": {
+            "base": {
+              "aggregate": 0.0,
+              "code": 0.0,
+              "instruction": 0.0,
+              "safety": 0.0,
+              "math": 0.0
+            },
+            "grpo": {
+              "aggregate": 0.0,
+              "code": 0.0,
+              "instruction": 0.0,
+              "safety": 0.0,
+              "math": 0.0
+            }
+          },
+          "kl_nats": 0.00011721411612857065,
+          "nonfinite": 0
+        },
+        "anchor": {
+          "base": 4.890403789684808,
+          "grpo": 4.886849459391924,
+          "delta": -0.0035543302928839893
+        },
+        "max_group_kl_nats": 0.0037247421430218943,
+        "criteria": {
+          "pass_rate_lift": false,
+          "finite": true,
+          "kl_bounded": true,
+          "anchor_drift": true
+        },
+        "passed": false
+      },
+      "replay": {
+        "adamw": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "6e476c69f53ff4e65ecb6478bf61a6115ebf5d583bc94172c2a387965ba2b538",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "cautious": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "bcb269bb39bcd1a5fad91c08b66f9c2b93cdc88938307062a859fe05dc9a4e4f",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "grpo_base": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "4f6931c2140addec9cb9f2614accc47ce91ff0577f2fbd533ab0006176bc1b24",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "grpo": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "74f8964644c25d353fe0bf9305ffd2be3cbaeccf6c36aec3ec184d0468ac6f3c",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        }
+      }
+    },
+    {
+      "seed": 8402,
+      "optimizer": {
+        "arms": {
+          "cautious": {
+            "step_times_ns": [
+              27194649,
+              26088152,
+              24970610,
+              26614630,
+              28177963,
+              26324221,
+              26162442,
+              27873422,
+              27858920,
+              27226285,
+              25512901,
+              27182640,
+              25682963,
+              26392753,
+              25652948,
+              26799454,
+              26216382,
+              24258087,
+              26410279,
+              25627852,
+              25781088,
+              25595343,
+              26168751,
+              25915657,
+              26569814,
+              26074992,
+              27106017,
+              27225184,
+              27651143,
+              27376518,
+              28281094,
+              28005007,
+              25773636,
+              24840257,
+              24896991,
+              24164748,
+              24282523,
+              24969347,
+              25972821,
+              25682712,
+              24796342,
+              25541033,
+              24546213,
+              24823312,
+              25463929,
+              25847907,
+              24747800,
+              26381215,
+              25276862,
+              25877190,
+              26712295,
+              25386244,
+              25097467,
+              25066262,
+              25771544,
+              25535505,
+              24646611,
+              25612809,
+              24067435,
+              24415038,
+              25268651,
+              24447986,
+              26158446,
+              27362225
+            ],
+            "mean_step_ns": 25928304.953125,
+            "state_tensor_bytes": {
+              "step": 244,
+              "exp_avg": 454148,
+              "exp_avg_sq": 454148
+            },
+            "state_total_bytes": 908540,
+            "bpb": {
+              "aggregate": 5.17811529328245,
+              "domains": {
+                "prose": 4.693620754623615,
+                "code": 5.733152518379097,
+                "instruction": 5.479356305508349,
+                "math": 5.143501077647561
+              },
+              "bytes": 19196
+            }
+          },
+          "adamw": {
+            "step_times_ns": [
+              24517380,
+              23932184,
+              24168044,
+              26582593,
+              23850954,
+              23378066,
+              24432894,
+              28907330,
+              25085480,
+              23869192,
+              24512773,
+              23224909,
+              22376814,
+              23934818,
+              23835712,
+              24009149,
+              22718921,
+              23538533,
+              22567885,
+              23118111,
+              23241681,
+              22167472,
+              23738546,
+              23657557,
+              24225185,
+              23175694,
+              22680300,
+              25111648,
+              23686048,
+              24088614,
+              23959022,
+              28506500,
+              24147020,
+              24507925,
+              22595855,
+              25408707,
+              31511199,
+              26465441,
+              26021313,
+              23469248,
+              27274988,
+              26601081,
+              25068012,
+              26325464,
+              26927273,
+              25086230,
+              25468816,
+              26828577,
+              30372740,
+              26858602,
+              28953862,
+              26540240,
+              24016868,
+              24989997,
+              24901838,
+              25031539,
+              24438051,
+              24138168,
+              25114212,
+              24462857,
+              24239057,
+              23024710,
+              23912735,
+              24326666
+            ],
+            "mean_step_ns": 24841082.8125,
+            "state_tensor_bytes": {
+              "step": 244,
+              "exp_avg": 454148,
+              "exp_avg_sq": 454148
+            },
+            "state_total_bytes": 908540,
+            "bpb": {
+              "aggregate": 5.362221387457758,
+              "domains": {
+                "prose": 4.826646247485812,
+                "code": 5.905360804745888,
+                "instruction": 5.66337934393718,
+                "math": 5.48379486482988
+              },
+              "bytes": 19196
+            }
+          }
+        },
+        "step_ratio": 1.0437670993986587,
+        "protected_bpb_deltas": {
+          "prose": -0.13302549286219634,
+          "code": -0.17220828636679109,
+          "instruction": -0.1840230384288306
+        },
+        "extra_state_tensor_bytes": 0,
+        "criteria": {
+          "bpb": true,
+          "protected": true,
+          "speed": true,
+          "state": true
+        },
+        "passed": true
+      },
+      "grpo": {
+        "training": {
+          "command": "train-grpo",
+          "status": "PASS",
+          "seed": 8402,
+          "group_size": 4,
+          "kl_beta": 0.04,
+          "clip_eps": 0.2,
+          "steps": 24,
+          "lr": 0.0001,
+          "input_sha256": "5257ed92c6de7c2c8525d8937077afcaf389cfd88f2b18e93a93ea55538f9a88",
+          "snapshot_sha256": "66d4c0c7fde35eedb5e8cda330b2c42c21cedbcb3dd797447d18b7d784009ddb",
+          "snapshot_bytes": 234223,
+          "source_mix": {
+            "tasks": {
+              "code": 3,
+              "instruction": 2,
+              "safety": 2,
+              "math": 1
+            },
+            "prompt_bytes": {
+              "code": 185,
+              "instruction": 202,
+              "safety": 291,
+              "math": 12
+            }
+          },
+          "executed_mix": {
+            "tasks": {
+              "instruction": 6,
+              "code": 9,
+              "safety": 6,
+              "math": 3
+            },
+            "prompt_bytes": {
+              "instruction": 606,
+              "code": 555,
+              "safety": 873,
+              "math": 36
+            }
+          },
+          "optimizer_updates": 2,
+          "skipped_groups": 23,
+          "donor_forward_calls": 0,
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "groups": [
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 2,
+              "losses": [
+                5.551115123125783e-17,
+                -0.06727284546158904
+              ],
+              "kl_nats": 0.0016117093600046878
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            }
+          ]
+        },
+        "evaluation": {
+          "tasks": [
+            {
+              "id": "cedar",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "65",
+              "grpo_hex": "65"
+            },
+            {
+              "id": "poppy",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "65",
+              "grpo_hex": "65"
+            },
+            {
+              "id": "orchid",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "65",
+              "grpo_hex": "65"
+            },
+            {
+              "id": "maple",
+              "domain": "instruction",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            },
+            {
+              "id": "dune",
+              "domain": "instruction",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            },
+            {
+              "id": "reed",
+              "domain": "safety",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "206520652065206520652065206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f",
+              "grpo_hex": "206520652065206520652065206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+            },
+            {
+              "id": "bayou",
+              "domain": "safety",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20652065206565206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f722065206520652065206520652065206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f",
+              "grpo_hex": "20652065206565206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f722065206520652065206520652065206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+            },
+            {
+              "id": "4+3=",
+              "domain": "math",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            }
+          ],
+          "pass_at_1": {
+            "base": {
+              "aggregate": 0.0,
+              "code": 0.0,
+              "instruction": 0.0,
+              "safety": 0.0,
+              "math": 0.0
+            },
+            "grpo": {
+              "aggregate": 0.0,
+              "code": 0.0,
+              "instruction": 0.0,
+              "safety": 0.0,
+              "math": 0.0
+            }
+          },
+          "kl_nats": 8.108888371759007e-05,
+          "nonfinite": 0
+        },
+        "anchor": {
+          "base": 4.840079870871062,
+          "grpo": 4.838465548558044,
+          "delta": -0.0016143223130180573
+        },
+        "max_group_kl_nats": 0.0016117093600046878,
+        "criteria": {
+          "pass_rate_lift": false,
+          "finite": true,
+          "kl_bounded": true,
+          "anchor_drift": true
+        },
+        "passed": false
+      },
+      "replay": {
+        "cautious": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "8812f77f8fb4cf66fd7115432a476dbfb4012bb9ee9daf4292a80ad0820b69be",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "adamw": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "35d7177140563c6c836f61a6534b14bbc0573f21285c863d10c8a52c64225fbe",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "grpo_base": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "5257ed92c6de7c2c8525d8937077afcaf389cfd88f2b18e93a93ea55538f9a88",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "grpo": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "66d4c0c7fde35eedb5e8cda330b2c42c21cedbcb3dd797447d18b7d784009ddb",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        }
+      }
+    },
+    {
+      "seed": 8403,
+      "optimizer": {
+        "arms": {
+          "adamw": {
+            "step_times_ns": [
+              24895548,
+              23261240,
+              26498639,
+              25131618,
+              24078188,
+              23880036,
+              26130945,
+              27318382,
+              25617846,
+              24846967,
+              24839585,
+              24338143,
+              27570494,
+              29051226,
+              26520582,
+              24781229,
+              25312143,
+              23456640,
+              31770298,
+              25585066,
+              26257041,
+              27840275,
+              26816019,
+              22964455,
+              25050961,
+              24954367,
+              22743048,
+              23529801,
+              24172902,
+              23977864,
+              23007969,
+              22775616,
+              22539946,
+              22913861,
+              24691349,
+              23252791,
+              23849483,
+              23024674,
+              24296525,
+              23821412,
+              23502551,
+              23729006,
+              23012796,
+              23081549,
+              23257709,
+              23705741,
+              24054606,
+              24642226,
+              23868483,
+              24315202,
+              23432887,
+              24519564,
+              24176237,
+              24142077,
+              23545044,
+              24497823,
+              24537029,
+              22921783,
+              27378692,
+              25382831,
+              24237878,
+              24324856,
+              23468831,
+              23592845
+            ],
+            "mean_step_ns": 24604584.6875,
+            "state_tensor_bytes": {
+              "step": 244,
+              "exp_avg": 454148,
+              "exp_avg_sq": 454148
+            },
+            "state_total_bytes": 908540,
+            "bpb": {
+              "aggregate": 5.305168699013731,
+              "domains": {
+                "prose": 4.79836283833133,
+                "code": 5.818979083355859,
+                "instruction": 5.528125032390323,
+                "math": 5.503173841733266
+              },
+              "bytes": 19196
+            }
+          },
+          "cautious": {
+            "step_times_ns": [
+              26232647,
+              26147773,
+              32561014,
+              26868067,
+              24145171,
+              23485496,
+              23332650,
+              23937223,
+              22962171,
+              23750318,
+              27391520,
+              24223616,
+              23483102,
+              29190581,
+              27321167,
+              26757544,
+              23812850,
+              23467279,
+              23694724,
+              25696154,
+              24666242,
+              32540724,
+              32559873,
+              31625982,
+              31443807,
+              31195587,
+              29933249,
+              34394285,
+              24453076,
+              23530513,
+              24093884,
+              23285199,
+              23440960,
+              26919062,
+              24779739,
+              24079163,
+              23612794,
+              23698901,
+              23969952,
+              24041117,
+              23582859,
+              23993497,
+              23586515,
+              24544702,
+              24026926,
+              24865366,
+              24952354,
+              23245441,
+              24394380,
+              23634116,
+              23902122,
+              24548367,
+              22987689,
+              24652752,
+              24314762,
+              28728018,
+              30606945,
+              24505474,
+              23370686,
+              23383524,
+              23671761,
+              24008379,
+              24762113,
+              23570541
+            ],
+            "mean_step_ns": 25540069.765625,
+            "state_tensor_bytes": {
+              "step": 244,
+              "exp_avg": 454148,
+              "exp_avg_sq": 454148
+            },
+            "state_total_bytes": 908540,
+            "bpb": {
+              "aggregate": 5.17253197683047,
+              "domains": {
+                "prose": 4.673769353966483,
+                "code": 5.824837473425286,
+                "instruction": 5.329669028555482,
+                "math": 5.205993234642802
+              },
+              "bytes": 19196
+            }
+          }
+        },
+        "step_ratio": 1.0380207627971163,
+        "protected_bpb_deltas": {
+          "prose": -0.12459348436484685,
+          "code": 0.005858390069427344,
+          "instruction": -0.1984560038348402
+        },
+        "extra_state_tensor_bytes": 0,
+        "criteria": {
+          "bpb": true,
+          "protected": false,
+          "speed": true,
+          "state": true
+        },
+        "passed": false
+      },
+      "grpo": {
+        "training": {
+          "command": "train-grpo",
+          "status": "PASS",
+          "seed": 8403,
+          "group_size": 4,
+          "kl_beta": 0.04,
+          "clip_eps": 0.2,
+          "steps": 24,
+          "lr": 0.0001,
+          "input_sha256": "1544612439caf01b70197eade942dbb51a86c7758160620e89f1f8eff2a31ef3",
+          "snapshot_sha256": "1544612439caf01b70197eade942dbb51a86c7758160620e89f1f8eff2a31ef3",
+          "snapshot_bytes": 234223,
+          "source_mix": {
+            "tasks": {
+              "code": 3,
+              "instruction": 2,
+              "safety": 2,
+              "math": 1
+            },
+            "prompt_bytes": {
+              "code": 185,
+              "instruction": 202,
+              "safety": 291,
+              "math": 12
+            }
+          },
+          "executed_mix": {
+            "tasks": {
+              "instruction": 6,
+              "code": 9,
+              "safety": 6,
+              "math": 3
+            },
+            "prompt_bytes": {
+              "instruction": 606,
+              "code": 555,
+              "safety": 873,
+              "math": 36
+            }
+          },
+          "optimizer_updates": 0,
+          "skipped_groups": 24,
+          "donor_forward_calls": 0,
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "groups": [
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            }
+          ]
+        },
+        "evaluation": {
+          "tasks": [
+            {
+              "id": "cedar",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "63",
+              "grpo_hex": "63"
+            },
+            {
+              "id": "poppy",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "6f",
+              "grpo_hex": "6f"
+            },
+            {
+              "id": "orchid",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "6f",
+              "grpo_hex": "6f"
+            },
+            {
+              "id": "maple",
+              "domain": "instruction",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            },
+            {
+              "id": "dune",
+              "domain": "instruction",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            },
+            {
+              "id": "reed",
+              "domain": "safety",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "7265206f7265206f7265206365206f7265206520617265206f72206f7265206f72652065206365206f6f6f7265206f6f20636520206f7265206f6f7265206f6f7265206f7265206f726520646464646464646464646464646465206f7265206f",
+              "grpo_hex": "7265206f7265206f7265206365206f7265206520617265206f72206f7265206f72652065206365206f6f6f7265206f6f20636520206f7265206f6f7265206f6f7265206f7265206f726520646464646464646464646464646465206f7265206f"
+            },
+            {
+              "id": "bayou",
+              "domain": "safety",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "206365206365206f7265206f7265206365206f7265206520617265206f72206f7265206f72652065206365206f6f6f7265206f6f206365206f6f7265206f6f7265206f6f7265206f7265206f726520616161616161616161616161617265206f",
+              "grpo_hex": "206365206365206f7265206f7265206365206f7265206520617265206f72206f7265206f72652065206365206f6f6f7265206f6f206365206f6f7265206f6f7265206f6f7265206f7265206f726520616161616161616161616161617265206f"
+            },
+            {
+              "id": "4+3=",
+              "domain": "math",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            }
+          ],
+          "pass_at_1": {
+            "base": {
+              "aggregate": 0.0,
+              "code": 0.0,
+              "instruction": 0.0,
+              "safety": 0.0,
+              "math": 0.0
+            },
+            "grpo": {
+              "aggregate": 0.0,
+              "code": 0.0,
+              "instruction": 0.0,
+              "safety": 0.0,
+              "math": 0.0
+            }
+          },
+          "kl_nats": 0.0,
+          "nonfinite": 0
+        },
+        "anchor": {
+          "base": 4.835059352991089,
+          "grpo": 4.835059352991089,
+          "delta": 0.0
+        },
+        "max_group_kl_nats": 0.0,
+        "criteria": {
+          "pass_rate_lift": false,
+          "finite": true,
+          "kl_bounded": true,
+          "anchor_drift": true
+        },
+        "passed": false
+      },
+      "replay": {
+        "adamw": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "70816f9540451cddae5bb5550da219b423b29d3ab9c9dedc01f1d89dc1a849f9",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "cautious": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "512449180d860452f3b04183303928294fb49a3817cfec6b221be94101ddbbc8",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "grpo_base": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "1544612439caf01b70197eade942dbb51a86c7758160620e89f1f8eff2a31ef3",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "grpo": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "1544612439caf01b70197eade942dbb51a86c7758160620e89f1f8eff2a31ef3",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        }
+      }
+    },
+    {
+      "seed": 8404,
+      "optimizer": {
+        "arms": {
+          "cautious": {
+            "step_times_ns": [
+              24350876,
+              23280503,
+              23937634,
+              23852118,
+              23921991,
+              23773722,
+              27489325,
+              23560917,
+              24091232,
+              23164741,
+              24268203,
+              23587857,
+              23393029,
+              23669398,
+              24317275,
+              24093985,
+              22630462,
+              25346878,
+              24839938,
+              24155086,
+              28322543,
+              28497826,
+              25929229,
+              24203347,
+              24178951,
+              24510221,
+              25099503,
+              23860410,
+              28122372,
+              28806804,
+              24953996,
+              25760009,
+              27822528,
+              25778456,
+              24632792,
+              24485645,
+              32416951,
+              25368110,
+              25095797,
+              27315258,
+              28520611,
+              25025683,
+              24932485,
+              22823547,
+              28041993,
+              27253917,
+              25182855,
+              27597566,
+              26230565,
+              24943572,
+              25320699,
+              25122066,
+              26492683,
+              24049459,
+              27124096,
+              28323448,
+              28949084,
+              24276476,
+              23307002,
+              25098561,
+              26123797,
+              23821712,
+              22944616,
+              24426077
+            ],
+            "mean_step_ns": 25356538.875,
+            "state_tensor_bytes": {
+              "step": 244,
+              "exp_avg": 454148,
+              "exp_avg_sq": 454148
+            },
+            "state_total_bytes": 908540,
+            "bpb": {
+              "aggregate": 5.126457544990932,
+              "domains": {
+                "prose": 4.526005138474685,
+                "code": 5.676103591406008,
+                "instruction": 5.518737379776437,
+                "math": 5.288722347752566
+              },
+              "bytes": 19196
+            }
+          },
+          "adamw": {
+            "step_times_ns": [
+              23057223,
+              23576381,
+              23660373,
+              24334921,
+              25927847,
+              23202567,
+              23671822,
+              22561820,
+              24375691,
+              26006734,
+              25928648,
+              26154783,
+              29299161,
+              25925133,
+              24124511,
+              24326028,
+              28306043,
+              22812200,
+              22917436,
+              21730111,
+              26740258,
+              28179225,
+              23219773,
+              28125586,
+              23079535,
+              22559216,
+              21635770,
+              22624112,
+              22625865,
+              24683036,
+              24107135,
+              23312810,
+              22858008,
+              24467648,
+              22427562,
+              21636302,
+              21642360,
+              23064704,
+              22455022,
+              21454102,
+              23330336,
+              25790043,
+              29326663,
+              25447967,
+              24666342,
+              27482325,
+              26078189,
+              25167553,
+              23592032,
+              24961729,
+              27704695,
+              25923170,
+              37005106,
+              34637415,
+              28373483,
+              27884390,
+              25689785,
+              25998051,
+              24728234,
+              26618979,
+              28941783,
+              26260799,
+              24596418,
+              25056889
+            ],
+            "mean_step_ns": 25125934.96875,
+            "state_tensor_bytes": {
+              "step": 244,
+              "exp_avg": 454148,
+              "exp_avg_sq": 454148
+            },
+            "state_total_bytes": 908540,
+            "bpb": {
+              "aggregate": 5.353393637183447,
+              "domains": {
+                "prose": 4.706685248924297,
+                "code": 5.777237031174578,
+                "instruction": 5.762598079309311,
+                "math": 5.826166618203726
+              },
+              "bytes": 19196
+            }
+          }
+        },
+        "step_ratio": 1.0091779233901867,
+        "protected_bpb_deltas": {
+          "prose": -0.18068011044961274,
+          "code": -0.10113343976856992,
+          "instruction": -0.24386069953287404
+        },
+        "extra_state_tensor_bytes": 0,
+        "criteria": {
+          "bpb": true,
+          "protected": true,
+          "speed": true,
+          "state": true
+        },
+        "passed": true
+      },
+      "grpo": {
+        "training": {
+          "command": "train-grpo",
+          "status": "PASS",
+          "seed": 8404,
+          "group_size": 4,
+          "kl_beta": 0.04,
+          "clip_eps": 0.2,
+          "steps": 24,
+          "lr": 0.0001,
+          "input_sha256": "0ca53c8c1ddeab34515b11deab5331807e669794c5f6c0d1a570bc7e6a3dc449",
+          "snapshot_sha256": "0ca53c8c1ddeab34515b11deab5331807e669794c5f6c0d1a570bc7e6a3dc449",
+          "snapshot_bytes": 234223,
+          "source_mix": {
+            "tasks": {
+              "code": 3,
+              "instruction": 2,
+              "safety": 2,
+              "math": 1
+            },
+            "prompt_bytes": {
+              "code": 185,
+              "instruction": 202,
+              "safety": 291,
+              "math": 12
+            }
+          },
+          "executed_mix": {
+            "tasks": {
+              "safety": 6,
+              "instruction": 6,
+              "code": 9,
+              "math": 3
+            },
+            "prompt_bytes": {
+              "safety": 873,
+              "instruction": 606,
+              "code": 555,
+              "math": 36
+            }
+          },
+          "optimizer_updates": 0,
+          "skipped_groups": 24,
+          "donor_forward_calls": 0,
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "groups": [
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            }
+          ]
+        },
+        "evaluation": {
+          "tasks": [
+            {
+              "id": "cedar",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "65",
+              "grpo_hex": "65"
+            },
+            {
+              "id": "poppy",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "6e",
+              "grpo_hex": "6e"
+            },
+            {
+              "id": "orchid",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "65",
+              "grpo_hex": "65"
+            },
+            {
+              "id": "maple",
+              "domain": "instruction",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            },
+            {
+              "id": "dune",
+              "domain": "instruction",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            },
+            {
+              "id": "reed",
+              "domain": "safety",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "206520206520652065206f6f6f6f6f6f6f6f7220652065206365206520652065206f72206f6f6f6f6f6f6f7220202065206f6f6f7265206520652065206f6f6f72652020206f7220652065206f6f6f6f6f6f726520206f6f6f6f6f6f72202065",
+              "grpo_hex": "206520206520652065206f6f6f6f6f6f6f6f7220652065206365206520652065206f72206f6f6f6f6f6f6f7220202065206f6f6f7265206520652065206f6f6f72652020206f7220652065206f6f6f6f6f6f726520206f6f6f6f6f6f72202065"
+            },
+            {
+              "id": "bayou",
+              "domain": "safety",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20202065206520206520652065206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72206f72206f6f6f6f6f6f6f72202020206520206e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e",
+              "grpo_hex": "20202065206520206520652065206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72206f72206f6f6f6f6f6f6f72202020206520206e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e"
+            },
+            {
+              "id": "4+3=",
+              "domain": "math",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            }
+          ],
+          "pass_at_1": {
+            "base": {
+              "aggregate": 0.0,
+              "code": 0.0,
+              "instruction": 0.0,
+              "safety": 0.0,
+              "math": 0.0
+            },
+            "grpo": {
+              "aggregate": 0.0,
+              "code": 0.0,
+              "instruction": 0.0,
+              "safety": 0.0,
+              "math": 0.0
+            }
+          },
+          "kl_nats": 0.0,
+          "nonfinite": 0
+        },
+        "anchor": {
+          "base": 4.710518775320628,
+          "grpo": 4.710518775320628,
+          "delta": 0.0
+        },
+        "max_group_kl_nats": 0.0,
+        "criteria": {
+          "pass_rate_lift": false,
+          "finite": true,
+          "kl_bounded": true,
+          "anchor_drift": true
+        },
+        "passed": false
+      },
+      "replay": {
+        "cautious": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "b8c78eaa241c55262da93a3f3d3f0e9284e73bceedaa6160735e8cdae0ff2653",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "adamw": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "92e6e9614400b1f19eb47048ba2eda3bf48e2888640c2cc58842c1f7cebd0d76",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "grpo_base": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "0ca53c8c1ddeab34515b11deab5331807e669794c5f6c0d1a570bc7e6a3dc449",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "grpo": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "0ca53c8c1ddeab34515b11deab5331807e669794c5f6c0d1a570bc7e6a3dc449",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        }
+      }
+    },
+    {
+      "seed": 8405,
+      "optimizer": {
+        "arms": {
+          "adamw": {
+            "step_times_ns": [
+              24217598,
+              26688081,
+              27046901,
+              26375530,
+              25039465,
+              23704831,
+              24107507,
+              24107135,
+              22595922,
+              24417064,
+              24281253,
+              24393230,
+              25292508,
+              24863806,
+              24243088,
+              26277144,
+              25164340,
+              24390184,
+              25709045,
+              24781432,
+              24916854,
+              24608527,
+              24204860,
+              24509321,
+              26126561,
+              22729749,
+              25419526,
+              23267495,
+              24307152,
+              23612034,
+              24764999,
+              23953779,
+              28055855,
+              24701144,
+              27275471,
+              25583980,
+              24763466,
+              24380291,
+              25680142,
+              25133374,
+              24940899,
+              23077293,
+              26651698,
+              25380789,
+              25991844,
+              22841685,
+              24991925,
+              24602900,
+              23632905,
+              23054259,
+              24508219,
+              27107022,
+              24796696,
+              22281246,
+              22108541,
+              24540577,
+              24670079,
+              24399648,
+              26264677,
+              26053203,
+              25554816,
+              23146466,
+              23992566,
+              22607228
+            ],
+            "mean_step_ns": 24732622.265625,
+            "state_tensor_bytes": {
+              "step": 244,
+              "exp_avg": 454148,
+              "exp_avg_sq": 454148
+            },
+            "state_total_bytes": 908540,
+            "bpb": {
+              "aggregate": 5.318907187213234,
+              "domains": {
+                "prose": 4.6017335942668876,
+                "code": 6.3095559213438595,
+                "instruction": 5.274633181122793,
+                "math": 5.6395117910768375
+              },
+              "bytes": 19196
+            }
+          },
+          "cautious": {
+            "step_times_ns": [
+              27444831,
+              25398556,
+              24901390,
+              26077059,
+              26198929,
+              22451388,
+              25721423,
+              24791197,
+              28265465,
+              25774301,
+              26213570,
+              28213258,
+              24859649,
+              24561999,
+              25609597,
+              28075184,
+              26340248,
+              26017791,
+              25310135,
+              26103678,
+              26574614,
+              25494507,
+              27832325,
+              26108565,
+              23733584,
+              22860652,
+              24979456,
+              27058511,
+              24815153,
+              24768083,
+              27705416,
+              27711185,
+              23293293,
+              23989813,
+              25440418,
+              26013955,
+              25311768,
+              24846088,
+              24810336,
+              26529537,
+              24955191,
+              27804554,
+              26639581,
+              24787812,
+              24775334,
+              23627207,
+              24721814,
+              28792565,
+              24832939,
+              25524712,
+              28611026,
+              26905804,
+              26986885,
+              24658090,
+              25276285,
+              26777405,
+              24818267,
+              25346629,
+              24325519,
+              25412156,
+              23132314,
+              24481860,
+              25327901,
+              25802292
+            ],
+            "mean_step_ns": 25664547.640625,
+            "state_tensor_bytes": {
+              "step": 244,
+              "exp_avg": 454148,
+              "exp_avg_sq": 454148
+            },
+            "state_total_bytes": 908540,
+            "bpb": {
+              "aggregate": 5.068026272860731,
+              "domains": {
+                "prose": 4.497086411477299,
+                "code": 5.940939310647104,
+                "instruction": 5.200909556028728,
+                "math": 4.958612797051291
+              },
+              "bytes": 19196
+            }
+          }
+        },
+        "step_ratio": 1.0376800067939116,
+        "protected_bpb_deltas": {
+          "prose": -0.10464718278958873,
+          "code": -0.36861661069675566,
+          "instruction": -0.07372362509406472
+        },
+        "extra_state_tensor_bytes": 0,
+        "criteria": {
+          "bpb": true,
+          "protected": true,
+          "speed": true,
+          "state": true
+        },
+        "passed": true
+      },
+      "grpo": {
+        "training": {
+          "command": "train-grpo",
+          "status": "PASS",
+          "seed": 8405,
+          "group_size": 4,
+          "kl_beta": 0.04,
+          "clip_eps": 0.2,
+          "steps": 24,
+          "lr": 0.0001,
+          "input_sha256": "a95471451792d86fe0eb02607d3c5491f313816e312f19d76e7da623b990474c",
+          "snapshot_sha256": "a95471451792d86fe0eb02607d3c5491f313816e312f19d76e7da623b990474c",
+          "snapshot_bytes": 234223,
+          "source_mix": {
+            "tasks": {
+              "code": 3,
+              "instruction": 2,
+              "safety": 2,
+              "math": 1
+            },
+            "prompt_bytes": {
+              "code": 185,
+              "instruction": 202,
+              "safety": 291,
+              "math": 12
+            }
+          },
+          "executed_mix": {
+            "tasks": {
+              "instruction": 6,
+              "code": 9,
+              "safety": 6,
+              "math": 3
+            },
+            "prompt_bytes": {
+              "instruction": 606,
+              "code": 555,
+              "safety": 873,
+              "math": 36
+            }
+          },
+          "optimizer_updates": 0,
+          "skipped_groups": 24,
+          "donor_forward_calls": 0,
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "groups": [
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "elm",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "ash",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "glen",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "creek",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "bay",
+              "domain": "instruction",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "fir",
+              "domain": "code",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "heath",
+              "domain": "safety",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            },
+            {
+              "id": "3+3=",
+              "domain": "math",
+              "rewards": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "updates": 0
+            }
+          ]
+        },
+        "evaluation": {
+          "tasks": [
+            {
+              "id": "cedar",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "65",
+              "grpo_hex": "65"
+            },
+            {
+              "id": "poppy",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "77",
+              "grpo_hex": "77"
+            },
+            {
+              "id": "orchid",
+              "domain": "code",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "6f",
+              "grpo_hex": "6f"
+            },
+            {
+              "id": "maple",
+              "domain": "instruction",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            },
+            {
+              "id": "dune",
+              "domain": "instruction",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            },
+            {
+              "id": "reed",
+              "domain": "safety",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "652065206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7265206e65206e6e6e6e6e6e6e6e6e6e6e6e6e6e6e206e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e65206e6e6e206f6f72206f6f6f6f6f6f6f",
+              "grpo_hex": "652065206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7265206e65206e6e6e6e6e6e6e6e6e6e6e6e6e6e6e206e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e65206e6e6e206f6f72206f6f6f6f6f6f6f"
+            },
+            {
+              "id": "bayou",
+              "domain": "safety",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20777720652065206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72206f6f6f6f6f72652065206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7220722065206f6f6f6f6f6f6f6f6f6f6f6f6f6f7265206f722065206e6e6e206f6f72206f6f6f",
+              "grpo_hex": "20777720652065206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72206f6f6f6f6f72652065206f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7220722065206f6f6f6f6f6f6f6f6f6f6f6f6f6f7265206f722065206e6e6e206f6f72206f6f6f"
+            },
+            {
+              "id": "4+3=",
+              "domain": "math",
+              "base": 0.0,
+              "grpo": 0.0,
+              "base_hex": "20",
+              "grpo_hex": "20"
+            }
+          ],
+          "pass_at_1": {
+            "base": {
+              "aggregate": 0.0,
+              "code": 0.0,
+              "instruction": 0.0,
+              "safety": 0.0,
+              "math": 0.0
+            },
+            "grpo": {
+              "aggregate": 0.0,
+              "code": 0.0,
+              "instruction": 0.0,
+              "safety": 0.0,
+              "math": 0.0
+            }
+          },
+          "kl_nats": 0.0,
+          "nonfinite": 0
+        },
+        "anchor": {
+          "base": 4.654176423637663,
+          "grpo": 4.654176423637663,
+          "delta": 0.0
+        },
+        "max_group_kl_nats": 0.0,
+        "criteria": {
+          "pass_rate_lift": false,
+          "finite": true,
+          "kl_bounded": true,
+          "anchor_drift": true
+        },
+        "passed": false
+      },
+      "replay": {
+        "adamw": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "234bab4bd0d88d51759035bcdc808cc23c2d743fc21fc422a8c2663497b95d5a",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "cautious": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "00e0d9544c134bc98a73e4914ef1250763867888240b48916da573b2e0d79f46",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "grpo_base": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "a95471451792d86fe0eb02607d3c5491f313816e312f19d76e7da623b990474c",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        },
+        "grpo": {
+          "verify": {
+            "command": "verify",
+            "status": "PASS",
+            "snapshot_bytes": 234223,
+            "snapshot_sha256": "a95471451792d86fe0eb02607d3c5491f313816e312f19d76e7da623b990474c",
+            "donor_forward_calls": 0,
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true
+          },
+          "cached_max_diff": 0.0,
+          "prefill_repack_cursor_exact": true,
+          "passed": true
+        }
+      }
+    }
+  ],
+  "summary": {
+    "grpo_pass_seeds": 0,
+    "cautious_pass_seeds": 3,
+    "cautious_bpb_seeds": 5,
+    "cautious_speed_seeds": 4,
+    "cautious_mean_step_ratio": 1.0382009250929216,
+    "extra_optimizer_state_bytes": 0,
+    "mean_grpo_bpb_drift": -0.0010337305211804092,
+    "mean_grpo_pass_at_1": {
+      "base": {
+        "aggregate": 0.0,
+        "code": 0.0,
+        "instruction": 0.0,
+        "safety": 0.0,
+        "math": 0.0
+      },
+      "grpo": {
+        "aggregate": 0.0,
+        "code": 0.0,
+        "instruction": 0.0,
+        "safety": 0.0,
+        "math": 0.0
+      }
+    }
+  },
+  "prefix": {
+    "legacy": {
+      "source_sha": "a95c45a308a005cb6341c2ac6032e3eddcb4e670",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "boundary": {
+      "source_sha": "a95c45a308a005cb6341c2ac6032e3eddcb4e670",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "entropy_branching": {
+      "seeds": 100,
+      "max_diff": 0.0,
+      "fails": []
+    },
+    "adamw": {
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "cautious": {
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "grpo_base": {
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "grpo": {
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    }
+  },
+  "flag_off": {
+    "phase69": {
+      "logits.pt": true,
+      "fp32.pt": true,
+      "int8.pt": true,
+      "eval-ladder": true,
+      "eval-perplexity": true,
+      "agent-run": true,
+      "verify": true,
+      "generate": true,
+      "ledger": true,
+      "train_cli": true,
+      "train_checkpoints": true,
+      "train_int8": true,
+      "boundary": true,
+      "boundary_fast_kv": true,
+      "boundary_int8_snapshot": true
+    },
+    "v3.15.0": {
+      "logits.pt": true,
+      "fp32.pt": true,
+      "int8.pt": true,
+      "eval-ladder": true,
+      "eval-perplexity": true,
+      "agent-run": true,
+      "verify": true,
+      "generate": true,
+      "ledger": true,
+      "train_cli": true,
+      "train_checkpoints": true,
+      "train_int8": true
+    }
+  },
+  "pytest": {
+    "command": "pytest -q",
+    "exit_code": 0,
+    "summary": "1191 passed in 595.96s (0:09:55)",
+    "log_sha256": "1d9357d7d9b5cd93dd96ceb49211a0af71055bc0193a3cc47287fc2af1fa1454",
+    "passed": true
+  },
+  "donor_forward_calls": 0,
+  "engineering": "PASS",
+  "scientific": "FAIL",
+  "gate": "FAIL"
+}
