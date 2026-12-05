@@ -55,6 +55,32 @@ def run_boundary():
                 torch=str(torch.__version__), seeds=100, fails=failures, max_diff=max_diff)
 
 
+@torch.inference_mode()
+def run_boundary_snapshots(snapshots):
+    """Repeat strict prefix probes over exported boundary weights."""
+    from nexus_expanse.unified import NexusExpanseUnified
+
+    torch.set_num_threads(1)
+    models = [NexusExpanseUnified.restore(raw).backbone for raw in snapshots]
+    if not models or any(model.boundary_gate is None for model in models):
+        raise ValueError("expected at least one boundary attention snapshot")
+    failures = []
+    maximum = 0.0
+    for seed in range(100):
+        model = models[seed % len(models)]
+        generator = torch.Generator().manual_seed(seed)
+        tokens = torch.randint(0, 256, (1, model.max_seq_len + 4), generator=generator)
+        tokens[0, [0, 3, 7, model.max_seq_len]] = torch.tensor([32, 10, 61, 59])
+        full = model.forward_neural(tokens)[:2]
+        cuts = (1, 4, 8, model.max_seq_len, model.max_seq_len + 2)
+        diff = max(float((actual - expected[:, :cut]).abs().max()) for cut in cuts
+                   for actual, expected in zip(model.forward_neural(tokens[:, :cut])[:2], full, strict=True))
+        maximum = max(maximum, diff)
+        if diff != 0.0:
+            failures.append(dict(seed=seed, max_diff=diff))
+    return dict(seeds=100, fails=failures, max_diff=maximum)
+
+
 if __name__ == "__main__":
     import argparse
 

@@ -95,6 +95,7 @@ def muon_momentum(text):
 
 
 def add_optimizer_arguments(parser):
+    parser.add_argument("--cautious-adamw", action="store_true", help="apply the C-AdamW sign-alignment mask")
     parser.add_argument("--optimizer", choices=("adamw", "muon"), default="adamw")
     parser.add_argument("--muon-lr", type=positive_lr, default=DEFAULT_MUON_LR,
                         help="base rate for Muon matrices (default: 0.02)")
@@ -505,6 +506,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity["ema_decay"] = args.ema_decay
     if args.optimizer == "muon":
         identity.update(optimizer="muon", muon_lr=args.muon_lr, muon_momentum=args.muon_momentum)
+    if getattr(args, "cautious_adamw", False):
+        identity["optimizer"] = "cautious_adamw"
     if args.focus_domain != "all":
         identity["focus_domain"] = args.focus_domain
     if args.keep_last_checkpoint:
@@ -532,6 +535,11 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     if args.optimizer == "muon":
         optimizer = MuonAdamW(model, lr=args.lr, muon_lr=args.muon_lr, momentum=args.muon_momentum)
         optimizer_rates = ((optimizer.adamw, args.lr), (optimizer.muon, args.muon_lr))
+    elif getattr(args, "cautious_adamw", False):
+        from nexus_expanse.cautious_adamw import CautiousAdamW
+
+        optimizer = CautiousAdamW(model.parameters(), lr=args.lr, weight_decay=.01)
+        optimizer_rates = ((optimizer, args.lr),)
     else:
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
         optimizer_rates = ((optimizer, args.lr),)
@@ -695,6 +703,8 @@ def main(argv=None):
         p.error(str(exc))
     if args.smoke and args.vicreg.weight:
         p.error("the frozen smoke profile uses unregularized training")
+    if args.cautious_adamw and (args.optimizer != "adamw" or args.smoke):
+        p.error("--cautious-adamw requires AdamW outside the frozen smoke profile")
     if args.smoke and (args.lr != DEFAULT_LR or args.lr_schedule != "constant" or args.optimizer != "adamw"):
         p.error("the frozen smoke profile uses its original constant learning rate")
     if args.smoke and (args.n_heads not in (None, 4) or args.grad_accum != 1 or args.grad_checkpoint):

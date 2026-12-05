@@ -1191,6 +1191,8 @@ def train_command(args):
         value = getattr(args, name)
         if value is not None:
             command.extend(("--" + name.replace("_", "-"), str(value)))
+    if args.cautious_adamw:
+        command.append("--cautious-adamw")
     if args.optimizer == "muon":
         command.extend(("--optimizer", args.optimizer, "--muon-lr", str(args.muon_lr),
                         "--muon-momentum", str(args.muon_momentum)))
@@ -1218,6 +1220,20 @@ def train_command(args):
         options = {} if args.init_snapshot is None else dict(init_snapshot=args.init_snapshot)
         export_trained_snapshot(args.directory.resolve(), paths, args.save_snapshot,
                                 snapshot_quant=args.snapshot_quant, focus_domain=args.focus_domain, **options)
+
+
+
+def train_grpo_command(args):
+    from nexus_expanse.grpo import load_tasks, train
+
+    if args.out_snapshot.exists():
+        raise FileExistsError(args.out_snapshot)
+    raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
+    tasks = load_tasks(args.tasks_jsonl)
+    output, report = train(raw, tasks, group_size=args.group_size, kl_beta=args.kl_beta,
+                           clip_eps=args.clip_eps, steps=args.steps, lr=args.lr, seed=args.seed)
+    atomic_bytes(args.out_snapshot, output)
+    emit(dict(command="train-grpo", status="PASS", saved_snapshot=str(args.out_snapshot), **report))
 
 
 def solve_command(args):
@@ -1455,6 +1471,18 @@ def parser():
     train.add_argument("--snapshot-quant", choices=SNAPSHOT_QUANTS, default="fp32",
                        help="storage precision for the exported neural weights")
     train.set_defaults(handler=train_command)
+
+    grpo = sub.add_parser("train-grpo", help="train a native byte snapshot with offline verified rewards")
+    grpo.add_argument("--snapshot", type=Path, required=True)
+    grpo.add_argument("--tasks-jsonl", type=Path, required=True)
+    grpo.add_argument("--group-size", type=int, choices=range(2, 9), default=4)
+    grpo.add_argument("--kl-beta", type=float, default=0.04)
+    grpo.add_argument("--clip-eps", type=float, default=0.2)
+    grpo.add_argument("--steps", type=int, default=32)
+    grpo.add_argument("--lr", type=float, default=1e-4)
+    grpo.add_argument("--seed", type=int, default=42)
+    grpo.add_argument("--out-snapshot", type=Path, required=True)
+    grpo.set_defaults(handler=train_grpo_command)
 
     stream = sub.add_parser("stream", help="forecast after observing raw hex byte chunks")
     stream.add_argument("--snapshot", type=Path, required=True)
