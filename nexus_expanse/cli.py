@@ -658,7 +658,7 @@ def _agent_engine(snapshot, device, args):
         from nexus_expanse.self_monitor import DecodeMonitor
         options["monitor_factory"] = DecodeMonitor
     return VerifiedByteSearch(snapshot, device=device, always_wake=args.always_wake,
-                              no_episodic=args.no_episodic, **options, **kv_decode_options(args))
+                              no_episodic=args.no_episodic, **options, **kv_decode_options(args), **ttt_options(args)[1])
 
 
 def agent_run_command(args):

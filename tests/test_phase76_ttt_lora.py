@@ -100,3 +100,16 @@ def test_three_cli_routes_exercise_opt_in(tmp_path, capsys):
         report = json.loads(capsys.readouterr().out)
         assert report["ttt_steps"] == 1 and report["ttt_rank"] == 8
         assert report["donor_forward_calls"] == 0 and path.read_bytes() == raw
+
+
+def test_monitored_ladder_engine_retains_prompt_adaptation():
+    from types import SimpleNamespace
+
+    from nexus_expanse.cli import _agent_engine
+
+    raw = snapshot(4)
+    common = dict(self_monitor=True, always_wake=False, no_episodic=True)
+    enabled = _agent_engine(raw, "cpu", SimpleNamespace(**common, ttt_steps=1))
+    disabled = _agent_engine(raw, "cpu", SimpleNamespace(**common))
+    assert enabled.monitor_factory is not None
+    assert enabled.ttt == TTTOptions(steps=1) and disabled.ttt == TTTOptions()
