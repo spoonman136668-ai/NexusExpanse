@@ -21,3 +21,7 @@ Freeze this protocol, the runner and implementation on a clean direct child of P
 PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python benchmarks/phase77_local_byte_shell_gate.py \
   --parent /path/to/phase71 --release /path/to/v3.15.0 --out /external/phase77.json
 ```
+
+## Dense cache fixture correction
+
+The initial frozen attempt stopped before held-out scoring when the dense reference tried to construct a native decode cache with its FFN gating interface disabled. The corrected runner enables that interface for the dense cache reference with the default fully open threshold. Arm A, Arm B, parameter counts, data, timing protocol and thresholds retain their frozen values. The interrupted timing observations remain available as run evidence and are excluded from the final decision.

@@ -38,6 +38,7 @@ ARMS = {
     "b": dict(dim=120, lower_dim=112, boundary_upper_start=0, local_byte_shell=True, local_conv_kernel=5),
 }
 EXCLUSIONS = ("eval_ladder_pack.jsonl", "livebench_official.jsonl")
+ORIGINAL_FREEZE = "bac874135573222c74812c03c95976f4f476e4bc"
 
 
 def audit_exclusions(fit, check, paths):
@@ -59,7 +60,7 @@ def model_for(seed, arm):
     torch.manual_seed(seed)
     kwargs = ARMS[arm] if arm != "dense" else dict(dim=128, boundary_upper_start=-1)
     return NexusExpanseByteCore(n_layers=16, n_heads=4, ffn_mult=2, max_seq_len=CACHE, dropout=0.0,
-                               enable_skip=False, use_sdpa=True, **kwargs)
+                               enable_skip=arm == "dense", use_sdpa=True, **kwargs)
 
 
 def train(seed, arm, streams, count):
@@ -133,7 +134,9 @@ def main():
     out, parent, release = args.out.resolve(), args.parent.resolve(), args.release.resolve()
     log = out.with_suffix(".pytest.log")
     intent = out.with_suffix(".intent.json")
-    if (git(ROOT, "rev-parse", "HEAD^") != BASE or git(parent, "rev-parse", "HEAD") != BASE
+    lineage = git(ROOT, "rev-list", "--first-parent", "--reverse", f"{BASE}..HEAD").splitlines()
+    if (not lineage or lineage[0] != ORIGINAL_FREEZE or git(ROOT, "rev-parse", f"{ORIGINAL_FREEZE}^") != BASE
+            or git(parent, "rev-parse", "HEAD") != BASE
             or git(release, "rev-parse", "HEAD") != RELEASE
             or any(git(repo, "status", "--porcelain") for repo in (ROOT, parent, release))
             or out.is_relative_to(ROOT) or any(path.exists() for path in (out, log, intent))
@@ -143,7 +146,7 @@ def main():
     fit, check, manifest = corpus()
     exclusions = audit_exclusions(fit, check, args.exclude)
     binding = dict(frozen_commit=git(ROOT, "rev-parse", "HEAD"), frozen_tree=git(ROOT, "rev-parse", "HEAD^{tree}"),
-                   phase71_commit=BASE, release_commit=RELEASE, protocol_sha256=digest(PROTOCOL),
+                   phase71_commit=BASE, original_freeze=ORIGINAL_FREEZE, release_commit=RELEASE, protocol_sha256=digest(PROTOCOL),
                    runner_sha256=digest(Path(__file__)), corpus_manifest_sha256=digest(MANIFEST))
     atomic(intent, dict(**binding, exclusions=exclusions))
     started = time.perf_counter()
