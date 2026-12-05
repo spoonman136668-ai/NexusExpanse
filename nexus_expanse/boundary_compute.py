@@ -10,10 +10,26 @@ STRUCTURAL = frozenset(b" \n\t\r.,;:()[]{}=+-*/<>")
 BOUNDARY_MODES = ("structural",)
 
 
-def lower_geometry(dim, n_heads, upper_start, lower_dim, lower_heads):
+def shell_boundary_start(upper_start, enabled, kernel):
+    if type(enabled) is not bool or type(kernel) is not int or not 1 <= kernel <= 64:
+        raise ValueError("local byte shell requires a boolean flag and kernel in 1..64")
+    if enabled:
+        if type(upper_start) is not int or upper_start not in (-1, 0):
+            raise ValueError("local byte shell requires boundary_upper_start 0")
+        return 0
+    if kernel != 5:
+        raise ValueError("local convolution kernel requires the local byte shell")
+    return upper_start
+
+
+def lower_geometry(dim, n_heads, upper_start, lower_dim, lower_heads, *, local_byte_shell=False):
     """Validate the optional lower width and resolve its head count."""
     if type(lower_dim) is not int or type(lower_heads) is not int or lower_heads < 0:
         raise ValueError("lower dimension and heads must be nonnegative integers")
+    if local_byte_shell:
+        if lower_heads or not 0 <= lower_dim < dim:
+            raise ValueError("local shell width must be smaller than dim and cannot have lower attention heads")
+        return 0
     if lower_dim == 0:
         if lower_heads:
             raise ValueError("lower heads require a lower dimension")
@@ -37,7 +53,13 @@ def boundary_mask(tokens, stride_cap):
 
 
 def training_forward(model, tokens, targets):
-    hidden, mask = model._backbone_inputs(tokens)
+    if model.local_encoder is None:
+        hidden, mask = model._backbone_inputs(tokens)
+    else:
+        # The byte path has no attention mask and allocates no dense T-by-T tensor.
+        positions = torch.arange(tokens.shape[1], device=tokens.device)
+        hidden = model.local_encoder(model.drop(model.emb(tokens) + model.pos_emb(positions)))
+        mask = None
     skips, aux = [], hidden.new_zeros(())
     start = model.boundary_upper_start
 
@@ -73,7 +95,10 @@ def training_forward(model, tokens, targets):
         compact[rows, ranks] = model.boundary_down_proj(upper[rows, ranks]).to(compact.dtype)
         upper = compact
     carried = upper.gather(1, counts.unsqueeze(-1).expand(-1, -1, hidden.shape[-1]))
-    output = model.out_norm(hidden + model.boundary_gate.tanh() * carried)
+    fused = hidden + model.boundary_gate.tanh() * carried
+    if model.local_decoder is not None:
+        fused = model.local_decoder(fused)
+    output = model.out_norm(fused)
     return F.linear(output, model.readout_weight), output, aux / len(model.layers), skips
 
 
@@ -109,17 +134,22 @@ class BoundaryKVCache:
         self.last_boundary = 0
         self.boundary_positions = deque()
         self.kv = []
+        weight = self.model.emb.weight
+        self.local_history = ()
+        if self.model.local_encoder is not None:
+            shape = (self.model.local_conv_kernel - 1, weight.shape[1])
+            self.local_history = (weight.new_zeros(shape), weight.new_zeros(shape))
         for index, layer in enumerate(self.model.layers):
             slots = self.limit if index < self.model.boundary_upper_start else 0
             heads = layer.attn.num_heads
             shape = (1, heads, slots, layer.attn.head_dim)
-            weight = self.model.emb.weight
             self.kv.append((weight.new_empty(shape), weight.new_empty(shape)))
 
     @property
     def tensor_bytes(self):
         cache_bytes = sum(t.numel() * t.element_size() for pair in self.kv for t in pair)
-        return cache_bytes + (0 if self.upper_hidden is None else self.upper_hidden.nbytes)
+        return (cache_bytes + sum(t.nbytes for t in self.local_history)
+                + (0 if self.upper_hidden is None else self.upper_hidden.nbytes))
 
     @property
     def upper_slots(self):
@@ -157,6 +187,8 @@ class BoundaryKVCache:
                 keys, values = self.kv[index]
                 self.kv[index] = (keys[:, :, 1:].clone(), values[:, :, 1:].clone())
         lower = (model.emb.weight[byte] + model.pos_emb.weight[slot])[None]
+        if model.local_encoder is not None:
+            lower = model.local_encoder.step(lower, self.local_history[0], pos)
         for index in range(model.boundary_upper_start):
             lower = self._layer(index, model.layers[index], lower, slot)
         if pos == 0 or byte in STRUCTURAL or pos - self.last_boundary == model.boundary_stride_cap:
@@ -166,7 +198,10 @@ class BoundaryKVCache:
             self.upper_hidden = upper if model.boundary_down_proj is None else model.boundary_down_proj(upper)
             self.last_boundary = pos
             self.boundary_positions.append(pos)
-        hidden = model.out_norm(lower + model.boundary_gate.tanh() * self.upper_hidden)
+        fused = lower + model.boundary_gate.tanh() * self.upper_hidden
+        if model.local_decoder is not None:
+            fused = model.local_decoder.step(fused, self.local_history[1], pos)
+        hidden = model.out_norm(fused)
         self.position += 1
         return F.linear(hidden, model.readout_weight)[0], hidden[0]
 
@@ -194,12 +229,15 @@ class BoundaryKVCache:
         # Before any eviction the ordinary reader events reconstruct the cache.
         if self.position <= self.limit:
             return None
-        return (self.position, self.last_boundary, tuple(self.boundary_positions), self.upper_hidden.cpu(),
-                tuple(tuple(t.cpu() for t in pair) for pair in self.kv))
+        cursor = (self.position, self.last_boundary, tuple(self.boundary_positions), self.upper_hidden.cpu(),
+                  tuple(tuple(t.cpu() for t in pair) for pair in self.kv))
+        return (*cursor, tuple(t.cpu() for t in self.local_history)) if self.local_history else cursor
 
     @torch.inference_mode()
     def restore_cursor(self, cursor, event_count):
-        position, last_boundary, positions, carried, kv = cursor
+        if not isinstance(cursor, tuple) or len(cursor) != 5 + bool(self.local_history):
+            raise ValueError("invalid boundary cursor layout")
+        position, last_boundary, positions, carried, kv = cursor[:5]
         if (type(position) is not int or position <= self.limit or event_count != self.limit
                 or type(last_boundary) is not int or not 0 <= last_boundary < position
                 or position - last_boundary > self.model.boundary_stride_cap
@@ -211,7 +249,7 @@ class BoundaryKVCache:
         weight = self.model.emb.weight
 
         def restored(tensor, shape):
-            if (tensor.shape != shape or tensor.dtype not in (torch.bfloat16, torch.float32)
+            if (not isinstance(tensor, torch.Tensor) or tensor.shape != shape or tensor.dtype not in (torch.bfloat16, torch.float32)
                     or not torch.isfinite(tensor).all()):
                 raise ValueError("invalid boundary cursor tensor")
             return tensor.to(device=weight.device, dtype=weight.dtype, copy=True)
@@ -223,6 +261,13 @@ class BoundaryKVCache:
             keys, values = pair
             shape = (1, heads, slots, layer.attn.head_dim)
             self.kv[index] = restored(keys, shape), restored(values, shape)
+        if self.local_history:
+            local = cursor[5]
+            if not isinstance(local, tuple) or len(local) != len(self.local_history):
+                raise ValueError("invalid local byte shell cursor")
+            self.local_history = tuple(
+                restored(tensor, state.shape) for tensor, state in zip(local, self.local_history, strict=True)
+            )
         self.position = position
         self.last_boundary = last_boundary
         self.boundary_positions.extend(positions)

@@ -306,7 +306,7 @@ def generate_command(args):
                                always_wake=args.always_wake, no_episodic=args.no_episodic)
             data = bank.snapshot(route)
             routing = dict(specialist_bank_sha256=bank.sha256, route_mode=mode, routing=route.report())
-        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device)
+        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device, **kv_decode_options(args))
         model.no_episodic = args.no_episodic
         if args.always_wake:
             model.reader.minimum_probability = 2.0
@@ -1196,7 +1196,12 @@ def train_command(args):
                         "--muon-momentum", str(args.muon_momentum)))
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
-    if args.boundary_upper_start != -1:
+    local_shell = getattr(args, "local_byte_shell", False)
+    if local_shell:
+        command.append("--local-byte-shell")
+    if getattr(args, "local_conv_kernel", 5) != 5:
+        command.extend(("--local-conv-kernel", str(args.local_conv_kernel)))
+    if args.boundary_upper_start != -1 or local_shell:
         for name in ("boundary_upper_start", "boundary_mode", "boundary_stride_cap"):
             command.extend(("--" + name.replace("_", "-"), str(getattr(args, name))))
     for name in ("lower_dim", "lower_heads"):
@@ -1489,6 +1494,7 @@ def parser():
     generate.add_argument("--adapt", action="store_true", help="adapt online memory in the restored session")
     add_engram_arguments(generate)
     add_monitor_arguments(generate)
+    add_kv_decode_arguments(generate)
     generate.set_defaults(handler=generate_command)
 
     specialist_bank = sub.add_parser("pack-specialist-bank", help="verify and pin named native snapshots")

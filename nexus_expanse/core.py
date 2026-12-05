@@ -87,7 +87,7 @@ class NexusLayer(nn.Module):
             x = probe.attention(probe_index, before, x, context, self.attn.out_proj, self.attn.num_heads)
         h_ffn = self.ffn_norm(x)
         delta, scores, deep = self.ffn(h_ffn, valid_length=valid_length)
-        skip_rate = float((~deep[:, :valid_length]).float().mean().item())
+        skip_rate = float((~deep[:, :valid_length]).float().mean().item()) if self.ffn.enable_skip else 0.0
 
         aux = torch.zeros((), device=x.device)
         if self.ffn.enable_skip and targets is not None:
@@ -136,6 +136,8 @@ class NexusExpanseByteCore(nn.Module):
         boundary_stride_cap: int = 16,
         lower_dim: int = 0,
         lower_heads: int = 0,
+        local_byte_shell: bool = False,
+        local_conv_kernel: int = 5,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -145,8 +147,9 @@ class NexusExpanseByteCore(nn.Module):
         self.max_seq_len = max_seq_len
         self.n_blocks = rank_safe_blocks(dim, dim * ffn_mult)
 
-        from nexus_expanse.boundary_compute import BOUNDARY_MODES, lower_geometry
+        from nexus_expanse.boundary_compute import BOUNDARY_MODES, lower_geometry, shell_boundary_start
 
+        boundary_upper_start = shell_boundary_start(boundary_upper_start, local_byte_shell, local_conv_kernel)
         if boundary_upper_start != -1 and (
             type(boundary_upper_start) is not int or not 0 <= boundary_upper_start < n_layers
             or boundary_mode not in BOUNDARY_MODES or type(boundary_stride_cap) is not int
@@ -155,10 +158,10 @@ class NexusExpanseByteCore(nn.Module):
             raise ValueError("invalid boundary compute configuration")
 
         self.lower_dim = lower_dim
-        self.lower_heads = lower_geometry(dim, n_heads, boundary_upper_start, lower_dim, lower_heads)
+        self.lower_heads = lower_geometry(dim, n_heads, boundary_upper_start, lower_dim, lower_heads, local_byte_shell=local_byte_shell)
         byte_dim = lower_dim or dim
         lower_blocks = self.n_blocks
-        if lower_dim and ffn_kind == "monarch":
+        if lower_dim and not local_byte_shell and ffn_kind == "monarch":
             lower_blocks = rank_safe_blocks(lower_dim, lower_dim * ffn_mult)
 
         self.emb = nn.Embedding(256, byte_dim)
@@ -190,6 +193,14 @@ class NexusExpanseByteCore(nn.Module):
 
         self.boundary_up_proj = nn.Linear(byte_dim, dim, bias=False) if lower_dim else None
         self.boundary_down_proj = nn.Linear(dim, byte_dim, bias=False) if lower_dim else None
+
+        self.local_conv_kernel = local_conv_kernel
+        self.local_encoder = self.local_decoder = None
+        if local_byte_shell:
+            from nexus_expanse.local_byte_shell import LocalByteBlock
+
+            self.local_encoder = LocalByteBlock(byte_dim, local_conv_kernel)
+            self.local_decoder = LocalByteBlock(byte_dim, local_conv_kernel)
 
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
@@ -273,7 +284,7 @@ class NexusExpanseByteCore(nn.Module):
         was_training = self.training
         self.eval()
         try:
-            if self.lower_dim:
+            if self.lower_dim or self.local_encoder is not None:
                 from nexus_expanse.boundary_compute import calibrate_gates
 
                 calibrate_gates(self, train_batches[:max_batches])

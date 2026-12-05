@@ -30,6 +30,7 @@ def fork_runtime(runtime, *, adapt):
             stream.active = stream.active.copy()
         else:
             stream.boundary_positions = copy(stream.boundary_positions)
+            stream.local_history = tuple(tensor.clone() for tensor in stream.local_history)
             # The carried hidden state is only replaced, never mutated.
     else:
         def clone_state(entry):

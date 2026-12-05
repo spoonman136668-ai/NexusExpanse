@@ -107,6 +107,8 @@ def add_scaling_arguments(parser):
     parser.add_argument("--boundary-upper-start", type=int, default=-1, help="first boundary-only layer, or -1")
     parser.add_argument("--boundary-mode", choices=("structural",), default="structural")
     parser.add_argument("--boundary-stride-cap", type=int, default=16, help="maximum gap between upper updates")
+    parser.add_argument("--local-byte-shell", action="store_true", help="use local convolutions and boundary-only attention")
+    parser.add_argument("--local-conv-kernel", type=int, default=5, help="causal byte shell kernel width")
     parser.add_argument("--lower-dim", type=int, default=0, help="compact byte width (0 keeps the full width)")
     parser.add_argument("--lower-heads", type=int, default=0, help="compact attention heads (0 scales automatically)")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
@@ -760,12 +762,20 @@ def main(argv=None):
         except (ValueError, OSError) as exc:
             p.error(str(exc))
 
-        if args.lower_dim or args.lower_heads:
-            from nexus_expanse.boundary_compute import lower_geometry
+        from nexus_expanse.boundary_compute import lower_geometry, shell_boundary_start
 
+        try:
+            args.boundary_upper_start = shell_boundary_start(args.boundary_upper_start, args.local_byte_shell,
+                                                             args.local_conv_kernel)
+            if (args.local_byte_shell and snapshot is not None
+                    and not architecture["config"].get("local_byte_shell")):
+                raise ValueError("local byte shell requires new weights or a matching initial snapshot")
+        except ValueError as exc:
+            p.error(str(exc))
+        if args.lower_dim or args.lower_heads:
             try:
                 heads = lower_geometry(geometry.dim, geometry.n_heads, args.boundary_upper_start,
-                                       args.lower_dim, args.lower_heads)
+                                       args.lower_dim, args.lower_heads, local_byte_shell=args.local_byte_shell)
                 if snapshot is not None and (architecture["config"].get("lower_dim") != args.lower_dim
                                              or architecture["config"].get("lower_heads") != heads):
                     raise ValueError("lower options contradict the initial snapshot")
@@ -780,6 +790,8 @@ def main(argv=None):
                            boundary_stride_cap=args.boundary_stride_cap)
             if args.lower_dim:
                 options.update(lower_dim=args.lower_dim, lower_heads=heads)
+            if args.local_byte_shell:
+                options.update(local_byte_shell=True, local_conv_kernel=args.local_conv_kernel)
             if snapshot is None:
                 backbone = "causal_attention_skill" if args.skill_backbone else "causal_attention_monarch"
                 config = dict(dim=geometry.dim, n_layers=geometry.layers, n_heads=geometry.n_heads,
@@ -790,7 +802,7 @@ def main(argv=None):
             if architecture["kind"] != "attention":
                 p.error("boundary compute requires the attention backbone")
             config = architecture["config"]
-            if "boundary_upper_start" in config and any(config[key] != value for key, value in options.items()):
+            if "boundary_upper_start" in config and any(config.get(key) != value for key, value in options.items()):
                 p.error("boundary options contradict the initial snapshot")
             config.update(options)
         if geometry.dim % geometry.n_heads:

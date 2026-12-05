@@ -91,23 +91,27 @@ def test_boundary_prefix_probes():
     assert report["seeds"] == 100 and report["max_diff"] == 0.0 and not report["fails"]
 
 
-@pytest.mark.parametrize("lower_dim", [0, 16])
-def test_training_cli_exports_verified_int8_and_search_matches_fast_kv(tmp_path, lower_dim):
+@pytest.mark.parametrize(("lower_dim", "shell"), [(0, False), (16, False), (16, True)])
+def test_training_cli_exports_verified_int8_and_search_matches_fast_kv(tmp_path, lower_dim, shell):
     fit, held = tmp_path / "fit", tmp_path / "held"
     fit.write_bytes(b"far shore wind.\n" * 24)
     held.write_bytes(b"long shelf ice.\n" * 16)
     snapshot = tmp_path / "model.pt"
     base = [sys.executable, "-m", "nexus_expanse.cli"]
+    options = ["--local-byte-shell", "--local-conv-kernel", "3"] if shell else ["--boundary-upper-start", "1"]
     subprocess.run([*base, "train", "--device", "cpu", "--train-file", str(fit), "--eval-file", str(held),
                     "--directory", str(tmp_path / "run"), "--dim", "32", "--context", "8", "--layers", "2",
                     "--epochs", "1", "--steps-per-epoch", "2", "--batch-per-domain", "2", "--eval-blocks", "2",
-                    "--boundary-upper-start", "1", "--boundary-stride-cap", "5", "--lower-dim", str(lower_dim),
+                    *options, "--boundary-stride-cap", "5", "--lower-dim", str(lower_dim),
                     "--save-snapshot", str(snapshot), "--snapshot-quant", "int8"], check=True,
                    stdout=subprocess.DEVNULL)
     report = json.loads(subprocess.check_output([*base, "verify", "--snapshot", str(snapshot)]))
     assert report["status"] == "PASS" and report["donor_forward_calls"] == 0
     restored = NexusExpanseUnified.restore(snapshot.read_bytes())
-    assert restored.backbone.boundary_upper_start == 1 and restored.backbone.boundary_stride_cap == 5
+    assert restored.backbone.boundary_upper_start == (0 if shell else 1)
+    assert restored.backbone.boundary_stride_cap == 5
+    assert (restored.backbone.local_encoder is not None) == shell
+    assert restored.backbone.local_conv_kernel == (3 if shell else 5)
     assert restored.backbone.lower_dim == lower_dim
     command = [*base, "search-verified", "--snapshot", str(snapshot), "--candidates", "2",
                "--prompt-text", "Read.\n1 + 3 =", "--verifier", "arithmetic", "--max-bytes", "8",

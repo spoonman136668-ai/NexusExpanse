@@ -200,6 +200,8 @@ class NexusExpanseUnified:
             if model.boundary_gate is not None:
                 shape.update(boundary_upper_start=model.boundary_upper_start, boundary_mode=model.boundary_mode,
                              boundary_stride_cap=model.boundary_stride_cap)
+            if model.local_encoder is not None:
+                shape.update(local_byte_shell=True, local_conv_kernel=model.local_conv_kernel)
             if model.lower_dim:
                 shape.update(lower_dim=model.lower_dim, lower_heads=model.lower_heads)
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)
