@@ -56,6 +56,28 @@ def run_boundary(lower_dim=0, lower_heads=0):
                 torch=str(torch.__version__), seeds=100, fails=failures, max_diff=max_diff)
 
 
+@torch.inference_mode()
+def run_snapshots(snapshots):
+    from nexus_expanse.unified import NexusExpanseUnified
+
+    torch.set_num_threads(1)
+    models = [NexusExpanseUnified.restore(raw).backbone for raw in snapshots]
+    if not models:
+        raise ValueError("supply at least one snapshot")
+    maximum, failures = 0.0, []
+    for seed in range(100):
+        model = models[seed % len(models)]
+        limit = min(32, model.max_seq_len)
+        tokens = torch.randint(0, 256, (1, limit), generator=torch.Generator().manual_seed(seed))
+        full = model.forward_neural(tokens)[0]
+        diff = max(float((model.forward_neural(tokens[:, :cut])[0] - full[:, :cut]).abs().max())
+                   for cut in {1, limit // 2, limit - 1})
+        maximum = max(maximum, diff)
+        if diff:
+            failures.append(dict(seed=seed, max_diff=diff))
+    return dict(seeds=100, max_diff=maximum, fails=failures)
+
+
 if __name__ == "__main__":
     import argparse
 

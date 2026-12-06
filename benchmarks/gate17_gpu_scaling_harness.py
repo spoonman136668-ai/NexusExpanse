@@ -109,6 +109,10 @@ def add_scaling_arguments(parser):
     parser.add_argument("--boundary-stride-cap", type=int, default=16, help="maximum gap between upper updates")
     parser.add_argument("--lower-dim", type=int, default=0, help="compact byte width (0 keeps the full width)")
     parser.add_argument("--lower-heads", type=int, default=0, help="compact attention heads (0 scales automatically)")
+    parser.add_argument("--dead-wire-fraction", type=float, default=0.0,
+                        help="recycle this fraction of low-salience upper projection weights")
+    parser.add_argument("--dead-wire-anchor-bin", type=Path, help="disjoint raw-byte salience anchor")
+    parser.add_argument("--dead-wire-reinit", action="store_true", help="start selected coordinates at zero")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
                         help="micro-batches per optimizer update")
     parser.add_argument("--grad-checkpoint", action="store_true",
@@ -363,6 +367,27 @@ def training_rows(data, geometry, step, *, focus_domain="all"):
     return rows
 
 
+def dead_wire_rows(data, geometry, step, *, focus_domain):
+    rows = training_rows(data, geometry, step, focus_domain=focus_domain)
+    math_data = data.get("math")
+    if math_data is None or "math" not in corpus_domains(data, focus_domain):
+        return rows
+    width = geometry.context
+    # Count the complete raw byte windows, including the first byte.
+    other_bytes = sum(min(width + 1, len(raw) - index * width) for raw, index in rows if raw is not math_data)
+    remaining = 15 * other_bytes // 85
+    result = []
+    for raw, index in rows:
+        if raw is not math_data:
+            result.append((raw, index))
+        elif remaining >= 2:
+            start = index * width
+            chunk = raw[start:start + min(remaining, width + 1)]
+            result.append((chunk, 0))
+            remaining -= len(chunk)
+    return result
+
+
 def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None):
     regularize = vicreg is not None and vicreg.weight and model.training
     with torch.autocast(device.type, dtype=torch.bfloat16, enabled=dtype == "bf16"):
@@ -513,6 +538,10 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity["keep_last_checkpoint"] = True
     if args.vicreg.weight:
         identity["vicreg"] = asdict(args.vicreg)
+    if getattr(args, "dead_wire_fraction", 0.0):
+        anchor = args.dead_wire_anchor
+        identity["dead_wire"] = dict(fraction=args.dead_wire_fraction, reinit=args.dead_wire_reinit,
+                                     anchor_sha256=hashlib.sha256(anchor).hexdigest(), anchor_bytes=len(anchor))
     return identity
 
 
@@ -531,17 +560,27 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     if initial_snapshot is not None:
         initialize_from_snapshot(model, initial_snapshot)
         model.to(device)
-    if args.optimizer == "muon":
+    dead_wire = bool(spec.identity.get("dead_wire"))
+    if dead_wire:
+        from nexus_expanse.dead_wire import DeadWireAdamW
+
+        config = spec.identity["dead_wire"]
+        optimizer = DeadWireAdamW(model, args.dead_wire_anchor, config["fraction"], reinit=config["reinit"],
+                                  lr=args.lr, weight_decay=.01)
+        optimizer_rates = ((optimizer, args.lr),)
+    elif args.optimizer == "muon":
         optimizer = MuonAdamW(model, lr=args.lr, muon_lr=args.muon_lr, momentum=args.muon_momentum)
         optimizer_rates = ((optimizer.adamw, args.lr), (optimizer.muon, args.muon_lr))
     else:
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
         optimizer_rates = ((optimizer, args.lr),)
+    select_rows = dead_wire_rows if dead_wire else training_rows
     scheduled = args.lr_schedule != "constant"
     ema = ParameterEMA(model, args.ema_decay) if args.ema_decay else None
     total_steps = geometry.epochs * geometry.steps_per_epoch
     epoch_trace = {}
     cold_report = {}
+    final_mask_report = {}
 
     def epoch(number):
         epoch_bytes = 0
@@ -570,7 +609,7 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             alpha = prior_alpha * remaining / (geometry.steps_per_epoch - 1) if number == 1 and remaining > 0 else 0.0
             alphas.append(alpha)
             first_micro = index * geometry.grad_accum
-            microbatches = [training_rows(train, geometry, micro, focus_domain=args.focus_domain)
+            microbatches = [select_rows(train, geometry, micro, focus_domain=args.focus_domain)
                             for micro in range(first_micro, first_micro + geometry.grad_accum)]
             if geometry.grad_accum == 1:
                 batch, keep, valid = make_batch(microbatches[0], geometry.context, device)
@@ -585,6 +624,8 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             epoch_bytes += valid
         epoch_trace.update(target_bytes=epoch_bytes, start_model_hash=start_hash,
                            end_model_hash=state_hash(model), optimizer_steps_at_start=first)
+        if dead_wire:
+            epoch_trace["dead_wire"] = optimizer.integrity()
         if skill is not None:
             epoch_trace["prior_alpha_schedule"] = alphas
         if scheduled:
@@ -598,26 +639,40 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
                     worker_pid=os.getpid(), **vram(device))
 
     def cold(path):
+        if dead_wire:
+            final_mask_report.update(optimizer.integrity())
         if device.type == "cuda":
             # Release training tensors before the fresh evaluator uses the device.
             model.cpu()
             for part, _ in optimizer_rates:
                 part.state.clear()
                 part.param_groups.clear()
+            if dead_wire:
+                optimizer.close()
             torch.cuda.empty_cache()
         command = [sys.executable, __file__, *argv, "--cold", str(path)]
         if initial_snapshot is not None:
             command.extend(("--cold-init-snapshot-sha256", spec.identity["init_snapshot_sha256"]))
+        if dead_wire:
+            command.extend(("--cold-dead-wire-anchor-sha256", spec.identity["dead_wire"]["anchor_sha256"]))
         result = subprocess.check_output(command, text=True)
         cold_report.update(json.loads(result))
         if cold_report["worker_pid"] == os.getpid():
             raise ValueError("restoration did not use a fresh process")
         return cold_report["state_hash"], cold_report["restore_seconds"], cold_report["peak_rss_bytes"]
 
-    record = spec.advance(model, optimizer, args.epoch_limit, epoch, cold,
-                          lambda: dict(fresh_evaluation=cold_report, donor_forward_calls=guard.donor_forward_calls),
-                          state_hash(model),
-                          epoch_metrics=metrics, ema=ema)
+    def evidence():
+        report = dict(fresh_evaluation=cold_report, donor_forward_calls=guard.donor_forward_calls)
+        if dead_wire:
+            report["dead_wire"] = final_mask_report
+        return report
+
+    try:
+        record = spec.advance(model, optimizer, args.epoch_limit, epoch, cold, evidence, state_hash(model),
+                              epoch_metrics=metrics, ema=ema)
+    finally:
+        if dead_wire:
+            optimizer.close()
     if record:
         print(json.dumps(dict(completed_epochs=len(record["epochs"]), target_bytes=sum(
             r["telemetry"]["target_bytes"] for r in record["epochs"]), cold_equal=record["cold_equal"],
@@ -682,9 +737,15 @@ def main(argv=None):
     action.add_argument("--smoke-evidence", type=Path)
     action.add_argument("--cold", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--cold-init-snapshot-sha256", help=argparse.SUPPRESS)
+    p.add_argument("--cold-dead-wire-anchor-sha256", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
     try:
         validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
+        from nexus_expanse.dead_wire import validate_options
+
+        validate_options(args.dead_wire_fraction, args.dead_wire_anchor_bin, args.dead_wire_reinit)
+        if args.dead_wire_fraction and (not args.init_snapshot or args.optimizer != "adamw"):
+            raise ValueError("dead-wire recycling requires --init-snapshot and AdamW")
     except ValueError as exc:
         p.error(str(exc))
     if not 0 <= args.ema_decay < 1:
@@ -731,6 +792,19 @@ def main(argv=None):
                 raise ValueError("the frozen smoke profile uses its original training architecture")
             device = device_for(args.device, args.dtype)
             train, evaluation, manifest = load_corpora(args)
+            if args.dead_wire_fraction:
+                from nexus_expanse.dead_wire import check_overlap, read_anchor
+
+                args.dead_wire_anchor = read_anchor(args.dead_wire_anchor_bin)
+                anchor_sha = hashlib.sha256(args.dead_wire_anchor).hexdigest()
+                if args.cold_dead_wire_anchor_sha256 and args.cold_dead_wire_anchor_sha256 != anchor_sha:
+                    raise ValueError("dead-wire anchor SHA-256 changed before cold evaluation")
+                if not args.cold:
+                    check_overlap(args.dead_wire_anchor, (*train.values(), *evaluation.values()))
+                    domains = corpus_domains(train, args.focus_domain)
+                    math_bytes = len(train["math"]) if "math" in domains else 0
+                    if math_bytes * 100 > 15 * sum(len(train[name]) for name in domains):
+                        raise ValueError("dead-wire math training exceeds the 15% raw-byte cap")
             skill, skill_sha = read_init_skill(args.init_skill) if args.init_skill else (None, None)
             snapshot, snapshot_sha = read_init_snapshot(args.init_snapshot) if args.init_snapshot else (None, None)
             if args.cold_init_snapshot_sha256 is not None and snapshot_sha != args.cold_init_snapshot_sha256:

@@ -1128,12 +1128,16 @@ def corpus_paths(directory):
     return scaling.corpus_paths(directory)
 
 
-def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", focus_domain="all", init_snapshot=None):
+def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", focus_domain="all",
+                            init_snapshot=None, dead_wire_anchor=None):
     report = json.loads((directory / "gate17.json").read_text())
     identity = report["identity"]
     geometry = scaling.replace(scaling.Geometry(**identity["geometry"]), grad_checkpoint=False)
     architecture = identity.get("snapshot_architecture")
     expected_init = identity.get("init_snapshot_sha256")
+    expected_anchor = identity.get("dead_wire", {}).get("anchor_sha256")
+    if (digest(dead_wire_anchor) if dead_wire_anchor is not None else None) != expected_anchor:
+        raise ValueError("dead-wire anchor SHA-256 changed before export")
     if (digest(init_snapshot) if init_snapshot is not None else None) != expected_init:
         raise ValueError("initial snapshot SHA-256 changed before export")
     if (scaling.git("status", "--porcelain")
@@ -1160,15 +1164,27 @@ def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", 
     with forbid_donor_forward() as guard:
         snapshot, checks = snapshot_checks(scaling.build_unified(model, train, focus_domain=focus_domain),
                                            snapshot_quant=snapshot_quant)
+    dead_wire_report = {}
+    if expected_anchor is not None:
+        proof = verified.get("dead_wire", {})
+        if (type(proof.get("locked_max_abs_drift")) not in (int, float)
+                or proof["locked_max_abs_drift"] != 0.0
+                or NexusExpanseUnified.restore(snapshot).snapshot(snapshot_quant="int8") != snapshot):
+            raise ValueError("dead-wire export requires zero locked drift and exact INT8 repack")
+        dead_wire_report = dict(dead_wire={**proof, "anchor_sha256": expected_anchor, "int8_repack_exact": True})
     atomic_bytes(target, snapshot)
     init_receipt = {} if expected_init is None else dict(init_snapshot_sha256=expected_init)
     emit(dict(command="train", saved_snapshot=str(target), neural_state_sha256=verified["final_hash"],
               snapshot_sha256=hashlib.sha256(snapshot).hexdigest(),
               donor_forward_calls=verified.get("donor_forward_calls", 0) + guard.donor_forward_calls,
-              **checks, **init_receipt))
+              **checks, **init_receipt, **dead_wire_report))
 
 
 def train_command(args):
+    if args.dead_wire_fraction and args.save_snapshot:
+        if args.snapshot_quant == "fp16":
+            raise ValueError("dead-wire export uses the standard INT8 snapshot")
+        args.snapshot_quant = "int8"
     if args.snapshot_quant != "fp32" and not args.save_snapshot:
         raise ValueError("--snapshot-quant requires --save-snapshot")
     if args.train_file:
@@ -1208,6 +1224,12 @@ def train_command(args):
         command.extend(("--init-skill", str(args.init_skill)))
     if args.init_snapshot:
         command.extend(("--init-snapshot", str(args.init_snapshot)))
+    if args.dead_wire_fraction or args.dead_wire_anchor_bin is not None or args.dead_wire_reinit:
+        command.extend(("--dead-wire-fraction", str(args.dead_wire_fraction)))
+        if args.dead_wire_anchor_bin is not None:
+            command.extend(("--dead-wire-anchor-bin", str(args.dead_wire_anchor_bin)))
+        if args.dead_wire_reinit:
+            command.append("--dead-wire-reinit")
     if args.skill_backbone:
         command.append("--skill-backbone")
     if args.grad_checkpoint:
@@ -1219,6 +1241,8 @@ def train_command(args):
     scaling.main(command)
     if args.save_snapshot and (args.directory / "gate17.json").is_file():
         options = {} if args.init_snapshot is None else dict(init_snapshot=args.init_snapshot)
+        if args.dead_wire_anchor_bin is not None:
+            options["dead_wire_anchor"] = args.dead_wire_anchor_bin
         export_trained_snapshot(args.directory.resolve(), paths, args.save_snapshot,
                                 snapshot_quant=args.snapshot_quant, focus_domain=args.focus_domain, **options)
 
