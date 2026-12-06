@@ -90,6 +90,14 @@ class CausalKVCache:
     def append(self, byte):
         if not isinstance(byte,int) or not 0 <= byte <= 255:
             raise ValueError('expected raw byte')
+        if hasattr(self.model, "loop"):
+            retained = list(self.history)
+            if len(retained) == self.limit:
+                retained = retained[self.kv_evict_stride:]
+            self.history.clear()
+            self.history.extend([*retained, byte])
+            tokens = torch.tensor([list(self.history)], device=self.device)
+            return self.model.forward_neural(tokens, _cache=self)[0][0, -1]
         if len(self.history) == self.limit:
             retained = list(self.history)[self.kv_evict_stride:]
             if self.batched or self.kv_evict_stride > 1:
@@ -137,6 +145,8 @@ class CausalKVCache:
             if self.probe is not None:
                 x = self.probe.addition(i, "mlp", x, mlp)
                 x = self.probe.residual(i, x)
+        if hasattr(m, "loop"):
+            return m.forward_neural(tokens, _cache=self)[0][0, -1].clone()
         return F.linear(m.out_norm(x), m.readout_weight)[0, length - 1].clone()
 
     @torch.inference_mode()

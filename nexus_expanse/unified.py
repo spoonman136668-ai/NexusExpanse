@@ -191,6 +191,9 @@ class NexusExpanseUnified:
         if isinstance(model, NexusExpanseByteCore):
             if isinstance(fc1, torch.nn.Linear):
                 shape["ffn_kind"] = "dense"
+            if hasattr(model, "loop"):
+                shape.update(loop_upper_passes=2, loop_start_layer=model.loop.start,
+                             loop_end_layer=model.loop.end, loop_top_frac=model.loop.fraction)
             if model.readout is not None:
                 shape["untied_readout"] = True
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)

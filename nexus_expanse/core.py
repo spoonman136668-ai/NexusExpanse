@@ -131,6 +131,10 @@ class NexusExpanseByteCore(nn.Module):
         fixed_eval_geometry: bool = False,
         use_sdpa: bool = False,
         untied_readout: bool = False,
+        loop_upper_passes: int = 1,
+        loop_start_layer: int = -1,
+        loop_end_layer: int = -1,
+        loop_top_frac: float = 0.5,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -165,6 +169,19 @@ class NexusExpanseByteCore(nn.Module):
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
         self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
+        self.configure_loop(loop_upper_passes, loop_start_layer, loop_end_layer, loop_top_frac)
+
+    def configure_loop(self, passes=1, start=-1, end=-1, fraction=.5):
+        if passes not in (1, 2) or not 0 <= fraction <= 1:
+            raise ValueError("loop passes must be 1 or 2 and fraction in [0, 1]")
+        if passes == 1:
+            return
+        from nexus_expanse.looped_depth import LoopedDepth
+        start = max(0, len(self.layers) // 2 - 1) if start == -1 else start
+        end = min(len(self.layers), start + 2) if end == -1 else end
+        if not 0 <= start < end <= len(self.layers):
+            raise ValueError("invalid loop layer interval")
+        self.loop = LoopedDepth(self.dim, start, end, fraction)
 
     def new_kv_cache(self, *, batched=False, **cache_options):
         """Create an independent inference stream for frozen weights."""
@@ -192,7 +209,7 @@ class NexusExpanseByteCore(nn.Module):
         return x, mask
 
     def forward_neural(
-        self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None
+        self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None, _cache=None
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, List[float]]:
         """Run the tokenless Monarch neural backbone; returns (logits, hidden, aux_loss, skip_rates)."""
         length = tokens.shape[1]
@@ -202,7 +219,20 @@ class NexusExpanseByteCore(nn.Module):
 
         total_aux = torch.zeros((), device=tokens.device)
         skips: List[float] = []
+        memories = {}
         for index, layer in enumerate(self.layers):
+            if hasattr(self, "loop"):
+                attn = layer.attn
+                packed = F.linear(layer.attn_norm(x), attn.in_proj_weight, attn.in_proj_bias)
+                _, keys, values = (part.unflatten(-1, (attn.num_heads, self.dim // attn.num_heads)).transpose(1, 2)
+                                   for part in packed.chunk(3, -1))
+                if _cache is not None:
+                    stored_keys, stored_values = _cache.kv[index]
+                    stored_keys.copy_(keys[0])
+                    stored_values.copy_(values[0])
+                    memories[index] = (stored_keys[None], stored_values[None])
+                else:
+                    memories[index] = (keys, values)
             valid_length = length
             if (self.fixed_eval_geometry or self.use_sdpa) and not self.training and not layer.ffn.enable_skip:
                 # Always-on FFNs also keep the same matrix shapes for a short prefix.
@@ -218,6 +248,8 @@ class NexusExpanseByteCore(nn.Module):
             total_aux = total_aux + aux
             skips.append(sk)
 
+        if hasattr(self, "loop"):
+            x = self.loop(self, x, memories)
         h_out = self.out_norm(x)
         logits = F.linear(h_out, self.readout_weight)
         return logits[:, :length], h_out[:, :length], total_aux / float(len(self.layers)), skips

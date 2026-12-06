@@ -102,6 +102,10 @@ def add_optimizer_arguments(parser):
 
 
 def add_scaling_arguments(parser):
+    parser.add_argument("--loop-upper-passes", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--loop-start-layer", type=int, default=-1)
+    parser.add_argument("--loop-end-layer", type=int, default=-1)
+    parser.add_argument("--loop-top-frac", type=float, default=.5)
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
@@ -420,6 +424,9 @@ def cold_evaluate(path, args, geometry, backbone, train, evaluation, device, *, 
     geometry = replace(geometry, grad_checkpoint=False)
     model = model_for(geometry, backbone, device, use_sdpa=args.use_sdpa, **architecture).eval()
     state = torch.load(path, map_location="cpu", weights_only=True)
+    if args.loop_upper_passes == 2 and not hasattr(model, "loop"):
+        model.configure_loop(2, args.loop_start_layer, args.loop_end_layer, args.loop_top_frac)
+        model.to(device)
     model.load_state_dict(state)
     if not args.use_sdpa:
         del state
@@ -478,6 +485,9 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
                 dtype=args.dtype, device=device.type, cuda=cuda, threads=torch.get_num_threads(),
                 platform=platform.platform(), torch=str(torch.__version__), numpy=np.__version__,
                 python=sys.version)
+    if args.loop_upper_passes == 2:
+        identity["loop"] = dict(passes=2, start=args.loop_start_layer, end=args.loop_end_layer,
+                               fraction=args.loop_top_frac)
     if args.use_sdpa:
         identity["use_sdpa"] = True
     if backbone == "causal_attention_skill":
@@ -509,6 +519,9 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     options = {} if initial_snapshot is None else dict(snapshot_architecture=spec.identity["snapshot_architecture"])
     model = model_for(geometry, backbone, torch.device("cpu") if skill is not None or initial_snapshot is not None else device,
                       use_sdpa=args.use_sdpa, **options)
+    if args.loop_upper_passes == 2 and not hasattr(model, "loop"):
+        model.configure_loop(2, args.loop_start_layer, args.loop_end_layer, args.loop_top_frac)
+        model.to(device)
     prior = None
     prior_alpha = 0.0
     if skill is not None:
