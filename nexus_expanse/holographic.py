@@ -77,6 +77,10 @@ class HolographicFFN(CausalGatedMonarchFFN):
         self.register_buffer("tau_eval", shared.tau_eval)
         self.modes, self.top_k, self.gamma = modes, top_k, gamma
         in_key, out_key = _keys(modes, self.dim, rng)
+        if modes == 1:
+            self.in_key = nn.Parameter(in_key.squeeze(0))
+            self.out_key = nn.Parameter(out_key.squeeze(0))
+            return
         self.in_key, self.out_key = nn.Parameter(in_key), nn.Parameter(out_key)
         with torch.random.fork_rng(devices=[]):
             self.router = nn.Linear(self.dim, modes, bias=False)
@@ -92,6 +96,8 @@ class HolographicFFN(CausalGatedMonarchFFN):
         return logits, chosen
 
     def project(self, x):
+        if self.modes == 1:
+            return block_fwht(super().project(block_fwht(x * self.in_key))) * self.out_key
         logits, chosen = self.route(x)
         if self.training and _record_load.get():
             with torch.no_grad():
@@ -119,6 +125,6 @@ class HolographicFFN(CausalGatedMonarchFFN):
 
 
 def finish_holographic_step(model):
-    if getattr(model, "holographic_modes", 0):
+    if getattr(model, "holographic_modes", 0) > 1:
         for layer in model.layers[model.holographic_start:]:
             layer.ffn.finish_step()

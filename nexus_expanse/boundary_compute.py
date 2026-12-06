@@ -45,7 +45,7 @@ def training_forward(model, tokens, targets, *, route_rows=None):
         args = (x, attention_mask, model.out_norm, model.readout_weight, labels, x.shape[1])
         options = {} if valid is None else {"route_rows": valid}
         if model.grad_checkpoint:
-            if valid is not None:
+            if valid is not None and model.holographic_modes > 1:
                 from nexus_expanse.holographic import checkpoint_contexts
 
                 options["context_fn"] = checkpoint_contexts

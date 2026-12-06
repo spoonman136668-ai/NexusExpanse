@@ -93,7 +93,7 @@ def score(model, batches):
 
     bpb = {}
     with ExitStack() as stack:
-        if model.holographic_modes:
+        if model.holographic_modes > 1:
             for index in range(model.holographic_start, len(model.layers)):
                 layer = model.layers[index].ffn
                 histogram[index] = torch.zeros(layer.modes, dtype=torch.long)

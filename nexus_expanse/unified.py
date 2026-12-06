@@ -17,7 +17,7 @@ from nexus_expanse.deltanet import DeltaNetMonarchByteCore
 from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
 from nexus_expanse.hopfield_vsa import HopfieldVSAMemory
 from nexus_expanse.patching import BytePatchReader, CompactBigram
-from nexus_expanse.snapshot_quant import SNAPSHOT_QUANTS, pack_weights, unpack_weights
+from nexus_expanse.snapshot_quant import SNAPSHOT_QUANTS, migrate_legacy_single_mode, pack_weights, unpack_weights
 from nexus_expanse.substrate import DirectMonarchLinear
 from nexus_expanse.sleep_consolidation import EPISODIC_BYTES, SleepHopfieldMemory, sleep
 
@@ -287,6 +287,7 @@ class NexusExpanseUnified:
                 backbone = DeltaNetMonarchByteCore(**saved["config"])
             else:
                 raise ValueError("unsupported checkpoint backbone")
+        migrate_legacy_single_mode(backbone, saved["backbone"], snapshot_quant, saved.get("int8_scales"))
         if snapshot_quant != "fp32":
             unpack_weights(backbone, saved["backbone"], snapshot_quant, saved.get("int8_scales"))
         backbone.load_state_dict(saved["backbone"])

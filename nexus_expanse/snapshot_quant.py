@@ -38,6 +38,45 @@ def pack_weights(backbone, state, mode):
     return scales
 
 
+def _decode_weight(name, value, reference_shape, mode, scale):
+    dtype = {"fp32": torch.float32, "fp16": torch.float16, "int8": torch.int8}[mode]
+    if not isinstance(value, torch.Tensor) or value.shape != reference_shape or value.dtype != dtype:
+        raise ValueError(f"snapshot has invalid tensor: {name}")
+    decoded = value.float()
+    if mode == "int8":
+        axes = _channel_reduction(name, value)
+        shape = tuple(1 if axis in axes else size for axis, size in enumerate(reference_shape))
+        if (not isinstance(scale, torch.Tensor) or scale.dtype != torch.float32 or scale.shape != shape
+                or not torch.isfinite(scale).all() or (scale <= 0).any() or (value == -128).any()):
+            raise ValueError(f"int8 snapshot has invalid channel data: {name}")
+        decoded.mul_(scale)
+    if not torch.isfinite(decoded).all():
+        raise ValueError(f"snapshot has nonfinite weight: {name}")
+    return decoded
+
+
+def migrate_legacy_single_mode(backbone, state, mode, scales):
+    """Read Phase 81 singleton archives without constructing their dormant routers."""
+    if getattr(backbone, "holographic_modes", 0) != 1 or not isinstance(state, dict):
+        return
+    for index in range(backbone.holographic_start, len(backbone.layers)):
+        prefix = f"layers.{index}.ffn."
+        router, bias = prefix + "router.weight", prefix + "router_bias"
+        if router not in state and bias not in state:
+            continue
+        width = backbone.layers[index].ffn.dim
+        for field in ("in_key", "out_key", "router.weight"):
+            name = prefix + field
+            scale = scales.get(name) if isinstance(scales, dict) else None
+            decoded = _decode_weight(name, state.get(name), (1, width), mode, scale)
+            if field != "router.weight":
+                state[name] = decoded.squeeze(0)
+            if mode == "int8":
+                del scales[name]
+        _decode_weight(bias, state.get(bias), (1,), "fp32", None)
+        del state[router], state[bias]
+
+
 def unpack_weights(backbone, state, mode, scales):
     expected = backbone.state_dict()
     weights = {name for name, parameter in backbone.named_parameters() if parameter.ndim >= 2}
@@ -49,20 +88,7 @@ def unpack_weights(backbone, state, mode, scales):
         raise ValueError("fp16 snapshot cannot contain int8 scales")
     for name, reference in expected.items():
         value = state[name]
-        dtype = reference.dtype if name not in weights else (torch.float16 if mode == "fp16" else torch.int8)
-        if not isinstance(value, torch.Tensor) or value.shape != reference.shape or value.dtype != dtype:
+        if name in weights:
+            state[name] = _decode_weight(name, value, reference.shape, mode, scales[name] if mode == "int8" else None)
+        elif not isinstance(value, torch.Tensor) or value.shape != reference.shape or value.dtype != reference.dtype:
             raise ValueError(f"quantized snapshot has invalid tensor: {name}")
-        if name not in weights:
-            continue
-        decoded = value.float()
-        if mode == "int8":
-            scale = scales[name]
-            axes = _channel_reduction(name, value)
-            shape = tuple(1 if axis in axes else size for axis, size in enumerate(value.shape))
-            if (not isinstance(scale, torch.Tensor) or scale.dtype != torch.float32 or scale.shape != shape
-                    or not torch.isfinite(scale).all() or (scale <= 0).any() or (value == -128).any()):
-                raise ValueError(f"int8 snapshot has invalid channel data: {name}")
-            decoded.mul_(scale)
-        if not torch.isfinite(decoded).all():
-            raise ValueError(f"quantized snapshot has nonfinite weight: {name}")
-        state[name] = decoded

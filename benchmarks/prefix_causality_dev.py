@@ -27,16 +27,15 @@ def run():
     return {'source_sha':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
             'torch':str(torch.__version__),'seeds':100,'fails':fails,'max_diff':max_diff}
 
-def run_snapshot_probes(directory, seeds):
+def run_snapshot_probes(directory, seeds, templates=None):
     """Check each runtime on 100 exact comparisons, including high and NUL bytes."""
     from nexus_expanse.unified import NexusExpanseUnified
 
-    models = {
-        "flag_off": [NexusExpanseUnified.restore(
-            (directory / f"seed-{seed}-dense.fp32").read_bytes()).backbone for seed in seeds],
-        "folded_int8": [NexusExpanseUnified.restore(
-            (directory / f"seed-{seed}.int8").read_bytes()).backbone for seed in seeds],
-    }
+    if templates is None:
+        templates = {"flag_off": "seed-{seed}-dense.fp32", "folded_int8": "seed-{seed}.int8"}
+    models = {arm: [NexusExpanseUnified.restore(
+        (directory / pattern.format(seed=seed)).read_bytes()).backbone for seed in seeds]
+        for arm, pattern in templates.items()}
     results = {}
     with torch.inference_mode():
         for arm, backbones in models.items():

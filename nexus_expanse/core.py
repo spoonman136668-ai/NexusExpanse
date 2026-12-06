@@ -276,7 +276,7 @@ class NexusExpanseByteCore(nn.Module):
                 x, aux, sk = layer(*args, probe=probe, probe_index=index, **options)
                 x = probe.residual(index, x)
             elif self.training and self.grad_checkpoint:
-                if folded:
+                if folded and self.holographic_modes > 1:
                     options["context_fn"] = checkpoint_contexts
                 x, aux, sk = checkpoint(layer, *args, use_reentrant=False, **options)
             else:
