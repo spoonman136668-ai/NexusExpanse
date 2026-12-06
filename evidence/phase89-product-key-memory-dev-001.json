@@ -1,0 +1,1165 @@
+{
+  "source_sha": "7dbeabbd119fb4722a9e81c5bbc728e11dde34a5",
+  "source_tree": "aae56c4fefdc3d3f7dfe3110ef50d8f7cd9313fb",
+  "corpus": {
+    "fit": {
+      "prose": {
+        "bytes": 81920,
+        "sha256": "49e13e3e8c05b762ec0ab3a76f371f61b808fc9c93ccac1238f84d4920be3690"
+      },
+      "code": {
+        "bytes": 51200,
+        "sha256": "fdb13ae326f182821ae381e0f6c632caf1886ffe70e84031138e3d4d424fea3f"
+      },
+      "instruction": {
+        "bytes": 40960,
+        "sha256": "c263acc24ca7fa92582f20d316dc3a4d9806ba72eec62ae474e9a8de61fecc2b"
+      },
+      "math": {
+        "bytes": 30720,
+        "sha256": "ae1adf0aee4f44bbf071236fe6cd6fd3c21bd127f5e3aaa51cd20e50fcbfd590"
+      }
+    },
+    "check": {
+      "prose": {
+        "bytes": 7680,
+        "sha256": "91702c12fe754c306837b20b795b1ad4a0af786fc7b21596c7a704518e4c6042"
+      },
+      "code": {
+        "bytes": 4800,
+        "sha256": "fe8775efb2b7d55d01f83e3052bd7e6e2322809cc4149d328253048516179270"
+      },
+      "instruction": {
+        "bytes": 3840,
+        "sha256": "209fb1310ad18967195fd1fec42f84a99e9cd8aebcc49d1083370d10d85483e1"
+      },
+      "math": {
+        "bytes": 2880,
+        "sha256": "78562aafb357febdb45d76376e6d3e0d5d8065351ba6c885953e359284eff6a7"
+      }
+    },
+    "held_out_shared_32_byte_windows": {
+      "prose": 0,
+      "code": 0,
+      "instruction": 0,
+      "math": 0
+    },
+    "repository_exclusion_fixture": {
+      "path": "benchmarks/fixtures/phase30_eval_ladder.jsonl",
+      "sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+      "shared_32_byte_windows": {
+        "fit": {
+          "prose": 0,
+          "code": 0,
+          "instruction": 0,
+          "math": 0
+        },
+        "check": {
+          "prose": 0,
+          "code": 0,
+          "instruction": 0,
+          "math": 0
+        }
+      }
+    }
+  },
+  "geometry": {
+    "dim": 64,
+    "n_layers": 4,
+    "n_heads": 4,
+    "ffn_mult": 2,
+    "ffn_kind": "dense",
+    "dropout": 0.0,
+    "enable_skip": false,
+    "max_seq_len": 48,
+    "use_sdpa": true,
+    "fixed_eval_geometry": true
+  },
+  "seeds": [
+    10101,
+    10102,
+    10103,
+    10104,
+    10105
+  ],
+  "per_seed": [
+    {
+      "seed": 10101,
+      "slot_usage": {
+        "training": {
+          "unique_slots": 2109,
+          "percent_slots": 51.4892578125,
+          "selections": 1228800,
+          "largest_slot_fraction": 0.12129394710063934,
+          "effective_slots": 17.027341423761197
+        },
+        "evaluation": {
+          "unique_slots": 44,
+          "percent_slots": 1.07421875,
+          "selections": 15360,
+          "largest_slot_fraction": 0.12493489682674408,
+          "effective_slots": 10.956579369705054
+        },
+        "union": {
+          "unique_slots": 2111,
+          "percent_slots": 51.5380859375,
+          "selections": 1244160,
+          "largest_slot_fraction": 0.12133889645338058,
+          "effective_slots": 16.991978276557568
+        }
+      },
+      "parameter_accounting": {
+        "pkm_total_parameters": 141440,
+        "dense_lookup_parameters": 10368,
+        "value_parameters": 131072,
+        "active_value_rows_per_position": 8,
+        "active_value_parameters_per_position": 256,
+        "pkm_active_parameters_per_position": 10624,
+        "total_slots": 4096,
+        "active_slot_fraction": 0.001953125,
+        "optimizer_value_state": "Dense AdamW state and weight decay touch the whole table.",
+        "baseline_parameters": 153732,
+        "total_treatment_parameters": 295172,
+        "baseline_plus_active_pkm_upper_bound_per_position": 164356,
+        "active_value_parameters_per_training_batch": {
+          "min": 288,
+          "max": 54464,
+          "mean": 1698.2
+        }
+      },
+      "execution_order": [
+        "control",
+        "treatment"
+      ],
+      "bpb": {
+        "control": {
+          "prose": 4.242835845046409,
+          "code": 6.794599213103705,
+          "instruction": 5.632243322771638,
+          "math": 3.788995184578365,
+          "aggregate": 5.090582083535573
+        },
+        "treatment": {
+          "prose": 4.236111094087472,
+          "code": 6.7910432539524255,
+          "instruction": 5.629161852288578,
+          "math": 3.782326843928911,
+          "aggregate": 5.0853866481701475
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": -0.006724750958936987,
+        "code": -0.0035559591512797084,
+        "instruction": -0.003081470483059512,
+        "math": -0.006668340649453874,
+        "aggregate": -0.005195435365425105
+      },
+      "quality_win": true,
+      "protected_pass": true,
+      "strict_protected_pass": true,
+      "training": {
+        "control": {
+          "starting_hash": "765abde163e9ff888bd2d4776507d45f53b111cfb853dd09b6b6c6e049e8caa1",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 21.10310246289373,
+          "optimizer": "adamw",
+          "optimizer_state_bytes": 1227984,
+          "pkm_num_keys": 0,
+          "exact_resume": true,
+          "resume_verification_steps": 80,
+          "training_slot_counts": null,
+          "batch_unique_value_rows": null
+        },
+        "treatment": {
+          "starting_hash": "765abde163e9ff888bd2d4776507d45f53b111cfb853dd09b6b6c6e049e8caa1",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 29.38456896235948,
+          "optimizer": "adamw",
+          "optimizer_state_bytes": 2359532,
+          "pkm_num_keys": 64,
+          "exact_resume": true,
+          "resume_verification_steps": 80,
+          "batch_unique_value_rows": {
+            "min": 9,
+            "max": 1702,
+            "mean": 53.06875
+          }
+        }
+      },
+      "inference": {
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "0282d44c11b147c07b89bceb23443937482c5a3da9db0108d717bfd467e2c520",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 9.421577536472547e-07,
+          "exact_rolling_repack": true
+        },
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "7de820d6e727453cc4847f60a2943d1c7d7bfe6157331ca0472f6040fe8fc649",
+          "bytes": 429114,
+          "parameters": 295172,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 3.6292212826638526e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 141440,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.3924288627242047,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "control": 1.5181761071809368,
+          "treatment": 2.0286596547434566
+        },
+        "treatment_to_control": 1.3362479129713245
+      },
+      "broad_usage_pass": false
+    },
+    {
+      "seed": 10102,
+      "slot_usage": {
+        "training": {
+          "unique_slots": 2222,
+          "percent_slots": 54.248046875,
+          "selections": 1228800,
+          "largest_slot_fraction": 0.11564859747886658,
+          "effective_slots": 23.743522127391522
+        },
+        "evaluation": {
+          "unique_slots": 49,
+          "percent_slots": 1.1962890625,
+          "selections": 15360,
+          "largest_slot_fraction": 0.12486979365348816,
+          "effective_slots": 12.407398701367876
+        },
+        "union": {
+          "unique_slots": 2222,
+          "percent_slots": 54.248046875,
+          "selections": 1244160,
+          "largest_slot_fraction": 0.11576244235038757,
+          "effective_slots": 23.650278276496348
+        }
+      },
+      "parameter_accounting": {
+        "pkm_total_parameters": 141440,
+        "dense_lookup_parameters": 10368,
+        "value_parameters": 131072,
+        "active_value_rows_per_position": 8,
+        "active_value_parameters_per_position": 256,
+        "pkm_active_parameters_per_position": 10624,
+        "total_slots": 4096,
+        "active_slot_fraction": 0.001953125,
+        "optimizer_value_state": "Dense AdamW state and weight decay touch the whole table.",
+        "baseline_parameters": 153732,
+        "total_treatment_parameters": 295172,
+        "baseline_plus_active_pkm_upper_bound_per_position": 164356,
+        "active_value_parameters_per_training_batch": {
+          "min": 288,
+          "max": 56160,
+          "mean": 2079.2
+        }
+      },
+      "execution_order": [
+        "treatment",
+        "control"
+      ],
+      "bpb": {
+        "treatment": {
+          "prose": 3.7135899645830697,
+          "code": 5.98263600598734,
+          "instruction": 4.815948079059218,
+          "math": 3.582393725521346,
+          "aggregate": 4.481643661970108
+        },
+        "control": {
+          "prose": 3.7226227227165856,
+          "code": 5.978888893852381,
+          "instruction": 4.810762458170403,
+          "math": 3.590630547946669,
+          "aggregate": 4.484518386375811
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": -0.009032758133515895,
+        "code": 0.003747112134958819,
+        "instruction": 0.0051856208888150235,
+        "math": -0.008236822425323087,
+        "aggregate": -0.0028747244057028
+      },
+      "quality_win": true,
+      "protected_pass": true,
+      "strict_protected_pass": false,
+      "training": {
+        "treatment": {
+          "starting_hash": "b1b16b9b764645594dfe8a232462768cfa26ebb013d316d024397e1a051d9577",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 29.598433131195634,
+          "optimizer": "adamw",
+          "optimizer_state_bytes": 2359532,
+          "pkm_num_keys": 64,
+          "exact_resume": true,
+          "resume_verification_steps": 80,
+          "batch_unique_value_rows": {
+            "min": 9,
+            "max": 1755,
+            "mean": 64.975
+          }
+        },
+        "control": {
+          "starting_hash": "b1b16b9b764645594dfe8a232462768cfa26ebb013d316d024397e1a051d9577",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 20.264948881003875,
+          "optimizer": "adamw",
+          "optimizer_state_bytes": 1227984,
+          "pkm_num_keys": 0,
+          "exact_resume": true,
+          "resume_verification_steps": 80,
+          "training_slot_counts": null,
+          "batch_unique_value_rows": null
+        }
+      },
+      "inference": {
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "6d1d3f80299bda2762920e213d438b8d1065a277e83ab48cfd68a191ea875324",
+          "bytes": 429114,
+          "parameters": 295172,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 4.7524495105921716e-07,
+          "exact_rolling_repack": true
+        },
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "0e72ae02c74f3ee3723fc87e994218aebb0b9f071eabd6a6260c868ac579a68b",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.241315468307306e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 141440,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.4605728001091016,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "treatment": 1.9517393749906442,
+          "control": 1.3926810892631432
+        },
+        "treatment_to_control": 1.4014259187100002
+      },
+      "broad_usage_pass": false
+    },
+    {
+      "seed": 10103,
+      "slot_usage": {
+        "training": {
+          "unique_slots": 2271,
+          "percent_slots": 55.4443359375,
+          "selections": 1228800,
+          "largest_slot_fraction": 0.11411051452159882,
+          "effective_slots": 26.759235879871092
+        },
+        "evaluation": {
+          "unique_slots": 122,
+          "percent_slots": 2.978515625,
+          "selections": 15360,
+          "largest_slot_fraction": 0.12343750149011612,
+          "effective_slots": 20.75427389589631
+        },
+        "union": {
+          "unique_slots": 2272,
+          "percent_slots": 55.46875,
+          "selections": 1244160,
+          "largest_slot_fraction": 0.11422566324472427,
+          "effective_slots": 26.90350117241441
+        }
+      },
+      "parameter_accounting": {
+        "pkm_total_parameters": 141440,
+        "dense_lookup_parameters": 10368,
+        "value_parameters": 131072,
+        "active_value_rows_per_position": 8,
+        "active_value_parameters_per_position": 256,
+        "pkm_active_parameters_per_position": 10624,
+        "total_slots": 4096,
+        "active_slot_fraction": 0.001953125,
+        "optimizer_value_state": "Dense AdamW state and weight decay touch the whole table.",
+        "baseline_parameters": 153732,
+        "total_treatment_parameters": 295172,
+        "baseline_plus_active_pkm_upper_bound_per_position": 164356,
+        "active_value_parameters_per_training_batch": {
+          "min": 256,
+          "max": 55936,
+          "mean": 2181.8
+        }
+      },
+      "execution_order": [
+        "control",
+        "treatment"
+      ],
+      "bpb": {
+        "control": {
+          "prose": 4.249478961573736,
+          "code": 7.127475440398011,
+          "instruction": 5.768238947906705,
+          "math": 3.9826950402247916,
+          "aggregate": 5.232712490344057
+        },
+        "treatment": {
+          "prose": 4.293880295822491,
+          "code": 7.1764377545476465,
+          "instruction": 5.721538549581217,
+          "math": 3.998113246656276,
+          "aggregate": 5.255686253880592
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": 0.04440133424875459,
+        "code": 0.04896231414963559,
+        "instruction": -0.04670039832548856,
+        "math": 0.015418206431484283,
+        "aggregate": 0.022973763536534797
+      },
+      "quality_win": false,
+      "protected_pass": false,
+      "strict_protected_pass": false,
+      "training": {
+        "control": {
+          "starting_hash": "8c00156d495689104bb2cb5c756afb3ca062cd50f24b11e6520414bdf1caaaa3",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 23.10346883746206,
+          "optimizer": "adamw",
+          "optimizer_state_bytes": 1227984,
+          "pkm_num_keys": 0,
+          "exact_resume": true,
+          "resume_verification_steps": 80,
+          "training_slot_counts": null,
+          "batch_unique_value_rows": null
+        },
+        "treatment": {
+          "starting_hash": "8c00156d495689104bb2cb5c756afb3ca062cd50f24b11e6520414bdf1caaaa3",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 30.86469264999323,
+          "optimizer": "adamw",
+          "optimizer_state_bytes": 2359532,
+          "pkm_num_keys": 64,
+          "exact_resume": true,
+          "resume_verification_steps": 80,
+          "batch_unique_value_rows": {
+            "min": 8,
+            "max": 1748,
+            "mean": 68.18125
+          }
+        }
+      },
+      "inference": {
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "88ee6e6fe87e9b89859be7ad2729d8ff2c14e0f0e9d0144f0ba6c686464796d6",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 6.099171782070201e-07,
+          "exact_rolling_repack": true
+        },
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "5ffc7bc809b656c355364edcad703807981295616247911fba43b74998843944",
+          "bytes": 429114,
+          "parameters": 295172,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 7.138027595110508e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 141440,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.3359332690312902,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "control": 1.4950546666936826,
+          "treatment": 1.8885099523339748
+        },
+        "treatment_to_control": 1.2631711698612464
+      },
+      "broad_usage_pass": false
+    },
+    {
+      "seed": 10104,
+      "slot_usage": {
+        "training": {
+          "unique_slots": 2297,
+          "percent_slots": 56.0791015625,
+          "selections": 1228800,
+          "largest_slot_fraction": 0.11024577170610428,
+          "effective_slots": 29.45819988490972
+        },
+        "evaluation": {
+          "unique_slots": 77,
+          "percent_slots": 1.8798828125,
+          "selections": 15360,
+          "largest_slot_fraction": 0.12220051884651184,
+          "effective_slots": 15.099224640080848
+        },
+        "union": {
+          "unique_slots": 2301,
+          "percent_slots": 56.1767578125,
+          "selections": 1244160,
+          "largest_slot_fraction": 0.10979858040809631,
+          "effective_slots": 29.580315586837624
+        }
+      },
+      "parameter_accounting": {
+        "pkm_total_parameters": 141440,
+        "dense_lookup_parameters": 10368,
+        "value_parameters": 131072,
+        "active_value_rows_per_position": 8,
+        "active_value_parameters_per_position": 256,
+        "pkm_active_parameters_per_position": 10624,
+        "total_slots": 4096,
+        "active_slot_fraction": 0.001953125,
+        "optimizer_value_state": "Dense AdamW state and weight decay touch the whole table.",
+        "baseline_parameters": 153732,
+        "total_treatment_parameters": 295172,
+        "baseline_plus_active_pkm_upper_bound_per_position": 164356,
+        "active_value_parameters_per_training_batch": {
+          "min": 288,
+          "max": 57152,
+          "mean": 1939.2
+        }
+      },
+      "execution_order": [
+        "treatment",
+        "control"
+      ],
+      "bpb": {
+        "treatment": {
+          "prose": 4.176125379948133,
+          "code": 6.595112546370434,
+          "instruction": 5.50457165793833,
+          "math": 3.911302825186362,
+          "aggregate": 5.006838043937482
+        },
+        "control": {
+          "prose": 4.15381579047821,
+          "code": 6.544388396083319,
+          "instruction": 5.456460543255364,
+          "math": 3.896714110189173,
+          "aggregate": 4.973422640391563
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": 0.022309589469923452,
+        "code": 0.050724150287114966,
+        "instruction": 0.048111114682965805,
+        "math": 0.014588714997188834,
+        "aggregate": 0.0334154035459191
+      },
+      "quality_win": false,
+      "protected_pass": false,
+      "strict_protected_pass": false,
+      "training": {
+        "treatment": {
+          "starting_hash": "67efddf18a7e3520f5bf15ec7391df2ea84a5a53451bbf8f670b76f26b9015f3",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 30.14997716286416,
+          "optimizer": "adamw",
+          "optimizer_state_bytes": 2359532,
+          "pkm_num_keys": 64,
+          "exact_resume": true,
+          "resume_verification_steps": 80,
+          "batch_unique_value_rows": {
+            "min": 9,
+            "max": 1786,
+            "mean": 60.6
+          }
+        },
+        "control": {
+          "starting_hash": "67efddf18a7e3520f5bf15ec7391df2ea84a5a53451bbf8f670b76f26b9015f3",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 25.50396766259837,
+          "optimizer": "adamw",
+          "optimizer_state_bytes": 1227984,
+          "pkm_num_keys": 0,
+          "exact_resume": true,
+          "resume_verification_steps": 80,
+          "training_slot_counts": null,
+          "batch_unique_value_rows": null
+        }
+      },
+      "inference": {
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "758bea5eeb340bbef34d87af2416219dcfc1a152eed594c3e108683f35f6f264",
+          "bytes": 429114,
+          "parameters": 295172,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.748546436090685e-07,
+          "exact_rolling_repack": true
+        },
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "fe07d66e6467ed2797eb64b1909e3d6b7c7dadf09b5e9a14b0e13a6c7b16a3c8",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 4.642673363530747e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 141440,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.1821681066150023,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "treatment": 2.804930470249799,
+          "control": 2.0343901904717705
+        },
+        "treatment_to_control": 1.3787573708263614
+      },
+      "broad_usage_pass": false
+    },
+    {
+      "seed": 10105,
+      "slot_usage": {
+        "training": {
+          "unique_slots": 2050,
+          "percent_slots": 50.048828125,
+          "selections": 1228800,
+          "largest_slot_fraction": 0.10023356229066849,
+          "effective_slots": 34.521094624875595
+        },
+        "evaluation": {
+          "unique_slots": 65,
+          "percent_slots": 1.5869140625,
+          "selections": 15360,
+          "largest_slot_fraction": 0.12441406399011612,
+          "effective_slots": 15.4511371660361
+        },
+        "union": {
+          "unique_slots": 2055,
+          "percent_slots": 50.1708984375,
+          "selections": 1244160,
+          "largest_slot_fraction": 0.10053208470344543,
+          "effective_slots": 34.48037941602667
+        }
+      },
+      "parameter_accounting": {
+        "pkm_total_parameters": 141440,
+        "dense_lookup_parameters": 10368,
+        "value_parameters": 131072,
+        "active_value_rows_per_position": 8,
+        "active_value_parameters_per_position": 256,
+        "pkm_active_parameters_per_position": 10624,
+        "total_slots": 4096,
+        "active_slot_fraction": 0.001953125,
+        "optimizer_value_state": "Dense AdamW state and weight decay touch the whole table.",
+        "baseline_parameters": 153732,
+        "total_treatment_parameters": 295172,
+        "baseline_plus_active_pkm_upper_bound_per_position": 164356,
+        "active_value_parameters_per_training_batch": {
+          "min": 320,
+          "max": 52352,
+          "mean": 1805.4
+        }
+      },
+      "execution_order": [
+        "control",
+        "treatment"
+      ],
+      "bpb": {
+        "control": {
+          "prose": 4.361204395019045,
+          "code": 7.4059321376516225,
+          "instruction": 6.085078228697435,
+          "math": 4.104787740737577,
+          "aggregate": 5.428698599270647
+        },
+        "treatment": {
+          "prose": 4.3604779403018,
+          "code": 7.420144233574442,
+          "instruction": 6.075740717306591,
+          "math": 4.098936661645023,
+          "aggregate": 5.429215877222402
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": -0.000726454717244529,
+        "code": 0.014212095922819579,
+        "instruction": -0.00933751139084471,
+        "math": -0.005851079092553668,
+        "aggregate": 0.0005172779517552684
+      },
+      "quality_win": false,
+      "protected_pass": false,
+      "strict_protected_pass": false,
+      "training": {
+        "control": {
+          "starting_hash": "970197e7fc7c1a80321d86a95782bb031d26703d80a84f29b3ee4daa516d39ad",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 24.768745674691672,
+          "optimizer": "adamw",
+          "optimizer_state_bytes": 1227984,
+          "pkm_num_keys": 0,
+          "exact_resume": true,
+          "resume_verification_steps": 80,
+          "training_slot_counts": null,
+          "batch_unique_value_rows": null
+        },
+        "treatment": {
+          "starting_hash": "970197e7fc7c1a80321d86a95782bb031d26703d80a84f29b3ee4daa516d39ad",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 35.68599961272412,
+          "optimizer": "adamw",
+          "optimizer_state_bytes": 2359532,
+          "pkm_num_keys": 64,
+          "exact_resume": true,
+          "resume_verification_steps": 80,
+          "batch_unique_value_rows": {
+            "min": 10,
+            "max": 1636,
+            "mean": 56.41875
+          }
+        }
+      },
+      "inference": {
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "39030f1a1efe12cdb1f0d7b6509135203c2008942c58bd318bf97b27df8f0be6",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.449358073950084e-07,
+          "exact_rolling_repack": true
+        },
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "a1351e34dbcf89a3188b027d522e23101a3e2f2f8bc62d293afc9ea7315fef22",
+          "bytes": 429114,
+          "parameters": 295172,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 6.793912657454548e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 141440,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.4407673315967522,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "control": 1.371436928561057,
+          "treatment": 2.0725296607062256
+        },
+        "treatment_to_control": 1.5112103353384039
+      },
+      "broad_usage_pass": false
+    }
+  ],
+  "prefix_probes": {
+    "control": {
+      "probes": 100,
+      "exact": 100,
+      "max_diff": 0.0,
+      "failures": []
+    },
+    "treatment": {
+      "probes": 100,
+      "exact": 100,
+      "max_diff": 0.0,
+      "failures": []
+    }
+  },
+  "donor_forward_calls": 0,
+  "python": "3.12.14",
+  "torch": "2.10.0+cpu",
+  "cpu": "x86_64",
+  "schema": "nexus.phase89-product-key-memory.dev.v1",
+  "base_sha": "6add32128306c4bfed0f84473e002e57605a5d7b",
+  "preregistration_sha": "7dbeabbd119fb4722a9e81c5bbc728e11dde34a5",
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "pkm_config": {
+    "num_keys": 64,
+    "total_slots": 4096,
+    "top_k": 8,
+    "value_dim": 32,
+    "query_dim": 64,
+    "layer_idx": 3,
+    "zero_init_scored_arm": false,
+    "active_slot_percentage": 0.1953125,
+    "candidate_grid": [
+      8,
+      8
+    ],
+    "tie_order": "descending score, ascending flattened slot ID"
+  },
+  "thresholds": {
+    "quality_min_wins": 4,
+    "protected_min_passes": 4,
+    "max_protected_bpb_delta": 0.01,
+    "added_kv_bytes": 0,
+    "broad_usage_min_union_percent": 10,
+    "broad_usage_min_eval_effective_slots": 32,
+    "broad_usage_min_seeds": 5
+  },
+  "aggregate": {
+    "quality_wins": 2,
+    "protected_passes": 2,
+    "joint_passes": 2,
+    "strict_joint_passes": 1,
+    "broad_usage_passes": 0,
+    "mean_bpb_delta": {
+      "prose": 0.010045391981796126,
+      "code": 0.022817942668649848,
+      "instruction": -0.00116452892552239,
+      "math": 0.0018501358522684975,
+      "aggregate": 0.009767257052616251
+    },
+    "mean_training_ratio": 1.36237407401527,
+    "mean_decode_ratio": 1.3781625415414673,
+    "inference_parameter_delta": 141440,
+    "added_kv_bytes": 0
+  },
+  "qualification": {
+    "pytest": {
+      "passed": 1190,
+      "seconds": 551.5,
+      "warnings": 0,
+      "command": "pytest -q"
+    },
+    "standalone_prefix": {
+      "source_sha": "7dbeabbd119fb4722a9e81c5bbc728e11dde34a5",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "indexing_gradients": {
+      "side_keys": 64,
+      "slots": 4096,
+      "top_k": 8,
+      "cartesian_indices_exact": true,
+      "max_weight_error": 0.0,
+      "value_gather_shape": [
+        2,
+        11,
+        8
+      ],
+      "gradient_l1": {
+        "K1": 0.01586560159921646,
+        "K2": 0.014037029817700386,
+        "V": 0.04042603448033333,
+        "W_q.weight": 0.10271899402141571,
+        "query_norm.weight": 0.001006688573397696,
+        "query_norm.bias": 0.001002109725959599,
+        "W_out.weight": 0.03524916246533394
+      }
+    },
+    "native_cli": {
+      "flag_off": {
+        "base_sha": "6add32128306c4bfed0f84473e002e57605a5d7b",
+        "source_sha": "7dbeabbd119fb4722a9e81c5bbc728e11dde34a5",
+        "byte_equal_fields": [
+          "generation",
+          "repack",
+          "snapshot",
+          "train",
+          "verify"
+        ],
+        "controlled_ledger_fields": [
+          "/identity/source_sha",
+          "/identity/tree",
+          "/epochs/0/identity/source_sha",
+          "/epochs/0/identity/tree",
+          "/epochs/0/wall_seconds",
+          "/epochs/0/cpu_seconds",
+          "/epochs/0/peak_rss_bytes",
+          "/epochs/0/telemetry/bytes_per_second",
+          "/epochs/0/telemetry/worker_pid",
+          "/training_seconds",
+          "/training_cpu_seconds",
+          "/cold_restore_seconds",
+          "/cold_peak_rss_bytes",
+          "/evaluation_peak_rss_bytes",
+          "/fresh_evaluation/restore_seconds",
+          "/fresh_evaluation/peak_rss_bytes",
+          "/fresh_evaluation/worker_pid",
+          "/fresh_evaluation/validation/stream/wall_seconds",
+          "/fresh_evaluation/validation/stream/bytes_per_second"
+        ],
+        "sha256s": {
+          "train": "47e34514ebd00d9d02c6da2a08ba5a5b51415293fc8cabc16a1c722415d4e5c6",
+          "verify": "11a2094832e0284e5ec386ba851ec66877f9acfc1278727494219a9f8a5efda1",
+          "snapshot": "b7ce92364f06f68fa664dabce694ef35b3ea7da910caad1e33ee47983902b79d",
+          "repack": "b7ce92364f06f68fa664dabce694ef35b3ea7da910caad1e33ee47983902b79d",
+          "generation": "9428d9a8cacb2f9ed55fdc7ec01e265e48fa4e14d2e3a74fcf4a8e5cb7f17c96"
+        }
+      },
+      "resume": {
+        "exact_int8": true,
+        "exact_weights": true,
+        "exact_losses": true,
+        "exact_optimizer_state": true,
+        "optimizer_steps": 48,
+        "grad_accum": 2,
+        "grad_checkpoint": true,
+        "donor_forward_calls": 0
+      }
+    },
+    "boundary_compatibility": {
+      "boundary_sha": "2f2557f349b0af1aa2c2d57cbcbd0c5e85bac4a8",
+      "compatibility_overlay": true,
+      "kv_byte_delta": 0,
+      "replay": [
+        {
+          "fast": false,
+          "exact_int8": true,
+          "exact_replay": true
+        },
+        {
+          "fast": true,
+          "exact_int8": true,
+          "exact_replay": true
+        }
+      ],
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      }
+    },
+    "raw_byte_ids": [
+      0,
+      255
+    ],
+    "tokenizer": false,
+    "zero_mind_palace_runtime_dependencies": true
+  },
+  "boundary_overlay": {
+    "base_sha": "2f2557f349b0af1aa2c2d57cbcbd0c5e85bac4a8",
+    "integration_patch": "diff --git a/nexus_expanse/boundary_compute.py b/nexus_expanse/boundary_compute.py\nindex 3d7ba2c..9e8ad55 100644\n--- a/nexus_expanse/boundary_compute.py\n+++ b/nexus_expanse/boundary_compute.py\n@@ -154,8 +154,14 @@ class BoundaryKVCache:\n         hidden = hidden + attention.out_proj(attended)\n         ffn = layer.ffn\n         normalized = layer.ffn_norm(hidden)\n+        delta = None\n         if not ffn.enable_skip or bool((ffn.gate_scores(normalized) >= ffn.tau_eval).item()):\n-            hidden = hidden + ffn.project(normalized)\n+            delta = ffn.project(normalized)\n+        if hasattr(layer, \"pkm\"):\n+            patch = layer.pkm(normalized)\n+            delta = patch if delta is None else delta + patch\n+        if delta is not None:\n+            hidden = hidden + delta\n         return hidden\n \n     def _step(self, byte):\ndiff --git a/nexus_expanse/core.py b/nexus_expanse/core.py\nindex 6a2357b..974e70b 100644\n--- a/nexus_expanse/core.py\n+++ b/nexus_expanse/core.py\n@@ -101,6 +101,8 @@ class NexusLayer(nn.Module):\n                 ).view_as(targets)\n             aux = F.mse_loss(scores[:, :valid_length], pre_nll)\n \n+        if hasattr(self, \"pkm\"):\n+            delta = delta + self.pkm(h_ffn)\n         mlp = self.ffn_drop(delta)\n         x = x + mlp\n         if probe is not None:\n@@ -134,6 +136,11 @@ class NexusExpanseByteCore(nn.Module):\n         fixed_eval_geometry: bool = False,\n         use_sdpa: bool = False,\n         untied_readout: bool = False,\n+        pkm_num_keys: int = 0,\n+        pkm_top_k: int = 8,\n+        pkm_value_dim: int = 0,\n+        pkm_layer_idx: int = -1,\n+        pkm_zero_init: bool = False,\n         boundary_upper_start: int = -1,\n         boundary_mode: str = \"structural\",\n         boundary_stride_cap: int = 16,\n@@ -212,6 +219,8 @@ class NexusExpanseByteCore(nn.Module):\n         # Decoupled memory & test-time Hebbian scratchpad\n         self.episodic = EpisodicByteMemory(max_order=memory_max_order)\n         self.fast_weights = HebbianFastWeightAdapter(dim=byte_dim, vocab_size=256, lr=fast_lr)\n+        from nexus_expanse.product_key_memory import configure_pkm\n+        configure_pkm(self, pkm_num_keys, pkm_top_k, pkm_value_dim, pkm_layer_idx, pkm_zero_init)\n \n     def new_kv_cache(self, *, batched=False, **cache_options):\n         \"\"\"Create an independent inference stream for frozen weights.\"\"\"\ndiff --git a/nexus_expanse/unified.py b/nexus_expanse/unified.py\nindex a834acb..1efcf39 100644\n--- a/nexus_expanse/unified.py\n+++ b/nexus_expanse/unified.py\n@@ -195,6 +195,9 @@ class NexusExpanseUnified:\n         if isinstance(model, NexusExpanseByteCore):\n             if isinstance(fc1, torch.nn.Linear):\n                 shape[\"ffn_kind\"] = \"dense\"\n+            if getattr(model, \"pkm_num_keys\", 0):\n+                shape.update(pkm_num_keys=model.pkm_num_keys, pkm_top_k=model.pkm_top_k,\n+                             pkm_value_dim=model.pkm_value_dim, pkm_layer_idx=model.pkm_layer_idx)\n             if model.readout is not None:\n                 shape[\"untied_readout\"] = True\n             if model.boundary_gate is not None:\n",
+    "builder": "from pathlib import Path\nimport shutil\nsource=Path(\"/workspace/work/NexusExpanse-phase89\")\ntarget=Path(\"/workspace/work/NexusExpanse-phase89-boundary\")\nshutil.copyfile(source/\"nexus_expanse/product_key_memory.py\",target/\"nexus_expanse/product_key_memory.py\")\np=target/\"nexus_expanse/core.py\"\ns=p.read_text().replace(\"        untied_readout: bool = False,\", \"\"\"        untied_readout: bool = False,\n        pkm_num_keys: int = 0,\n        pkm_top_k: int = 8,\n        pkm_value_dim: int = 0,\n        pkm_layer_idx: int = -1,\n        pkm_zero_init: bool = False,\"\"\")\ns=s.replace('        mlp = self.ffn_drop(delta)', '''        if hasattr(self, \"pkm\"):\n            delta = delta + self.pkm(h_ffn)\n        mlp = self.ffn_drop(delta)''',1)\ns=s.replace('        self.fast_weights = HebbianFastWeightAdapter(dim=byte_dim, vocab_size=256, lr=fast_lr)', '''        self.fast_weights = HebbianFastWeightAdapter(dim=byte_dim, vocab_size=256, lr=fast_lr)\n        from nexus_expanse.product_key_memory import configure_pkm\n        configure_pkm(self, pkm_num_keys, pkm_top_k, pkm_value_dim, pkm_layer_idx, pkm_zero_init)''')\np.write_text(s)\np=target/\"nexus_expanse/unified.py\"\ns=p.read_text().replace('            if model.readout is not None:', '''            if getattr(model, \"pkm_num_keys\", 0):\n                shape.update(pkm_num_keys=model.pkm_num_keys, pkm_top_k=model.pkm_top_k,\n                             pkm_value_dim=model.pkm_value_dim, pkm_layer_idx=model.pkm_layer_idx)\n            if model.readout is not None:''')\np.write_text(s)\np=target/\"nexus_expanse/boundary_compute.py\"\ns=p.read_text().replace('        if not ffn.enable_skip or bool((ffn.gate_scores(normalized) >= ffn.tau_eval).item()):\\n            hidden = hidden + ffn.project(normalized)', '''        delta = None\n        if not ffn.enable_skip or bool((ffn.gate_scores(normalized) >= ffn.tau_eval).item()):\n            delta = ffn.project(normalized)\n        if hasattr(layer, \"pkm\"):\n            patch = layer.pkm(normalized)\n            delta = patch if delta is None else delta + patch\n        if delta is not None:\n            hidden = hidden + delta''')\np.write_text(s)\n",
+    "description": "Detached Phase 81 source with explicit PKM hooks; protected refs remain intact."
+  },
+  "verdicts": {
+    "ENGINEERING": "PASS",
+    "SCIENTIFIC/GATE": "FAIL",
+    "DEPLOYMENT": "UNVERIFIED"
+  },
+  "limitations": [
+    "Training and held-out union coverage can hide concentration in a few high-frequency slots. The receipt therefore reports held-out effective occupancy and the preregistered no-collapse diagnostic separately.",
+    "The 10% union/32 effective held-out slot thresholds operationalize broad usage and were chosen before scoring.",
+    "The shared dense backbone and optimizer steps match. PKM adds scoring/projection work. Sparse value reads coexist with dense AdamW value-table gradients, optimizer state and weight decay.",
+    "CPU timing includes usage logging and shared the environment with regression and qualification checks.",
+    "BoundaryKVCache is absent from main. Qualification used the recorded detached integration overlay, which is required on that separate implementation.",
+    "The corpus is synthetic. Authentic fw128/fw192 retention, real factual recall and overlap against unavailable external exclusion packs remain unverified.",
+    "GPU/122M deployment is unverified."
+  ],
+  "artifact_sha256": {
+    "phase89-frozen/results.json": "0de4b564374767345398b72a1f66605c7aeb9288740ee0346d52dad503a13b18",
+    "phase89-pytest.log": "7588dcd458dc5171c881fc33af90f52ce817add454f7fc2337d7d9ae574ffd4c",
+    "phase89-prefix.json": "30a3b6a1dc6abfeefa15cf24095caaf4e6684bf487160b4a1d9119ce118fd0d8",
+    "phase89-cli.json": "2dc6f927ab74bae774f499b1197072f95425df112d66e47ad6c093402c0c8d4e",
+    "phase89-verification.json": "b385f6e2330bf2543f8b50b078da9671336449746364d37ee10329412d677dc0",
+    "phase89-verification.py": "dc308e8eb9ca586263059d33123ee625c8c4b6ffcadaf4b1261f47ae399cd55b",
+    "phase89-boundary.json": "4457ba2afd422474b2281ee30fe6f6469b50e48f07b753c1f48a9b79f9c99b75",
+    "phase89-boundary-overlay.py": "0ca1348bc3feb42c4d5b1b72b5beb3bf0956567f02164674075c7b2b42875642",
+    "phase89-boundary-overlay.patch": "86400ebc768fb412532f5d5e2b59722666e259328539763446762619cd952574",
+    "phase89-boundary-check.py": "5680b8e121a1a0fd22291022864286a44b8a15da84d11ed5579c7e8457d4c9e8",
+    "phase89-cli-check.py": "90ae9e2be0272a27b56301ab9f9d7067420f9897fa645f8ca8cce04ca43fe280"
+  }
+}
