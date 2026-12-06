@@ -106,7 +106,7 @@ def log_loss(model, row):
 def _window_logits(backbone, tokens):
     from nexus_expanse.core import NexusExpanseByteCore
 
-    if not isinstance(backbone, NexusExpanseByteCore):
+    if not isinstance(backbone, NexusExpanseByteCore) or backbone.boundary_gate is not None:
         return backbone.forward_neural(tokens)[0]
     # Unified snapshots have fully open attention FFN gates. Scoring contiguous
     # rows can use the dense FFN directly without first doing a sparse gather.

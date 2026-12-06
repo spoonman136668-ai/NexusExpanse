@@ -1,0 +1,46 @@
+{
+  "splits": {
+    "fit": {
+      "prose": {
+        "bytes": 40960,
+        "sha256": "d04cb66e0021c49e9f77929415d81cc1a9c5e0878f231d5d1ed3f795452b1364"
+      },
+      "code": {
+        "bytes": 25600,
+        "sha256": "e170ba7f3eb430a291b25a019bd43ea30fa34df2aab0bfd9390ef722118dde31"
+      },
+      "instruction": {
+        "bytes": 20480,
+        "sha256": "b86f0d7c4b185bf8012e1f9992f8f152d46666a7a332962c8de4267fa45c391c"
+      },
+      "math": {
+        "bytes": 15360,
+        "sha256": "bdfabf3bdd791852eaef3425c22cbd7f2d94c79962524418ddda302becd04be2"
+      }
+    },
+    "check": {
+      "prose": {
+        "bytes": 7680,
+        "sha256": "2248e3b205e35ce7bb0eef7eb2c5fcae0a375644455331951d875041941b0df7"
+      },
+      "code": {
+        "bytes": 4800,
+        "sha256": "02cebe80439c609e4aa78b0005a78cc78bf8eda0e36e8ac6c91db688506c53e8"
+      },
+      "instruction": {
+        "bytes": 3840,
+        "sha256": "6b20ffd6f0a3d13d73344ad43b07124d27e3057ec4e7806df09fba8cff093c71"
+      },
+      "math": {
+        "bytes": 2880,
+        "sha256": "dd24935fdb561f1ecbebb3e6ab0ecb44f164c1dfe3b896a425a36fc4a04fda93"
+      }
+    }
+  },
+  "shared_32_byte_windows": {
+    "prose": 0,
+    "code": 0,
+    "instruction": 0,
+    "math": 0
+  }
+}

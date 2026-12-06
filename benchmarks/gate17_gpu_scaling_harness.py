@@ -29,6 +29,7 @@ from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
 from nexus_expanse.jepa import state_hash
 from nexus_expanse.muon import DEFAULT_MUON_LR, DEFAULT_MUON_MOMENTUM, MuonAdamW
+from nexus_expanse.boundary_jepa import BoundaryJEPA, inference_backbone, training_bundle, validate_coefficient
 from nexus_expanse.patching import CompactBigram
 from nexus_expanse.unified import NexusExpanseUnified
 from nexus_expanse.vicreg import VICReg, forward_with_pre_norm
@@ -102,6 +103,8 @@ def add_optimizer_arguments(parser):
 
 
 def add_scaling_arguments(parser):
+    parser.add_argument("--boundary-jepa-coeff", type=float, default=0.0,
+                        help="training-only next-boundary latent cosine loss coefficient")
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
@@ -354,27 +357,57 @@ def training_rows(data, geometry, step, *, focus_domain="all"):
     return rows
 
 
-def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None):
+def capped_training_rows(data, geometry, step, *, focus_domain="all"):
+    if STREAM in data or focus_domain != "all":
+        return training_rows(data, geometry, step, focus_domain=focus_domain)
+    width = len(DOMAINS) * geometry.batch_per_domain
+    first, end = step * width, (step + 1) * width
+    math_first, math_end = first * 15 // 100, end * 15 // 100
+    non_math = tuple(domain for domain in DOMAINS if domain != "math")
+    blocks = [(non_math[i % len(non_math)], i // len(non_math))
+              for i in range(first - math_first, end - math_end)]
+    blocks.extend(("math", i) for i in range(math_first, math_end))
+    rows = []
+    for domain, index in blocks:
+        raw = data[domain]
+        count = (len(raw) - 1) // geometry.context
+        if count < 1:
+            raise ValueError(f"boundary JEPA requires a complete training window for {domain}")
+        rows.append((raw, shuffled_index(index, count, geometry.seed + DOMAINS.index(domain))))
+    return rows
+
+
+def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None, jepa_trace=None):
+    backbone = inference_backbone(model)
+    jepa = isinstance(model, BoundaryJEPA) and model.training
     regularize = vicreg is not None and vicreg.weight and model.training
     with torch.autocast(device.type, dtype=torch.bfloat16, enabled=dtype == "bf16"):
-        if regularize:
-            outputs, hidden = forward_with_pre_norm(model, batch[:, :-1])
+        if jepa:
+            outputs, hidden, lookahead, pairs = model.training_features(batch[:, :-1], keep)
+            out = outputs[0]
+        elif regularize:
+            outputs, hidden = forward_with_pre_norm(backbone, batch[:, :-1])
             out = outputs[0]
         else:
-            out = model.forward_neural(batch[:, :-1])[0]
+            out = backbone.forward_neural(batch[:, :-1])[0]
         if alpha:
             log_native = out[keep].float().log_softmax(-1) + math.log1p(-alpha)
             log_prior = prior[batch[:, :-1][keep]] + math.log(alpha)
             loss = F.nll_loss(torch.logaddexp(log_native, log_prior), batch[:, 1:][keep], reduction=reduction)
         else:
             loss = F.cross_entropy(out[keep], batch[:, 1:][keep], reduction=reduction)
+    if jepa:
+        if jepa_trace is not None:
+            jepa_trace.append((lookahead.detach(), pairs))
+        penalty = model.coeff * lookahead
+        loss = loss + (penalty * keep.sum() if reduction == "sum" else penalty)
     if regularize:
         penalty = vicreg.penalty(hidden, keep)
         loss = loss + (penalty * keep.sum() if reduction == "sum" else penalty)
     return loss
 
 
-def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, *, prior=None, alpha=0.0, vicreg=None):
+def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, *, prior=None, alpha=0.0, vicreg=None, jepa_trace=None):
     def target_count(rows):
         return sum(min(geometry.context, len(raw) - block*geometry.context - 1) for raw, block in rows)
 
@@ -382,7 +415,8 @@ def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, 
     summed_loss = 0.0
     for rows in microbatches:
         batch, keep, _ = make_batch(rows, geometry.context, device)
-        loss = loss_for(model, batch, keep, dtype, device, reduction="sum", prior=prior, alpha=alpha, vicreg=vicreg)
+        loss = loss_for(model, batch, keep, dtype, device, reduction="sum", prior=prior, alpha=alpha, vicreg=vicreg,
+                        jepa_trace=jepa_trace)
         if not bool(torch.isfinite(loss)):
             raise ValueError("nonfinite training loss")
         (loss / total).backward()
@@ -420,10 +454,12 @@ def cold_evaluate(path, args, geometry, backbone, train, evaluation, device, *, 
     geometry = replace(geometry, grad_checkpoint=False)
     model = model_for(geometry, backbone, device, use_sdpa=args.use_sdpa, **architecture).eval()
     state = torch.load(path, map_location="cpu", weights_only=True)
-    model.load_state_dict(state)
+    checkpoint_model = training_bundle(model, getattr(args, "boundary_jepa_coeff", 0.0)).eval()
+    checkpoint_model.load_state_dict(state)
     if not args.use_sdpa:
         del state
-    restored = state_hash(model)
+    restored = state_hash(checkpoint_model)
+    del checkpoint_model
     if device.type == "cuda":
         torch.cuda.synchronize(device)
     load_seconds = time.perf_counter() - start
@@ -451,7 +487,7 @@ def cold_evaluate(path, args, geometry, backbone, train, evaluation, device, *, 
         # The CPU unified runtime uses the legacy cache's exact reference geometry.
         del model
         model = model_for(geometry, backbone, torch.device("cpu"), **architecture).eval()
-        model.load_state_dict(state)
+        training_bundle(model, getattr(args, "boundary_jepa_coeff", 0.0)).load_state_dict(state)
     unified = build_unified(model, train, focus_domain=args.focus_domain)
     parity_domain = corpus_domains(evaluation, args.focus_domain)[-1]
     raw = evaluation[parity_domain][:min(32, geometry.context)]
@@ -502,6 +538,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity["keep_last_checkpoint"] = True
     if args.vicreg.weight:
         identity["vicreg"] = asdict(args.vicreg)
+    if getattr(args, "boundary_jepa_coeff", 0.0):
+        identity["boundary_jepa_coeff"] = args.boundary_jepa_coeff
     return identity
 
 
@@ -520,6 +558,9 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     if initial_snapshot is not None:
         initialize_from_snapshot(model, initial_snapshot)
         model.to(device)
+    model = training_bundle(model, getattr(args, "boundary_jepa_coeff", 0.0))
+    active_jepa = isinstance(model, BoundaryJEPA)
+    row_source = capped_training_rows if active_jepa else training_rows
     if args.optimizer == "muon":
         optimizer = MuonAdamW(model, lr=args.lr, muon_lr=args.muon_lr, momentum=args.muon_momentum)
         optimizer_rates = ((optimizer.adamw, args.lr), (optimizer.muon, args.muon_lr))
@@ -540,6 +581,7 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
         if steps != ([first] if first else []):
             raise ValueError("optimizer step counter does not match the epoch cursor")
         losses = []
+        jepa_trace = [] if active_jepa else None
         alphas = []
         rates = []
         muon_rates = []
@@ -559,21 +601,27 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             alpha = prior_alpha * remaining / (geometry.steps_per_epoch - 1) if number == 1 and remaining > 0 else 0.0
             alphas.append(alpha)
             first_micro = index * geometry.grad_accum
-            microbatches = [training_rows(train, geometry, micro, focus_domain=args.focus_domain)
+            microbatches = [row_source(train, geometry, micro, focus_domain=args.focus_domain)
                             for micro in range(first_micro, first_micro + geometry.grad_accum)]
             if geometry.grad_accum == 1:
                 batch, keep, valid = make_batch(microbatches[0], geometry.context, device)
                 loss = update(model, optimizer, loss_for(model, batch, keep, args.dtype, device,
-                                                         prior=prior, alpha=alpha, vicreg=args.vicreg))
+                                                         prior=prior, alpha=alpha, vicreg=args.vicreg,
+                                                         jepa_trace=jepa_trace))
             else:
                 loss, valid = accumulated_update(model, optimizer, microbatches, geometry, args.dtype, device,
-                                                 prior=prior, alpha=alpha, vicreg=args.vicreg)
+                                                 prior=prior, alpha=alpha, vicreg=args.vicreg, jepa_trace=jepa_trace)
             if ema is not None:
                 ema.update()
             losses.append(loss)
             epoch_bytes += valid
         epoch_trace.update(target_bytes=epoch_bytes, start_model_hash=start_hash,
                            end_model_hash=state_hash(model), optimizer_steps_at_start=first)
+        if jepa_trace is not None:
+            pairs = sum(count for _, count in jepa_trace)
+            means = torch.stack([loss for loss, _ in jepa_trace]).cpu().tolist()
+            epoch_trace["boundary_jepa"] = dict(pairs=pairs, cosine_distance=sum(
+                loss * count for loss, (_, count) in zip(means, jepa_trace, strict=True)) / max(1, pairs))
         if skill is not None:
             epoch_trace["prior_alpha_schedule"] = alphas
         if scheduled:
@@ -674,6 +722,9 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
+        validate_coefficient(args.boundary_jepa_coeff)
+        if args.boundary_jepa_coeff and (args.smoke or args.focus_domain == "math"):
+            raise ValueError("boundary JEPA requires a regular non-math-only training run")
     except ValueError as exc:
         p.error(str(exc))
     if not 0 <= args.ema_decay < 1:

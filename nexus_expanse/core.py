@@ -131,6 +131,9 @@ class NexusExpanseByteCore(nn.Module):
         fixed_eval_geometry: bool = False,
         use_sdpa: bool = False,
         untied_readout: bool = False,
+        boundary_upper_start: int = -1,
+        boundary_mode: str = "structural",
+        boundary_stride_cap: int = 16,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -162,12 +165,29 @@ class NexusExpanseByteCore(nn.Module):
         self.out_norm = nn.LayerNorm(dim)
         self.readout = nn.Linear(dim, 256, bias=False) if untied_readout else None
 
+        self.boundary_upper_start = boundary_upper_start
+        self.boundary_mode = boundary_mode
+        self.boundary_stride_cap = boundary_stride_cap
+        self.boundary_gate = None
+        if boundary_upper_start != -1:
+            from nexus_expanse.boundary_compute import BOUNDARY_MODES
+
+            if (type(boundary_upper_start) is not int or not 0 <= boundary_upper_start < n_layers
+                    or boundary_mode not in BOUNDARY_MODES or type(boundary_stride_cap) is not int
+                    or not 1 <= boundary_stride_cap <= 4096):
+                raise ValueError("invalid boundary compute configuration")
+            self.boundary_gate = nn.Parameter(torch.tensor(0.5))
+
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
         self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
 
     def new_kv_cache(self, *, batched=False, **cache_options):
         """Create an independent inference stream for frozen weights."""
+        if self.boundary_gate is not None:
+            from nexus_expanse.boundary_compute import BoundaryKVCache
+
+            return BoundaryKVCache(self, batched=batched, **cache_options)
         from nexus_expanse.kv_cache import CausalKVCache
         return CausalKVCache(self, batched=batched, **cache_options)
 
@@ -192,9 +212,20 @@ class NexusExpanseByteCore(nn.Module):
         return x, mask
 
     def forward_neural(
-        self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None
+        self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None,
+        boundary_observer=None
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, List[float]]:
         """Run the tokenless Monarch neural backbone; returns (logits, hidden, aux_loss, skip_rates)."""
+        if self.boundary_gate is not None:
+            from nexus_expanse.boundary_compute import evaluation_forward, training_forward
+
+            if probe is not None:
+                raise ValueError("boundary compute does not support layer intervention probes")
+            if tokens.ndim != 2 or not tokens.shape[0] or not tokens.shape[1]:
+                raise ValueError("expected a nonempty batch of raw-byte sequences")
+            if self.training:
+                return training_forward(self, tokens, targets, observer=boundary_observer)
+            return evaluation_forward(self, tokens)
         length = tokens.shape[1]
         x, mask = self._backbone_inputs(tokens)
         if probe is not None:

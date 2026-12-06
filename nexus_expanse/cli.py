@@ -306,7 +306,8 @@ def generate_command(args):
                                always_wake=args.always_wake, no_episodic=args.no_episodic)
             data = bank.snapshot(route)
             routing = dict(specialist_bank_sha256=bank.sha256, route_mode=mode, routing=route.report())
-        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device)
+        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device,
+                                             **kv_decode_options(args))
         model.no_episodic = args.no_episodic
         if args.always_wake:
             model.reader.minimum_probability = 2.0
@@ -1167,16 +1168,21 @@ def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", 
         raise ValueError("training checkpoint has no exact parity evidence")
     options = {} if architecture is None else dict(snapshot_architecture=architecture)
     model = scaling.model_for(geometry, identity["backbone"], torch.device("cpu"), **options)
-    model.load_state_dict(torch.load(spec.checkpoint, weights_only=True, map_location="cpu"))
-    if state_hash(model) != verified["final_hash"]:
+    coeff = identity.get("boundary_jepa_coeff", 0.0)
+    checkpoint_model = scaling.training_bundle(model, coeff)
+    checkpoint_model.load_state_dict(torch.load(spec.checkpoint, weights_only=True, map_location="cpu"))
+    if state_hash(checkpoint_model) != verified["final_hash"]:
         raise ValueError("restored neural weights disagree with the committed training receipt")
+    neural_hash = state_hash(model) if coeff else verified["final_hash"]
     torch.set_num_threads(1)
     with forbid_donor_forward() as guard:
         snapshot, checks = snapshot_checks(scaling.build_unified(model, train, focus_domain=focus_domain),
                                            snapshot_quant=snapshot_quant)
     atomic_bytes(target, snapshot)
     init_receipt = {} if expected_init is None else dict(init_snapshot_sha256=expected_init)
-    emit(dict(command="train", saved_snapshot=str(target), neural_state_sha256=verified["final_hash"],
+    if coeff:
+        init_receipt["training_state_sha256"] = verified["final_hash"]
+    emit(dict(command="train", saved_snapshot=str(target), neural_state_sha256=neural_hash,
               snapshot_sha256=hashlib.sha256(snapshot).hexdigest(),
               donor_forward_calls=verified.get("donor_forward_calls", 0) + guard.donor_forward_calls,
               **checks, **init_receipt))
@@ -1205,6 +1211,8 @@ def train_command(args):
         value = getattr(args, name)
         if value is not None:
             command.extend(("--" + name.replace("_", "-"), str(value)))
+    if args.boundary_jepa_coeff:
+        command.extend(("--boundary-jepa-coeff", str(args.boundary_jepa_coeff)))
     if args.optimizer == "muon":
         command.extend(("--optimizer", args.optimizer, "--muon-lr", str(args.muon_lr),
                         "--muon-momentum", str(args.muon_momentum)))
@@ -1497,6 +1505,7 @@ def parser():
     generate.add_argument("--adapt", action="store_true", help="adapt online memory in the restored session")
     add_engram_arguments(generate)
     add_monitor_arguments(generate)
+    add_kv_decode_arguments(generate)
     generate.set_defaults(handler=generate_command)
 
     specialist_bank = sub.add_parser("pack-specialist-bank", help="verify and pin named native snapshots")

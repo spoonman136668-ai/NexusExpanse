@@ -27,6 +27,34 @@ def run():
     return {'source_sha':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
             'torch':str(torch.__version__),'seeds':100,'fails':fails,'max_diff':max_diff}
 
+def run_snapshot_probes(directory, seeds):
+    """Check each runtime on 100 exact comparisons, including high and NUL bytes."""
+    from nexus_expanse.unified import NexusExpanseUnified
+
+    models = {
+        "A": [NexusExpanseUnified.restore(
+            (directory / f"seed-{seed}-A.int8").read_bytes()).backbone for seed in seeds],
+        "B": [NexusExpanseUnified.restore(
+            (directory / f"seed-{seed}-B.int8").read_bytes()).backbone for seed in seeds],
+    }
+    results = {}
+    with torch.inference_mode():
+        for arm, backbones in models.items():
+            fails = []
+            for probe in range(100):
+                model = backbones[probe % len(backbones)]
+                rng = torch.Generator().manual_seed(16700 + probe)
+                x = torch.randint(0, 256, (1, model.max_seq_len), generator=rng)
+                prefix = 1 + ((probe * 7) % (model.max_seq_len - 1))
+                a = model.forward_neural(x)[0][:, :prefix]
+                b = model.forward_neural(x[:, :prefix])[0]
+                if not torch.equal(a, b):
+                    fails.append(dict(probe=probe, max_diff=(a - b).abs().max().item()))
+            results[arm] = dict(probes=100, exact=100 - len(fails), fails=fails,
+                                max_diff=max((row["max_diff"] for row in fails), default=0.0))
+    return results
+
+
 if __name__=='__main__':
     result=run()
     print(json.dumps(result))
