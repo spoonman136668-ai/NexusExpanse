@@ -1,0 +1,1553 @@
+{
+  "source_sha": "01cd9f9554c5101c872fbb052445e8b8f5a26583",
+  "source_tree": "3984e745409ba07264bc20ee6cf610b9253cb28b",
+  "base_sha": "2f2557f349b0af1aa2c2d57cbcbd0c5e85bac4a8",
+  "protocol": "phase81-synthetic-cpu-v1",
+  "router_logit_cap": 0.5,
+  "torch": "2.10.0+cpu",
+  "python": "3.12.14",
+  "machine": "x86_64",
+  "corpus": {
+    "splits": {
+      "fit": {
+        "prose": {
+          "bytes": 40960,
+          "sha256": "d04cb66e0021c49e9f77929415d81cc1a9c5e0878f231d5d1ed3f795452b1364"
+        },
+        "code": {
+          "bytes": 25600,
+          "sha256": "e170ba7f3eb430a291b25a019bd43ea30fa34df2aab0bfd9390ef722118dde31"
+        },
+        "instruction": {
+          "bytes": 20480,
+          "sha256": "b86f0d7c4b185bf8012e1f9992f8f152d46666a7a332962c8de4267fa45c391c"
+        },
+        "math": {
+          "bytes": 15360,
+          "sha256": "bdfabf3bdd791852eaef3425c22cbd7f2d94c79962524418ddda302becd04be2"
+        }
+      },
+      "check": {
+        "prose": {
+          "bytes": 7680,
+          "sha256": "2248e3b205e35ce7bb0eef7eb2c5fcae0a375644455331951d875041941b0df7"
+        },
+        "code": {
+          "bytes": 4800,
+          "sha256": "02cebe80439c609e4aa78b0005a78cc78bf8eda0e36e8ac6c91db688506c53e8"
+        },
+        "instruction": {
+          "bytes": 3840,
+          "sha256": "6b20ffd6f0a3d13d73344ad43b07124d27e3057ec4e7806df09fba8cff093c71"
+        },
+        "math": {
+          "bytes": 2880,
+          "sha256": "dd24935fdb561f1ecbebb3e6ab0ecb44f164c1dfe3b896a425a36fc4a04fda93"
+        }
+      }
+    },
+    "shared_32_byte_windows": {
+      "prose": 0,
+      "code": 0,
+      "instruction": 0,
+      "math": 0
+    }
+  },
+  "seeds": [
+    9301,
+    9302,
+    9303,
+    9304,
+    9305
+  ],
+  "geometry": {
+    "n_layers": 6,
+    "dim": 64,
+    "n_heads": 4,
+    "ffn_mult": 2,
+    "ffn_kind": "dense",
+    "dropout": 0.0,
+    "enable_skip": false,
+    "max_seq_len": 48,
+    "use_sdpa": true,
+    "fixed_eval_geometry": true,
+    "boundary_upper_start": 4,
+    "lower_dim": 48,
+    "lower_heads": 4
+  },
+  "folding": {
+    "holographic_modes": 4,
+    "holographic_top_k": 1,
+    "holographic_bias_gamma": 0.1
+  },
+  "steps_per_arm": 96,
+  "training_math_target_fraction": 0.15,
+  "held_out_target_bytes": {
+    "prose": 768,
+    "code": 480,
+    "instruction": 384,
+    "math": 288
+  },
+  "fwht": {
+    "64": {
+      "block": 64,
+      "inverse_max_abs": 2.980232238769531e-07,
+      "gram_max_abs": 0.0,
+      "passed": true
+    },
+    "768": {
+      "block": 256,
+      "inverse_max_abs": 4.172325134277344e-07,
+      "gram_max_abs": 0.0,
+      "passed": true
+    },
+    "1024": {
+      "block": 1024,
+      "inverse_max_abs": 4.76837158203125e-07,
+      "gram_max_abs": 0.0,
+      "passed": true
+    }
+  },
+  "prefix_probes": {
+    "flag_off": {
+      "probes": 100,
+      "exact": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "folded_int8": {
+      "probes": 100,
+      "exact": 100,
+      "fails": [],
+      "max_diff": 0.0
+    }
+  },
+  "donor_forward_calls": 0,
+  "per_seed": [
+    {
+      "seed": 9301,
+      "dense_bpb": {
+        "prose": 4.733417617838676,
+        "code": 5.653057351109658,
+        "instruction": 5.54989699764262,
+        "math": 5.51370496859505,
+        "aggregate": 5.243666529730666
+      },
+      "folded_bpb": {
+        "prose": 4.721176580680866,
+        "code": 5.677201995464287,
+        "instruction": 5.518574829336881,
+        "math": 5.48833649569688,
+        "aggregate": 5.234736571360326
+      },
+      "folded_minus_dense_bpb": {
+        "prose": -0.012241037157810553,
+        "code": 0.02414464435462893,
+        "instruction": -0.03132216830573853,
+        "math": -0.02536847289816979,
+        "aggregate": -0.008929958370339719
+      },
+      "mode_load": {
+        "4": {
+          "assignments": [
+            0,
+            561,
+            0,
+            0
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "router_bias": [
+            0.2806386649608612,
+            -0.7138767242431641,
+            0.18448595702648163,
+            0.24875099956989288
+          ]
+        },
+        "5": {
+          "assignments": [
+            0,
+            1,
+            560,
+            0
+          ],
+          "fractions": [
+            0.0,
+            0.0017825311942959,
+            0.9982174688057041,
+            0.0
+          ],
+          "router_bias": [
+            0.18074385821819305,
+            -0.6914467811584473,
+            0.2735275626182556,
+            0.23717428743839264
+          ]
+        }
+      },
+      "dense_parameters": 163943,
+      "folded_parameters": 165479,
+      "parameter_overhead": 0.009369109995547234,
+      "added_kv_bytes": 0,
+      "dense_upper_ffn_macs_per_boundary": 32768,
+      "folded_upper_ffn_macs_per_boundary": 32768,
+      "upper_router_macs_per_boundary": 512,
+      "upper_fwht_adds_per_boundary": 1536,
+      "upper_fwht_scale_and_key_multiplies_per_boundary": 512,
+      "dense_replay": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true,
+        "kv_bytes": 89280,
+        "fp32_sha256": "a75261a3dd5c994c0ddfa465c62505491f7ee3d03f2547ac4a2d1ef6dff26937",
+        "int8_sha256": "c687350e9cd95add1b877d6965dd42fde89cfe82f37866c7af50420e1386fe22",
+        "int8_bytes": 278455,
+        "fast_ordinary_max_diff": 0.0,
+        "rolling_exact_repack": true
+      },
+      "folded_replay": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true,
+        "kv_bytes": 89280,
+        "fp32_sha256": "0b6d2d55c0e0bf0b4f110893dc3db1bcb0d8e2993c806c9a2eb76a6de33bddf2",
+        "int8_sha256": "c8c0b53781e57322dc947f713254e4d0f84349244249c8e5e132ecd7f137c104",
+        "int8_bytes": 284379,
+        "fast_ordinary_max_diff": 0.0,
+        "rolling_exact_repack": true
+      },
+      "cpu_mean_step_ms": {
+        "dense": 19.54240331249994,
+        "folded": 22.842767302083605
+      },
+      "cpu_folded_to_dense_step_ratio": 1.1688821961561222,
+      "execution_order": [
+        "dense",
+        "folded"
+      ],
+      "quality_pass": false,
+      "strict_protected_quality_pass": false,
+      "load_pass": false,
+      "footprint_pass": true,
+      "boundary_cache_qualification": {
+        "seed": 9301,
+        "dense_bytes": {
+          "ordinary": 89280,
+          "fast": 89280
+        },
+        "folded_bytes": {
+          "ordinary": 89280,
+          "fast": 89280
+        },
+        "added_bytes": {
+          "ordinary": 0,
+          "fast": 0
+        }
+      }
+    },
+    {
+      "seed": 9302,
+      "dense_bpb": {
+        "prose": 4.946995648673862,
+        "code": 6.086381398570573,
+        "instruction": 6.0191465010422665,
+        "math": 5.840686983547965,
+        "aggregate": 5.580325956852836
+      },
+      "folded_bpb": {
+        "prose": 5.034144073380272,
+        "code": 6.1157979991047515,
+        "instruction": 6.042046334969951,
+        "math": 5.883520294641253,
+        "aggregate": 5.633544440318475
+      },
+      "folded_minus_dense_bpb": {
+        "prose": 0.0871484247064096,
+        "code": 0.029416600534178272,
+        "instruction": 0.02289983392768491,
+        "math": 0.04283331109328792,
+        "aggregate": 0.0532184834656384
+      },
+      "mode_load": {
+        "4": {
+          "assignments": [
+            0,
+            0,
+            559,
+            2
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            0.9964349376114082,
+            0.0035650623885918
+          ],
+          "router_bias": [
+            0.27555519342422485,
+            -0.7226069569587708,
+            0.2927858233451843,
+            0.154264897108078
+          ]
+        },
+        "5": {
+          "assignments": [
+            0,
+            0,
+            561,
+            0
+          ],
+          "fractions": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "router_bias": [
+            0.48192596435546875,
+            0.44932830333709717,
+            -0.43496090173721313,
+            -0.49629297852516174
+          ]
+        }
+      },
+      "dense_parameters": 163943,
+      "folded_parameters": 165479,
+      "parameter_overhead": 0.009369109995547234,
+      "added_kv_bytes": 0,
+      "dense_upper_ffn_macs_per_boundary": 32768,
+      "folded_upper_ffn_macs_per_boundary": 32768,
+      "upper_router_macs_per_boundary": 512,
+      "upper_fwht_adds_per_boundary": 1536,
+      "upper_fwht_scale_and_key_multiplies_per_boundary": 512,
+      "dense_replay": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true,
+        "kv_bytes": 89280,
+        "fp32_sha256": "275f6ee60c5335d81e79d671a50e010a629b9c49769c3c1c6f86474e956b1ece",
+        "int8_sha256": "eb35ab653afdbebc49e6b4ebba40e1b86dc7ec26156f850f2c1d5bdc9b06c056",
+        "int8_bytes": 278455,
+        "fast_ordinary_max_diff": 0.0,
+        "rolling_exact_repack": true
+      },
+      "folded_replay": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true,
+        "kv_bytes": 89280,
+        "fp32_sha256": "c1f3df3357f6e1e1b25d2c9c5e59e0a59917e2dd07e817fae21acede806f6331",
+        "int8_sha256": "be596f291089179fce4ea19ca8306b7e712525032aabaacfab991cb604dd794e",
+        "int8_bytes": 284379,
+        "fast_ordinary_max_diff": 0.0,
+        "rolling_exact_repack": true
+      },
+      "cpu_mean_step_ms": {
+        "folded": 23.41763413541879,
+        "dense": 19.527309697917456
+      },
+      "cpu_folded_to_dense_step_ratio": 1.1992248035025648,
+      "execution_order": [
+        "folded",
+        "dense"
+      ],
+      "quality_pass": false,
+      "strict_protected_quality_pass": false,
+      "load_pass": false,
+      "footprint_pass": true,
+      "boundary_cache_qualification": {
+        "seed": 9302,
+        "dense_bytes": {
+          "ordinary": 89280,
+          "fast": 89280
+        },
+        "folded_bytes": {
+          "ordinary": 89280,
+          "fast": 89280
+        },
+        "added_bytes": {
+          "ordinary": 0,
+          "fast": 0
+        }
+      }
+    },
+    {
+      "seed": 9303,
+      "dense_bpb": {
+        "prose": 4.772651676014708,
+        "code": 6.172089984523959,
+        "instruction": 5.649650718761367,
+        "math": 6.139580447996664,
+        "aggregate": 5.502950377488646
+      },
+      "folded_bpb": {
+        "prose": 4.688373297785897,
+        "code": 6.077031733739068,
+        "instruction": 5.592036874687628,
+        "math": 5.814474763764663,
+        "aggregate": 5.385185842051351
+      },
+      "folded_minus_dense_bpb": {
+        "prose": -0.08427837822881123,
+        "code": -0.09505825078489138,
+        "instruction": -0.05761384407373882,
+        "math": -0.3251056842320015,
+        "aggregate": -0.1177645354372947
+      },
+      "mode_load": {
+        "4": {
+          "assignments": [
+            374,
+            0,
+            186,
+            1
+          ],
+          "fractions": [
+            0.6666666666666666,
+            0.0,
+            0.3315508021390374,
+            0.0017825311942959
+          ],
+          "router_bias": [
+            0.3274146020412445,
+            -0.6695540547370911,
+            0.048032090067863464,
+            0.29410672187805176
+          ]
+        },
+        "5": {
+          "assignments": [
+            201,
+            359,
+            1,
+            0
+          ],
+          "fractions": [
+            0.3582887700534759,
+            0.6399286987522281,
+            0.0017825311942959,
+            0.0
+          ],
+          "router_bias": [
+            -0.6032299399375916,
+            0.23756413161754608,
+            0.17948035895824432,
+            0.18618470430374146
+          ]
+        }
+      },
+      "dense_parameters": 163943,
+      "folded_parameters": 165479,
+      "parameter_overhead": 0.009369109995547234,
+      "added_kv_bytes": 0,
+      "dense_upper_ffn_macs_per_boundary": 32768,
+      "folded_upper_ffn_macs_per_boundary": 32768,
+      "upper_router_macs_per_boundary": 512,
+      "upper_fwht_adds_per_boundary": 1536,
+      "upper_fwht_scale_and_key_multiplies_per_boundary": 512,
+      "dense_replay": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true,
+        "kv_bytes": 89280,
+        "fp32_sha256": "a35c25f438482f2c8fa819266863d9c1099b0d77014a6480cc07d96cb1e94a34",
+        "int8_sha256": "6eb8ea2ba40e6b704c61ea660db45f8f2b3e51890500c7ab3c644111245ec054",
+        "int8_bytes": 278455,
+        "fast_ordinary_max_diff": 0.0,
+        "rolling_exact_repack": true
+      },
+      "folded_replay": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true,
+        "kv_bytes": 89280,
+        "fp32_sha256": "6090e131c66d4294d2ea936bc61bc5d9db56dd01a1431897ada05d81bcce2135",
+        "int8_sha256": "e1ce56e434a55880befd912f51013dbc58c401fbabf87145d1d800f5a46b76bf",
+        "int8_bytes": 284379,
+        "fast_ordinary_max_diff": 0.0,
+        "rolling_exact_repack": true
+      },
+      "cpu_mean_step_ms": {
+        "dense": 21.334787510417286,
+        "folded": 25.079293593747092
+      },
+      "cpu_folded_to_dense_step_ratio": 1.1755117589758721,
+      "execution_order": [
+        "dense",
+        "folded"
+      ],
+      "quality_pass": true,
+      "strict_protected_quality_pass": true,
+      "load_pass": false,
+      "footprint_pass": true,
+      "boundary_cache_qualification": {
+        "seed": 9303,
+        "dense_bytes": {
+          "ordinary": 89280,
+          "fast": 89280
+        },
+        "folded_bytes": {
+          "ordinary": 89280,
+          "fast": 89280
+        },
+        "added_bytes": {
+          "ordinary": 0,
+          "fast": 0
+        }
+      }
+    },
+    {
+      "seed": 9304,
+      "dense_bpb": {
+        "prose": 4.714305529813594,
+        "code": 5.604272408400612,
+        "instruction": 5.410860031309694,
+        "math": 5.358976993128005,
+        "aggregate": 5.1728088692567304
+      },
+      "folded_bpb": {
+        "prose": 4.646164971645844,
+        "code": 5.653090371778624,
+        "instruction": 5.337731632301621,
+        "math": 5.336401174514546,
+        "aggregate": 5.1397450842404995
+      },
+      "folded_minus_dense_bpb": {
+        "prose": -0.06814055816774989,
+        "code": 0.0488179633780117,
+        "instruction": -0.07312839900807333,
+        "math": -0.022575818613458587,
+        "aggregate": -0.03306378501623097
+      },
+      "mode_load": {
+        "4": {
+          "assignments": [
+            0,
+            236,
+            212,
+            113
+          ],
+          "fractions": [
+            0.0,
+            0.4206773618538324,
+            0.3778966131907308,
+            0.2014260249554367
+          ],
+          "router_bias": [
+            0.23622234165668488,
+            0.19555141031742096,
+            0.24061575531959534,
+            -0.6723904609680176
+          ]
+        },
+        "5": {
+          "assignments": [
+            0,
+            187,
+            374,
+            0
+          ],
+          "fractions": [
+            0.0,
+            0.3333333333333333,
+            0.6666666666666666,
+            0.0
+          ],
+          "router_bias": [
+            0.24528609216213226,
+            0.21597522497177124,
+            -0.6633012890815735,
+            0.20203879475593567
+          ]
+        }
+      },
+      "dense_parameters": 163943,
+      "folded_parameters": 165479,
+      "parameter_overhead": 0.009369109995547234,
+      "added_kv_bytes": 0,
+      "dense_upper_ffn_macs_per_boundary": 32768,
+      "folded_upper_ffn_macs_per_boundary": 32768,
+      "upper_router_macs_per_boundary": 512,
+      "upper_fwht_adds_per_boundary": 1536,
+      "upper_fwht_scale_and_key_multiplies_per_boundary": 512,
+      "dense_replay": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true,
+        "kv_bytes": 89280,
+        "fp32_sha256": "ec34757da839bc25d97237c7d7e82c6aad17fd521cee388a5dfa9a576a7a0344",
+        "int8_sha256": "5844d71de570f4a0c739949031ed427d2c63810d52510c0d456603fc7d58c9cf",
+        "int8_bytes": 278455,
+        "fast_ordinary_max_diff": 0.0,
+        "rolling_exact_repack": true
+      },
+      "folded_replay": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true,
+        "kv_bytes": 89280,
+        "fp32_sha256": "0f30e4ab70c10744309f4bd9cc96765f3d35d6b2580d08be8c4158db325acb4f",
+        "int8_sha256": "ac6d52d59d7944d7ba317c7dc1e1eec9951f32a4c2a7c581b1aa6dfc976c3243",
+        "int8_bytes": 284379,
+        "fast_ordinary_max_diff": 0.0,
+        "rolling_exact_repack": true
+      },
+      "cpu_mean_step_ms": {
+        "folded": 24.51982911458443,
+        "dense": 19.90565558333479
+      },
+      "cpu_folded_to_dense_step_ratio": 1.2318021384391211,
+      "execution_order": [
+        "folded",
+        "dense"
+      ],
+      "quality_pass": false,
+      "strict_protected_quality_pass": false,
+      "load_pass": false,
+      "footprint_pass": true,
+      "boundary_cache_qualification": {
+        "seed": 9304,
+        "dense_bytes": {
+          "ordinary": 89280,
+          "fast": 89280
+        },
+        "folded_bytes": {
+          "ordinary": 89280,
+          "fast": 89280
+        },
+        "added_bytes": {
+          "ordinary": 0,
+          "fast": 0
+        }
+      }
+    },
+    {
+      "seed": 9305,
+      "dense_bpb": {
+        "prose": 4.866000075284721,
+        "code": 5.704661777396948,
+        "instruction": 5.7072831369614,
+        "math": 5.465903422683637,
+        "aggregate": 5.333907615257951
+      },
+      "folded_bpb": {
+        "prose": 4.8411021469193125,
+        "code": 5.6910926902091745,
+        "instruction": 5.697973716070196,
+        "math": 5.4603817476950365,
+        "aggregate": 5.317866036688313
+      },
+      "folded_minus_dense_bpb": {
+        "prose": -0.024897928365408717,
+        "code": -0.013569087187773832,
+        "instruction": -0.009309420891203679,
+        "math": -0.0055216749886009,
+        "aggregate": -0.01604157856963795
+      },
+      "mode_load": {
+        "4": {
+          "assignments": [
+            0,
+            561,
+            0,
+            0
+          ],
+          "fractions": [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "router_bias": [
+            0.2659318447113037,
+            -0.7099993228912354,
+            0.20130442082881927,
+            0.24276195466518402
+          ]
+        },
+        "5": {
+          "assignments": [
+            561,
+            0,
+            0,
+            0
+          ],
+          "fractions": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "router_bias": [
+            0.2954016923904419,
+            0.2614542543888092,
+            -0.7355315089225769,
+            0.17867465317249298
+          ]
+        }
+      },
+      "dense_parameters": 163943,
+      "folded_parameters": 165479,
+      "parameter_overhead": 0.009369109995547234,
+      "added_kv_bytes": 0,
+      "dense_upper_ffn_macs_per_boundary": 32768,
+      "folded_upper_ffn_macs_per_boundary": 32768,
+      "upper_router_macs_per_boundary": 512,
+      "upper_fwht_adds_per_boundary": 1536,
+      "upper_fwht_scale_and_key_multiplies_per_boundary": 512,
+      "dense_replay": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true,
+        "kv_bytes": 89280,
+        "fp32_sha256": "c564566e493d9d9ffa0114f647279039b8e3266f6d2fc411643636dabcb87584",
+        "int8_sha256": "5cf6fc016d6de640bdead5024db5c6fb96959d10ff0efec5a37be42385ca6338",
+        "int8_bytes": 278455,
+        "fast_ordinary_max_diff": 0.0,
+        "rolling_exact_repack": true
+      },
+      "folded_replay": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true,
+        "kv_bytes": 89280,
+        "fp32_sha256": "c4760d3a73b80425663fa8cb7811bf18742025db21740eaacb10b2597725b22e",
+        "int8_sha256": "2364a9eb09d34779ff22d48c633967835547d277845d3fa4902dfbe0e9fa7303",
+        "int8_bytes": 284379,
+        "fast_ordinary_max_diff": 0.0,
+        "rolling_exact_repack": true
+      },
+      "cpu_mean_step_ms": {
+        "dense": 20.205614572915625,
+        "folded": 23.440648354167593
+      },
+      "cpu_folded_to_dense_step_ratio": 1.1601056859506926,
+      "execution_order": [
+        "dense",
+        "folded"
+      ],
+      "quality_pass": true,
+      "strict_protected_quality_pass": true,
+      "load_pass": false,
+      "footprint_pass": true,
+      "boundary_cache_qualification": {
+        "seed": 9305,
+        "dense_bytes": {
+          "ordinary": 89280,
+          "fast": 89280
+        },
+        "folded_bytes": {
+          "ordinary": 89280,
+          "fast": 89280
+        },
+        "added_bytes": {
+          "ordinary": 0,
+          "fast": 0
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "quality_wins": 2,
+    "strict_quality_wins": 2,
+    "load_passes": 0,
+    "footprint_passes": 5,
+    "mean_folded_minus_dense_bpb": -0.02451627478557299,
+    "mean_folded_to_dense_cpu_step_ratio": 1.1871053166048746
+  },
+  "scientific_gate": "FAIL",
+  "repository_protected_gate": "FAIL",
+  "deployment": "UNVERIFIED",
+  "schema": "nexus.phase81b-holographic-router-fix.dev.v1",
+  "preregistration_sha": "01cd9f9554c5101c872fbb052445e8b8f5a26583",
+  "cpu": {
+    "model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "training_threads": 1,
+    "arm_order": "dense first on odd seeds, folded first on even seeds",
+    "timed_scope": "Mean wall time per update; includes routing and bias update, excludes setup and evaluation."
+  },
+  "raw_utf8": {
+    "byte_id_range": [
+      0,
+      255
+    ],
+    "tokenizer": false,
+    "math_training_byte_fraction": 0.15,
+    "math_training_target_bytes_per_arm": 13824,
+    "training_target_bytes_per_arm": 92160
+  },
+  "router": {
+    "top_k": 1,
+    "full_softmax_gradient": true,
+    "unit_scale_forward": true,
+    "bias_update": "gamma * (uniform_target - assignment_fraction)",
+    "aux_loss": false,
+    "key_initialization": "unchanged Phase 81 learned Rademacher keys",
+    "folded_to_dense_ffn_matmul_ratio": 1.0
+  },
+  "qualification": {
+    "bare_pytest": {
+      "command": "pytest -q",
+      "passed": 1190,
+      "warnings": 0,
+      "wall_seconds": 542.98
+    },
+    "standalone_prefix": {
+      "source_sha": "01cd9f9554c5101c872fbb052445e8b8f5a26583",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "flag_off": {
+      "base_sha": "2f2557f349b0af1aa2c2d57cbcbd0c5e85bac4a8",
+      "source_sha": "01cd9f9554c5101c872fbb052445e8b8f5a26583",
+      "explicit_holographic_modes": 0,
+      "generation_fixed_fields": [
+        "prefill_ms",
+        "ms_per_byte"
+      ],
+      "hashes": {
+        "train": "6ff5e21b69d2e1b4b09034dcdcdcbf1f066bc4aa6e9196a4a59854d1127a2351",
+        "verify": "9690d6d70cca184177862942852d0c396bbb0c625abd441a489f092618ae9b11",
+        "generate": "6ec4eb37ded71a23898731e24ae40530eb42573f08d0a0dabf627542f9044773",
+        "snapshot": "568714b4975a03810ef4c6da083d9cf793054059c0b96f0af9888c70051dbccb",
+        "reexport": "568714b4975a03810ef4c6da083d9cf793054059c0b96f0af9888c70051dbccb"
+      },
+      "byte_equality": {
+        "train": true,
+        "verify": true,
+        "generate": true,
+        "snapshot": true,
+        "reexport": true
+      },
+      "ledger_diff_paths": [
+        "/identity/source_sha",
+        "/identity/tree",
+        "/epochs/0/identity/source_sha",
+        "/epochs/0/identity/tree",
+        "/epochs/0/wall_seconds",
+        "/epochs/0/cpu_seconds",
+        "/epochs/0/peak_rss_bytes",
+        "/epochs/0/telemetry/bytes_per_second",
+        "/epochs/0/telemetry/worker_pid",
+        "/training_seconds",
+        "/training_cpu_seconds",
+        "/cold_restore_seconds",
+        "/cold_peak_rss_bytes",
+        "/evaluation_peak_rss_bytes",
+        "/fresh_evaluation/restore_seconds",
+        "/fresh_evaluation/peak_rss_bytes",
+        "/fresh_evaluation/worker_pid",
+        "/fresh_evaluation/validation/stream/wall_seconds",
+        "/fresh_evaluation/validation/stream/bytes_per_second"
+      ]
+    },
+    "added_kv_bytes_ordinary": 0,
+    "added_kv_bytes_fast": 0,
+    "bit_exact_int8": true,
+    "no_mind_palace_runtime_dependency": true
+  },
+  "comparison": {
+    "phase81_sha": "2f2557f349b0af1aa2c2d57cbcbd0c5e85bac4a8",
+    "phase81_receipt_sha256": "b753d2c44a17c556031af1a4ebc5385f25a1bcdb08bf17679bc95d3fa5a8e9b8",
+    "phase81_aggregate": {
+      "quality_wins": 3,
+      "strict_quality_wins": 2,
+      "load_passes": 0,
+      "footprint_passes": 5,
+      "mean_folded_minus_dense_bpb": -0.02565938155210361,
+      "mean_folded_to_dense_cpu_step_ratio": 1.2132636163476636
+    },
+    "phase81b_aggregate": {
+      "quality_wins": 2,
+      "strict_quality_wins": 2,
+      "load_passes": 0,
+      "footprint_passes": 5,
+      "mean_folded_minus_dense_bpb": -0.02451627478557299,
+      "mean_folded_to_dense_cpu_step_ratio": 1.1871053166048746
+    },
+    "phase81_quality_misses": [
+      9302,
+      9304
+    ],
+    "phase81b_quality_misses": [
+      9301,
+      9302,
+      9304
+    ],
+    "phase81_strict_protected_quality_misses": [
+      9302,
+      9304,
+      9305
+    ],
+    "phase81b_strict_protected_quality_misses": [
+      9301,
+      9302,
+      9304
+    ],
+    "per_seed": [
+      {
+        "seed": 9301,
+        "dense_snapshot_byte_parity": {
+          "fp32_sha256": true,
+          "int8_sha256": true
+        },
+        "dense_bpb_exact": true,
+        "phase81_bpb_delta": {
+          "prose": -0.0107062639815112,
+          "code": -0.029402497956807494,
+          "instruction": -0.036940841509426114,
+          "math": -0.07840069915292336,
+          "aggregate": -0.030781403256629147
+        },
+        "phase81b_bpb_delta": {
+          "prose": -0.012241037157810553,
+          "code": 0.02414464435462893,
+          "instruction": -0.03132216830573853,
+          "math": -0.02536847289816979,
+          "aggregate": -0.008929958370339719
+        },
+        "phase81_mode_load": {
+          "4": {
+            "assignments": [
+              0,
+              561,
+              0,
+              0
+            ],
+            "fractions": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "router_bias": [
+              0.47999969124794006,
+              -0.47999969124794006,
+              0.4699997007846832,
+              0.47999969124794006
+            ]
+          },
+          "5": {
+            "assignments": [
+              0,
+              561,
+              0,
+              0
+            ],
+            "fractions": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "router_bias": [
+              0.47999969124794006,
+              -0.47999969124794006,
+              0.4299997389316559,
+              0.47999969124794006
+            ]
+          }
+        },
+        "phase81b_mode_load": {
+          "4": {
+            "assignments": [
+              0,
+              561,
+              0,
+              0
+            ],
+            "fractions": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "router_bias": [
+              0.2806386649608612,
+              -0.7138767242431641,
+              0.18448595702648163,
+              0.24875099956989288
+            ]
+          },
+          "5": {
+            "assignments": [
+              0,
+              1,
+              560,
+              0
+            ],
+            "fractions": [
+              0.0,
+              0.0017825311942959,
+              0.9982174688057041,
+              0.0
+            ],
+            "router_bias": [
+              0.18074385821819305,
+              -0.6914467811584473,
+              0.2735275626182556,
+              0.23717428743839264
+            ]
+          }
+        },
+        "phase81_quality_pass": true,
+        "phase81b_quality_pass": false,
+        "phase81_load_pass": false,
+        "phase81b_load_pass": false
+      },
+      {
+        "seed": 9302,
+        "dense_snapshot_byte_parity": {
+          "fp32_sha256": true,
+          "int8_sha256": true
+        },
+        "dense_bpb_exact": true,
+        "phase81_bpb_delta": {
+          "prose": 0.10285491227910626,
+          "code": 0.04420986023079365,
+          "instruction": 0.0043738627767435645,
+          "math": 0.07130675877013459,
+          "aggregate": 0.06376521634020982
+        },
+        "phase81b_bpb_delta": {
+          "prose": 0.0871484247064096,
+          "code": 0.029416600534178272,
+          "instruction": 0.02289983392768491,
+          "math": 0.04283331109328792,
+          "aggregate": 0.0532184834656384
+        },
+        "phase81_mode_load": {
+          "4": {
+            "assignments": [
+              0,
+              561,
+              0,
+              0
+            ],
+            "fractions": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "router_bias": [
+              0.44999971985816956,
+              -0.4399997293949127,
+              0.4299997389316559,
+              0.47999969124794006
+            ]
+          },
+          "5": {
+            "assignments": [
+              0,
+              0,
+              0,
+              561
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "router_bias": [
+              0.47999969124794006,
+              0.47999969124794006,
+              0.47999969124794006,
+              -0.47999969124794006
+            ]
+          }
+        },
+        "phase81b_mode_load": {
+          "4": {
+            "assignments": [
+              0,
+              0,
+              559,
+              2
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.9964349376114082,
+              0.0035650623885918
+            ],
+            "router_bias": [
+              0.27555519342422485,
+              -0.7226069569587708,
+              0.2927858233451843,
+              0.154264897108078
+            ]
+          },
+          "5": {
+            "assignments": [
+              0,
+              0,
+              561,
+              0
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            "router_bias": [
+              0.48192596435546875,
+              0.44932830333709717,
+              -0.43496090173721313,
+              -0.49629297852516174
+            ]
+          }
+        },
+        "phase81_quality_pass": false,
+        "phase81b_quality_pass": false,
+        "phase81_load_pass": false,
+        "phase81b_load_pass": false
+      },
+      {
+        "seed": 9303,
+        "dense_snapshot_byte_parity": {
+          "fp32_sha256": true,
+          "int8_sha256": true
+        },
+        "dense_bpb_exact": true,
+        "phase81_bpb_delta": {
+          "prose": -0.08344942185165216,
+          "code": -0.10150003295560861,
+          "instruction": -0.07194962991905918,
+          "math": -0.2905660644939223,
+          "aggregate": -0.11672961263746284
+        },
+        "phase81b_bpb_delta": {
+          "prose": -0.08427837822881123,
+          "code": -0.09505825078489138,
+          "instruction": -0.05761384407373882,
+          "math": -0.3251056842320015,
+          "aggregate": -0.1177645354372947
+        },
+        "phase81_mode_load": {
+          "4": {
+            "assignments": [
+              0,
+              156,
+              405,
+              0
+            ],
+            "fractions": [
+              0.0,
+              0.27807486631016043,
+              0.7219251336898396,
+              0.0
+            ],
+            "router_bias": [
+              0.4699997007846832,
+              -0.47999969124794006,
+              0.4599997103214264,
+              0.47999969124794006
+            ]
+          },
+          "5": {
+            "assignments": [
+              561,
+              0,
+              0,
+              0
+            ],
+            "fractions": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "router_bias": [
+              -0.47999969124794006,
+              0.47999969124794006,
+              0.47999969124794006,
+              0.47999969124794006
+            ]
+          }
+        },
+        "phase81b_mode_load": {
+          "4": {
+            "assignments": [
+              374,
+              0,
+              186,
+              1
+            ],
+            "fractions": [
+              0.6666666666666666,
+              0.0,
+              0.3315508021390374,
+              0.0017825311942959
+            ],
+            "router_bias": [
+              0.3274146020412445,
+              -0.6695540547370911,
+              0.048032090067863464,
+              0.29410672187805176
+            ]
+          },
+          "5": {
+            "assignments": [
+              201,
+              359,
+              1,
+              0
+            ],
+            "fractions": [
+              0.3582887700534759,
+              0.6399286987522281,
+              0.0017825311942959,
+              0.0
+            ],
+            "router_bias": [
+              -0.6032299399375916,
+              0.23756413161754608,
+              0.17948035895824432,
+              0.18618470430374146
+            ]
+          }
+        },
+        "phase81_quality_pass": true,
+        "phase81b_quality_pass": true,
+        "phase81_load_pass": false,
+        "phase81b_load_pass": false
+      },
+      {
+        "seed": 9304,
+        "dense_snapshot_byte_parity": {
+          "fp32_sha256": true,
+          "int8_sha256": true
+        },
+        "dense_bpb_exact": true,
+        "phase81_bpb_delta": {
+          "prose": -0.07271116909707942,
+          "code": 0.04735404705386781,
+          "instruction": -0.10824381666124161,
+          "math": -0.01957884893952322,
+          "aggregate": -0.04183154654854171
+        },
+        "phase81b_bpb_delta": {
+          "prose": -0.06814055816774989,
+          "code": 0.0488179633780117,
+          "instruction": -0.07312839900807333,
+          "math": -0.022575818613458587,
+          "aggregate": -0.03306378501623097
+        },
+        "phase81_mode_load": {
+          "4": {
+            "assignments": [
+              0,
+              0,
+              0,
+              561
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "router_bias": [
+              0.47999969124794006,
+              0.47999969124794006,
+              0.47999969124794006,
+              -0.47999969124794006
+            ]
+          },
+          "5": {
+            "assignments": [
+              0,
+              0,
+              561,
+              0
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            "router_bias": [
+              0.47999969124794006,
+              0.4699997007846832,
+              -0.47999969124794006,
+              0.47999969124794006
+            ]
+          }
+        },
+        "phase81b_mode_load": {
+          "4": {
+            "assignments": [
+              0,
+              236,
+              212,
+              113
+            ],
+            "fractions": [
+              0.0,
+              0.4206773618538324,
+              0.3778966131907308,
+              0.2014260249554367
+            ],
+            "router_bias": [
+              0.23622234165668488,
+              0.19555141031742096,
+              0.24061575531959534,
+              -0.6723904609680176
+            ]
+          },
+          "5": {
+            "assignments": [
+              0,
+              187,
+              374,
+              0
+            ],
+            "fractions": [
+              0.0,
+              0.3333333333333333,
+              0.6666666666666666,
+              0.0
+            ],
+            "router_bias": [
+              0.24528609216213226,
+              0.21597522497177124,
+              -0.6633012890815735,
+              0.20203879475593567
+            ]
+          }
+        },
+        "phase81_quality_pass": false,
+        "phase81b_quality_pass": false,
+        "phase81_load_pass": false,
+        "phase81b_load_pass": false
+      },
+      {
+        "seed": 9305,
+        "dense_snapshot_byte_parity": {
+          "fp32_sha256": true,
+          "int8_sha256": true
+        },
+        "dense_bpb_exact": true,
+        "phase81_bpb_delta": {
+          "prose": -0.006449005442053846,
+          "code": -0.0082441603517589,
+          "instruction": 0.00020225159741471543,
+          "math": 0.012537535247898468,
+          "aggregate": -0.0027195616580941717
+        },
+        "phase81b_bpb_delta": {
+          "prose": -0.024897928365408717,
+          "code": -0.013569087187773832,
+          "instruction": -0.009309420891203679,
+          "math": -0.0055216749886009,
+          "aggregate": -0.01604157856963795
+        },
+        "phase81_mode_load": {
+          "4": {
+            "assignments": [
+              0,
+              561,
+              0,
+              0
+            ],
+            "fractions": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "router_bias": [
+              0.47999969124794006,
+              -0.47999969124794006,
+              0.4599997103214264,
+              0.44999971985816956
+            ]
+          },
+          "5": {
+            "assignments": [
+              0,
+              0,
+              0,
+              561
+            ],
+            "fractions": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "router_bias": [
+              0.47999969124794006,
+              0.47999969124794006,
+              0.4399997293949127,
+              -0.47999969124794006
+            ]
+          }
+        },
+        "phase81b_mode_load": {
+          "4": {
+            "assignments": [
+              0,
+              561,
+              0,
+              0
+            ],
+            "fractions": [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "router_bias": [
+              0.2659318447113037,
+              -0.7099993228912354,
+              0.20130442082881927,
+              0.24276195466518402
+            ]
+          },
+          "5": {
+            "assignments": [
+              561,
+              0,
+              0,
+              0
+            ],
+            "fractions": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "router_bias": [
+              0.2954016923904419,
+              0.2614542543888092,
+              -0.7355315089225769,
+              0.17867465317249298
+            ]
+          }
+        },
+        "phase81_quality_pass": true,
+        "phase81b_quality_pass": true,
+        "phase81_load_pass": false,
+        "phase81b_load_pass": false
+      }
+    ]
+  },
+  "thresholds": {
+    "quality_min_pass_seeds": 4,
+    "max_protected_domain_bpb_regression": 0.01,
+    "repository_max_protected_domain_bpb_regression": 0.0,
+    "protected_domains": [
+      "prose",
+      "code",
+      "instruction"
+    ],
+    "load_pass_seeds": 5,
+    "inclusive_mode_fraction_bounds": [
+      0.125,
+      0.375
+    ],
+    "max_parameter_overhead": 0.03,
+    "added_kv_bytes": 0
+  },
+  "measurements": {
+    "min_mode_fraction": 0.0,
+    "max_mode_fraction": 1.0,
+    "aggregate_bpb_wins_without_protected_requirement": 4,
+    "mean_folded_minus_dense_by_domain": {
+      "prose": -0.020481895442674158,
+      "code": -0.0012496259411692635,
+      "instruction": -0.02969479967021389,
+      "math": -0.06714766792778856,
+      "aggregate": -0.02451627478557299
+    },
+    "parameter_overhead": 0.009369109995547234
+  },
+  "verdicts": {
+    "ENGINEERING": "PASS",
+    "SCIENTIFIC/GATE": "FAIL",
+    "DEPLOYMENT": "UNVERIFIED"
+  },
+  "limitations": [
+    "Proportional feedback with this cap and gain did not bring end-of-training held-out mode loads inside the preregistered band on any seed.",
+    "Synthetic CPU qualification only. GPU, 122M deployment, authentic fw128/fw192 retention and overlap against unavailable external exclusion packs remain unverified."
+  ],
+  "artifact_sha256": {
+    "results.json": "6cb1633014d0a2cf066ec986ffa481fc55af368b903f87ecd1a7ae01fb04ad09",
+    "phase81b-pytest.log": "6dd84efb8f58e4a4166d4a3489a0529b6df053bf841f3dc525bf30db6d9c63c5",
+    "phase81b-flag-off.py": "2f6a225738d90004fa3ea1b6969adab98597a89558271129f9b55add18b6c5ad",
+    "phase81b-flag-off.json": "7de23473ec45d9103a4f4787e0b92d692b938431ef7ae62d910cbd9ac2d38fac",
+    "phase81b-cache.py": "0f23832268929489eda2af48b56b9583e1317cd15b26d58c4c24a9834fbb1b90",
+    "phase81b-cache.json": "cedf3327ac78b5403cb3dba4013e40bfb5d834bc9f3b8358fea250dd10aac66f",
+    "phase81b-prefix.json": "d4c473b7a879b39493e2fdcc38e7039933b9e6cbcff2547ed7375ab0de90d70a"
+  }
+}
