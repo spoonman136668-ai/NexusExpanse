@@ -728,6 +728,9 @@ def main(argv=None):
         p.error("the frozen smoke profile uses its original constant learning rate")
     if args.smoke and (args.n_heads not in (None, 4) or args.grad_accum != 1 or args.grad_checkpoint):
         p.error("the frozen smoke profile uses its original head count and update geometry")
+    # Hyper experts run on the causal attention backbone when training from scratch.
+    if args.hyper_expert_rank and not (args.init_snapshot or args.init_skill):
+        args.use_sdpa = True
     # Set CUDA's deterministic cuBLAS configuration before initializing CUDA.
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     torch.set_num_threads(1)
