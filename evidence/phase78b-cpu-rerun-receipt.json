@@ -1,0 +1,274 @@
+{
+  "campaign": "NexusExpanse Phase 78b frozen CPU rerun",
+  "source": {
+    "candidate": {
+      "sha": "25e2ad46d1c22985653cb4abca13ed84c1da2baf",
+      "tree": "280b8ddb077d8bc7d663be240e306aac70c96711"
+    },
+    "baseline": {
+      "sha": "d4c30f14caf169bcfbb83dfb1255908fa710d285",
+      "tree": "3f0dde354061ddb98e076909500583d9b88db79f"
+    },
+    "release": {
+      "sha": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+      "tree": "363e8df60b091827038f8e5970392f90891c6c4c"
+    }
+  },
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu_quota": "200000 100000",
+    "torch": "2.10.0+cpu"
+  },
+  "engineering_cpu": {
+    "verdict": "PASS",
+    "checks": {
+      "pytest_passed_without_warnings": true,
+      "cache_exact": true,
+      "prefix_causality": true,
+      "int8_replay": true,
+      "zero_donor_calls": true,
+      "flag_off_and_legacy_edit": true,
+      "factual_fixture_10_of_10": true
+    },
+    "pytest_summary": "1221 passed in 1145.08s (0:19:05)",
+    "pytest_execution": {
+      "command": [
+        "/workspace/work/phase78b-rerun-epcyn6/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "started_unix": 1796599091.7446442,
+      "wall_seconds": 1146.4794490337372,
+      "exit_code": 0,
+      "user_seconds": 1047.627402,
+      "sys_seconds": 95.45756,
+      "max_rss_kib": 1874096
+    },
+    "factual_correct": 10,
+    "max_cache_logit_diff": 0.0
+  },
+  "synthetic_cpu_quality": {
+    "direct_bpb_regressions": 5,
+    "direct_exact_rate_regressions": 0,
+    "anchor_drift_limit_bpb": 0.01,
+    "anchor_drift_violations": 5,
+    "verdict": "FAIL"
+  },
+  "cpu_timing_ratios": {
+    "target_time_ratio": {
+      "mean": 0.6943904839465287,
+      "median": 0.7030683919789897
+    },
+    "surgery_time_ratio": {
+      "mean": 0.9882931292263848,
+      "median": 1.0085946543124231
+    },
+    "cached_over_uncached": {
+      "mean": 0.9803745788653638,
+      "median": 1.034389285373063
+    },
+    "cached_over_dola_disabled": {
+      "mean": 1.1601659300580194,
+      "median": 1.1395893989784451
+    }
+  },
+  "competition_execution": {
+    "command": [
+      "/workspace/work/phase78b-rerun-epcyn6/.venv/bin/python",
+      "-u",
+      "-m",
+      "benchmarks.phase78b_dola_surgery_speed_polish",
+      "--parent",
+      "/workspace/work/phase78b-rerun-epcyn6/baseline",
+      "--out",
+      "/workspace/work/phase78b-rerun-epcyn6/frozen"
+    ],
+    "started_unix": 1796598671.3885736,
+    "wall_seconds": 420.3485724925995,
+    "exit_code": 0,
+    "user_seconds": 408.755504,
+    "sys_seconds": 10.839432,
+    "max_rss_kib": 384780
+  },
+  "seeds": [
+    {
+      "seed": 9001,
+      "surgery_target_steps": {
+        "before": 40,
+        "after": 28
+      },
+      "candidate_target_optimization": [
+        {
+          "optimizer_steps": 28,
+          "early_stopped": false,
+          "best_loss": 54.62297439575195
+        }
+      ],
+      "target_time_ratio": 0.7030683919789897,
+      "surgery_time_ratio": 1.082469868897126,
+      "cached_over_uncached": 0.8981619453799456,
+      "cached_over_dola_disabled": 1.0999473621463822,
+      "direct_bpb_before": 10.536050135178328,
+      "direct_bpb_after": 10.830889802998863,
+      "direct_bpb_change": 0.2948396678205345,
+      "direct_exact_before": 0,
+      "direct_exact_after": 0,
+      "anchor_bpb_drift_before": 0.39706720742939794,
+      "anchor_bpb_drift_after": 0.21516282707042844,
+      "factual_correct": 2
+    },
+    {
+      "seed": 9002,
+      "surgery_target_steps": {
+        "after": 28,
+        "before": 40
+      },
+      "candidate_target_optimization": [
+        {
+          "optimizer_steps": 28,
+          "early_stopped": false,
+          "best_loss": 47.824153900146484
+        }
+      ],
+      "target_time_ratio": 0.6169374493393415,
+      "surgery_time_ratio": 0.813935497273824,
+      "cached_over_uncached": 0.791794215474843,
+      "cached_over_dola_disabled": 1.0099171927699326,
+      "direct_bpb_before": 9.333839661142324,
+      "direct_bpb_after": 9.48754501868506,
+      "direct_bpb_change": 0.1537053575427354,
+      "direct_exact_before": 0,
+      "direct_exact_after": 0,
+      "anchor_bpb_drift_before": 0.04838822242872265,
+      "anchor_bpb_drift_after": 0.03528140695618287,
+      "factual_correct": 2
+    },
+    {
+      "seed": 9003,
+      "surgery_target_steps": {
+        "before": 40,
+        "after": 28
+      },
+      "candidate_target_optimization": [
+        {
+          "optimizer_steps": 28,
+          "early_stopped": false,
+          "best_loss": 58.866302490234375
+        }
+      ],
+      "target_time_ratio": 0.7705119930411545,
+      "surgery_time_ratio": 1.0784107947227897,
+      "cached_over_uncached": 1.0488641794985423,
+      "cached_over_dola_disabled": 1.2321878902725074,
+      "direct_bpb_before": 10.445379799803012,
+      "direct_bpb_after": 10.830552474857589,
+      "direct_bpb_change": 0.38517267505457653,
+      "direct_exact_before": 0,
+      "direct_exact_after": 0,
+      "anchor_bpb_drift_before": 0.1247124095125498,
+      "anchor_bpb_drift_after": 0.010347416476431448,
+      "factual_correct": 2
+    },
+    {
+      "seed": 9004,
+      "surgery_target_steps": {
+        "after": 28,
+        "before": 40
+      },
+      "candidate_target_optimization": [
+        {
+          "optimizer_steps": 28,
+          "early_stopped": false,
+          "best_loss": 61.34663009643555
+        }
+      ],
+      "target_time_ratio": 0.7069737140055269,
+      "surgery_time_ratio": 0.9580548309257615,
+      "cached_over_uncached": 1.1286632686004254,
+      "cached_over_dola_disabled": 1.319187806122829,
+      "direct_bpb_before": 11.35049240470131,
+      "direct_bpb_after": 11.701061672859614,
+      "direct_bpb_change": 0.3505692681583046,
+      "direct_exact_before": 0,
+      "direct_exact_after": 0,
+      "anchor_bpb_drift_before": 0.262095749957834,
+      "anchor_bpb_drift_after": 0.08531759771059999,
+      "factual_correct": 2
+    },
+    {
+      "seed": 9005,
+      "surgery_target_steps": {
+        "before": 40,
+        "after": 28
+      },
+      "candidate_target_optimization": [
+        {
+          "optimizer_steps": 28,
+          "early_stopped": false,
+          "best_loss": 65.5452651977539
+        }
+      ],
+      "target_time_ratio": 0.6744608713676308,
+      "surgery_time_ratio": 1.0085946543124231,
+      "cached_over_uncached": 1.034389285373063,
+      "cached_over_dola_disabled": 1.1395893989784451,
+      "direct_bpb_before": 12.044500847429973,
+      "direct_bpb_after": 12.340095674321795,
+      "direct_bpb_change": 0.29559482689182204,
+      "direct_exact_before": 0,
+      "direct_exact_after": 0,
+      "anchor_bpb_drift_before": 0.08980190649729192,
+      "anchor_bpb_drift_after": 0.03346504286184615,
+      "factual_correct": 2
+    }
+  ],
+  "gpu_speed_absorption_authentic_fw128": "UNVERIFIED",
+  "deployment": "UNVERIFIED",
+  "upper_dola_cursor_restore": "Fresh and pre-eviction only",
+  "artifacts_sha256": {
+    "competition.log": "fcc315efb79f6a736d8023ecd4e89294ca320154e32e9f57ef74ccf82330b9a3",
+    "competition.execution.json": "3ddf60032fd875f158f49241faa437b581b2d4e3593ae0a4d7e193746488e4db",
+    "phase78b-pytest.log": "6fddc36097ba19aaaa61232eae53f2694aeec61145e2e966629bce083d46d779",
+    "phase78b-pytest.execution.json": "bf0dda47bdc4b2bee78aa3bfc00df8bbd01723e8a8214e9d26ad338e2ec5203e",
+    "flag-off.json": "044b74e4de5250646a1e37d9a6e52407f335239066089ba7c4a33faa6c06167b",
+    "flag-off.log": "044b74e4de5250646a1e37d9a6e52407f335239066089ba7c4a33faa6c06167b",
+    "dependency-versions.txt": "6a2b963928187ed2997e90b0ba549a7c24a591c720b82fe347b5a16d410c78ad",
+    "candidate/evidence/phase78-memit-and-dola-dev-001.json": "e829ad4c4ad54aeba6c1d834b1501dabf4d3b16b423663285d6d099d57b6e5c1",
+    "candidate/docs/PHASE78B_DOLA_SURGERY_SPEED_POLISH_PREREG.md": "e9dc1ad301be3bca500941618900061eef8c1dae8e23ca7d6e5bf03326734385",
+    "candidate/benchmarks/phase78b_dola_surgery_speed_polish.py": "2c823772512be0cfef70c648d02db2a492703ef73271093822292c2252c661ef",
+    "frozen/9001-after.int8": "b9547ec20bff716dc7ce97ac6301a0687cdb7ef11005cc54de946617c350ba30",
+    "frozen/9001-after.json": "6972e5dd51267b0108fba1afc7c188ff06ae68c17e6751ef79f64305a2b03af9",
+    "frozen/9001-base.int8": "e546c6e1b30d354e2a1ee7b23f9052eb5f927bd9af7d398fc8f128e8b9e2eb1a",
+    "frozen/9001-before.int8": "a0a76d86d7a46c11f38e1691d243b82155d84d244b9da04ce85a92d5ec26d6c0",
+    "frozen/9001-before.json": "bf13734897b3cf2012658a0bfe22ca3b89b28de86e9cf7d0ea9670be2b7f8ae2",
+    "frozen/9002-after.int8": "65a1c5b9736fc5ceccb82b99ff9ab5809d607c518bd1e3313ee6c62020272219",
+    "frozen/9002-after.json": "e592af962eda6cee1741773824422eb81ccb32c15e706736f06a4d6bc6b273b8",
+    "frozen/9002-base.int8": "31a5cd4bacc9fbe4ada2c9ce9c1ae52f2099229f1ccec3b63e159ecdd53e2698",
+    "frozen/9002-before.int8": "bbd1cd94f8af62dc9a1bfc4c186a0a1439740cc9c2071a96f3815ea7d0c11dbe",
+    "frozen/9002-before.json": "87615ed6bf181b4b3d84b58a5957c9a516d4faf4f0867102346883046404238e",
+    "frozen/9003-after.int8": "51e402888c301d0a891f600850191c602bcc09b4657a5ad63cb6f479ba1c978e",
+    "frozen/9003-after.json": "3cb8a82d4ad48daa46b300da5625c00be9ebbce4cfa7597fc3fded0103ae2d0b",
+    "frozen/9003-base.int8": "43166b8052eb1d1d50d0c21570ad6af557e1f17c5b7e76ed59400f4ebb860fdb",
+    "frozen/9003-before.int8": "913d059a2861329483d113b5e413702bf2206bca2770a6c71270b01a276a49a3",
+    "frozen/9003-before.json": "f064fc0834bbf0ab493dff611bdc170cd538ddd0f27cb169eb15726ac8652986",
+    "frozen/9004-after.int8": "ab247139368f2630bea8bfb127bf91e24034fe5b3c7e1d2fc7d2bd1322389826",
+    "frozen/9004-after.json": "62f311d40f8348cd2895203cdcf1b7e170089a432cf44c24d96926f08ab5f458",
+    "frozen/9004-base.int8": "adb10379070e115974cd3a12574e32d39003994416393eb4db5cb9ab581e2786",
+    "frozen/9004-before.int8": "d962230b08c7ee02cf20d76a16b8e4ecf922df57ffc88ac78c2553ad2eeaabc0",
+    "frozen/9004-before.json": "78b76f1afbf464385ae2bd3305b6096a457adebced4916d1c08c1b6f1facaf71",
+    "frozen/9005-after.int8": "2e1a3c62142d98211195055b18599c06e232ea6a65bb47f01a4c01692814f01b",
+    "frozen/9005-after.json": "e34dc2946cff6805d933e86682f80f74068805d9ecd99cf4512c851b8f04fa99",
+    "frozen/9005-base.int8": "2b85191f582e6e1e16eb1d8381ac6a55f40df208d8d06e39ba082550bb14f25c",
+    "frozen/9005-before.int8": "636d4015e3c928f917356becc7448e1b5f9195b2738fd4661456e83763641520",
+    "frozen/9005-before.json": "85230138858ee9c094d4592b0e28a368ecf23333093eabe32e6f072cf7d882b9",
+    "frozen/results.json": "53a2d2f6c990fa691bccae32b1594461ad8009a90011e411463423c6514457b9",
+    "frozen/seed-9001.json": "6358b8d67430b172db221d92bbff908f9714ad6b45b07424c5b642ab8355191e",
+    "frozen/seed-9002.json": "b9a973a8ab79e6e83ff2bf64ee58ad0058eadc0f009091bf6d7bfe6d818fb1ee",
+    "frozen/seed-9003.json": "41e4481f2e14745733320a0d52385b18f27a142e0de02f555337b4261c19d1bf",
+    "frozen/seed-9004.json": "f2e5fe55e965a91b3ead93e48cd1b64e3283e204442379f6056b3eebca1a4577",
+    "frozen/seed-9005.json": "412234cb05b02278f111df21547d0c7bf2330b5972d10e9034a06e4b3848a34a"
+  }
+}
