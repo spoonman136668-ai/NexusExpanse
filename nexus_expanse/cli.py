@@ -306,7 +306,8 @@ def generate_command(args):
                                always_wake=args.always_wake, no_episodic=args.no_episodic)
             data = bank.snapshot(route)
             routing = dict(specialist_bank_sha256=bank.sha256, route_mode=mode, routing=route.report())
-        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device)
+        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device,
+                                             **kv_decode_options(args))
         model.no_episodic = args.no_episodic
         if args.always_wake:
             model.reader.minimum_probability = 2.0
@@ -1182,6 +1183,30 @@ def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", 
               **checks, **init_receipt))
 
 
+def upcycle_command(args):
+    from nexus_expanse.upcycling import footprint, upcycle_runtime, validate_options
+
+    if args.out_snapshot.exists():
+        raise FileExistsError(args.out_snapshot)
+    options = scaling.upcycle_options(args)
+    validate_options(options["n_experts"], options["top_k"], options["noise_std"],
+                     options["router_noise_std"], options["balance_coeff"], cut=options["cut"])
+    raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+    with forbid_donor_forward() as guard:
+        parent = NexusExpanseUnified.restore(raw)
+        if options["n_experts"]:
+            runtime = upcycle_runtime(parent, seed=args.seed, **options)
+            encoded, checks = snapshot_checks(runtime, snapshot_quant=args.snapshot_quant)
+            if NexusExpanseUnified.restore(encoded).snapshot(snapshot_quant=args.snapshot_quant) != encoded:
+                raise ValueError("upcycled snapshot failed exact native repack")
+        else:
+            runtime, encoded, checks = parent, raw, {}
+    atomic_bytes(args.out_snapshot, encoded)
+    emit(dict(command="upcycle-dense-to-moe", status="PASS", snapshot_sha256=hashlib.sha256(encoded).hexdigest(),
+              source_snapshot_sha256=hashlib.sha256(raw).hexdigest(), snapshot_bytes=len(encoded),
+              donor_forward_calls=guard.donor_forward_calls, **footprint(runtime.backbone), **checks))
+
+
 def train_command(args):
     if args.snapshot_quant != "fp32" and not args.save_snapshot:
         raise ValueError("--snapshot-quant requires --save-snapshot")
@@ -1216,6 +1241,12 @@ def train_command(args):
         command.extend(("--init-skill", str(args.init_skill)))
     if args.init_snapshot:
         command.extend(("--init-snapshot", str(args.init_snapshot)))
+    for name, default in (("upcycle_moe_experts", 0), ("upcycle_top_k", 2), ("upcycle_cut", None),
+                          ("upcycle_noise_std", 0.0), ("upcycle_router_noise_std", 0.0),
+                          ("upcycle_balance_coeff", 0.01), ("upcycle_router_warmup_steps", 0)):
+        value = getattr(args, name)
+        if value != default:
+            command.extend(("--" + name.replace("_", "-"), str(value)))
     if args.skill_backbone:
         command.append("--skill-backbone")
     if args.grad_checkpoint:
@@ -1439,6 +1470,15 @@ def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--version", action="version", version=f"Nexus Expanse {VERSION}")
     sub = p.add_subparsers(dest="command", required=True)
+    upcycle = sub.add_parser("upcycle-dense-to-moe", help="clone a native dense snapshot into upper MoE experts")
+    upcycle.add_argument("--snapshot", type=Path, required=True)
+    upcycle.add_argument("--snapshot-sha256")
+    upcycle.add_argument("--out-snapshot", type=Path, required=True)
+    upcycle.add_argument("--snapshot-quant", choices=("fp32", "int8"), default="int8")
+    upcycle.add_argument("--seed", type=int, default=0)
+    scaling.add_upcycle_arguments(upcycle)
+    upcycle.set_defaults(handler=upcycle_command)
+
     train = sub.add_parser("train", help="run Gate 17 corpus training with immutable resume")
     source = train.add_mutually_exclusive_group(required=True)
     source.add_argument("--corpus-dir", type=Path)
@@ -1497,6 +1537,7 @@ def parser():
     generate.add_argument("--adapt", action="store_true", help="adapt online memory in the restored session")
     add_engram_arguments(generate)
     add_monitor_arguments(generate)
+    add_kv_decode_arguments(generate)
     generate.set_defaults(handler=generate_command)
 
     specialist_bank = sub.add_parser("pack-specialist-bank", help="verify and pin named native snapshots")

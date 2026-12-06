@@ -10,6 +10,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
+from nexus_expanse.upper_moe import SparseUpperFFN, validate as validate_upper_moe
 from nexus_expanse.arbitration import ReliabilityArbitrator
 from nexus_expanse.memory import EpisodicByteMemory, HebbianFastWeightAdapter
 from nexus_expanse.substrate import (
@@ -79,6 +80,7 @@ class NexusLayer(nn.Module):
         *,
         probe=None,
         probe_index=0,
+        route_rows=None,
     ) -> Tuple[torch.Tensor, torch.Tensor, float]:
         before = x
         x = self.attention_residual(x, causal_mask)
@@ -86,17 +88,21 @@ class NexusLayer(nn.Module):
             context = self.sdpa_context(self.attn_norm(before))[0, probe.position]
             x = probe.attention(probe_index, before, x, context, self.attn.out_proj, self.attn.num_heads)
         h_ffn = self.ffn_norm(x)
-        delta, scores, deep = self.ffn(h_ffn, valid_length=valid_length)
+        if isinstance(self.ffn, SparseUpperFFN):
+            delta, scores, deep, aux = self.ffn.forward_with_balance(h_ffn, valid_length, route_rows)
+        else:
+            delta, scores, deep = self.ffn(h_ffn, valid_length=valid_length)
+            aux = torch.zeros((), device=x.device)
         skip_rate = float((~deep[:, :valid_length]).float().mean().item())
 
-        aux = torch.zeros((), device=x.device)
         if self.ffn.enable_skip and targets is not None:
             with torch.no_grad():
                 pre_logits = F.linear(out_norm(x[:, :valid_length]), emb_weight)
                 pre_nll = F.cross_entropy(
                     pre_logits.reshape(-1, 256), targets.reshape(-1), reduction="none"
                 ).view_as(targets)
-            aux = F.mse_loss(scores[:, :valid_length], pre_nll)
+            gate_loss = F.mse_loss(scores[:, :valid_length], pre_nll)
+            aux = aux + gate_loss if isinstance(self.ffn, SparseUpperFFN) else gate_loss
 
         mlp = self.ffn_drop(delta)
         x = x + mlp
@@ -131,6 +137,15 @@ class NexusExpanseByteCore(nn.Module):
         fixed_eval_geometry: bool = False,
         use_sdpa: bool = False,
         untied_readout: bool = False,
+        boundary_upper_start: int = -1,
+        boundary_mode: str = "structural",
+        boundary_stride_cap: int = 16,
+        lower_dim: int = 0,
+        lower_heads: int = 0,
+        upper_moe_experts: int = 0,
+        upper_moe_top_k: int = 2,
+        upper_moe_aux_weight: float = 0.01,
+        upcycle_cut: Optional[int] = None,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -140,34 +155,79 @@ class NexusExpanseByteCore(nn.Module):
         self.max_seq_len = max_seq_len
         self.n_blocks = rank_safe_blocks(dim, dim * ffn_mult)
 
-        self.emb = nn.Embedding(256, dim)
-        self.pos_emb = nn.Embedding(max_seq_len, dim)
+        from nexus_expanse.boundary_compute import BOUNDARY_MODES, lower_geometry
+
+        if boundary_upper_start != -1 and (
+            type(boundary_upper_start) is not int or not 0 <= boundary_upper_start < n_layers
+            or boundary_mode not in BOUNDARY_MODES or type(boundary_stride_cap) is not int
+            or not 1 <= boundary_stride_cap <= 4096
+        ):
+            raise ValueError("invalid boundary compute configuration")
+
+        self.lower_dim = lower_dim
+        self.lower_heads = lower_geometry(dim, n_heads, boundary_upper_start, lower_dim, lower_heads)
+        byte_dim = lower_dim or dim
+        lower_blocks = self.n_blocks
+        if lower_dim and ffn_kind == "monarch":
+            lower_blocks = rank_safe_blocks(lower_dim, lower_dim * ffn_mult)
+
+        self.emb = nn.Embedding(256, byte_dim)
+        self.pos_emb = nn.Embedding(max_seq_len, byte_dim)
         self.drop = nn.Dropout(dropout)
         self.layers = nn.ModuleList(
             [
                 NexusLayer(
-                    dim=dim,
-                    n_heads=n_heads,
+                    dim=byte_dim if index < boundary_upper_start else dim,
+                    n_heads=(self.lower_heads or n_heads) if index < boundary_upper_start else n_heads,
                     ffn_mult=ffn_mult,
-                    n_blocks=self.n_blocks,
+                    n_blocks=lower_blocks if index < boundary_upper_start else self.n_blocks,
                     target_skip_rate=target_skip_rate,
                     enable_skip=enable_skip,
                     dropout=dropout,
                     ffn_kind=ffn_kind,
                     use_sdpa=use_sdpa,
                 )
-                for _ in range(n_layers)
+                for index in range(n_layers)
             ]
         )
-        self.out_norm = nn.LayerNorm(dim)
-        self.readout = nn.Linear(dim, 256, bias=False) if untied_readout else None
+        self.out_norm = nn.LayerNorm(byte_dim)
+        self.readout = nn.Linear(byte_dim, 256, bias=False) if untied_readout else None
+
+        self.boundary_upper_start = boundary_upper_start
+        self.boundary_mode = boundary_mode
+        self.boundary_stride_cap = boundary_stride_cap
+        self.boundary_gate = nn.Parameter(torch.tensor(0.5)) if boundary_upper_start != -1 else None
+
+        self.boundary_up_proj = nn.Linear(byte_dim, dim, bias=False) if lower_dim else None
+        self.boundary_down_proj = nn.Linear(dim, byte_dim, bias=False) if lower_dim else None
+
+        validate_upper_moe(upper_moe_experts, upper_moe_top_k, upper_moe_aux_weight)
+        self.upper_moe_experts = upper_moe_experts
+        self.upper_moe_top_k = upper_moe_top_k
+        self.upper_moe_aux_weight = upper_moe_aux_weight
+        self.upcycle_cut = upcycle_cut
+        self.ffn_mult = ffn_mult
+        self.ffn_kind = ffn_kind
+        if upper_moe_experts:
+            if (type(upcycle_cut) is not int or not 0 <= upcycle_cut < n_layers
+                    or (boundary_upper_start >= 0 and upcycle_cut != boundary_upper_start)
+                    or ffn_kind != "dense"):
+                raise ValueError("cloned full-width MoE requires a valid dense upcycle cut matching the boundary")
+            for layer in self.layers[upcycle_cut:]:
+                layer.ffn = SparseUpperFFN(layer.ffn, upper_moe_experts, upper_moe_top_k, upper_moe_aux_weight)
+        elif upcycle_cut is not None:
+            raise ValueError("an upcycle cut requires cloned experts")
 
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
-        self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
+        self.fast_weights = HebbianFastWeightAdapter(dim=byte_dim, vocab_size=256, lr=fast_lr)
 
     def new_kv_cache(self, *, batched=False, **cache_options):
         """Create an independent inference stream for frozen weights."""
+        if self.boundary_gate is not None:
+            from nexus_expanse.boundary_compute import BoundaryKVCache
+
+            return BoundaryKVCache(self, batched=batched, **cache_options)
         from nexus_expanse.kv_cache import CausalKVCache
         return CausalKVCache(self, batched=batched, **cache_options)
 
@@ -195,6 +255,16 @@ class NexusExpanseByteCore(nn.Module):
         self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, List[float]]:
         """Run the tokenless Monarch neural backbone; returns (logits, hidden, aux_loss, skip_rates)."""
+        if self.boundary_gate is not None:
+            from nexus_expanse.boundary_compute import evaluation_forward, training_forward
+
+            if probe is not None:
+                raise ValueError("boundary compute does not support layer intervention probes")
+            if tokens.ndim != 2 or not tokens.shape[0] or not tokens.shape[1]:
+                raise ValueError("expected a nonempty batch of raw-byte sequences")
+            if self.training:
+                return training_forward(self, tokens, targets)
+            return evaluation_forward(self, tokens)
         length = tokens.shape[1]
         x, mask = self._backbone_inputs(tokens)
         if probe is not None:
@@ -230,6 +300,11 @@ class NexusExpanseByteCore(nn.Module):
         was_training = self.training
         self.eval()
         try:
+            if self.lower_dim or self.upper_moe_experts and self.boundary_gate is not None:
+                from nexus_expanse.boundary_compute import calibrate_gates
+
+                calibrate_gates(self, train_batches[:max_batches])
+                return
             for layer_idx, layer in enumerate(self.layers):
                 if not layer.ffn.enable_skip:
                     continue

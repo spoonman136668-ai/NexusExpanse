@@ -164,7 +164,7 @@ class CausalKVCache:
             context = _write_attention(q, k, v, keys[None], values[None], pos).reshape(1, -1)
             x = x + attn.out_proj(context)
             h = layer.ffn_norm(x)
-            x = x + layer.ffn.fc2(F.silu(layer.ffn.fc1(h)))
+            x = x + layer.ffn.project(h)
         return F.linear(m.out_norm(x), m.readout_weight)[0]
 
     def _step(self, byte):
@@ -200,7 +200,7 @@ class CausalKVCache:
                 slot = self.active[i] % 32
                 tile = x.new_zeros(32,m.dim)
                 tile[slot] = scratch[pos]
-                x = x + layer.ffn.fc2(F.silu(layer.ffn.fc1(tile)))[slot]
+                x = x + layer.ffn.project(tile)[slot]
                 self.active[i] += 1
         scratch.zero_()
         scratch[pos] = m.out_norm(x)
@@ -253,7 +253,7 @@ class CandidateKVCache:
 
     @staticmethod
     def _feed_forward(layer, x):
-        return x + layer.ffn.fc2(F.silu(layer.ffn.fc1(layer.ffn_norm(x))))
+        return x + layer.ffn.project(layer.ffn_norm(x))
 
     def _rebuild_window(self, tokens, *, refill):
         model = self.model

@@ -101,7 +101,25 @@ def add_optimizer_arguments(parser):
     parser.add_argument("--muon-momentum", type=muon_momentum, default=DEFAULT_MUON_MOMENTUM)
 
 
+def add_upcycle_arguments(parser):
+    parser.add_argument("--upcycle-moe-experts", type=int, default=0, help="number of full-width cloned experts")
+    parser.add_argument("--upcycle-top-k", type=int, default=2, help="experts evaluated per routed row")
+    parser.add_argument("--upcycle-cut", type=int, help="first upcycled layer (defaults to the native boundary or halfway)")
+    parser.add_argument("--upcycle-noise-std", type=float, default=0.0, help="seeded expert jitter")
+    parser.add_argument("--upcycle-router-noise-std", type=float, default=0.0, help="seeded router-only jitter")
+    parser.add_argument("--upcycle-balance-coeff", type=float, default=0.01, help="training load-balance coefficient")
+
+
+def upcycle_options(args):
+    return dict(n_experts=args.upcycle_moe_experts, top_k=args.upcycle_top_k, cut=args.upcycle_cut,
+                noise_std=args.upcycle_noise_std, router_noise_std=args.upcycle_router_noise_std,
+                balance_coeff=args.upcycle_balance_coeff)
+
+
 def add_scaling_arguments(parser):
+    add_upcycle_arguments(parser)
+    parser.add_argument("--upcycle-router-warmup-steps", type=int, default=0,
+                        help="optimizer updates with only routers trainable")
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
@@ -354,20 +372,46 @@ def training_rows(data, geometry, step, *, focus_domain="all"):
     return rows
 
 
+def upcycle_training_rows(data, geometry, step, *, focus_domain="all"):
+    if STREAM in data or focus_domain != "all":
+        if focus_domain == "math":
+            raise ValueError("sparse upcycling does not support math-only training")
+        return training_rows(data, geometry, step, focus_domain=focus_domain)
+    width = len(DOMAINS) * geometry.batch_per_domain
+    first, end = step * width, (step + 1) * width
+    math_first, math_end = first * 15 // 100, end * 15 // 100
+    non_math = tuple(domain for domain in DOMAINS if domain != "math")
+    blocks = [(domain, i // len(non_math)) for i in range(first - math_first, end - math_end)
+              for domain in (non_math[i % len(non_math)],)]
+    blocks.extend(("math", i) for i in range(math_first, math_end))
+    rows = []
+    for domain, index in blocks:
+        raw = data[domain]
+        count = (len(raw) - 1) // geometry.context
+        if count < 1:
+            raise ValueError(f"upcycling requires at least one full training window for {domain}")
+        rows.append((raw, shuffled_index(index, count, geometry.seed + DOMAINS.index(domain))))
+    return rows
+
+
 def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None):
+    upcycled = bool(getattr(model, "upper_moe_experts", 0))
     regularize = vicreg is not None and vicreg.weight and model.training
     with torch.autocast(device.type, dtype=torch.bfloat16, enabled=dtype == "bf16"):
         if regularize:
             outputs, hidden = forward_with_pre_norm(model, batch[:, :-1])
             out = outputs[0]
         else:
-            out = model.forward_neural(batch[:, :-1])[0]
+            outputs = model.forward_neural(batch[:, :-1])
+            out = outputs[0]
         if alpha:
             log_native = out[keep].float().log_softmax(-1) + math.log1p(-alpha)
             log_prior = prior[batch[:, :-1][keep]] + math.log(alpha)
             loss = F.nll_loss(torch.logaddexp(log_native, log_prior), batch[:, 1:][keep], reduction=reduction)
         else:
             loss = F.cross_entropy(out[keep], batch[:, 1:][keep], reduction=reduction)
+    if upcycled and model.training:
+        loss = loss + (outputs[2] * keep.sum() if reduction == "sum" else outputs[2])
     if regularize:
         penalty = vicreg.penalty(hidden, keep)
         loss = loss + (penalty * keep.sum() if reduction == "sum" else penalty)
@@ -500,6 +544,10 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity["focus_domain"] = args.focus_domain
     if args.keep_last_checkpoint:
         identity["keep_last_checkpoint"] = True
+    if getattr(args, "upcycle_moe_experts", 0):
+        identity["upcycle"] = dict(**upcycle_options(args), seed=geometry.seed)
+    if getattr(args, "upcycle_router_warmup_steps", 0):
+        identity["upcycle_router_warmup_steps"] = args.upcycle_router_warmup_steps
     if args.vicreg.weight:
         identity["vicreg"] = asdict(args.vicreg)
     return identity
@@ -526,6 +574,9 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     else:
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
         optimizer_rates = ((optimizer, args.lr),)
+    warmup = getattr(args, "upcycle_router_warmup_steps", 0)
+    sparse = getattr(model, "upper_moe_experts", 0)
+    row_source = upcycle_training_rows if sparse else training_rows
     scheduled = args.lr_schedule != "constant"
     ema = ParameterEMA(model, args.ema_decay) if args.ema_decay else None
     total_steps = geometry.epochs * geometry.steps_per_epoch
@@ -537,13 +588,21 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
         start_hash = state_hash(model)
         first = (number - 1) * geometry.steps_per_epoch
         steps = sorted({int(state["step"]) for part, _ in optimizer_rates for state in part.state.values()})
-        if steps != ([first] if first else []):
+        if sparse:
+            valid_steps = not steps if not first else bool(steps) and all(0 < step <= first for step in steps)
+        else:
+            valid_steps = steps == ([first] if first else [])
+        if not valid_steps:
             raise ValueError("optimizer step counter does not match the epoch cursor")
         losses = []
         alphas = []
         rates = []
         muon_rates = []
         for index in range(first, first + geometry.steps_per_epoch):
+            if warmup and (index == first or index == warmup):
+                from nexus_expanse.upcycling import router_warmup
+
+                router_warmup(model, index < warmup)
             optimizer.zero_grad(set_to_none=True)
             if scheduled:
                 for part, base_lr in optimizer_rates:
@@ -559,7 +618,7 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             alpha = prior_alpha * remaining / (geometry.steps_per_epoch - 1) if number == 1 and remaining > 0 else 0.0
             alphas.append(alpha)
             first_micro = index * geometry.grad_accum
-            microbatches = [training_rows(train, geometry, micro, focus_domain=args.focus_domain)
+            microbatches = [row_source(train, geometry, micro, focus_domain=args.focus_domain)
                             for micro in range(first_micro, first_micro + geometry.grad_accum)]
             if geometry.grad_accum == 1:
                 batch, keep, valid = make_batch(microbatches[0], geometry.context, device)
@@ -674,6 +733,16 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
+        from nexus_expanse.upcycling import validate_options
+
+        upcycle = upcycle_options(args)
+        validate_options(upcycle["n_experts"], upcycle["top_k"], upcycle["noise_std"],
+                         upcycle["router_noise_std"], upcycle["balance_coeff"],
+                         args.upcycle_router_warmup_steps, upcycle["cut"])
+        if (args.upcycle_moe_experts or args.upcycle_router_warmup_steps) and not args.init_snapshot:
+            raise ValueError("upcycling and router warmup require --init-snapshot")
+        if args.upcycle_router_warmup_steps and args.upcycle_router_warmup_steps >= args.epochs * args.steps_per_epoch:
+            raise ValueError("router warmup must leave at least one joint training update")
     except ValueError as exc:
         p.error(str(exc))
     if not 0 <= args.ema_decay < 1:
@@ -724,6 +793,12 @@ def main(argv=None):
             snapshot, snapshot_sha = read_init_snapshot(args.init_snapshot) if args.init_snapshot else (None, None)
             if args.cold_init_snapshot_sha256 is not None and snapshot_sha != args.cold_init_snapshot_sha256:
                 raise ValueError("initial snapshot SHA-256 changed before cold evaluation")
+            if args.upcycle_moe_experts:
+                from nexus_expanse.upcycling import upcycle_runtime
+
+                snapshot = upcycle_runtime(snapshot, seed=geometry.seed, **upcycle)
+            if args.upcycle_router_warmup_steps and not getattr(snapshot.backbone, "upper_moe_experts", 0):
+                raise ValueError("router warmup requires an upcycled snapshot")
             if skill is not None:
                 skill_heads = skill.core.layers[0].attn.num_heads
                 if args.n_heads is not None and args.n_heads != skill_heads:

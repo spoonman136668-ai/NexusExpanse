@@ -115,14 +115,19 @@ class NexusExpanseUnified:
         self.reasoning = (SleepHopfieldMemory if sleep_budget else HopfieldVSAMemory)(self.backbone)
         self.arbitrator = ReliabilityArbitrator()
         if isinstance(backbone, NexusExpanseByteCore):
+            from nexus_expanse.upper_moe import SparseUpperFFN
+
             for layer in backbone.layers:
-                if not isinstance(layer.ffn.fc1, (DirectMonarchLinear, torch.nn.Linear)):
+                if not (isinstance(layer.ffn, SparseUpperFFN)
+                        or isinstance(layer.ffn.fc1, (DirectMonarchLinear, torch.nn.Linear))):
                     raise ValueError("unsupported unified attention feed-forward layout")
                 layer.ffn.enable_skip = True
                 layer.ffn.tau_eval.fill_(-math.inf)
         self.stream = _stream_for(backbone, fast_decode=fast_decode)
         # The reader calls the runtime without retaining the active model in a cycle.
         self.reader = _PrefillPatchReader(proxy(self), counts, kv_cache=self.stream)
+        if getattr(backbone, "boundary_gate", None) is not None:
+            self.reader.minimum_probability = 2.0
         self._history = deque(maxlen=self.episodic.max_order)
         self._previous = None
 
@@ -185,14 +190,29 @@ class NexusExpanseUnified:
     def _config(self):
         model = self.backbone
         layer = model.layers[0]
-        fc1 = layer.ffn.fc1
-        hidden = fc1.out_features if isinstance(fc1, torch.nn.Linear) else fc1.out_dim
-        shape = dict(n_layers=len(model.layers), dim=model.dim, ffn_mult=hidden // model.dim)
+        if isinstance(model, NexusExpanseByteCore) and model.lower_dim:
+            layer = model.layers[model.boundary_upper_start]
+        if isinstance(model, NexusExpanseByteCore) and model.upper_moe_experts:
+            dense, ffn_mult = model.ffn_kind == "dense", model.ffn_mult
+        else:
+            fc1 = layer.ffn.fc1
+            dense = isinstance(fc1, torch.nn.Linear)
+            hidden = fc1.out_features if dense else fc1.out_dim
+            ffn_mult = hidden // model.dim
+        shape = dict(n_layers=len(model.layers), dim=model.dim, ffn_mult=ffn_mult)
         if isinstance(model, NexusExpanseByteCore):
-            if isinstance(fc1, torch.nn.Linear):
+            if dense:
                 shape["ffn_kind"] = "dense"
             if model.readout is not None:
                 shape["untied_readout"] = True
+            if model.boundary_gate is not None:
+                shape.update(boundary_upper_start=model.boundary_upper_start, boundary_mode=model.boundary_mode,
+                             boundary_stride_cap=model.boundary_stride_cap)
+            if model.lower_dim:
+                shape.update(lower_dim=model.lower_dim, lower_heads=model.lower_heads)
+            if model.upper_moe_experts:
+                shape.update(upper_moe_experts=model.upper_moe_experts, upper_moe_top_k=model.upper_moe_top_k,
+                             upper_moe_aux_weight=model.upper_moe_aux_weight, upcycle_cut=model.upcycle_cut)
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)
         if isinstance(model, HybridDeltaAttentionCore):
             return "hybrid", dict(dim=model.dim, n_heads=model.n_heads, ffn_mult=model.ffn_mult,
@@ -204,7 +224,7 @@ class NexusExpanseUnified:
         dim = config["dim"]
         if (kind == "attention" and 32 <= dim <= 1024 and 2 <= config["n_layers"] <= 16
                 and 8 <= config["max_seq_len"] <= 4096 and config["ffn_mult"] == 2):
-            if dim <= 512 and config["n_layers"] <= 8:
+            if dim <= 512 and config["n_layers"] <= 8 and not config.get("upper_moe_experts"):
                 return cls.SMALL_ATTENTION_SNAPSHOT_LIMIT
             return cls.SNAPSHOT_LIMIT
         if (kind == "hybrid" and 512 < dim <= 1024 and config["ffn_mult"] == 2
@@ -231,6 +251,10 @@ class NexusExpanseUnified:
             preceding_forecast=self._previous,
             delta_state=self.stream.states if kind == "delta" else None,
         )
+        if getattr(self.backbone, "boundary_gate", None) is not None:
+            cursor = self.stream.cursor()
+            if cursor is not None:
+                payload["boundary_cursor"] = cursor
         if self.sleep_budget:
             payload["sleep_budget"] = True
         if snapshot_quant != "fp32":
@@ -305,6 +329,8 @@ class NexusExpanseUnified:
                            or not torch.isfinite(t).all() or (t < 0).any()
                            or not torch.isclose(t.sum(), t.new_tensor(1.0)) for t in (patch, memory))):
                 raise ValueError("invalid preceding forecast")
+        if getattr(backbone, "boundary_gate", None) is not None and pending is not None:
+            raise ValueError("boundary snapshots require every observed byte")
         restored.reader.events.extend(events)
         restored.reader.previous, restored.reader.pending = previous, pending
         restored.reader.deep_calls = calls
@@ -324,7 +350,9 @@ class NexusExpanseUnified:
                 active = backbone if device.type == "cpu" else deepcopy(backbone).to(device)
             restored.stream = _stream_for(active, fast_decode=fast_decode, **cache_options)
             restored.reader.cache = restored.stream
-        if saved["kind"] in ("attention", "hybrid"):
+        if getattr(backbone, "boundary_gate", None) is not None and "boundary_cursor" in saved:
+            restored.stream.restore_cursor(saved["boundary_cursor"], len(events))
+        elif saved["kind"] in ("attention", "hybrid"):
             if events and getattr(restored.stream, "batched", False):
                 restored.stream.rebuild(events)
             else:
