@@ -1,0 +1,1409 @@
+{
+  "schema": "nexus-expanse/phase81c-hadamard-ablation-dev/v1",
+  "source_sha": "61babf85adae8910fafe3215652bf82087171022",
+  "source_tree": "e02a407e98a7efc2cb4cf4ec6d894eb3f9cd45b4",
+  "base_sha": "2f2557f349b0af1aa2c2d57cbcbd0c5e85bac4a8",
+  "phase81_receipt_sha256": "b753d2c44a17c556031af1a4ebc5385f25a1bcdb08bf17679bc95d3fa5a8e9b8",
+  "python": "3.12.14",
+  "torch": "2.10.0+cpu",
+  "machine": "x86_64",
+  "seeds": [
+    9301,
+    9302,
+    9303,
+    9304,
+    9305
+  ],
+  "geometry": {
+    "n_layers": 6,
+    "dim": 64,
+    "n_heads": 4,
+    "ffn_mult": 2,
+    "ffn_kind": "dense",
+    "dropout": 0.0,
+    "enable_skip": false,
+    "max_seq_len": 48,
+    "use_sdpa": true,
+    "fixed_eval_geometry": true,
+    "boundary_upper_start": 4,
+    "lower_dim": 48,
+    "lower_heads": 4
+  },
+  "arms": {
+    "A": {},
+    "B": {
+      "holographic_modes": 1
+    },
+    "C": {
+      "holographic_modes": 4,
+      "holographic_top_k": 1,
+      "holographic_bias_gamma": 0.005
+    }
+  },
+  "steps_per_arm": 96,
+  "corpus": {
+    "splits": {
+      "fit": {
+        "prose": {
+          "bytes": 40960,
+          "sha256": "d04cb66e0021c49e9f77929415d81cc1a9c5e0878f231d5d1ed3f795452b1364"
+        },
+        "code": {
+          "bytes": 25600,
+          "sha256": "e170ba7f3eb430a291b25a019bd43ea30fa34df2aab0bfd9390ef722118dde31"
+        },
+        "instruction": {
+          "bytes": 20480,
+          "sha256": "b86f0d7c4b185bf8012e1f9992f8f152d46666a7a332962c8de4267fa45c391c"
+        },
+        "math": {
+          "bytes": 15360,
+          "sha256": "bdfabf3bdd791852eaef3425c22cbd7f2d94c79962524418ddda302becd04be2"
+        }
+      },
+      "check": {
+        "prose": {
+          "bytes": 7680,
+          "sha256": "2248e3b205e35ce7bb0eef7eb2c5fcae0a375644455331951d875041941b0df7"
+        },
+        "code": {
+          "bytes": 4800,
+          "sha256": "02cebe80439c609e4aa78b0005a78cc78bf8eda0e36e8ac6c91db688506c53e8"
+        },
+        "instruction": {
+          "bytes": 3840,
+          "sha256": "6b20ffd6f0a3d13d73344ad43b07124d27e3057ec4e7806df09fba8cff093c71"
+        },
+        "math": {
+          "bytes": 2880,
+          "sha256": "dd24935fdb561f1ecbebb3e6ab0ecb44f164c1dfe3b896a425a36fc4a04fda93"
+        }
+      }
+    },
+    "shared_32_byte_windows": {
+      "prose": 0,
+      "code": 0,
+      "instruction": 0,
+      "math": 0
+    }
+  },
+  "math_target_byte_share": 0.15,
+  "held_out_target_bytes": {
+    "prose": 768,
+    "code": 480,
+    "instruction": 384,
+    "math": 288
+  },
+  "prefix_probes": {
+    "A": {
+      "probes": 100,
+      "exact": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "B": {
+      "probes": 100,
+      "exact": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "C": {
+      "probes": 100,
+      "exact": 100,
+      "fails": [],
+      "max_diff": 0.0
+    }
+  },
+  "fwht": {
+    "64": {
+      "block": 64,
+      "inverse_max_abs": 2.980232238769531e-07,
+      "gram_max_abs": 0.0,
+      "passed": true
+    },
+    "768": {
+      "block": 256,
+      "inverse_max_abs": 4.172325134277344e-07,
+      "gram_max_abs": 0.0,
+      "passed": true
+    },
+    "1024": {
+      "block": 1024,
+      "inverse_max_abs": 4.76837158203125e-07,
+      "gram_max_abs": 0.0,
+      "passed": true
+    }
+  },
+  "donor_forward_calls": 0,
+  "per_seed": [
+    {
+      "seed": 9301,
+      "arms": {
+        "A": {
+          "bpb": {
+            "prose": 4.733417617838676,
+            "code": 5.653057351109658,
+            "instruction": 5.54989699764262,
+            "math": 5.51370496859505,
+            "aggregate": 5.243666529730666
+          },
+          "mode_load": {},
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "a75261a3dd5c994c0ddfa465c62505491f7ee3d03f2547ac4a2d1ef6dff26937",
+            "int8_sha256": "c687350e9cd95add1b877d6965dd42fde89cfe82f37866c7af50420e1386fe22",
+            "int8_bytes": 278455,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 25.797048916350224,
+          "parameters": 163943,
+          "router_parameters": 0,
+          "router_buffer_elements": 0,
+          "parameter_overhead_vs_dense": 0.0,
+          "added_kv_bytes_vs_dense": 0
+        },
+        "B": {
+          "bpb": {
+            "prose": 4.724420861406742,
+            "code": 5.695337909963072,
+            "instruction": 5.545081139453159,
+            "math": 5.470539730985597,
+            "aggregate": 5.243200009591937
+          },
+          "mode_load": {},
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "ef1dc3e27d06e88f1706f4e1adb6542a226dc5e1a698c6e2f2efd48d833dd19a",
+            "int8_sha256": "9206c07287f20e419dcdf5b542c5f5fb68bea775f08e1fdb98406665957bccff",
+            "int8_bytes": 280371,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 28.645382197434326,
+          "parameters": 164199,
+          "router_parameters": 0,
+          "router_buffer_elements": 0,
+          "parameter_overhead_vs_dense": 0.0015615183325912055,
+          "added_kv_bytes_vs_dense": 0
+        },
+        "C": {
+          "bpb": {
+            "prose": 4.722711353857165,
+            "code": 5.623654853152851,
+            "instruction": 5.5129561561331935,
+            "math": 5.435304269442127,
+            "aggregate": 5.212885126474037
+          },
+          "mode_load": {
+            "4": {
+              "assignments": [
+                0,
+                561,
+                0,
+                0
+              ],
+              "fractions": [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              "router_bias": [
+                0.47999969124794006,
+                -0.47999969124794006,
+                0.4699997007846832,
+                0.47999969124794006
+              ]
+            },
+            "5": {
+              "assignments": [
+                0,
+                561,
+                0,
+                0
+              ],
+              "fractions": [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              "router_bias": [
+                0.47999969124794006,
+                -0.47999969124794006,
+                0.4299997389316559,
+                0.47999969124794006
+              ]
+            }
+          },
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "a6bb16aef793d2a007ae0a6ede6102aee3165460ae94a0b1c56ccc0e878215a9",
+            "int8_sha256": "8681be5d2bc0674728a21ae4fc31fd92eca60e11e5f4632fac2423ac52d0dd17",
+            "int8_bytes": 284379,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 30.137609708617674,
+          "parameters": 165479,
+          "router_parameters": 512,
+          "router_buffer_elements": 16,
+          "parameter_overhead_vs_dense": 0.009369109995547234,
+          "added_kv_bytes_vs_dense": 0
+        }
+      },
+      "bpb_deltas": {
+        "B_vs_A": {
+          "prose": -0.00899675643193465,
+          "code": 0.042280558853414085,
+          "instruction": -0.00481585818946062,
+          "math": -0.04316523760945312,
+          "aggregate": -0.000466520138728832
+        },
+        "C_vs_A": {
+          "prose": -0.0107062639815112,
+          "code": -0.029402497956807494,
+          "instruction": -0.036940841509426114,
+          "math": -0.07840069915292336,
+          "aggregate": -0.030781403256629147
+        },
+        "B_vs_C": {
+          "prose": 0.00170950754957655,
+          "code": 0.07168305681022158,
+          "instruction": 0.032124983319965494,
+          "math": 0.03523546154347024,
+          "aggregate": 0.030314883117900315
+        }
+      },
+      "cpu_step_time_ratios": {
+        "B_vs_A": 1.1104131441669989,
+        "C_vs_A": 1.1682580362715982,
+        "B_vs_C": 0.9504862022698285
+      },
+      "execution_order": [
+        "A",
+        "B",
+        "C"
+      ],
+      "b_aggregate_win": true,
+      "b_protected_pass": false,
+      "b_matched_win": false,
+      "b_strict_matched_win": false,
+      "b_footprint_pass": true,
+      "phase81_replication": {
+        "A": {
+          "bpb_exact": true,
+          "int8_sha256_exact": true,
+          "fp32_sha256_exact": true
+        },
+        "C": {
+          "bpb_exact": true,
+          "int8_sha256_exact": true,
+          "fp32_sha256_exact": true,
+          "mode_load_exact": true
+        }
+      }
+    },
+    {
+      "seed": 9302,
+      "arms": {
+        "A": {
+          "bpb": {
+            "prose": 4.946995648673862,
+            "code": 6.086381398570573,
+            "instruction": 6.0191465010422665,
+            "math": 5.840686983547965,
+            "aggregate": 5.580325956852836
+          },
+          "mode_load": {},
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "275f6ee60c5335d81e79d671a50e010a629b9c49769c3c1c6f86474e956b1ece",
+            "int8_sha256": "eb35ab653afdbebc49e6b4ebba40e1b86dc7ec26156f850f2c1d5bdc9b06c056",
+            "int8_bytes": 278455,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 26.281975594277657,
+          "parameters": 163943,
+          "router_parameters": 0,
+          "router_buffer_elements": 0,
+          "parameter_overhead_vs_dense": 0.0,
+          "added_kv_bytes_vs_dense": 0
+        },
+        "B": {
+          "bpb": {
+            "prose": 5.1213313661657764,
+            "code": 6.053733587991984,
+            "instruction": 5.990090376144297,
+            "math": 5.906159402870229,
+            "aggregate": 5.645907929123701
+          },
+          "mode_load": {},
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "6a3358a1e0bf465349d070eb1f30f168bbca1b9d70bd3252858472da3c89a2b2",
+            "int8_sha256": "3eda1d4415743080913f195ce522fedc0fbeb733c09cf48a795927d705262aa9",
+            "int8_bytes": 280371,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 29.14645315695452,
+          "parameters": 164199,
+          "router_parameters": 0,
+          "router_buffer_elements": 0,
+          "parameter_overhead_vs_dense": 0.0015615183325912055,
+          "added_kv_bytes_vs_dense": 0
+        },
+        "C": {
+          "bpb": {
+            "prose": 5.049850560952969,
+            "code": 6.130591258801367,
+            "instruction": 6.02352036381901,
+            "math": 5.911993742318099,
+            "aggregate": 5.644091173193046
+          },
+          "mode_load": {
+            "4": {
+              "assignments": [
+                0,
+                561,
+                0,
+                0
+              ],
+              "fractions": [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              "router_bias": [
+                0.44999971985816956,
+                -0.4399997293949127,
+                0.4299997389316559,
+                0.47999969124794006
+              ]
+            },
+            "5": {
+              "assignments": [
+                0,
+                0,
+                0,
+                561
+              ],
+              "fractions": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "router_bias": [
+                0.47999969124794006,
+                0.47999969124794006,
+                0.47999969124794006,
+                -0.47999969124794006
+              ]
+            }
+          },
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "4731e40d4dc8e096ccb7a98e32708643341de28a847bb04f2df3f143ff040805",
+            "int8_sha256": "48eef847e2a0c8970ce873363d6fdc6e3b21577be6345da6d6af6775bddc747a",
+            "int8_bytes": 284379,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 30.43669321868947,
+          "parameters": 165479,
+          "router_parameters": 512,
+          "router_buffer_elements": 16,
+          "parameter_overhead_vs_dense": 0.009369109995547234,
+          "added_kv_bytes_vs_dense": 0
+        }
+      },
+      "bpb_deltas": {
+        "B_vs_A": {
+          "prose": 0.174335717491914,
+          "code": -0.03264781057858901,
+          "instruction": -0.02905612489796905,
+          "math": 0.06547241932226466,
+          "aggregate": 0.0655819722708646
+        },
+        "C_vs_A": {
+          "prose": 0.10285491227910626,
+          "code": 0.04420986023079365,
+          "instruction": 0.0043738627767435645,
+          "math": 0.07130675877013459,
+          "aggregate": 0.06376521634020982
+        },
+        "B_vs_C": {
+          "prose": 0.07148080521280775,
+          "code": -0.07685767080938266,
+          "instruction": -0.03342998767471261,
+          "math": -0.0058343394478699295,
+          "aggregate": 0.0018167559306547787
+        }
+      },
+      "cpu_step_time_ratios": {
+        "B_vs_A": 1.1089901918674845,
+        "C_vs_A": 1.1580823941300826,
+        "B_vs_C": 0.9576090591555234
+      },
+      "execution_order": [
+        "C",
+        "B",
+        "A"
+      ],
+      "b_aggregate_win": false,
+      "b_protected_pass": false,
+      "b_matched_win": false,
+      "b_strict_matched_win": false,
+      "b_footprint_pass": true,
+      "phase81_replication": {
+        "A": {
+          "bpb_exact": true,
+          "int8_sha256_exact": true,
+          "fp32_sha256_exact": true
+        },
+        "C": {
+          "bpb_exact": true,
+          "int8_sha256_exact": true,
+          "fp32_sha256_exact": true,
+          "mode_load_exact": true
+        }
+      }
+    },
+    {
+      "seed": 9303,
+      "arms": {
+        "A": {
+          "bpb": {
+            "prose": 4.772651676014708,
+            "code": 6.172089984523959,
+            "instruction": 5.649650718761367,
+            "math": 6.139580447996664,
+            "aggregate": 5.502950377488646
+          },
+          "mode_load": {},
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "a35c25f438482f2c8fa819266863d9c1099b0d77014a6480cc07d96cb1e94a34",
+            "int8_sha256": "6eb8ea2ba40e6b704c61ea660db45f8f2b3e51890500c7ab3c644111245ec054",
+            "int8_bytes": 278455,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 25.827403759649314,
+          "parameters": 163943,
+          "router_parameters": 0,
+          "router_buffer_elements": 0,
+          "parameter_overhead_vs_dense": 0.0,
+          "added_kv_bytes_vs_dense": 0
+        },
+        "B": {
+          "bpb": {
+            "prose": 4.739971532697757,
+            "code": 6.136995204788894,
+            "instruction": 5.608827540891364,
+            "math": 6.003241545490474,
+            "aggregate": 5.452489154278171
+          },
+          "mode_load": {},
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "498aa677d6301f6249beee6ebb33fd232a07ab5c6e18b2ab99a60e64cd5d0aed",
+            "int8_sha256": "26d527a13b821107bb8381b10d9d56e7248b0e52f3bf73fd0ad08428e58964a6",
+            "int8_bytes": 280371,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 28.96368873886483,
+          "parameters": 164199,
+          "router_parameters": 0,
+          "router_buffer_elements": 0,
+          "parameter_overhead_vs_dense": 0.0015615183325912055,
+          "added_kv_bytes_vs_dense": 0
+        },
+        "C": {
+          "bpb": {
+            "prose": 4.689202254163056,
+            "code": 6.07058995156835,
+            "instruction": 5.577701088842308,
+            "math": 5.849014383502742,
+            "aggregate": 5.386220764851183
+          },
+          "mode_load": {
+            "4": {
+              "assignments": [
+                0,
+                156,
+                405,
+                0
+              ],
+              "fractions": [
+                0.0,
+                0.27807486631016043,
+                0.7219251336898396,
+                0.0
+              ],
+              "router_bias": [
+                0.4699997007846832,
+                -0.47999969124794006,
+                0.4599997103214264,
+                0.47999969124794006
+              ]
+            },
+            "5": {
+              "assignments": [
+                561,
+                0,
+                0,
+                0
+              ],
+              "fractions": [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "router_bias": [
+                -0.47999969124794006,
+                0.47999969124794006,
+                0.47999969124794006,
+                0.47999969124794006
+              ]
+            }
+          },
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "34898a99421de22a84e6b42e56554008c286bf32e6db98717a750f5b32ae547f",
+            "int8_sha256": "f91ed82272782346e1d0774beb4c009b9d35a48c38d01e8a6204cafe0e45ab6d",
+            "int8_bytes": 284379,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 31.35965186462878,
+          "parameters": 165479,
+          "router_parameters": 512,
+          "router_buffer_elements": 16,
+          "parameter_overhead_vs_dense": 0.009369109995547234,
+          "added_kv_bytes_vs_dense": 0
+        }
+      },
+      "bpb_deltas": {
+        "B_vs_A": {
+          "prose": -0.03268014331695124,
+          "code": -0.03509477973506492,
+          "instruction": -0.04082317787000278,
+          "math": -0.13633890250619007,
+          "aggregate": -0.0504612232104753
+        },
+        "C_vs_A": {
+          "prose": -0.08344942185165216,
+          "code": -0.10150003295560861,
+          "instruction": -0.07194962991905918,
+          "math": -0.2905660644939223,
+          "aggregate": -0.11672961263746284
+        },
+        "B_vs_C": {
+          "prose": 0.05076927853470092,
+          "code": 0.06640525322054369,
+          "instruction": 0.031126452049056397,
+          "math": 0.15422716198773223,
+          "aggregate": 0.06626838942698754
+        }
+      },
+      "cpu_step_time_ratios": {
+        "B_vs_A": 1.1214324524602584,
+        "C_vs_A": 1.2142007054391821,
+        "B_vs_C": 0.9235972664458558
+      },
+      "execution_order": [
+        "A",
+        "B",
+        "C"
+      ],
+      "b_aggregate_win": true,
+      "b_protected_pass": true,
+      "b_matched_win": true,
+      "b_strict_matched_win": true,
+      "b_footprint_pass": true,
+      "phase81_replication": {
+        "A": {
+          "bpb_exact": true,
+          "int8_sha256_exact": true,
+          "fp32_sha256_exact": true
+        },
+        "C": {
+          "bpb_exact": true,
+          "int8_sha256_exact": true,
+          "fp32_sha256_exact": true,
+          "mode_load_exact": true
+        }
+      }
+    },
+    {
+      "seed": 9304,
+      "arms": {
+        "A": {
+          "bpb": {
+            "prose": 4.714305529813594,
+            "code": 5.604272408400612,
+            "instruction": 5.410860031309694,
+            "math": 5.358976993128005,
+            "aggregate": 5.1728088692567304
+          },
+          "mode_load": {},
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "ec34757da839bc25d97237c7d7e82c6aad17fd521cee388a5dfa9a576a7a0344",
+            "int8_sha256": "5844d71de570f4a0c739949031ed427d2c63810d52510c0d456603fc7d58c9cf",
+            "int8_bytes": 278455,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 26.602938959361683,
+          "parameters": 163943,
+          "router_parameters": 0,
+          "router_buffer_elements": 0,
+          "parameter_overhead_vs_dense": 0.0,
+          "added_kv_bytes_vs_dense": 0
+        },
+        "B": {
+          "bpb": {
+            "prose": 4.689358758375341,
+            "code": 5.686433680197301,
+            "instruction": 5.3488902106549014,
+            "math": 5.4411279459656425,
+            "aggregate": 5.183299157425289
+          },
+          "mode_load": {},
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "907ad135d64075725b6260686b3bab16607a24056872ba7774fcf89f3dd1ece1",
+            "int8_sha256": "edc6b6c7328d9b708ad51f99e52699345bf0a150feb3b137c98ba8378056cb8d",
+            "int8_bytes": 280371,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 30.490613479135693,
+          "parameters": 164199,
+          "router_parameters": 0,
+          "router_buffer_elements": 0,
+          "parameter_overhead_vs_dense": 0.0015615183325912055,
+          "added_kv_bytes_vs_dense": 0
+        },
+        "C": {
+          "bpb": {
+            "prose": 4.641594360716515,
+            "code": 5.65162645545448,
+            "instruction": 5.302616214648452,
+            "math": 5.339398144188482,
+            "aggregate": 5.130977322708189
+          },
+          "mode_load": {
+            "4": {
+              "assignments": [
+                0,
+                0,
+                0,
+                561
+              ],
+              "fractions": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "router_bias": [
+                0.47999969124794006,
+                0.47999969124794006,
+                0.47999969124794006,
+                -0.47999969124794006
+              ]
+            },
+            "5": {
+              "assignments": [
+                0,
+                0,
+                561,
+                0
+              ],
+              "fractions": [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              "router_bias": [
+                0.47999969124794006,
+                0.4699997007846832,
+                -0.47999969124794006,
+                0.47999969124794006
+              ]
+            }
+          },
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "0dbebdcf8460b79f3d217eb67c053ace8fecbd36abe1477a81aaca9d40fc6f0b",
+            "int8_sha256": "d29f891b8c5989405fdf5f4e8597c2c4055a036b128fd74a8fab1bf37c0ffe73",
+            "int8_bytes": 284379,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 32.143331136164,
+          "parameters": 165479,
+          "router_parameters": 512,
+          "router_buffer_elements": 16,
+          "parameter_overhead_vs_dense": 0.009369109995547234,
+          "added_kv_bytes_vs_dense": 0
+        }
+      },
+      "bpb_deltas": {
+        "B_vs_A": {
+          "prose": -0.024946771438253634,
+          "code": 0.0821612717966893,
+          "instruction": -0.06196982065479251,
+          "math": 0.08215095283763763,
+          "aggregate": 0.010490288168558237
+        },
+        "C_vs_A": {
+          "prose": -0.07271116909707942,
+          "code": 0.04735404705386781,
+          "instruction": -0.10824381666124161,
+          "math": -0.01957884893952322,
+          "aggregate": -0.04183154654854171
+        },
+        "B_vs_C": {
+          "prose": 0.047764397658825786,
+          "code": 0.034807224742821496,
+          "instruction": 0.0462739960064491,
+          "math": 0.10172980177716084,
+          "aggregate": 0.052321834717099946
+        }
+      },
+      "cpu_step_time_ratios": {
+        "B_vs_A": 1.1461370311645933,
+        "C_vs_A": 1.208262409851248,
+        "B_vs_C": 0.9485828755573855
+      },
+      "execution_order": [
+        "C",
+        "B",
+        "A"
+      ],
+      "b_aggregate_win": false,
+      "b_protected_pass": false,
+      "b_matched_win": false,
+      "b_strict_matched_win": false,
+      "b_footprint_pass": true,
+      "phase81_replication": {
+        "A": {
+          "bpb_exact": true,
+          "int8_sha256_exact": true,
+          "fp32_sha256_exact": true
+        },
+        "C": {
+          "bpb_exact": true,
+          "int8_sha256_exact": true,
+          "fp32_sha256_exact": true,
+          "mode_load_exact": true
+        }
+      }
+    },
+    {
+      "seed": 9305,
+      "arms": {
+        "A": {
+          "bpb": {
+            "prose": 4.866000075284721,
+            "code": 5.704661777396948,
+            "instruction": 5.7072831369614,
+            "math": 5.465903422683637,
+            "aggregate": 5.333907615257951
+          },
+          "mode_load": {},
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "c564566e493d9d9ffa0114f647279039b8e3266f6d2fc411643636dabcb87584",
+            "int8_sha256": "5cf6fc016d6de640bdead5024db5c6fb96959d10ff0efec5a37be42385ca6338",
+            "int8_bytes": 278455,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 26.421714156943683,
+          "parameters": 163943,
+          "router_parameters": 0,
+          "router_buffer_elements": 0,
+          "parameter_overhead_vs_dense": 0.0,
+          "added_kv_bytes_vs_dense": 0
+        },
+        "B": {
+          "bpb": {
+            "prose": 4.863534875967254,
+            "code": 5.6917111398216775,
+            "instruction": 5.72383749900285,
+            "math": 5.477978668566017,
+            "aggregate": 5.3348060354277935
+          },
+          "mode_load": {},
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "947b7ae1ed915f5a41030f4019ebab8f1db5e509885a43ad8cdc6ca122e4e698",
+            "int8_sha256": "ce5a3f303691e2efeecfb893d65f06b2290e2bc66e0469d1220be36ad79c9785",
+            "int8_bytes": 280371,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 30.44269380082672,
+          "parameters": 164199,
+          "router_parameters": 0,
+          "router_buffer_elements": 0,
+          "parameter_overhead_vs_dense": 0.0015615183325912055,
+          "added_kv_bytes_vs_dense": 0
+        },
+        "C": {
+          "bpb": {
+            "prose": 4.859551069842667,
+            "code": 5.6964176170451895,
+            "instruction": 5.707485388558815,
+            "math": 5.478440957931536,
+            "aggregate": 5.331188053599857
+          },
+          "mode_load": {
+            "4": {
+              "assignments": [
+                0,
+                561,
+                0,
+                0
+              ],
+              "fractions": [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              "router_bias": [
+                0.47999969124794006,
+                -0.47999969124794006,
+                0.4599997103214264,
+                0.44999971985816956
+              ]
+            },
+            "5": {
+              "assignments": [
+                0,
+                0,
+                0,
+                561
+              ],
+              "fractions": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "router_bias": [
+                0.47999969124794006,
+                0.47999969124794006,
+                0.4399997293949127,
+                -0.47999969124794006
+              ]
+            }
+          },
+          "replay": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "kv_bytes": 89280,
+            "fp32_sha256": "8ffb250d1f8cf42fdfd7ee43a216fa6af445212b0eb09c2c11f7f85e89c7df89",
+            "int8_sha256": "553c1e6de587e91d5555484c6099b0b33bd131d7f410bb2e87b9c605165d2cad",
+            "int8_bytes": 284379,
+            "fast_ordinary_max_diff": 0.0,
+            "rolling_exact_repack": true
+          },
+          "cpu_mean_step_ms": 29.3279159385141,
+          "parameters": 165479,
+          "router_parameters": 512,
+          "router_buffer_elements": 16,
+          "parameter_overhead_vs_dense": 0.009369109995547234,
+          "added_kv_bytes_vs_dense": 0
+        }
+      },
+      "bpb_deltas": {
+        "B_vs_A": {
+          "prose": -0.002465199317467359,
+          "code": -0.012950637575270818,
+          "instruction": 0.016554362041450332,
+          "math": 0.012075245882379626,
+          "aggregate": 0.0008984201698423178
+        },
+        "C_vs_A": {
+          "prose": -0.006449005442053846,
+          "code": -0.0082441603517589,
+          "instruction": 0.00020225159741471543,
+          "math": 0.012537535247898468,
+          "aggregate": -0.0027195616580941717
+        },
+        "B_vs_C": {
+          "prose": 0.003983806124586486,
+          "code": -0.004706477223511918,
+          "instruction": 0.016352110444035617,
+          "math": -0.00046228936551884203,
+          "aggregate": 0.0036179818279364895
+        }
+      },
+      "cpu_step_time_ratios": {
+        "B_vs_A": 1.1521846622061922,
+        "C_vs_A": 1.1099929309774423,
+        "B_vs_C": 1.0380108107459716
+      },
+      "execution_order": [
+        "A",
+        "B",
+        "C"
+      ],
+      "b_aggregate_win": false,
+      "b_protected_pass": false,
+      "b_matched_win": false,
+      "b_strict_matched_win": false,
+      "b_footprint_pass": true,
+      "phase81_replication": {
+        "A": {
+          "bpb_exact": true,
+          "int8_sha256_exact": true,
+          "fp32_sha256_exact": true
+        },
+        "C": {
+          "bpb_exact": true,
+          "int8_sha256_exact": true,
+          "fp32_sha256_exact": true,
+          "mode_load_exact": true
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "counts": {
+      "b_aggregate_win": 2,
+      "b_protected_pass": 1,
+      "b_matched_win": 1,
+      "b_strict_matched_win": 1,
+      "b_footprint_pass": 5
+    },
+    "mean_bpb_deltas": {
+      "B_vs_A": {
+        "prose": 0.021049369397461427,
+        "code": 0.008749720552235728,
+        "instruction": -0.024022123914154925,
+        "math": -0.003961104414672257,
+        "aggregate": 0.0052085874520122035
+      },
+      "C_vs_A": {
+        "prose": -0.014092189618638073,
+        "code": -0.009516556795902709,
+        "instruction": -0.04251163474311372,
+        "math": -0.06094026371366716,
+        "aggregate": -0.02565938155210361
+      },
+      "B_vs_C": {
+        "prose": 0.0351415590160995,
+        "code": 0.01826627734813844,
+        "instruction": 0.018489510828958798,
+        "math": 0.05697915929899491,
+        "aggregate": 0.030867969004115814
+      }
+    },
+    "mean_cpu_step_time_ratios": {
+      "B_vs_A": 1.1278314963731055,
+      "C_vs_A": 1.1717592953339107,
+      "B_vs_C": 0.9636572428349129
+    },
+    "phase81_reference_exact": true
+  },
+  "gate_criteria": {
+    "min_matched_wins": 4,
+    "max_protected_bpb_regression": 0.01,
+    "max_parameter_overhead": 0.01,
+    "max_added_kv_bytes": 0
+  },
+  "scientific_gate": "FAIL",
+  "strict_repository_gate": "FAIL",
+  "deployment": "UNVERIFIED",
+  "preregistration_sha": "61babf85adae8910fafe3215652bf82087171022",
+  "raw_utf8": {
+    "vocabulary_size": 256,
+    "tokenizer": false
+  },
+  "qualification": {
+    "bare_pytest": {
+      "command": "pytest -q",
+      "passed": 1195,
+      "warnings": 0,
+      "wall_seconds": 617.07
+    },
+    "stock_backbone_prefix": {
+      "source_sha": "61babf85adae8910fafe3215652bf82087171022",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "native_cli": {
+      "phase81": {
+        "sha": "2f2557f349b0af1aa2c2d57cbcbd0c5e85bac4a8",
+        "native_snapshot_byte_parity": true,
+        "verify_reexport_byte_parity": true,
+        "verify_semantic_parity": true,
+        "generation_semantic_parity": true,
+        "generated_hex": "4444444444a4cdcdcdcdcdcd",
+        "source_snapshot_sha256": "c7af341e7fddf76e4ed56879bc5e60704d90f7f72f99fa76b294d5ccb3aea82e"
+      },
+      "train": {
+        "train": {
+          "command": "train",
+          "saved_snapshot": "trained.int8",
+          "neural_state_sha256": "cd78404d51d57862749d0deb2a4ebd3f35c0bd0a035644e360f037b2ed0cd5e7",
+          "snapshot_sha256": "f8d1e992c9e464dd85a7bb852f900f37667b67ab7665d3067ad3b4a0182a5762",
+          "donor_forward_calls": 0,
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "verify": {
+          "command": "verify",
+          "status": "PASS",
+          "snapshot_bytes": 156120,
+          "snapshot_sha256": "f8d1e992c9e464dd85a7bb852f900f37667b67ab7665d3067ad3b4a0182a5762",
+          "donor_forward_calls": 0,
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "config": {
+          "n_layers": 4,
+          "dim": 32,
+          "ffn_mult": 2,
+          "ffn_kind": "dense",
+          "holographic_modes": 1,
+          "holographic_top_k": 1,
+          "holographic_bias_gamma": 0.01,
+          "n_heads": 4,
+          "max_seq_len": 16
+        }
+      },
+      "dense": {
+        "native": {
+          "command": "verify",
+          "status": "PASS",
+          "snapshot_bytes": 133283,
+          "snapshot_sha256": "1ee17004da20d64f0a00b207ba4504e4b2d0602baa9b90e773e37291c0904edf",
+          "donor_forward_calls": 0,
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "generated_hex": "6f6f6f6f6f6f6f6f6f6f6f6f",
+        "fast_exact": true,
+        "modes": 1
+      },
+      "cut4": {
+        "native": {
+          "command": "verify",
+          "status": "PASS",
+          "snapshot_bytes": 132453,
+          "snapshot_sha256": "f3287e1655d8f44b4c7e52f82772cf3ff80796b639209a8cc9a4a08f814511b4",
+          "donor_forward_calls": 0,
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "generated_hex": "6f0a0a0a0a0a0a0a0a0a0a0a",
+        "fast_exact": true,
+        "modes": 1
+      },
+      "narrow": {
+        "native": {
+          "command": "verify",
+          "status": "PASS",
+          "snapshot_bytes": 107293,
+          "snapshot_sha256": "5c5727e10b7a0544a763d9ff45ac13467130e871bf0e1fc42a690187dfaa0eb3",
+          "donor_forward_calls": 0,
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true
+        },
+        "generated_hex": "e3e3e3e3e3e3e3e3e3e3e3e3",
+        "fast_exact": true,
+        "modes": 1
+      },
+      "specialist_bank": {
+        "fast_matches_direct": true,
+        "snapshot_sha256": "5c5727e10b7a0544a763d9ff45ac13467130e871bf0e1fc42a690187dfaa0eb3"
+      }
+    },
+    "legacy_single_mode_archive": {
+      "fp32": {
+        "exact_legacy_max_diff": 0.0,
+        "migrated_archive_repack_exact": true,
+        "router": false
+      },
+      "int8": {
+        "exact_legacy_max_diff": 0.0,
+        "migrated_archive_repack_exact": true,
+        "router": false
+      }
+    },
+    "explicit_flag_off_training": {
+      "snapshot_byte_parity": true,
+      "neural_export_sha256": "fe6de4b2321bce0c50dbaf2088d2e18e5c1a241f31e2b4cbee07dc0cf1bd3f3c",
+      "verify": {
+        "command": "verify",
+        "status": "PASS",
+        "snapshot_bytes": 96080,
+        "snapshot_sha256": "fe6de4b2321bce0c50dbaf2088d2e18e5c1a241f31e2b4cbee07dc0cf1bd3f3c",
+        "donor_forward_calls": 0,
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      }
+    },
+    "source_sha": "61babf85adae8910fafe3215652bf82087171022",
+    "runner_platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "artifacts": {
+      "directory": "frozen-61babf8",
+      "gate_results_sha256": "c4260605df066a36eb9c0d327a63c4d9f04f552770492212f55624331e3aa170",
+      "gate.log": "e3393ff9366abbb48bbe47e13bfcab54092841eebef7a00463d4ee003524c031",
+      "pytest.log": "3de92a510fc270d8cb1d97903de40a8b9119149a04716fa4ead5d6c832499141",
+      "qualify.py": "32f0d778cdb439763cd7c64a650ff7955945687e4d9b54050c79c9c71b754d5b",
+      "backbone-prefix.json": "9e85c9b815c2e71537143d649ee3597a697f23f9e8bb3222e7913780fae7f543",
+      "flag-off-train.json": "b40cce9e103f3e460f4ce0a474d16a545850f746517f92fb0c96b73b29d73385",
+      "legacy.json": "46bfee63217500ec7bff9d616473572e989949f3b7d62494ef34edded7e5580c"
+    }
+  },
+  "engineering_footprint": {
+    "arm_parameter_counts": {
+      "A": 163943,
+      "B": 164199,
+      "C": 165479
+    },
+    "arm_router_params": {
+      "A": 0,
+      "B": 0,
+      "C": 512
+    },
+    "arm_router_buffer_elements": {
+      "A": 0,
+      "B": 0,
+      "C": 16
+    },
+    "arm_parameter_overhead": {
+      "A": 0.0,
+      "B": 0.0015615183325912055,
+      "C": 0.009369109995547234
+    },
+    "arm_kv_overhead": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    "ffn_up_down_macs_per_boundary_all_arms": 32768,
+    "router_macs_per_boundary": {
+      "A": 0,
+      "B": 0,
+      "C": 512
+    },
+    "fwht_adds_per_boundary": {
+      "A": 0,
+      "B": 1536,
+      "C": 1536
+    },
+    "single_mode_key_storage": "Native FP32 for one-dimensional keys in the weight-only INT8 container"
+  },
+  "attribution": {
+    "singleton_to_routed_mean_gain_ratio_vs_dense": -0.20298959432968844,
+    "interpretation_limit": "These are paired arm differences. Routing and key effects can interact.",
+    "cpu_timing_context": "Single-threaded CPU wall times including optimizer updates. The offline regression suite shared the CPU environment. No speed pass threshold."
+  },
+  "verdicts": {
+    "ENGINEERING": "PASS",
+    "SCIENTIFIC/GATE": "FAIL",
+    "DEPLOYMENT": "UNVERIFIED"
+  },
+  "limitations": {
+    "corpus": "Synthetic four-domain development fixture",
+    "accelerator_and_122m": "UNVERIFIED",
+    "fw128_fw192_anchor_retention": "UNVERIFIED",
+    "external_exclusion_pack_overlap": "UNVERIFIED"
+  }
+}
