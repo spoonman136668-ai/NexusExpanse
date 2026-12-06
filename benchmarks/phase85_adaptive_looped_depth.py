@@ -214,7 +214,13 @@ def run_seed(seed, fit, held, out):
     if seed % 2 == 0:
         arms = arms[::-1]
     runs = {name: train(seed, fit, ratio) for name, ratio in arms}
-    assert runs["control"][1]["starting_hash"] == runs["treatment"][1]["starting_hash"]
+    # Initialization equality concerns shared tensors, excluding the added loop parameters.
+    # Model creation initializes the loop after every common backbone parameter.
+    torch.manual_seed(seed)
+    baseline = NexusExpanseByteCore(**CONFIG)
+    torch.manual_seed(seed)
+    treatment = NexusExpanseByteCore(**CONFIG, loop_upper_passes=2)
+    assert all(torch.equal(value, treatment.state_dict()[key]) for key, value in baseline.state_dict().items())
     bpb = {name: score(model, held) for name, (model, _) in runs.items()}
     files = {name: out / f"{seed}-{name}.int8" for name in runs}
     snapshots = {name: verify_snapshot(model, files[name]) for name, (model, _) in runs.items()}
