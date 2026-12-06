@@ -191,6 +191,9 @@ class NexusExpanseUnified:
         if isinstance(model, NexusExpanseByteCore):
             if isinstance(fc1, torch.nn.Linear):
                 shape["ffn_kind"] = "dense"
+            if getattr(model, "pkm_num_keys", 0):
+                shape.update(pkm_num_keys=model.pkm_num_keys, pkm_top_k=model.pkm_top_k,
+                             pkm_value_dim=model.pkm_value_dim, pkm_layer_idx=model.pkm_layer_idx)
             if model.readout is not None:
                 shape["untied_readout"] = True
             return "attention", dict(shape, n_heads=layer.attn.num_heads, max_seq_len=model.max_seq_len)

@@ -1167,6 +1167,8 @@ def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", 
         raise ValueError("training checkpoint has no exact parity evidence")
     options = {} if architecture is None else dict(snapshot_architecture=architecture)
     model = scaling.model_for(geometry, identity["backbone"], torch.device("cpu"), **options)
+    if "pkm" in identity:
+        scaling.configure_pkm(model, **identity["pkm"])
     model.load_state_dict(torch.load(spec.checkpoint, weights_only=True, map_location="cpu"))
     if state_hash(model) != verified["final_hash"]:
         raise ValueError("restored neural weights disagree with the committed training receipt")
@@ -1210,6 +1212,11 @@ def train_command(args):
                         "--muon-momentum", str(args.muon_momentum)))
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
+    if args.pkm_num_keys:
+        command.extend(("--pkm-num-keys", str(args.pkm_num_keys), "--pkm-top-k", str(args.pkm_top_k),
+                        "--pkm-value-dim", str(args.pkm_value_dim), "--pkm-layer-idx", str(args.pkm_layer_idx)))
+    if args.pkm_num_keys and args.pkm_zero_init:
+        command.append("--pkm-zero-init")
     if args.use_sdpa:
         command.append("--use-sdpa")
     if args.init_skill:

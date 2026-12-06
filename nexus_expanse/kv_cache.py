@@ -130,7 +130,10 @@ class CausalKVCache:
                 x = self.probe.attention(i, earlier, x, context, layer.attn.out_proj, layer.attn.num_heads)
             else:
                 x = layer.attention_residual(x, mask)
-            delta, _, deep = layer.ffn(layer.ffn_norm(x), valid_length=length)
+            normalized = layer.ffn_norm(x)
+            delta, _, deep = layer.ffn(normalized, valid_length=length)
+            if hasattr(layer, "pkm"):
+                delta = delta + layer.pkm(normalized)
             self.active[i] = int(deep.sum().item())
             mlp = layer.ffn_drop(delta)
             x = x + mlp
@@ -164,7 +167,10 @@ class CausalKVCache:
             context = _write_attention(q, k, v, keys[None], values[None], pos).reshape(1, -1)
             x = x + attn.out_proj(context)
             h = layer.ffn_norm(x)
-            x = x + layer.ffn.fc2(F.silu(layer.ffn.fc1(h)))
+            delta = layer.ffn.fc2(F.silu(layer.ffn.fc1(h)))
+            if hasattr(layer, "pkm"):
+                delta = delta + layer.pkm(h)
+            x = x + delta
         return F.linear(m.out_norm(x), m.readout_weight)[0]
 
     def _step(self, byte):
@@ -196,12 +202,18 @@ class CausalKVCache:
             x = x + attn.out_proj(scratch)[pos]
             scratch.zero_()
             scratch[pos] = layer.ffn_norm(x)
+            delta = None
             if layer.ffn.gate_scores(scratch)[pos] >= layer.ffn.tau_eval:
                 slot = self.active[i] % 32
                 tile = x.new_zeros(32,m.dim)
                 tile[slot] = scratch[pos]
-                x = x + layer.ffn.fc2(F.silu(layer.ffn.fc1(tile)))[slot]
+                delta = layer.ffn.fc2(F.silu(layer.ffn.fc1(tile)))[slot]
                 self.active[i] += 1
+            if hasattr(layer, "pkm"):
+                patch = layer.pkm(scratch)[pos]
+                delta = patch if delta is None else delta + patch
+            if delta is not None:
+                x = x + delta
         scratch.zero_()
         scratch[pos] = m.out_norm(x)
         return F.linear(scratch,m.readout_weight)[pos].clone()
@@ -253,7 +265,11 @@ class CandidateKVCache:
 
     @staticmethod
     def _feed_forward(layer, x):
-        return x + layer.ffn.fc2(F.silu(layer.ffn.fc1(layer.ffn_norm(x))))
+        normalized = layer.ffn_norm(x)
+        delta = layer.ffn.fc2(F.silu(layer.ffn.fc1(normalized)))
+        if hasattr(layer, "pkm"):
+            delta = delta + layer.pkm(normalized)
+        return x + delta
 
     def _rebuild_window(self, tokens, *, refill):
         model = self.model
