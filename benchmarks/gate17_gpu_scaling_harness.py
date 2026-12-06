@@ -458,6 +458,8 @@ def cold_evaluate(path, args, geometry, backbone, train, evaluation, device, *, 
         # The CPU unified runtime uses the legacy cache's exact reference geometry.
         del model
         model = model_for(geometry, backbone, torch.device("cpu"), **architecture).eval()
+        if args.loop_upper_passes == 2 and not hasattr(model, "loop"):
+            model.configure_loop(2, args.loop_start_layer, args.loop_end_layer, args.loop_top_frac)
         model.load_state_dict(state)
     unified = build_unified(model, train, focus_domain=args.focus_domain)
     parity_domain = corpus_domains(evaluation, args.focus_domain)[-1]
