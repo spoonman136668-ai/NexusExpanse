@@ -10,6 +10,10 @@ from torch import nn
 from nexus_expanse.substrate import CausalGatedMonarchFFN
 
 
+DEFAULT_BIAS_GAMMA = 0.1
+ROUTER_LOGIT_CAP = 0.5
+
+
 _record_load = ContextVar("holographic_record_load", default=True)
 
 
@@ -86,10 +90,15 @@ class HolographicFFN(CausalGatedMonarchFFN):
         self.register_buffer("router_bias", torch.zeros(modes))
         self.register_buffer("_load", torch.zeros(modes, dtype=torch.long), persistent=False)
 
+    def select_modes(self, raw_logits):
+        logits = ROUTER_LOGIT_CAP * (raw_logits.float() / ROUTER_LOGIT_CAP).tanh()
+        scores = logits.detach() + self.router_bias
+        if self.top_k == 1:
+            return logits, scores.argmax(dim=-1, keepdim=True)
+        return logits, scores.argsort(descending=True, stable=True)[..., :self.top_k]
+
     def route(self, x):
-        logits = self.router(x).float()
-        chosen = (logits.detach() + self.router_bias).argsort(descending=True, stable=True)[..., :self.top_k]
-        return logits, chosen
+        return self.select_modes(self.router(x))
 
     def project(self, x):
         logits, chosen = self.route(x)
@@ -98,22 +107,24 @@ class HolographicFFN(CausalGatedMonarchFFN):
                 self._load.add_(chosen.flatten().bincount(minlength=self.modes))
         rotated = block_fwht(x.unsqueeze(-2) * self.in_key[chosen])
         result = block_fwht(super().project(rotated)) * self.out_key[chosen]
-        unbiased = logits.gather(-1, chosen)
         if self.top_k == 1:
             result = result.squeeze(-2)
             if self.training:
                 # Exact unit forward weight with a cross-entropy gradient for the
                 # router. No unselected mode runs its physical FFN projections.
-                prob = logits.softmax(-1).gather(-1, chosen)
-                result = result * (1 + (prob - prob.detach())).to(result.dtype)
+                probs = logits.softmax(dim=-1)
+                selected = probs.gather(-1, chosen)
+                result = result * (1.0 + (selected - selected.detach())).to(result.dtype)
             return result
+        unbiased = logits.gather(-1, chosen)
         return (result * unbiased.softmax(-1).unsqueeze(-1).to(result.dtype)).sum(-2)
 
     @torch.no_grad()
     def finish_step(self):
         total = self._load.sum()
-        # Compare integer counts to exact uniform, including for non-power-of-two M.
-        correction = (total - self.modes * self._load).sign()
+        # Use the same fractions regardless of batch size or gradient accumulation.
+        # An empty step has zero error and must leave the persisted bias alone.
+        correction = (total - self.modes * self._load).float() / (self.modes * total.clamp_min(1))
         self.router_bias.add_(correction, alpha=self.gamma)
         self._load.zero_()
 

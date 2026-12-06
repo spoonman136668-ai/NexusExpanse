@@ -29,7 +29,7 @@ from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
 from nexus_expanse.jepa import state_hash
 from nexus_expanse.muon import DEFAULT_MUON_LR, DEFAULT_MUON_MOMENTUM, MuonAdamW
-from nexus_expanse.holographic import finish_holographic_step, validate_holographic
+from nexus_expanse.holographic import DEFAULT_BIAS_GAMMA, finish_holographic_step, validate_holographic
 from nexus_expanse.patching import CompactBigram
 from nexus_expanse.unified import NexusExpanseUnified
 from nexus_expanse.vicreg import VICReg, forward_with_pre_norm
@@ -105,7 +105,8 @@ def add_optimizer_arguments(parser):
 def add_scaling_arguments(parser):
     parser.add_argument("--holographic-modes", type=int, default=0, help="virtual modes in each shared upper FFN")
     parser.add_argument("--holographic-top-k", type=int, default=1, help="selected modes per FFN evaluation")
-    parser.add_argument("--holographic-bias-gamma", type=float, default=0.005, help="per-update routing bias step")
+    parser.add_argument("--holographic-bias-gamma", type=float, default=DEFAULT_BIAS_GAMMA,
+                        help="per-update proportional routing bias gain")
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
@@ -782,7 +783,7 @@ def main(argv=None):
                     requested = (args.holographic_modes, args.holographic_top_k, args.holographic_bias_gamma)
                     model = snapshot.backbone
                     saved = (getattr(model, "holographic_modes", 0), getattr(model, "holographic_top_k", 1),
-                             getattr(model, "holographic_bias_gamma", 0.005))
+                             getattr(model, "holographic_bias_gamma", DEFAULT_BIAS_GAMMA))
                     if requested != saved:
                         raise ValueError("holographic options must match the initial snapshot")
             elif args.holographic_modes:

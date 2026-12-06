@@ -19,7 +19,7 @@ from benchmarks.phase65_corpus import DOMAINS, WEIGHTS, build
 from benchmarks.prefix_causality_dev import run_snapshot_probes
 from nexus_expanse.core import NexusExpanseByteCore
 from nexus_expanse.donor_assimilation import forbid_donor_forward
-from nexus_expanse.holographic import block_fwht, finish_holographic_step
+from nexus_expanse.holographic import DEFAULT_BIAS_GAMMA, ROUTER_LOGIT_CAP, block_fwht, finish_holographic_step
 from nexus_expanse.patching import CompactBigram
 from nexus_expanse.snapshot_io import snapshot_checks
 from nexus_expanse.unified import NexusExpanseUnified
@@ -31,7 +31,7 @@ EVAL_WINDOWS = 40
 CONFIG = dict(n_layers=6, dim=64, n_heads=4, ffn_mult=2, ffn_kind="dense", dropout=0.0,
               enable_skip=False, max_seq_len=CONTEXT, use_sdpa=True, fixed_eval_geometry=True,
               boundary_upper_start=4, lower_dim=48, lower_heads=4)
-FOLDING = dict(holographic_modes=4, holographic_top_k=1, holographic_bias_gamma=.005)
+FOLDING = dict(holographic_modes=4, holographic_top_k=1, holographic_bias_gamma=DEFAULT_BIAS_GAMMA)
 PROTECTED = ("prose", "code", "instruction")
 
 
@@ -87,7 +87,7 @@ def score(model, batches):
 
     def hook(counts, layer):
         def record(_module, _inputs, logits):
-            chosen = (logits.float() + layer.router_bias).argsort(descending=True, stable=True)[..., :layer.top_k]
+            _, chosen = layer.select_modes(logits)
             counts.add_(chosen.flatten().bincount(minlength=layer.modes))
         return record
 
@@ -208,7 +208,8 @@ def main():
                                           ("quality_pass", "strict_protected_quality_pass",
                                            "load_pass", "footprint_pass"))
     result = dict(source_sha=git("rev-parse", "HEAD"), source_tree=git("rev-parse", "HEAD^{tree}"),
-                  base_sha="6add32128306c4bfed0f84473e002e57605a5d7b", protocol="phase81-synthetic-cpu-v1",
+                  base_sha="2f2557f349b0af1aa2c2d57cbcbd0c5e85bac4a8", protocol="phase81-synthetic-cpu-v1",
+                  router_logit_cap=ROUTER_LOGIT_CAP,
                   torch=str(torch.__version__), python=platform.python_version(), machine=platform.machine(),
                   corpus=manifest, seeds=SEEDS, geometry=CONFIG, folding=FOLDING, steps_per_arm=STEPS,
                   training_math_target_fraction=.15, held_out_target_bytes={d: t[:, 1:].numel() for d, t in check.items()},

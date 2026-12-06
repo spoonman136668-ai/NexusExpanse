@@ -11,7 +11,8 @@ import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
 from nexus_expanse.arbitration import ReliabilityArbitrator
-from nexus_expanse.holographic import HolographicFFN, checkpoint_contexts, validate_holographic
+from nexus_expanse.holographic import (DEFAULT_BIAS_GAMMA, HolographicFFN, checkpoint_contexts,
+                                      validate_holographic)
 from nexus_expanse.memory import EpisodicByteMemory, HebbianFastWeightAdapter
 from nexus_expanse.substrate import (
     CausalGatedMonarchFFN,
@@ -141,7 +142,7 @@ class NexusExpanseByteCore(nn.Module):
         lower_heads: int = 0,
         holographic_modes: int = 0,
         holographic_top_k: int = 1,
-        holographic_bias_gamma: float = 0.005,
+        holographic_bias_gamma: float = DEFAULT_BIAS_GAMMA,
         holographic_seed: int = 0,
     ) -> None:
         super().__init__()

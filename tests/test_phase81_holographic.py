@@ -59,8 +59,41 @@ def test_exactly_k_shared_ffn_rows_and_unbiased_combination(k):
     assert "_load" not in layer.state_dict() and not layer.router_bias.requires_grad
     before, counts = layer.router_bias.clone(), layer._load.clone()
     finish_holographic_step(model)
-    assert torch.equal(layer.router_bias, before + .005 * (counts.sum() - 4 * counts).sign())
+    torch.testing.assert_close(layer.router_bias, before + layer.gamma * (.25 - counts / counts.sum()),
+                               rtol=0, atol=torch.finfo(torch.float32).eps)
     assert not layer._load.any()
+
+
+def test_top_one_gate_is_exact_in_forward_and_trains_every_router_mode():
+    model = core(holographic_modes=4, holographic_top_k=1, holographic_seed=81)
+    layer = model.layers[-1].ffn
+    with torch.no_grad():
+        layer.router.weight.zero_()
+        layer.router_bias[0] = 0.1
+    x = torch.rand(7, 32, generator=torch.Generator().manual_seed(9))
+    layer.eval()
+    expected = layer.project(x)
+    layer.train()
+    actual = layer.project(x)
+    assert torch.equal(actual, expected)
+    actual.square().mean().backward()
+    assert torch.isfinite(layer.router.weight.grad).all()
+    assert (layer.router.weight.grad.abs().sum(dim=-1) > 0).all()
+    assert layer.router_bias.grad is None
+    assert layer._load.tolist() == [7, 0, 0, 0]
+
+
+def test_soft_cap_allows_bias_to_override_extreme_logits():
+    layer = core(holographic_modes=4).layers[-1].ffn
+    with torch.no_grad():
+        layer.router_bias.copy_(torch.tensor([-.6, .6, 0, 0]))
+    raw = torch.tensor([[100., -100., 0., 0.]])
+    bounded, chosen = layer.select_modes(raw)
+    assert torch.equal(bounded, torch.tensor([[.5, -.5, 0., 0.]]))
+    assert chosen.item() == 1
+    before = layer.router_bias.clone()
+    layer.finish_step()
+    assert torch.equal(layer.router_bias, before)
 
 
 def test_checkpoint_and_masks_count_each_boundary_once():

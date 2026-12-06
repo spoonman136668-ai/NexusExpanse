@@ -1212,7 +1212,7 @@ def train_command(args):
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
     for name, default in (("holographic_modes", 0), ("holographic_top_k", 1),
-                          ("holographic_bias_gamma", 0.005)):
+                          ("holographic_bias_gamma", scaling.DEFAULT_BIAS_GAMMA)):
         value = getattr(args, name)
         if value != default:
             command.extend(("--" + name.replace("_", "-"), str(value)))
