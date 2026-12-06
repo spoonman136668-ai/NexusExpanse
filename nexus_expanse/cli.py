@@ -306,7 +306,8 @@ def generate_command(args):
                                always_wake=args.always_wake, no_episodic=args.no_episodic)
             data = bank.snapshot(route)
             routing = dict(specialist_bank_sha256=bank.sha256, route_mode=mode, routing=route.report())
-        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device)
+        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device,
+                                             **kv_decode_options(args))
         model.no_episodic = args.no_episodic
         if args.always_wake:
             model.reader.minimum_probability = 2.0
@@ -1183,6 +1184,7 @@ def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", 
 
 
 def train_command(args):
+    scaling.NearMissSchedule(args.nearmiss_recovery_prob, args.nearmiss_slip_rate)
     if args.snapshot_quant != "fp32" and not args.save_snapshot:
         raise ValueError("--snapshot-quant requires --save-snapshot")
     if args.train_file:
@@ -1205,6 +1207,9 @@ def train_command(args):
         value = getattr(args, name)
         if value is not None:
             command.extend(("--" + name.replace("_", "-"), str(value)))
+    if args.nearmiss_recovery_prob:
+        command.extend(("--nearmiss-recovery-prob", str(args.nearmiss_recovery_prob),
+                        "--nearmiss-slip-rate", str(args.nearmiss_slip_rate)))
     if args.optimizer == "muon":
         command.extend(("--optimizer", args.optimizer, "--muon-lr", str(args.muon_lr),
                         "--muon-momentum", str(args.muon_momentum)))
@@ -1497,6 +1502,7 @@ def parser():
     generate.add_argument("--adapt", action="store_true", help="adapt online memory in the restored session")
     add_engram_arguments(generate)
     add_monitor_arguments(generate)
+    add_kv_decode_arguments(generate)
     generate.set_defaults(handler=generate_command)
 
     specialist_bank = sub.add_parser("pack-specialist-bank", help="verify and pin named native snapshots")

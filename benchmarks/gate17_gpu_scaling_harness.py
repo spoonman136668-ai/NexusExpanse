@@ -29,6 +29,7 @@ from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
 from nexus_expanse.jepa import state_hash
 from nexus_expanse.muon import DEFAULT_MUON_LR, DEFAULT_MUON_MOMENTUM, MuonAdamW
+from nexus_expanse.nearmiss import NearMissSchedule, inject_slips
 from nexus_expanse.patching import CompactBigram
 from nexus_expanse.unified import NexusExpanseUnified
 from nexus_expanse.vicreg import VICReg, forward_with_pre_norm
@@ -102,6 +103,8 @@ def add_optimizer_arguments(parser):
 
 
 def add_scaling_arguments(parser):
+    parser.add_argument("--nearmiss-recovery-prob", type=float, default=0.0, help="probability of a recovery update")
+    parser.add_argument("--nearmiss-slip-rate", type=float, default=0.05, help="proposal rate per eligible boundary")
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
@@ -354,17 +357,39 @@ def training_rows(data, geometry, step, *, focus_domain="all"):
     return rows
 
 
-def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None):
+def capped_training_rows(data, geometry, step, *, focus_domain="all"):
+    if STREAM in data or focus_domain != "all":
+        return training_rows(data, geometry, step, focus_domain=focus_domain)
+    width = len(DOMAINS) * geometry.batch_per_domain
+    first, end = step * width, (step + 1) * width
+    math_first, math_end = first * 15 // 100, end * 15 // 100
+    non_math = tuple(domain for domain in DOMAINS if domain != "math")
+    blocks = [(non_math[i % len(non_math)], i // len(non_math))
+              for i in range(first - math_first, end - math_end)]
+    blocks.extend(("math", i) for i in range(math_first, math_end))
+    rows = []
+    for domain, index in blocks:
+        raw = data[domain]
+        count = (len(raw) - 1) // geometry.context
+        if count < 1:
+            raise ValueError(f"near-miss recovery requires a complete training window for {domain}")
+        rows.append((raw, shuffled_index(index, count, geometry.seed + DOMAINS.index(domain))))
+    return rows
+
+
+def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None,
+             inputs=None):
+    inputs = batch[:, :-1] if inputs is None else inputs
     regularize = vicreg is not None and vicreg.weight and model.training
     with torch.autocast(device.type, dtype=torch.bfloat16, enabled=dtype == "bf16"):
         if regularize:
-            outputs, hidden = forward_with_pre_norm(model, batch[:, :-1])
+            outputs, hidden = forward_with_pre_norm(model, inputs)
             out = outputs[0]
         else:
-            out = model.forward_neural(batch[:, :-1])[0]
+            out = model.forward_neural(inputs)[0]
         if alpha:
             log_native = out[keep].float().log_softmax(-1) + math.log1p(-alpha)
-            log_prior = prior[batch[:, :-1][keep]] + math.log(alpha)
+            log_prior = prior[inputs[keep]] + math.log(alpha)
             loss = F.nll_loss(torch.logaddexp(log_native, log_prior), batch[:, 1:][keep], reduction=reduction)
         else:
             loss = F.cross_entropy(out[keep], batch[:, 1:][keep], reduction=reduction)
@@ -374,15 +399,34 @@ def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None,
     return loss
 
 
-def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, *, prior=None, alpha=0.0, vicreg=None):
+def recovery_inputs(model, batch, keep, dtype, device, rng, rate):
+    if rng is None:
+        return None, keep, 0
+    with torch.autocast(device.type, dtype=torch.bfloat16, enabled=dtype == "bf16"):
+        return inject_slips(model, batch, keep, rate, rng)
+
+
+def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, *, prior=None, alpha=0.0, vicreg=None,
+                       recovery_rng=None, slip_rate=.05, recovery_trace=None):
     def target_count(rows):
         return sum(min(geometry.context, len(raw) - block*geometry.context - 1) for raw, block in rows)
 
     total = sum(map(target_count, microbatches))
+    batches = (make_batch(rows, geometry.context, device) for rows in microbatches)
+    if recovery_rng is None:
+        prepared = ((batch, keep, None) for batch, keep, _ in batches)
+    else:
+        prepared = []
+        for batch, keep, _ in batches:
+            inputs, mask, slips = recovery_inputs(model, batch, keep, dtype, device, recovery_rng, slip_rate)
+            total -= slips
+            if recovery_trace is not None:
+                recovery_trace.append(slips)
+            prepared.append((batch, mask, inputs))
     summed_loss = 0.0
-    for rows in microbatches:
-        batch, keep, _ = make_batch(rows, geometry.context, device)
-        loss = loss_for(model, batch, keep, dtype, device, reduction="sum", prior=prior, alpha=alpha, vicreg=vicreg)
+    for batch, keep, inputs in prepared:
+        loss = loss_for(model, batch, keep, dtype, device, reduction="sum", prior=prior, alpha=alpha,
+                        vicreg=vicreg, inputs=inputs)
         if not bool(torch.isfinite(loss)):
             raise ValueError("nonfinite training loss")
         (loss / total).backward()
@@ -502,6 +546,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity["keep_last_checkpoint"] = True
     if args.vicreg.weight:
         identity["vicreg"] = asdict(args.vicreg)
+    if getattr(args, "nearmiss_recovery_prob", 0.0):
+        identity["nearmiss"] = dict(probability=args.nearmiss_recovery_prob, slip_rate=args.nearmiss_slip_rate)
     return identity
 
 
@@ -526,6 +572,8 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     else:
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
         optimizer_rates = ((optimizer, args.lr),)
+    recovery = NearMissSchedule(seed=geometry.seed, **spec.identity.get("nearmiss", {}))
+    row_source = capped_training_rows if recovery.probability else training_rows
     scheduled = args.lr_schedule != "constant"
     ema = ParameterEMA(model, args.ema_decay) if args.ema_decay else None
     total_steps = geometry.epochs * geometry.steps_per_epoch
@@ -540,6 +588,8 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
         if steps != ([first] if first else []):
             raise ValueError("optimizer step counter does not match the epoch cursor")
         losses = []
+        recovery_trace = []
+        selected_recovery_steps = 0
         alphas = []
         rates = []
         muon_rates = []
@@ -559,21 +609,33 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             alpha = prior_alpha * remaining / (geometry.steps_per_epoch - 1) if number == 1 and remaining > 0 else 0.0
             alphas.append(alpha)
             first_micro = index * geometry.grad_accum
-            microbatches = [training_rows(train, geometry, micro, focus_domain=args.focus_domain)
+            recovery_rng = recovery.for_step(index)
+            selected_recovery_steps += recovery_rng is not None
+            microbatches = [row_source(train, geometry, micro, focus_domain=args.focus_domain)
                             for micro in range(first_micro, first_micro + geometry.grad_accum)]
             if geometry.grad_accum == 1:
                 batch, keep, valid = make_batch(microbatches[0], geometry.context, device)
+                inputs, keep, slips = recovery_inputs(model, batch, keep, args.dtype, device,
+                                                      recovery_rng, recovery.slip_rate)
+                if recovery_rng is not None:
+                    recovery_trace.append(slips)
+                valid -= slips
                 loss = update(model, optimizer, loss_for(model, batch, keep, args.dtype, device,
-                                                         prior=prior, alpha=alpha, vicreg=args.vicreg))
+                                                         prior=prior, alpha=alpha, vicreg=args.vicreg, inputs=inputs))
             else:
                 loss, valid = accumulated_update(model, optimizer, microbatches, geometry, args.dtype, device,
-                                                 prior=prior, alpha=alpha, vicreg=args.vicreg)
+                                                 prior=prior, alpha=alpha, vicreg=args.vicreg,
+                                                 recovery_rng=recovery_rng, slip_rate=recovery.slip_rate,
+                                                 recovery_trace=recovery_trace)
             if ema is not None:
                 ema.update()
             losses.append(loss)
             epoch_bytes += valid
         epoch_trace.update(target_bytes=epoch_bytes, start_model_hash=start_hash,
                            end_model_hash=state_hash(model), optimizer_steps_at_start=first)
+        if recovery.probability:
+            epoch_trace["nearmiss"] = dict(selected_steps=selected_recovery_steps,
+                                           injected_slips=sum(recovery_trace))
         if skill is not None:
             epoch_trace["prior_alpha_schedule"] = alphas
         if scheduled:
@@ -674,6 +736,9 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
+        NearMissSchedule(args.nearmiss_recovery_prob, args.nearmiss_slip_rate, args.seed)
+        if args.nearmiss_recovery_prob and (args.smoke or args.focus_domain == "math"):
+            raise ValueError("near-miss recovery requires a regular non-math-only training run")
     except ValueError as exc:
         p.error(str(exc))
     if not 0 <= args.ema_decay < 1:
