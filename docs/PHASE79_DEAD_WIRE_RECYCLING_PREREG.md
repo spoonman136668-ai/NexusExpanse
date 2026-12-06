@@ -63,3 +63,7 @@ PYTHONHASHSEED=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python benchmarks/phase79_d
   }
 }
 ```
+
+## Replay runner correction
+
+The first frozen attempt finished timing but stopped before producing a matched held-out result. The inherited Phase 71 proof helper requires a native model and an output directory. The corrected caller passes both and requires the helper's verified INT8 digest to match the scored archive. The arms, fixtures, cadence and thresholds retain their original values. The interrupted timing observations are preserved outside the comparison.

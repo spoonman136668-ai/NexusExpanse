@@ -42,6 +42,7 @@ CONTEXT, STEPS = 48, 64
 FRACTION, LR = 0.35, 0.003
 A, B = ("prose", "instruction"), ("code", "math")
 EXCLUSIONS = ("eval_ladder_pack.jsonl", "livebench_official.jsonl")
+ORIGINAL_FREEZE = "107f3c4a9851734a7dd7abfc5e3380e71d07056c"
 
 
 def sha(raw):
@@ -185,9 +186,12 @@ def score(path, domains):
     model = runtime.backbone
     scores = {group: measure(model, domains[group]) for group in ("old_check", "new_check")}
     runtime.prefill(domains["old_check"]["prose"][:model.max_seq_len], adapt=False)
-    return dict(**scores, footprint=dict(parameters=sum(p.numel() for p in model.parameters()),
-                                         cache_bytes=runtime.stream.tensor_bytes),
-                snapshot_sha256=sha(raw), replay=replay(path))
+    footprint = dict(parameters=sum(p.numel() for p in model.parameters()), cache_bytes=runtime.stream.tensor_bytes)
+    with tempfile.TemporaryDirectory(prefix="phase79-replay-") as directory:
+        validation = replay(model, Path(directory))
+    if validation["snapshot_sha256"] != sha(raw):
+        raise ValueError("replay verified different INT8 bytes")
+    return dict(**scores, footprint=footprint, snapshot_sha256=sha(raw), replay=validation)
 
 
 def summarize_trial(seed, arms, telemetry, sampled):
@@ -225,7 +229,9 @@ def main():
     args = parser.parse_args()
     out, parent, release = (value.resolve() for value in (args.out, args.parent, args.release))
     intent, work, log = (out.with_suffix(suffix) for suffix in (".intent.json", ".artifacts", ".pytest.log"))
-    if (git(ROOT, "rev-parse", "HEAD^") != BASE or git(parent, "rev-parse", "HEAD") != BASE
+    lineage = git(ROOT, "rev-list", "--first-parent", "--reverse", f"{BASE}..HEAD").splitlines()
+    if (not lineage or lineage[0] != ORIGINAL_FREEZE or git(ROOT, "rev-parse", f"{ORIGINAL_FREEZE}^") != BASE
+            or git(parent, "rev-parse", "HEAD") != BASE
             or git(release, "rev-parse", "HEAD") != RELEASE
             or any(git(path, "status", "--porcelain") for path in (ROOT, parent, release))
             or any(path.exists() for path in (out, intent, work, log)) or out.is_relative_to(ROOT)
@@ -237,7 +243,7 @@ def main():
     if fixture["streams"] != expected:
         parser.error("raw-byte streams differ from the committed manifest")
     binding = dict(frozen_commit=git(ROOT, "rev-parse", "HEAD"), frozen_tree=git(ROOT, "rev-parse", "HEAD^{tree}"),
-                   phase71_commit=BASE, release_commit=RELEASE, protocol_sha256=digest(PROTOCOL),
+                   phase71_commit=BASE, original_freeze=ORIGINAL_FREEZE, release_commit=RELEASE, protocol_sha256=digest(PROTOCOL),
                    runner_sha256=digest(Path(__file__)), phase65_manifest_sha256=digest(CORPUS))
     atomic(intent, dict(**binding, fixtures=fixture, external_exclusions=exclusions))
     work.mkdir()
