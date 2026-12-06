@@ -85,6 +85,8 @@ def test_upcycled_dense_cache_is_exact_across_fast_switch_and_rollover():
     model = upcycle_dense_to_moe(make_core().eval(), 8, noise_std=.0001, router_noise_std=.01, seed=7)
     raw = NexusExpanseUnified(model, CompactBigram.restore(b"BG01")).snapshot(snapshot_quant="int8")
     normal = NexusExpanseUnified.restore(raw)
+    _, evidence = snapshot_checks(NexusExpanseUnified.restore(raw), snapshot_quant="int8")
+    assert evidence["exact_state"] and not any(evidence["parity"].values())
     fast = NexusExpanseUnified.restore(raw, fast_decode=True, fast_kv_cache=True)
     for byte in bytes(range(16)) + b"\xff\x00rolling cursor":
         assert torch.equal(normal.step(byte, adapt=False).mixed, fast.step(byte, adapt=False).mixed)
