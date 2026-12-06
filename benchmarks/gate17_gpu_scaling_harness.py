@@ -28,6 +28,7 @@ from nexus_expanse.deltanet import DeltaNetMonarchByteCore
 from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
 from nexus_expanse.jepa import state_hash
+from nexus_expanse.hyper_expert import configure_hyper, validate_hyper
 from nexus_expanse.muon import DEFAULT_MUON_LR, DEFAULT_MUON_MOMENTUM, MuonAdamW
 from nexus_expanse.patching import CompactBigram
 from nexus_expanse.unified import NexusExpanseUnified
@@ -102,6 +103,8 @@ def add_optimizer_arguments(parser):
 
 
 def add_scaling_arguments(parser):
+    parser.add_argument("--hyper-expert-rank", type=int, default=0)
+    parser.add_argument("--hyper-gist-decay", type=float, default=.05)
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
@@ -354,6 +357,27 @@ def training_rows(data, geometry, step, *, focus_domain="all"):
     return rows
 
 
+def capped_training_rows(data, geometry, step, *, focus_domain="all"):
+    if STREAM in data or focus_domain != "all":
+        return training_rows(data, geometry, step, focus_domain=focus_domain)
+    # Full windows make the math slice a byte cap, including across epoch boundaries.
+    width = len(DOMAINS) * geometry.batch_per_domain
+    first, end = step * width, (step + 1) * width
+    math_first, math_end = first * 15 // 100, end * 15 // 100
+    other = ("code", "prose")
+    blocks = [(other[i % len(other)], i // len(other))
+              for i in range(first - math_first, end - math_end)]
+    blocks.extend(("math", i) for i in range(math_first, math_end))
+    rows = []
+    for domain, index in blocks:
+        raw = data[domain]
+        count = (len(raw) - 1) // geometry.context
+        if count < 1:
+            raise ValueError(f"hyper experts need one full training window in {domain}")
+        rows.append((raw, shuffled_index(index, count, geometry.seed + DOMAINS.index(domain))))
+    return rows
+
+
 def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None):
     regularize = vicreg is not None and vicreg.weight and model.training
     with torch.autocast(device.type, dtype=torch.bfloat16, enabled=dtype == "bf16"):
@@ -420,6 +444,9 @@ def cold_evaluate(path, args, geometry, backbone, train, evaluation, device, *, 
     geometry = replace(geometry, grad_checkpoint=False)
     model = model_for(geometry, backbone, device, use_sdpa=args.use_sdpa, **architecture).eval()
     state = torch.load(path, map_location="cpu", weights_only=True)
+    if args.hyper_expert_rank:
+        configure_hyper(model, args.hyper_expert_rank, args.hyper_gist_decay)
+        model.to(device)
     model.load_state_dict(state)
     if not args.use_sdpa:
         del state
@@ -451,6 +478,8 @@ def cold_evaluate(path, args, geometry, backbone, train, evaluation, device, *, 
         # The CPU unified runtime uses the legacy cache's exact reference geometry.
         del model
         model = model_for(geometry, backbone, torch.device("cpu"), **architecture).eval()
+        if args.hyper_expert_rank:
+            configure_hyper(model, args.hyper_expert_rank, args.hyper_gist_decay)
         model.load_state_dict(state)
     unified = build_unified(model, train, focus_domain=args.focus_domain)
     parity_domain = corpus_domains(evaluation, args.focus_domain)[-1]
@@ -478,6 +507,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
                 dtype=args.dtype, device=device.type, cuda=cuda, threads=torch.get_num_threads(),
                 platform=platform.platform(), torch=str(torch.__version__), numpy=np.__version__,
                 python=sys.version)
+    if args.hyper_expert_rank:
+        identity["hyper"] = dict(rank=args.hyper_expert_rank, decay=args.hyper_gist_decay)
     if args.use_sdpa:
         identity["use_sdpa"] = True
     if backbone == "causal_attention_skill":
@@ -520,12 +551,16 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     if initial_snapshot is not None:
         initialize_from_snapshot(model, initial_snapshot)
         model.to(device)
+    if args.hyper_expert_rank:
+        configure_hyper(model, args.hyper_expert_rank, args.hyper_gist_decay)
+        model.to(device)
     if args.optimizer == "muon":
         optimizer = MuonAdamW(model, lr=args.lr, muon_lr=args.muon_lr, momentum=args.muon_momentum)
         optimizer_rates = ((optimizer.adamw, args.lr), (optimizer.muon, args.muon_lr))
     else:
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
         optimizer_rates = ((optimizer, args.lr),)
+    row_source = capped_training_rows if args.hyper_expert_rank else training_rows
     scheduled = args.lr_schedule != "constant"
     ema = ParameterEMA(model, args.ema_decay) if args.ema_decay else None
     total_steps = geometry.epochs * geometry.steps_per_epoch
@@ -559,7 +594,7 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             alpha = prior_alpha * remaining / (geometry.steps_per_epoch - 1) if number == 1 and remaining > 0 else 0.0
             alphas.append(alpha)
             first_micro = index * geometry.grad_accum
-            microbatches = [training_rows(train, geometry, micro, focus_domain=args.focus_domain)
+            microbatches = [row_source(train, geometry, micro, focus_domain=args.focus_domain)
                             for micro in range(first_micro, first_micro + geometry.grad_accum)]
             if geometry.grad_accum == 1:
                 batch, keep, valid = make_batch(microbatches[0], geometry.context, device)
@@ -673,11 +708,14 @@ def main(argv=None):
     p.add_argument("--cold-init-snapshot-sha256", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
     try:
+        validate_hyper(args.hyper_expert_rank, args.hyper_gist_decay)
         validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
     except ValueError as exc:
         p.error(str(exc))
     if not 0 <= args.ema_decay < 1:
         p.error("EMA decay must be in [0, 1)")
+    if args.smoke and args.hyper_expert_rank:
+        p.error("the frozen smoke profile uses disabled hyper experts")
     if args.smoke and args.ema_decay:
         p.error("the frozen smoke profile uses disabled EMA")
     try:

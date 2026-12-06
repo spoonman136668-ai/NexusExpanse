@@ -1167,6 +1167,8 @@ def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", 
         raise ValueError("training checkpoint has no exact parity evidence")
     options = {} if architecture is None else dict(snapshot_architecture=architecture)
     model = scaling.model_for(geometry, identity["backbone"], torch.device("cpu"), **options)
+    if "hyper" in identity:
+        scaling.configure_hyper(model, identity["hyper"]["rank"], identity["hyper"]["decay"])
     model.load_state_dict(torch.load(spec.checkpoint, weights_only=True, map_location="cpu"))
     if state_hash(model) != verified["final_hash"]:
         raise ValueError("restored neural weights disagree with the committed training receipt")
@@ -1210,6 +1212,9 @@ def train_command(args):
                         "--muon-momentum", str(args.muon_momentum)))
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
+    if args.hyper_expert_rank:
+        command.extend(("--hyper-expert-rank", str(args.hyper_expert_rank),
+                        "--hyper-gist-decay", str(args.hyper_gist_decay)))
     if args.use_sdpa:
         command.append("--use-sdpa")
     if args.init_skill:

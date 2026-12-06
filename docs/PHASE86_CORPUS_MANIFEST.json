@@ -1,0 +1,62 @@
+{
+  "fit": {
+    "prose": {
+      "bytes": 81920,
+      "sha256": "49e13e3e8c05b762ec0ab3a76f371f61b808fc9c93ccac1238f84d4920be3690"
+    },
+    "code": {
+      "bytes": 51200,
+      "sha256": "fdb13ae326f182821ae381e0f6c632caf1886ffe70e84031138e3d4d424fea3f"
+    },
+    "instruction": {
+      "bytes": 40960,
+      "sha256": "c263acc24ca7fa92582f20d316dc3a4d9806ba72eec62ae474e9a8de61fecc2b"
+    },
+    "math": {
+      "bytes": 30720,
+      "sha256": "ae1adf0aee4f44bbf071236fe6cd6fd3c21bd127f5e3aaa51cd20e50fcbfd590"
+    }
+  },
+  "check": {
+    "prose": {
+      "bytes": 7680,
+      "sha256": "91702c12fe754c306837b20b795b1ad4a0af786fc7b21596c7a704518e4c6042"
+    },
+    "code": {
+      "bytes": 4800,
+      "sha256": "fe8775efb2b7d55d01f83e3052bd7e6e2322809cc4149d328253048516179270"
+    },
+    "instruction": {
+      "bytes": 3840,
+      "sha256": "209fb1310ad18967195fd1fec42f84a99e9cd8aebcc49d1083370d10d85483e1"
+    },
+    "math": {
+      "bytes": 2880,
+      "sha256": "78562aafb357febdb45d76376e6d3e0d5d8065351ba6c885953e359284eff6a7"
+    }
+  },
+  "held_out_shared_32_byte_windows": {
+    "prose": 0,
+    "code": 0,
+    "instruction": 0,
+    "math": 0
+  },
+  "repository_exclusion_fixture": {
+    "path": "benchmarks/fixtures/phase30_eval_ladder.jsonl",
+    "sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+    "shared_32_byte_windows": {
+      "fit": {
+        "prose": 0,
+        "code": 0,
+        "instruction": 0,
+        "math": 0
+      },
+      "check": {
+        "prose": 0,
+        "code": 0,
+        "instruction": 0,
+        "math": 0
+      }
+    }
+  }
+}

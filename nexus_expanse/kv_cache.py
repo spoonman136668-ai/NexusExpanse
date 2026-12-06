@@ -73,10 +73,14 @@ class CausalKVCache:
             heads = layer.attn.num_heads
             shape = (heads,self.limit,model.dim//heads)
             self.kv.append((weight.new_zeros(shape), weight.new_zeros(shape)))
+        self.gists = {i: weight.new_zeros((1, model.dim), dtype=torch.float32)
+                      for i, layer in enumerate(model.layers) if hasattr(layer, "hyper")}
         self.reset()
 
     def reset(self):
         self.history.clear()
+        for state in self.gists.values():
+            state.zero_()
         self.active = [0] * len(self.kv)
         for keys,values in self.kv:
             keys.zero_()
@@ -130,7 +134,12 @@ class CausalKVCache:
                 x = self.probe.attention(i, earlier, x, context, layer.attn.out_proj, layer.attn.num_heads)
             else:
                 x = layer.attention_residual(x, mask)
-            delta, _, deep = layer.ffn(layer.ffn_norm(x), valid_length=length)
+            h = layer.ffn_norm(x)
+            delta, _, deep = layer.ffn(h, valid_length=length)
+            if i in self.gists:
+                patch, state = layer.hyper(h[:, :length])
+                delta = delta + F.pad(patch, (0, 0, 0, x.shape[1] - length))
+                self.gists[i].copy_(state)
             self.active[i] = int(deep.sum().item())
             mlp = layer.ffn_drop(delta)
             x = x + mlp
@@ -158,13 +167,18 @@ class CausalKVCache:
         self.history.append(byte)
         m = self.model
         x = (m.emb.weight[byte] + m.pos_emb.weight[pos])[None]
-        for layer, (keys, values) in zip(m.layers, self.kv, strict=True):
+        for i, (layer, (keys, values)) in enumerate(zip(m.layers, self.kv, strict=True)):
             attn = layer.attn
             q, k, v = _project(F.linear(layer.attn_norm(x), attn.in_proj_weight)[:, None], attn)
             context = _write_attention(q, k, v, keys[None], values[None], pos).reshape(1, -1)
             x = x + attn.out_proj(context)
             h = layer.ffn_norm(x)
-            x = x + layer.ffn.fc2(F.silu(layer.ffn.fc1(h)))
+            delta = layer.ffn.fc2(F.silu(layer.ffn.fc1(h)))
+            if i in self.gists:
+                patch, state = layer.hyper.step(h, self.gists[i])
+                self.gists[i].copy_(state)
+                delta = delta + patch
+            x = x + delta
         return F.linear(m.out_norm(x), m.readout_weight)[0]
 
     def _step(self, byte):
@@ -196,12 +210,23 @@ class CausalKVCache:
             x = x + attn.out_proj(scratch)[pos]
             scratch.zero_()
             scratch[pos] = layer.ffn_norm(x)
+            delta = torch.zeros_like(x)
             if layer.ffn.gate_scores(scratch)[pos] >= layer.ffn.tau_eval:
                 slot = self.active[i] % 32
                 tile = x.new_zeros(32,m.dim)
                 tile[slot] = scratch[pos]
-                x = x + layer.ffn.fc2(F.silu(layer.ffn.fc1(tile)))[slot]
+                delta = layer.ffn.fc2(F.silu(layer.ffn.fc1(tile)))[slot]
                 self.active[i] += 1
+            if i in self.gists:
+                # Advance only the observed row. Padded rows never enter the EMA.
+                gist, state = layer.hyper.gist(scratch[pos][None, None], self.gists[i])
+                self.gists[i].copy_(state)
+                gist_rows = scratch.new_zeros((self.limit, m.dim))
+                gist_rows[pos] = gist[0, 0]
+                gates = layer.hyper.generator(layer.hyper.norm(gist_rows)).tanh()
+                patch = ((scratch @ layer.hyper.U) * gates) @ layer.hyper.V
+                delta = delta + patch[pos]
+            x = x + delta
         scratch.zero_()
         scratch[pos] = m.out_norm(x)
         return F.linear(scratch,m.readout_weight)[pos].clone()
@@ -227,6 +252,7 @@ class CandidateKVCache:
         self.prompt_length = len(source.history)
         self.count = count
         self.capacity = capacity
+        self.gists = {i: state.expand(count, -1).clone() for i, state in source.gists.items()}
         self.kv = []
         if fast_kv_cache:
             weight = self.model.emb.weight
@@ -251,9 +277,17 @@ class CandidateKVCache:
         if cast:
             self._rebuild_window(self.tokens, refill=bool(capacity) or fast_kv_cache)
 
-    @staticmethod
-    def _feed_forward(layer, x):
-        return x + layer.ffn.fc2(F.silu(layer.ffn.fc1(layer.ffn_norm(x))))
+    def _feed_forward(self, index, layer, x):
+        h = layer.ffn_norm(x)
+        delta = layer.ffn.fc2(F.silu(layer.ffn.fc1(h)))
+        if index in self.gists:
+            if h.ndim == 3:
+                patch, state = layer.hyper(h)
+            else:
+                patch, state = layer.hyper.step(h, self.gists[index])
+            self.gists[index].copy_(state)
+            delta = delta + patch
+        return x + delta
 
     def _rebuild_window(self, tokens, *, refill):
         model = self.model
@@ -272,7 +306,7 @@ class CandidateKVCache:
                 split.append((k.contiguous(), v.contiguous(), k.new_empty(shape), v.new_empty(shape)))
             context = F.scaled_dot_product_attention(q, k, v, is_causal=True, scale=1.0)
             context = context.transpose(1, 2).reshape(self.count, length, -1)
-            x = self._feed_forward(layer, x + attn.out_proj(context))
+            x = self._feed_forward(i, layer, x + attn.out_proj(context))
         if refill and not self.fast_kv_cache:
             self.kv = split
         return F.linear(model.out_norm(x[:, -1]), model.readout_weight)
@@ -282,11 +316,11 @@ class CandidateKVCache:
         self.tokens = self.token_buffer[:, :pos + 1]
         model = self.model
         x = model.emb(byte) + model.pos_emb.weight[pos]
-        for layer, (keys, values) in zip(model.layers, self.kv, strict=True):
+        for i, (layer, (keys, values)) in enumerate(zip(model.layers, self.kv, strict=True)):
             attn = layer.attn
             q, k, v = _project(F.linear(layer.attn_norm(x), attn.in_proj_weight)[:, None], attn)
             context = _write_attention(q, k, v, keys, values, pos).reshape(self.count, -1)
-            x = self._feed_forward(layer, x + attn.out_proj(context))
+            x = self._feed_forward(i, layer, x + attn.out_proj(context))
         return F.linear(model.out_norm(x), model.readout_weight)
 
     @torch.inference_mode()
@@ -316,16 +350,16 @@ class CandidateKVCache:
             self.tokens = torch.cat((self.tokens[:, 1:], byte[:, None]), dim=1)
             # A full window must rebase absolute positions after each append.
             x = model.emb(self.tokens) + model.pos_emb.weight
-            for layer in model.layers:
+            for i, layer in enumerate(model.layers):
                 x = x + layer.attn.out_proj(layer.sdpa_context(layer.attn_norm(x)))
-                x = self._feed_forward(layer, x)
+                x = self._feed_forward(i, layer, x)
             return F.linear(model.out_norm(x[:, -1]), model.readout_weight)
 
         if self.fast_kv_cache:
             return self._append_fast(byte, pos)
         self.tokens = torch.cat((self.tokens, byte[:, None]), dim=1)
         x = model.emb(byte) + model.pos_emb.weight[pos]
-        for layer, (prefix_k, prefix_v, keys, values) in zip(model.layers, self.kv, strict=True):
+        for i, (layer, (prefix_k, prefix_v, keys, values)) in enumerate(zip(model.layers, self.kv, strict=True)):
             attn = layer.attn
             packed = F.linear(layer.attn_norm(x), attn.in_proj_weight)[:, None]
             q, k, v = _project(packed, attn)
@@ -335,7 +369,7 @@ class CandidateKVCache:
                                 q @ keys[:, :, :slot + 1].transpose(-1, -2)), dim=-1)
             first, second = scores.softmax(-1).split((self.prompt_length, slot + 1), dim=-1)
             context = (first @ prefix_v + second @ values[:, :, :slot + 1]).reshape(self.count, -1)
-            x = self._feed_forward(layer, x + attn.out_proj(context))
+            x = self._feed_forward(i, layer, x + attn.out_proj(context))
         if pos + 1 == self.limit:
             self.kv.clear()
         return F.linear(model.out_norm(x), model.readout_weight)

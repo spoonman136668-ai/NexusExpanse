@@ -98,6 +98,8 @@ class NexusLayer(nn.Module):
                 ).view_as(targets)
             aux = F.mse_loss(scores[:, :valid_length], pre_nll)
 
+        if hasattr(self, "hyper"):
+            delta = delta + self.hyper(h_ffn)[0]
         mlp = self.ffn_drop(delta)
         x = x + mlp
         if probe is not None:
@@ -131,6 +133,8 @@ class NexusExpanseByteCore(nn.Module):
         fixed_eval_geometry: bool = False,
         use_sdpa: bool = False,
         untied_readout: bool = False,
+        hyper_expert_rank: int = 0,
+        hyper_gist_decay: float = .05,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -165,6 +169,8 @@ class NexusExpanseByteCore(nn.Module):
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
         self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
+        from nexus_expanse.hyper_expert import configure_hyper
+        configure_hyper(self, hyper_expert_rank, hyper_gist_decay)
 
     def new_kv_cache(self, *, batched=False, **cache_options):
         """Create an independent inference stream for frozen weights."""
