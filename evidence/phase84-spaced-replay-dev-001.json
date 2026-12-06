@@ -1,0 +1,1842 @@
+{
+  "source_sha": "1b5d9c69b9d0be0a6501078bd752da8623b53d4e",
+  "source_tree": "6ab269cf26b38fc4c7b9a91bf0d0dd724d4f82de",
+  "corpus": {
+    "fit": {
+      "prose": {
+        "bytes": 81920,
+        "sha256": "49e13e3e8c05b762ec0ab3a76f371f61b808fc9c93ccac1238f84d4920be3690"
+      },
+      "code": {
+        "bytes": 51200,
+        "sha256": "fdb13ae326f182821ae381e0f6c632caf1886ffe70e84031138e3d4d424fea3f"
+      },
+      "instruction": {
+        "bytes": 40960,
+        "sha256": "c263acc24ca7fa92582f20d316dc3a4d9806ba72eec62ae474e9a8de61fecc2b"
+      },
+      "math": {
+        "bytes": 30720,
+        "sha256": "ae1adf0aee4f44bbf071236fe6cd6fd3c21bd127f5e3aaa51cd20e50fcbfd590"
+      }
+    },
+    "check": {
+      "prose": {
+        "bytes": 7680,
+        "sha256": "91702c12fe754c306837b20b795b1ad4a0af786fc7b21596c7a704518e4c6042"
+      },
+      "code": {
+        "bytes": 4800,
+        "sha256": "fe8775efb2b7d55d01f83e3052bd7e6e2322809cc4149d328253048516179270"
+      },
+      "instruction": {
+        "bytes": 3840,
+        "sha256": "209fb1310ad18967195fd1fec42f84a99e9cd8aebcc49d1083370d10d85483e1"
+      },
+      "math": {
+        "bytes": 2880,
+        "sha256": "78562aafb357febdb45d76376e6d3e0d5d8065351ba6c885953e359284eff6a7"
+      }
+    },
+    "held_out_shared_32_byte_windows": {
+      "prose": 0,
+      "code": 0,
+      "instruction": 0,
+      "math": 0
+    },
+    "repository_exclusion_fixture": {
+      "path": "benchmarks/fixtures/phase30_eval_ladder.jsonl",
+      "sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+      "shared_32_byte_windows": {
+        "fit": {
+          "prose": 0,
+          "code": 0,
+          "instruction": 0,
+          "math": 0
+        },
+        "check": {
+          "prose": 0,
+          "code": 0,
+          "instruction": 0,
+          "math": 0
+        }
+      }
+    }
+  },
+  "geometry": {
+    "dim": 64,
+    "n_layers": 4,
+    "n_heads": 4,
+    "ffn_mult": 2,
+    "ffn_kind": "dense",
+    "dropout": 0.0,
+    "enable_skip": false,
+    "max_seq_len": 48,
+    "use_sdpa": true,
+    "fixed_eval_geometry": true
+  },
+  "replay": {
+    "ratio": 0.15,
+    "capacity": 256,
+    "min_gap": 16
+  },
+  "seeds": [
+    9601,
+    9602,
+    9603,
+    9604,
+    9605
+  ],
+  "per_seed": [
+    {
+      "seed": 9601,
+      "execution_order": [
+        "control",
+        "treatment"
+      ],
+      "bpb": {
+        "control": {
+          "prose": 3.5933103433940463,
+          "code": 6.117675132411369,
+          "instruction": 4.837349600132587,
+          "math": 3.6208774807192126,
+          "aggregate": 4.47734446259486
+        },
+        "treatment": {
+          "prose": 3.50623025312758,
+          "code": 6.054529707148339,
+          "instruction": 4.771790730864488,
+          "math": 3.5752059208295526,
+          "aggregate": 4.406763562335447
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": -0.08708009026646613,
+        "code": -0.06314542526303057,
+        "instruction": -0.06555886926809862,
+        "math": -0.045671559889659985,
+        "aggregate": -0.07058090025941244
+      },
+      "quality_win": true,
+      "protected_pass": true,
+      "strict_protected_pass": true,
+      "training": {
+        "control": {
+          "starting_hash": "6e3181df7df39c6e7135d71871acb9672dd0bc581eed9660209a6f9daea9448d",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 19.642707162415718,
+          "spaced_replay": null
+        },
+        "treatment": {
+          "starting_hash": "6e3181df7df39c6e7135d71871acb9672dd0bc581eed9660209a6f9daea9448d",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 19.427735831254722,
+          "spaced_replay": {
+            "admissions": 1327,
+            "evictions": 1087,
+            "buffered_windows": 240,
+            "streaming_steps": 144,
+            "replay_steps": 16,
+            "reviews": 320,
+            "reviews_by_number": [
+              131,
+              120,
+              69
+            ],
+            "mean_spacing_steps": 38.65,
+            "mean_spacing_by_review": [
+              22.091603053435115,
+              37.36666666666667,
+              72.31884057971014
+            ]
+          }
+        }
+      },
+      "inference": {
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "3fb33f445e2c810a543dfba846462ffe64a795a9ad2a415ff37f72a1fde12781",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 6.844269222205934e-07,
+          "exact_rolling_repack": true
+        },
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "b25b8b07359bf9d89b282daa2b980be301812f5567e0860f6456ee94a003b07b",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.634635316942305e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 0,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 0.9890559213970098,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "control": 1.4581430833415998,
+          "treatment": 1.3840659821436843
+        },
+        "treatment_to_control": 0.9491976459346126
+      }
+    },
+    {
+      "seed": 9602,
+      "execution_order": [
+        "treatment",
+        "control"
+      ],
+      "bpb": {
+        "treatment": {
+          "prose": 3.670156778003572,
+          "code": 6.4329186893743335,
+          "instruction": 4.925141469263424,
+          "math": 3.6171152646856717,
+          "aggregate": 4.6038879671005475
+        },
+        "control": {
+          "prose": 3.612762957067837,
+          "code": 6.447538040214397,
+          "instruction": 4.965209299330838,
+          "math": 3.617717280400425,
+          "aggregate": 4.5926891448069656
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": 0.057393820935735196,
+        "code": -0.014619350840063383,
+        "instruction": -0.040067830067414434,
+        "math": -0.0006020157147532679,
+        "aggregate": 0.011198822293581934
+      },
+      "quality_win": false,
+      "protected_pass": false,
+      "strict_protected_pass": false,
+      "training": {
+        "treatment": {
+          "starting_hash": "c10dad36469df0ae6b4d55b9f956ce8d84b6dfdf3c49ec16e3cc253e114bd2a8",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 22.006228043835563,
+          "spaced_replay": {
+            "admissions": 1301,
+            "evictions": 1059,
+            "buffered_windows": 242,
+            "streaming_steps": 144,
+            "replay_steps": 16,
+            "reviews": 320,
+            "reviews_by_number": [
+              136,
+              119,
+              65
+            ],
+            "mean_spacing_steps": 37.71875,
+            "mean_spacing_by_review": [
+              21.595588235294116,
+              37.61344537815126,
+              71.64615384615385
+            ]
+          }
+        },
+        "control": {
+          "starting_hash": "c10dad36469df0ae6b4d55b9f956ce8d84b6dfdf3c49ec16e3cc253e114bd2a8",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 21.430204687453625,
+          "spaced_replay": null
+        }
+      },
+      "inference": {
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "15204742bdba6f4e31555bc51a2078c51b0d01cb32ff42d1882469ee8cd6c7ac",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.758674105627026e-07,
+          "exact_rolling_repack": true
+        },
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "2e2a7ce51da51b27ce260431f0d20b56978b0a95a04bdbde52faee3d9bc00875",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 6.129129229148766e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 0,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.0268790412776212,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "treatment": 1.3602812678506044,
+          "control": 1.3624004464288322
+        },
+        "treatment_to_control": 0.9984445259220351
+      }
+    },
+    {
+      "seed": 9603,
+      "execution_order": [
+        "control",
+        "treatment"
+      ],
+      "bpb": {
+        "control": {
+          "prose": 3.8788554317235793,
+          "code": 6.962494638941209,
+          "instruction": 5.3354407087370275,
+          "math": 3.7160143084663653,
+          "aggregate": 4.916656120442094
+        },
+        "treatment": {
+          "prose": 3.7797831058675495,
+          "code": 6.833396297760424,
+          "instruction": 5.219783981203197,
+          "math": 3.7651298018303696,
+          "aggregate": 4.828988583302321
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": -0.09907232585602976,
+        "code": -0.1290983411807849,
+        "instruction": -0.11565672753383005,
+        "math": 0.04911549336400434,
+        "aggregate": -0.08766753713977327
+      },
+      "quality_win": true,
+      "protected_pass": true,
+      "strict_protected_pass": true,
+      "training": {
+        "control": {
+          "starting_hash": "8c1c312695d1e197eccf277563f145cf523867034c20ac33b8f581cdb6ef365b",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 19.1636331062341,
+          "spaced_replay": null
+        },
+        "treatment": {
+          "starting_hash": "8c1c312695d1e197eccf277563f145cf523867034c20ac33b8f581cdb6ef365b",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 19.158150762507375,
+          "spaced_replay": {
+            "admissions": 1321,
+            "evictions": 1072,
+            "buffered_windows": 249,
+            "streaming_steps": 145,
+            "replay_steps": 15,
+            "reviews": 300,
+            "reviews_by_number": [
+              132,
+              107,
+              61
+            ],
+            "mean_spacing_steps": 38.46666666666667,
+            "mean_spacing_by_review": [
+              22.424242424242426,
+              39.046728971962615,
+              72.1639344262295
+            ]
+          }
+        }
+      },
+      "inference": {
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "83510451270c033e4a0734cb63c8697caeefd8042d58c10bc3a87380062dbf4a",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.198648941329154e-07,
+          "exact_rolling_repack": true
+        },
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "83bafcef1009a05fceb017706f0f63f23c54cbbf5b93f105c169a6cba3a7355a",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.756230612719015e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 0,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 0.9997139193963726,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "control": 1.3441508392805277,
+          "treatment": 1.3421192083266458
+        },
+        "treatment_to_control": 0.9984885394596269
+      }
+    },
+    {
+      "seed": 9604,
+      "execution_order": [
+        "treatment",
+        "control"
+      ],
+      "bpb": {
+        "treatment": {
+          "prose": 3.7781396396559046,
+          "code": 6.5260986144395625,
+          "instruction": 4.963101479961863,
+          "math": 3.7043577065745525,
+          "aggregate": 4.6910544614508085
+        },
+        "control": {
+          "prose": 3.8393514754407945,
+          "code": 6.688005558511983,
+          "instruction": 4.987689495590417,
+          "math": 3.748655545485854,
+          "aggregate": 4.767578210745276
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": -0.06121183578488987,
+        "code": -0.16190694407242034,
+        "instruction": -0.02458801562855406,
+        "math": -0.04429783891130157,
+        "aggregate": -0.07652374929446726
+      },
+      "quality_win": true,
+      "protected_pass": true,
+      "strict_protected_pass": true,
+      "training": {
+        "treatment": {
+          "starting_hash": "611c6130eed8c5bb9183db2df711f6dc293c5567d0a0ee624e56ebc0e3f577b5",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 19.79682358747823,
+          "spaced_replay": {
+            "admissions": 1299,
+            "evictions": 1060,
+            "buffered_windows": 239,
+            "streaming_steps": 144,
+            "replay_steps": 16,
+            "reviews": 320,
+            "reviews_by_number": [
+              135,
+              117,
+              68
+            ],
+            "mean_spacing_steps": 37.875,
+            "mean_spacing_by_review": [
+              21.37037037037037,
+              37.282051282051285,
+              71.66176470588235
+            ]
+          }
+        },
+        "control": {
+          "starting_hash": "611c6130eed8c5bb9183db2df711f6dc293c5567d0a0ee624e56ebc0e3f577b5",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 19.07778120622652,
+          "spaced_replay": null
+        }
+      },
+      "inference": {
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "8767ffa60976c33d122602ba5c28c6a38d248c0efb277de97f5b24f4212662ae",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.546474741158214e-07,
+          "exact_rolling_repack": true
+        },
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "99dcbac9c73ccd9197231bf91104a13163ffb30eae3ffbec696be399f4073e51",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.18291860263087e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 0,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.037690042331392,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "treatment": 1.3480397380936622,
+          "control": 1.3871429047564257
+        },
+        "treatment_to_control": 0.9718102824671624
+      }
+    },
+    {
+      "seed": 9605,
+      "execution_order": [
+        "control",
+        "treatment"
+      ],
+      "bpb": {
+        "control": {
+          "prose": 3.564625242401538,
+          "code": 6.191498708225249,
+          "instruction": 4.976531261202438,
+          "math": 3.4193315472302235,
+          "aggregate": 4.4819307583419485
+        },
+        "treatment": {
+          "prose": 3.4734395822936746,
+          "code": 6.092946320319308,
+          "instruction": 4.7890188062769194,
+          "math": 3.3798993650403983,
+          "aggregate": 4.37740107900874
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": -0.09118566010786333,
+        "code": -0.0985523879059409,
+        "instruction": -0.1875124549255185,
+        "math": -0.03943218218982514,
+        "aggregate": -0.10452967933320867
+      },
+      "quality_win": true,
+      "protected_pass": true,
+      "strict_protected_pass": true,
+      "training": {
+        "control": {
+          "starting_hash": "392acc0f854eb26c4e9d219341ad429f581aaf7a89342145c5b7556243f95091",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 19.082724024985964,
+          "spaced_replay": null
+        },
+        "treatment": {
+          "starting_hash": "392acc0f854eb26c4e9d219341ad429f581aaf7a89342145c5b7556243f95091",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 19.39812486250503,
+          "spaced_replay": {
+            "admissions": 1295,
+            "evictions": 1058,
+            "buffered_windows": 237,
+            "streaming_steps": 144,
+            "replay_steps": 16,
+            "reviews": 320,
+            "reviews_by_number": [
+              136,
+              114,
+              70
+            ],
+            "mean_spacing_steps": 37.734375,
+            "mean_spacing_by_review": [
+              21.308823529411764,
+              37.0,
+              70.84285714285714
+            ]
+          }
+        }
+      },
+      "inference": {
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "d5d32d94ee04e0decd6f74bc0f413e6661e98b47659961d84c05e239d10be362",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.447341854536436e-07,
+          "exact_rolling_repack": true
+        },
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "e6496ca88658fb2630a9b14daa86ad399848603e0d691e3dd1bc34afb1e11aef",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.344064958057171e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 0,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.0165280825266925,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "control": 1.3385855714291428,
+          "treatment": 1.3391437500039112
+        },
+        "treatment_to_control": 1.0004169913277732
+      }
+    }
+  ],
+  "prefix_probes": {
+    "control": {
+      "probes": 100,
+      "exact": 100,
+      "max_diff": 0.0,
+      "failures": []
+    },
+    "treatment": {
+      "probes": 100,
+      "exact": 100,
+      "max_diff": 0.0,
+      "failures": []
+    }
+  },
+  "donor_forward_calls": 0,
+  "python": "3.12.14",
+  "torch": "2.10.0+cpu",
+  "cpu": "x86_64",
+  "schema": "nexus.phase84-spaced-replay.dev.v1",
+  "base_sha": "6add32128306c4bfed0f84473e002e57605a5d7b",
+  "preregistration_sha": "1b5d9c69b9d0be0a6501078bd752da8623b53d4e",
+  "base_release": {
+    "tag": "v3.16.0",
+    "annotated_tag_object": "70bb5bf70e985e1e03c31ff9b6401cb76376ca74"
+  },
+  "raw_bytes": {
+    "range": [
+      0,
+      255
+    ],
+    "tokenizer": false
+  },
+  "protocol": {
+    "windows_per_update": {
+      "prose": 8,
+      "code": 5,
+      "instruction": 4,
+      "math": 3
+    },
+    "held_out_windows": 40,
+    "training_math_fraction": 0.15,
+    "context_target_bytes": 48,
+    "control_ratio": 0.0,
+    "treatment_ratio": 0.15,
+    "learning_rate": 0.002,
+    "weight_decay": 0.01
+  },
+  "qualification": {
+    "bare_pytest": {
+      "command": "pytest -q",
+      "passed": 1189,
+      "wall_seconds": 565.53,
+      "warnings": 0
+    },
+    "standalone_prefix": {
+      "source_sha": "1b5d9c69b9d0be0a6501078bd752da8623b53d4e",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "flag_off": {
+      "base_sha": "6add32128306c4bfed0f84473e002e57605a5d7b",
+      "source_sha": "1b5d9c69b9d0be0a6501078bd752da8623b53d4e",
+      "byte_equal_fields": [
+        "generation",
+        "repack",
+        "snapshot",
+        "train",
+        "verify"
+      ],
+      "sha256s": {
+        "train": "c300f83ad705ac441adc6b8e102dd1666ad5c8e6627788c965fa7b3021b0297b",
+        "verify": "11a2094832e0284e5ec386ba851ec66877f9acfc1278727494219a9f8a5efda1",
+        "snapshot": "b7ce92364f06f68fa664dabce694ef35b3ea7da910caad1e33ee47983902b79d",
+        "repack": "b7ce92364f06f68fa664dabce694ef35b3ea7da910caad1e33ee47983902b79d",
+        "generation": "9428d9a8cacb2f9ed55fdc7ec01e265e48fa4e14d2e3a74fcf4a8e5cb7f17c96"
+      },
+      "controlled_ledger_fields": [
+        "/identity/source_sha",
+        "/identity/tree",
+        "/epochs/0/identity/source_sha",
+        "/epochs/0/identity/tree",
+        "/epochs/0/wall_seconds",
+        "/epochs/0/cpu_seconds",
+        "/epochs/0/peak_rss_bytes",
+        "/epochs/0/telemetry/bytes_per_second",
+        "/epochs/0/telemetry/worker_pid",
+        "/training_seconds",
+        "/training_cpu_seconds",
+        "/cold_restore_seconds",
+        "/cold_peak_rss_bytes",
+        "/evaluation_peak_rss_bytes",
+        "/fresh_evaluation/restore_seconds",
+        "/fresh_evaluation/peak_rss_bytes",
+        "/fresh_evaluation/worker_pid",
+        "/fresh_evaluation/validation/stream/wall_seconds",
+        "/fresh_evaluation/validation/stream/bytes_per_second"
+      ],
+      "donor_forward_calls": 0
+    },
+    "exact_resume": {
+      "exact_int8": true,
+      "exact_weights": true,
+      "exact_epoch_losses": true,
+      "exact_buffer": true,
+      "optimizer_steps": 48,
+      "grad_accum": 2,
+      "grad_checkpoint": true,
+      "kept_only_last_checkpoint": true,
+      "spaced_replay": {
+        "admissions": 88,
+        "evictions": 34,
+        "buffered_windows": 54,
+        "streaming_steps": 28,
+        "replay_steps": 20,
+        "reviews": 160,
+        "reviews_by_number": [
+          74,
+          52,
+          34
+        ],
+        "mean_spacing_steps": 7.8375,
+        "mean_spacing_by_review": [
+          5.756756756756757,
+          7.730769230769231,
+          12.529411764705882
+        ]
+      },
+      "donor_forward_calls": 0
+    },
+    "boundary_kv_cross_worktree": {
+      "boundary_sha": "2f2557f349b0af1aa2c2d57cbcbd0c5e85bac4a8",
+      "trainer_sha": "1b5d9c69b9d0be0a6501078bd752da8623b53d4e",
+      "control": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true,
+        "sha256": "dffd822485c5df854286d6d85c2eb492209797b378a61e52c19ac102665eab08",
+        "bytes": 98895,
+        "parameters": 35253,
+        "kv_bytes": {
+          "ordinary": 13408,
+          "fast": 13408
+        },
+        "same_cache_replay_max_diff": {
+          "ordinary": 0.0,
+          "fast": 0.0
+        },
+        "ordinary_vs_fast_probability_max_diff": 0.0,
+        "exact_rolling_repack": true
+      },
+      "treatment": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true,
+        "sha256": "87f92fc7d6797b1329cb8c7bdb1c91c893d95e65959b57e2256b03fee8993151",
+        "bytes": 98895,
+        "parameters": 35253,
+        "kv_bytes": {
+          "ordinary": 13408,
+          "fast": 13408
+        },
+        "same_cache_replay_max_diff": {
+          "ordinary": 0.0,
+          "fast": 0.0
+        },
+        "ordinary_vs_fast_probability_max_diff": 0.0,
+        "exact_rolling_repack": true
+      },
+      "review": {
+        "admissions": 35,
+        "evictions": 17,
+        "buffered_windows": 18,
+        "streaming_steps": 30,
+        "replay_steps": 18,
+        "reviews": 72,
+        "reviews_by_number": [
+          31,
+          24,
+          17
+        ],
+        "mean_spacing_steps": 7.555555555555555,
+        "mean_spacing_by_review": [
+          5.032258064516129,
+          7.416666666666667,
+          12.352941176470589
+        ]
+      },
+      "donor_forward_calls": 0,
+      "branch_runtime_changes": false
+    },
+    "no_mind_palace_runtime_dependency": true
+  },
+  "thresholds": {
+    "seeds": 5,
+    "optimizer_steps_per_arm": 160,
+    "quality_min_wins": 4,
+    "protected_min_passes": 4,
+    "max_protected_domain_bpb_regression": 0.01,
+    "review_activity_min_seeds": 5,
+    "max_mean_cpu_step_time_ratio": 1.1,
+    "added_inference_parameters": 0,
+    "added_kv_bytes": 0
+  },
+  "cpu_timing": {
+    "model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "training_threads": 1,
+    "training": "Step timing includes replay selection and bookkeeping.",
+    "inference": "Identical inference operations. Alternating CPU wall-time trials measured separately."
+  },
+  "aggregate": {
+    "quality_wins": 4,
+    "protected_passes": 4,
+    "joint_quality_protected_passes": 4,
+    "strict_protected_passes": 4,
+    "strict_joint_quality_protected_passes": 4,
+    "mean_bpb_delta": {
+      "prose": -0.05623121821590278,
+      "code": -0.09346448985244801,
+      "instruction": -0.08667677948468314,
+      "math": -0.016177620668307125,
+      "aggregate": -0.06562060874665594
+    },
+    "active_seeds": 5,
+    "total_admissions": 6543,
+    "total_replay_steps": 79,
+    "total_window_reviews": 1580,
+    "realized_update_fraction": 0.09875,
+    "reviews_by_number": [
+      670,
+      577,
+      333
+    ],
+    "mean_spacing_by_review": [
+      21.752238805970148,
+      37.639514731369154,
+      71.71471471471472
+    ],
+    "mean_spacing_steps": 38.084177215189875,
+    "footprint_passes": 5,
+    "added_inference_parameters": 0,
+    "added_kv_bytes": 0,
+    "structural_inference_ratio": 1.0,
+    "mean_measured_cpu_decode_ratio": 0.983671597022242,
+    "mean_cpu_step_time_ratio": 1.0139734013858175,
+    "cpu_step_time_target_met": true,
+    "scientific_gate": "PASS"
+  },
+  "first_frozen_attempt": {
+    "aggregate": {
+      "quality_wins": 0,
+      "protected_passes": 5,
+      "joint_quality_protected_passes": 0,
+      "strict_protected_passes": 5,
+      "strict_joint_quality_protected_passes": 0,
+      "mean_bpb_delta": {
+        "prose": 0.0,
+        "code": 0.0,
+        "instruction": 0.0,
+        "math": 0.0,
+        "aggregate": 0.0
+      },
+      "active_seeds": 0,
+      "total_admissions": 98,
+      "total_replay_steps": 0,
+      "total_window_reviews": 0,
+      "realized_update_fraction": 0.0,
+      "reviews_by_number": [
+        0,
+        0,
+        0
+      ],
+      "mean_spacing_by_review": [
+        null,
+        null,
+        null
+      ],
+      "mean_spacing_steps": null,
+      "footprint_passes": 5,
+      "added_inference_parameters": 0,
+      "added_kv_bytes": 0,
+      "structural_inference_ratio": 1.0,
+      "mean_measured_cpu_decode_ratio": 0.9754104470411219,
+      "mean_cpu_step_time_ratio": 0.9998885464842454,
+      "cpu_step_time_target_met": true,
+      "scientific_gate": "FAIL"
+    },
+    "original_result_sha256": "68c0ef86e8f2af1e9d07c379fee3a356a54e6e3d736e34a0582260b61e5a7f28",
+    "source_sha": "45d77892ae4ecae1d744e853e553ab634b830dcc",
+    "source_tree": "e7463e16410121f190cab2d30c39d909e74b0438",
+    "corpus": {
+      "fit": {
+        "prose": {
+          "bytes": 81920,
+          "sha256": "49e13e3e8c05b762ec0ab3a76f371f61b808fc9c93ccac1238f84d4920be3690"
+        },
+        "code": {
+          "bytes": 51200,
+          "sha256": "fdb13ae326f182821ae381e0f6c632caf1886ffe70e84031138e3d4d424fea3f"
+        },
+        "instruction": {
+          "bytes": 40960,
+          "sha256": "c263acc24ca7fa92582f20d316dc3a4d9806ba72eec62ae474e9a8de61fecc2b"
+        },
+        "math": {
+          "bytes": 30720,
+          "sha256": "ae1adf0aee4f44bbf071236fe6cd6fd3c21bd127f5e3aaa51cd20e50fcbfd590"
+        }
+      },
+      "check": {
+        "prose": {
+          "bytes": 7680,
+          "sha256": "91702c12fe754c306837b20b795b1ad4a0af786fc7b21596c7a704518e4c6042"
+        },
+        "code": {
+          "bytes": 4800,
+          "sha256": "fe8775efb2b7d55d01f83e3052bd7e6e2322809cc4149d328253048516179270"
+        },
+        "instruction": {
+          "bytes": 3840,
+          "sha256": "209fb1310ad18967195fd1fec42f84a99e9cd8aebcc49d1083370d10d85483e1"
+        },
+        "math": {
+          "bytes": 2880,
+          "sha256": "78562aafb357febdb45d76376e6d3e0d5d8065351ba6c885953e359284eff6a7"
+        }
+      },
+      "held_out_shared_32_byte_windows": {
+        "prose": 0,
+        "code": 0,
+        "instruction": 0,
+        "math": 0
+      },
+      "repository_exclusion_fixture": {
+        "path": "benchmarks/fixtures/phase30_eval_ladder.jsonl",
+        "sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+        "shared_32_byte_windows": {
+          "fit": {
+            "prose": 0,
+            "code": 0,
+            "instruction": 0,
+            "math": 0
+          },
+          "check": {
+            "prose": 0,
+            "code": 0,
+            "instruction": 0,
+            "math": 0
+          }
+        }
+      }
+    },
+    "geometry": {
+      "dim": 64,
+      "n_layers": 4,
+      "n_heads": 4,
+      "ffn_mult": 2,
+      "ffn_kind": "dense",
+      "dropout": 0.0,
+      "enable_skip": false,
+      "max_seq_len": 48,
+      "use_sdpa": true,
+      "fixed_eval_geometry": true
+    },
+    "replay": {
+      "ratio": 0.15,
+      "capacity": 256,
+      "min_gap": 16
+    },
+    "seeds": [
+      9601,
+      9602,
+      9603,
+      9604,
+      9605
+    ],
+    "per_seed": [
+      {
+        "seed": 9601,
+        "execution_order": [
+          "control",
+          "treatment"
+        ],
+        "bpb": {
+          "control": {
+            "prose": 3.5933103433940463,
+            "code": 6.117675132411369,
+            "instruction": 4.837349600132587,
+            "math": 3.6208774807192126,
+            "aggregate": 4.47734446259486
+          },
+          "treatment": {
+            "prose": 3.5933103433940463,
+            "code": 6.117675132411369,
+            "instruction": 4.837349600132587,
+            "math": 3.6208774807192126,
+            "aggregate": 4.47734446259486
+          }
+        },
+        "treatment_minus_control_bpb": {
+          "prose": 0.0,
+          "code": 0.0,
+          "instruction": 0.0,
+          "math": 0.0,
+          "aggregate": 0.0
+        },
+        "quality_win": false,
+        "protected_pass": true,
+        "strict_protected_pass": true,
+        "training": {
+          "control": {
+            "starting_hash": "6e3181df7df39c6e7135d71871acb9672dd0bc581eed9660209a6f9daea9448d",
+            "optimizer_steps": 160,
+            "target_bytes": 153600,
+            "math_target_bytes": 23040,
+            "mean_step_ms": 20.753220649908144,
+            "spaced_replay": null
+          },
+          "treatment": {
+            "starting_hash": "6e3181df7df39c6e7135d71871acb9672dd0bc581eed9660209a6f9daea9448d",
+            "optimizer_steps": 160,
+            "target_bytes": 153600,
+            "math_target_bytes": 23040,
+            "mean_step_ms": 20.23557041868571,
+            "spaced_replay": {
+              "admissions": 21,
+              "evictions": 0,
+              "buffered_windows": 21,
+              "streaming_steps": 160,
+              "replay_steps": 0,
+              "reviews": 0,
+              "reviews_by_number": [
+                0,
+                0,
+                0
+              ],
+              "mean_spacing_steps": null,
+              "mean_spacing_by_review": [
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        },
+        "inference": {
+          "control": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "sha256": "3fb33f445e2c810a543dfba846462ffe64a795a9ad2a415ff37f72a1fde12781",
+            "bytes": 266078,
+            "parameters": 153732,
+            "kv_bytes": {
+              "ordinary": 100608,
+              "fast": 100608
+            },
+            "same_cache_replay_max_diff": {
+              "ordinary": 0.0,
+              "fast": 0.0
+            },
+            "ordinary_vs_fast_probability_max_diff": 6.844269222205934e-07,
+            "exact_rolling_repack": true
+          },
+          "treatment": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "sha256": "3fb33f445e2c810a543dfba846462ffe64a795a9ad2a415ff37f72a1fde12781",
+            "bytes": 266078,
+            "parameters": 153732,
+            "kv_bytes": {
+              "ordinary": 100608,
+              "fast": 100608
+            },
+            "same_cache_replay_max_diff": {
+              "ordinary": 0.0,
+              "fast": 0.0
+            },
+            "ordinary_vs_fast_probability_max_diff": 6.844269222205934e-07,
+            "exact_rolling_repack": true
+          }
+        },
+        "inference_parameter_delta": 0,
+        "kv_byte_delta": {
+          "ordinary": 0,
+          "fast": 0
+        },
+        "cpu_step_time_ratio": 0.975056872378759,
+        "cpu_decode": {
+          "median_ms_per_byte": {
+            "control": 1.4569775357163701,
+            "treatment": 1.419008452384809
+          },
+          "treatment_to_control": 0.9739398292693014
+        }
+      },
+      {
+        "seed": 9602,
+        "execution_order": [
+          "treatment",
+          "control"
+        ],
+        "bpb": {
+          "treatment": {
+            "prose": 3.612762957067837,
+            "code": 6.447538040214397,
+            "instruction": 4.965209299330838,
+            "math": 3.617717280400425,
+            "aggregate": 4.5926891448069656
+          },
+          "control": {
+            "prose": 3.612762957067837,
+            "code": 6.447538040214397,
+            "instruction": 4.965209299330838,
+            "math": 3.617717280400425,
+            "aggregate": 4.5926891448069656
+          }
+        },
+        "treatment_minus_control_bpb": {
+          "prose": 0.0,
+          "code": 0.0,
+          "instruction": 0.0,
+          "math": 0.0,
+          "aggregate": 0.0
+        },
+        "quality_win": false,
+        "protected_pass": true,
+        "strict_protected_pass": true,
+        "training": {
+          "treatment": {
+            "starting_hash": "c10dad36469df0ae6b4d55b9f956ce8d84b6dfdf3c49ec16e3cc253e114bd2a8",
+            "optimizer_steps": 160,
+            "target_bytes": 153600,
+            "math_target_bytes": 23040,
+            "mean_step_ms": 19.88395007493864,
+            "spaced_replay": {
+              "admissions": 19,
+              "evictions": 0,
+              "buffered_windows": 19,
+              "streaming_steps": 160,
+              "replay_steps": 0,
+              "reviews": 0,
+              "reviews_by_number": [
+                0,
+                0,
+                0
+              ],
+              "mean_spacing_steps": null,
+              "mean_spacing_by_review": [
+                null,
+                null,
+                null
+              ]
+            }
+          },
+          "control": {
+            "starting_hash": "c10dad36469df0ae6b4d55b9f956ce8d84b6dfdf3c49ec16e3cc253e114bd2a8",
+            "optimizer_steps": 160,
+            "target_bytes": 153600,
+            "math_target_bytes": 23040,
+            "mean_step_ms": 20.063140187494355,
+            "spaced_replay": null
+          }
+        },
+        "inference": {
+          "treatment": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "sha256": "2e2a7ce51da51b27ce260431f0d20b56978b0a95a04bdbde52faee3d9bc00875",
+            "bytes": 266078,
+            "parameters": 153732,
+            "kv_bytes": {
+              "ordinary": 100608,
+              "fast": 100608
+            },
+            "same_cache_replay_max_diff": {
+              "ordinary": 0.0,
+              "fast": 0.0
+            },
+            "ordinary_vs_fast_probability_max_diff": 6.129129229148766e-07,
+            "exact_rolling_repack": true
+          },
+          "control": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "sha256": "2e2a7ce51da51b27ce260431f0d20b56978b0a95a04bdbde52faee3d9bc00875",
+            "bytes": 266078,
+            "parameters": 153732,
+            "kv_bytes": {
+              "ordinary": 100608,
+              "fast": 100608
+            },
+            "same_cache_replay_max_diff": {
+              "ordinary": 0.0,
+              "fast": 0.0
+            },
+            "ordinary_vs_fast_probability_max_diff": 6.129129229148766e-07,
+            "exact_rolling_repack": true
+          }
+        },
+        "inference_parameter_delta": 0,
+        "kv_byte_delta": {
+          "ordinary": 0,
+          "fast": 0
+        },
+        "cpu_step_time_ratio": 0.9910686905997194,
+        "cpu_decode": {
+          "median_ms_per_byte": {
+            "treatment": 1.4016722440417306,
+            "control": 1.4543540535647654
+          },
+          "treatment_to_control": 0.9637764893672854
+        }
+      },
+      {
+        "seed": 9603,
+        "execution_order": [
+          "control",
+          "treatment"
+        ],
+        "bpb": {
+          "control": {
+            "prose": 3.8788554317235793,
+            "code": 6.962494638941209,
+            "instruction": 5.3354407087370275,
+            "math": 3.7160143084663653,
+            "aggregate": 4.916656120442094
+          },
+          "treatment": {
+            "prose": 3.8788554317235793,
+            "code": 6.962494638941209,
+            "instruction": 5.3354407087370275,
+            "math": 3.7160143084663653,
+            "aggregate": 4.916656120442094
+          }
+        },
+        "treatment_minus_control_bpb": {
+          "prose": 0.0,
+          "code": 0.0,
+          "instruction": 0.0,
+          "math": 0.0,
+          "aggregate": 0.0
+        },
+        "quality_win": false,
+        "protected_pass": true,
+        "strict_protected_pass": true,
+        "training": {
+          "control": {
+            "starting_hash": "8c1c312695d1e197eccf277563f145cf523867034c20ac33b8f581cdb6ef365b",
+            "optimizer_steps": 160,
+            "target_bytes": 153600,
+            "math_target_bytes": 23040,
+            "mean_step_ms": 19.750791487547303,
+            "spaced_replay": null
+          },
+          "treatment": {
+            "starting_hash": "8c1c312695d1e197eccf277563f145cf523867034c20ac33b8f581cdb6ef365b",
+            "optimizer_steps": 160,
+            "target_bytes": 153600,
+            "math_target_bytes": 23040,
+            "mean_step_ms": 20.094105599957857,
+            "spaced_replay": {
+              "admissions": 17,
+              "evictions": 0,
+              "buffered_windows": 17,
+              "streaming_steps": 160,
+              "replay_steps": 0,
+              "reviews": 0,
+              "reviews_by_number": [
+                0,
+                0,
+                0
+              ],
+              "mean_spacing_steps": null,
+              "mean_spacing_by_review": [
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        },
+        "inference": {
+          "control": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "sha256": "83510451270c033e4a0734cb63c8697caeefd8042d58c10bc3a87380062dbf4a",
+            "bytes": 266078,
+            "parameters": 153732,
+            "kv_bytes": {
+              "ordinary": 100608,
+              "fast": 100608
+            },
+            "same_cache_replay_max_diff": {
+              "ordinary": 0.0,
+              "fast": 0.0
+            },
+            "ordinary_vs_fast_probability_max_diff": 5.198648941329154e-07,
+            "exact_rolling_repack": true
+          },
+          "treatment": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "sha256": "83510451270c033e4a0734cb63c8697caeefd8042d58c10bc3a87380062dbf4a",
+            "bytes": 266078,
+            "parameters": 153732,
+            "kv_bytes": {
+              "ordinary": 100608,
+              "fast": 100608
+            },
+            "same_cache_replay_max_diff": {
+              "ordinary": 0.0,
+              "fast": 0.0
+            },
+            "ordinary_vs_fast_probability_max_diff": 5.198648941329154e-07,
+            "exact_rolling_repack": true
+          }
+        },
+        "inference_parameter_delta": 0,
+        "kv_byte_delta": {
+          "ordinary": 0,
+          "fast": 0
+        },
+        "cpu_step_time_ratio": 1.0173822964323738,
+        "cpu_decode": {
+          "median_ms_per_byte": {
+            "control": 1.4792998095323302,
+            "treatment": 1.4242112797654998
+          },
+          "treatment_to_control": 0.9627604023120598
+        }
+      },
+      {
+        "seed": 9604,
+        "execution_order": [
+          "treatment",
+          "control"
+        ],
+        "bpb": {
+          "treatment": {
+            "prose": 3.8393514754407945,
+            "code": 6.688005558511983,
+            "instruction": 4.987689495590417,
+            "math": 3.748655545485854,
+            "aggregate": 4.767578210745276
+          },
+          "control": {
+            "prose": 3.8393514754407945,
+            "code": 6.688005558511983,
+            "instruction": 4.987689495590417,
+            "math": 3.748655545485854,
+            "aggregate": 4.767578210745276
+          }
+        },
+        "treatment_minus_control_bpb": {
+          "prose": 0.0,
+          "code": 0.0,
+          "instruction": 0.0,
+          "math": 0.0,
+          "aggregate": 0.0
+        },
+        "quality_win": false,
+        "protected_pass": true,
+        "strict_protected_pass": true,
+        "training": {
+          "treatment": {
+            "starting_hash": "611c6130eed8c5bb9183db2df711f6dc293c5567d0a0ee624e56ebc0e3f577b5",
+            "optimizer_steps": 160,
+            "target_bytes": 153600,
+            "math_target_bytes": 23040,
+            "mean_step_ms": 20.265017725046164,
+            "spaced_replay": {
+              "admissions": 15,
+              "evictions": 0,
+              "buffered_windows": 15,
+              "streaming_steps": 160,
+              "replay_steps": 0,
+              "reviews": 0,
+              "reviews_by_number": [
+                0,
+                0,
+                0
+              ],
+              "mean_spacing_steps": null,
+              "mean_spacing_by_review": [
+                null,
+                null,
+                null
+              ]
+            }
+          },
+          "control": {
+            "starting_hash": "611c6130eed8c5bb9183db2df711f6dc293c5567d0a0ee624e56ebc0e3f577b5",
+            "optimizer_steps": 160,
+            "target_bytes": 153600,
+            "math_target_bytes": 23040,
+            "mean_step_ms": 19.826839587472023,
+            "spaced_replay": null
+          }
+        },
+        "inference": {
+          "treatment": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "sha256": "99dcbac9c73ccd9197231bf91104a13163ffb30eae3ffbec696be399f4073e51",
+            "bytes": 266078,
+            "parameters": 153732,
+            "kv_bytes": {
+              "ordinary": 100608,
+              "fast": 100608
+            },
+            "same_cache_replay_max_diff": {
+              "ordinary": 0.0,
+              "fast": 0.0
+            },
+            "ordinary_vs_fast_probability_max_diff": 5.18291860263087e-07,
+            "exact_rolling_repack": true
+          },
+          "control": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "sha256": "99dcbac9c73ccd9197231bf91104a13163ffb30eae3ffbec696be399f4073e51",
+            "bytes": 266078,
+            "parameters": 153732,
+            "kv_bytes": {
+              "ordinary": 100608,
+              "fast": 100608
+            },
+            "same_cache_replay_max_diff": {
+              "ordinary": 0.0,
+              "fast": 0.0
+            },
+            "ordinary_vs_fast_probability_max_diff": 5.18291860263087e-07,
+            "exact_rolling_repack": true
+          }
+        },
+        "inference_parameter_delta": 0,
+        "kv_byte_delta": {
+          "ordinary": 0,
+          "fast": 0
+        },
+        "cpu_step_time_ratio": 1.0221002513104012,
+        "cpu_decode": {
+          "median_ms_per_byte": {
+            "treatment": 1.4671879523792173,
+            "control": 1.4584038392838141
+          },
+          "treatment_to_control": 1.006023100638378
+        }
+      },
+      {
+        "seed": 9605,
+        "execution_order": [
+          "control",
+          "treatment"
+        ],
+        "bpb": {
+          "control": {
+            "prose": 3.564625242401538,
+            "code": 6.191498708225249,
+            "instruction": 4.976531261202438,
+            "math": 3.4193315472302235,
+            "aggregate": 4.4819307583419485
+          },
+          "treatment": {
+            "prose": 3.564625242401538,
+            "code": 6.191498708225249,
+            "instruction": 4.976531261202438,
+            "math": 3.4193315472302235,
+            "aggregate": 4.4819307583419485
+          }
+        },
+        "treatment_minus_control_bpb": {
+          "prose": 0.0,
+          "code": 0.0,
+          "instruction": 0.0,
+          "math": 0.0,
+          "aggregate": 0.0
+        },
+        "quality_win": false,
+        "protected_pass": true,
+        "strict_protected_pass": true,
+        "training": {
+          "control": {
+            "starting_hash": "392acc0f854eb26c4e9d219341ad429f581aaf7a89342145c5b7556243f95091",
+            "optimizer_steps": 160,
+            "target_bytes": 153600,
+            "math_target_bytes": 23040,
+            "mean_step_ms": 19.921364768708827,
+            "spaced_replay": null
+          },
+          "treatment": {
+            "starting_hash": "392acc0f854eb26c4e9d219341ad429f581aaf7a89342145c5b7556243f95091",
+            "optimizer_steps": 160,
+            "target_bytes": 153600,
+            "math_target_bytes": 23040,
+            "mean_step_ms": 19.798542018656917,
+            "spaced_replay": {
+              "admissions": 26,
+              "evictions": 0,
+              "buffered_windows": 26,
+              "streaming_steps": 160,
+              "replay_steps": 0,
+              "reviews": 0,
+              "reviews_by_number": [
+                0,
+                0,
+                0
+              ],
+              "mean_spacing_steps": null,
+              "mean_spacing_by_review": [
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        },
+        "inference": {
+          "control": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "sha256": "d5d32d94ee04e0decd6f74bc0f413e6661e98b47659961d84c05e239d10be362",
+            "bytes": 266078,
+            "parameters": 153732,
+            "kv_bytes": {
+              "ordinary": 100608,
+              "fast": 100608
+            },
+            "same_cache_replay_max_diff": {
+              "ordinary": 0.0,
+              "fast": 0.0
+            },
+            "ordinary_vs_fast_probability_max_diff": 5.447341854536436e-07,
+            "exact_rolling_repack": true
+          },
+          "treatment": {
+            "snapshot_quant": "int8",
+            "parity": {
+              "prefix_logits": 0.0,
+              "prefix_hidden": 0.0,
+              "streaming_logits": 0.0,
+              "unified_stream_probabilities": 0.0
+            },
+            "round_trip_probabilities": 0.0,
+            "exact_state": true,
+            "sha256": "d5d32d94ee04e0decd6f74bc0f413e6661e98b47659961d84c05e239d10be362",
+            "bytes": 266078,
+            "parameters": 153732,
+            "kv_bytes": {
+              "ordinary": 100608,
+              "fast": 100608
+            },
+            "same_cache_replay_max_diff": {
+              "ordinary": 0.0,
+              "fast": 0.0
+            },
+            "ordinary_vs_fast_probability_max_diff": 5.447341854536436e-07,
+            "exact_rolling_repack": true
+          }
+        },
+        "inference_parameter_delta": 0,
+        "kv_byte_delta": {
+          "ordinary": 0,
+          "fast": 0
+        },
+        "cpu_step_time_ratio": 0.9938346216999735,
+        "cpu_decode": {
+          "median_ms_per_byte": {
+            "control": 1.4379262797558026,
+            "treatment": 1.395582821422587
+          },
+          "treatment_to_control": 0.970552413618585
+        }
+      }
+    ],
+    "prefix_probes": {
+      "control": {
+        "probes": 100,
+        "exact": 100,
+        "max_diff": 0.0,
+        "failures": []
+      },
+      "treatment": {
+        "probes": 100,
+        "exact": 100,
+        "max_diff": 0.0,
+        "failures": []
+      }
+    },
+    "donor_forward_calls": 0,
+    "python": "3.12.14",
+    "torch": "2.10.0+cpu",
+    "cpu": "x86_64"
+  },
+  "verdicts": {
+    "ENGINEERING": "PASS",
+    "SCIENTIFIC/GATE": "PASS",
+    "DEPLOYMENT": "UNVERIFIED"
+  },
+  "limitations": [
+    "Second run uses the same five seeds to follow up the observed no-review failure. An independent confirmatory seed set was not scored.",
+    "Main does not contain BoundaryKVCache. Compatibility was exercised in a detached worktree against the pinned Phase 81 implementation without changing main or adding that runtime to Phase 84.",
+    "The corpora are synthetic. GPU, 122M deployment, authentic fw128/fw192 retention and overlap against unavailable external exclusion packs remain unverified."
+  ],
+  "artifact_sha256": {
+    "phase84-frozen/results.json": "68c0ef86e8f2af1e9d07c379fee3a356a54e6e3d736e34a0582260b61e5a7f28",
+    "phase84-relative-frozen/results.json": "483de8a020fc84705002b3602d6632c6c87b8d41f71e6e7dacb0004a32ab06af",
+    "phase84-pytest-final.log": "8bc346002493537ddff5683d99d1dbd0e9efda318b76be738ba4063ca3e55ef9",
+    "phase84-prefix-final.json": "0f7fddb8caf2532f9626edaf411eeb9b705e9cf8f860161d6d47e80c60af0e0c",
+    "phase84-cli-final.json": "02019fef860f0c4f2678bc2c55d76f0c40cb0b3996ab2dafd3f0de734398ecfe",
+    "phase84-boundary-final.json": "f5d5f69532a8b6006710ae647820f97f849e64d67e6678dab4a890b5accbcebe",
+    "phase84-cli-check.py": "2d307376ad778b126c5d33e1d1c094bff23b09534ed12e031517eb93d975dd52",
+    "phase84-boundary-check.py": "c9aa1afc84b97681a68a07959569abfb5444f0a805bfd8a86ceb32c122b8173a"
+  }
+}
