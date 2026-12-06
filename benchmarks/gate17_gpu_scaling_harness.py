@@ -30,6 +30,7 @@ from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
 from nexus_expanse.jepa import state_hash
 from nexus_expanse.muon import DEFAULT_MUON_LR, DEFAULT_MUON_MOMENTUM, MuonAdamW
 from nexus_expanse.patching import CompactBigram
+from nexus_expanse.spaced_replay import DEFAULT_CAPACITY, DEFAULT_MIN_GAP, ReplayConfig, SpacedReplay
 from nexus_expanse.unified import NexusExpanseUnified
 from nexus_expanse.vicreg import VICReg, forward_with_pre_norm
 from nexus_expanse.weight_editing import SKILL_SNAPSHOT_LIMIT, _affine_parameters, restore_skill
@@ -102,6 +103,12 @@ def add_optimizer_arguments(parser):
 
 
 def add_scaling_arguments(parser):
+    parser.add_argument("--spaced-replay-ratio", type=float, default=0.0,
+                        help="fraction of training updates eligible for spaced replay")
+    parser.add_argument("--spaced-replay-capacity", type=int, default=DEFAULT_CAPACITY,
+                        help="maximum number of buffered byte windows")
+    parser.add_argument("--spaced-replay-min-gap", type=int, default=DEFAULT_MIN_GAP,
+                        help="optimizer updates before the first review")
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
@@ -354,7 +361,29 @@ def training_rows(data, geometry, step, *, focus_domain="all"):
     return rows
 
 
-def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None):
+def capped_training_rows(data, geometry, step, *, focus_domain="all"):
+    if STREAM in data or focus_domain != "all":
+        return training_rows(data, geometry, step, focus_domain=focus_domain)
+    # Full windows make the math slice a byte cap, including across epoch boundaries.
+    width = len(DOMAINS) * geometry.batch_per_domain
+    first, end = step * width, (step + 1) * width
+    math_first, math_end = first * 15 // 100, end * 15 // 100
+    other = ("code", "prose")
+    blocks = [(other[i % len(other)], i // len(other))
+              for i in range(first - math_first, end - math_end)]
+    blocks.extend(("math", i) for i in range(math_first, math_end))
+    rows = []
+    for domain, index in blocks:
+        raw = data[domain]
+        count = (len(raw) - 1) // geometry.context
+        if count < 1:
+            raise ValueError(f"spaced replay needs one full training window in {domain}")
+        rows.append((raw, shuffled_index(index, count, geometry.seed + DOMAINS.index(domain))))
+    return rows
+
+
+def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None,
+             window_losses=None):
     regularize = vicreg is not None and vicreg.weight and model.training
     with torch.autocast(device.type, dtype=torch.bfloat16, enabled=dtype == "bf16"):
         if regularize:
@@ -362,19 +391,26 @@ def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None,
             out = outputs[0]
         else:
             out = model.forward_neural(batch[:, :-1])[0]
+        token_reduction = reduction if window_losses is None else "none"
         if alpha:
             log_native = out[keep].float().log_softmax(-1) + math.log1p(-alpha)
             log_prior = prior[batch[:, :-1][keep]] + math.log(alpha)
-            loss = F.nll_loss(torch.logaddexp(log_native, log_prior), batch[:, 1:][keep], reduction=reduction)
+            loss = F.nll_loss(torch.logaddexp(log_native, log_prior), batch[:, 1:][keep], reduction=token_reduction)
         else:
-            loss = F.cross_entropy(out[keep], batch[:, 1:][keep], reduction=reduction)
+            loss = F.cross_entropy(out[keep], batch[:, 1:][keep], reduction=token_reduction)
+    if window_losses is not None:
+        token_losses = loss.detach()
+        by_row = token_losses.new_zeros(keep.shape).masked_scatter_(keep, token_losses)
+        window_losses.append((by_row.sum(dim=1) / keep.sum(dim=1)).tolist())
+        loss = loss.sum() if reduction == "sum" else loss.mean()
     if regularize:
         penalty = vicreg.penalty(hidden, keep)
         loss = loss + (penalty * keep.sum() if reduction == "sum" else penalty)
     return loss
 
 
-def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, *, prior=None, alpha=0.0, vicreg=None):
+def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, *, prior=None, alpha=0.0, vicreg=None,
+                       window_losses=None):
     def target_count(rows):
         return sum(min(geometry.context, len(raw) - block*geometry.context - 1) for raw, block in rows)
 
@@ -382,13 +418,31 @@ def accumulated_update(model, optimizer, microbatches, geometry, dtype, device, 
     summed_loss = 0.0
     for rows in microbatches:
         batch, keep, _ = make_batch(rows, geometry.context, device)
-        loss = loss_for(model, batch, keep, dtype, device, reduction="sum", prior=prior, alpha=alpha, vicreg=vicreg)
+        loss = loss_for(model, batch, keep, dtype, device, reduction="sum", prior=prior, alpha=alpha, vicreg=vicreg,
+                        window_losses=window_losses)
         if not bool(torch.isfinite(loss)):
             raise ValueError("nonfinite training loss")
         (loss / total).backward()
         summed_loss += float(loss.detach())
     finish_update(model, optimizer)
     return summed_loss / total, total
+
+
+def training_update(model, optimizer, microbatches, geometry, dtype, device, *, step, replay=None,
+                    prior=None, alpha=0.0, vicreg=None):
+    replacement = replay.select(step, microbatches) if replay is not None else None
+    rows = microbatches if replacement is None else replacement
+    window_losses = [] if replay is not None and replacement is None else None
+    if len(rows) == 1:
+        batch, keep, valid = make_batch(rows[0], geometry.context, device)
+        loss = update(model, optimizer, loss_for(model, batch, keep, dtype, device, prior=prior, alpha=alpha,
+                                                vicreg=vicreg, window_losses=window_losses))
+    else:
+        loss, valid = accumulated_update(model, optimizer, rows, geometry, dtype, device, prior=prior,
+                                         alpha=alpha, vicreg=vicreg, window_losses=window_losses)
+    if window_losses is not None:
+        replay.observe(step, microbatches, window_losses)
+    return loss, valid
 
 
 def vram(device):
@@ -502,6 +556,8 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity["keep_last_checkpoint"] = True
     if args.vicreg.weight:
         identity["vicreg"] = asdict(args.vicreg)
+    if args.spaced_replay.ratio:
+        identity["spaced_replay"] = asdict(args.spaced_replay)
     return identity
 
 
@@ -529,6 +585,8 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     scheduled = args.lr_schedule != "constant"
     ema = ParameterEMA(model, args.ema_decay) if args.ema_decay else None
     total_steps = geometry.epochs * geometry.steps_per_epoch
+    replay = SpacedReplay(args.spaced_replay, train, geometry.context) if args.spaced_replay.ratio else None
+    row_source = capped_training_rows if replay is not None else training_rows
     epoch_trace = {}
     cold_report = {}
 
@@ -559,21 +617,18 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             alpha = prior_alpha * remaining / (geometry.steps_per_epoch - 1) if number == 1 and remaining > 0 else 0.0
             alphas.append(alpha)
             first_micro = index * geometry.grad_accum
-            microbatches = [training_rows(train, geometry, micro, focus_domain=args.focus_domain)
+            microbatches = [row_source(train, geometry, micro, focus_domain=args.focus_domain)
                             for micro in range(first_micro, first_micro + geometry.grad_accum)]
-            if geometry.grad_accum == 1:
-                batch, keep, valid = make_batch(microbatches[0], geometry.context, device)
-                loss = update(model, optimizer, loss_for(model, batch, keep, args.dtype, device,
-                                                         prior=prior, alpha=alpha, vicreg=args.vicreg))
-            else:
-                loss, valid = accumulated_update(model, optimizer, microbatches, geometry, args.dtype, device,
-                                                 prior=prior, alpha=alpha, vicreg=args.vicreg)
+            loss, valid = training_update(model, optimizer, microbatches, geometry, args.dtype, device,
+                                          step=index, replay=replay, prior=prior, alpha=alpha, vicreg=args.vicreg)
             if ema is not None:
                 ema.update()
             losses.append(loss)
             epoch_bytes += valid
         epoch_trace.update(target_bytes=epoch_bytes, start_model_hash=start_hash,
                            end_model_hash=state_hash(model), optimizer_steps_at_start=first)
+        if replay is not None:
+            epoch_trace["spaced_replay"] = replay.metrics()
         if skill is not None:
             epoch_trace["prior_alpha_schedule"] = alphas
         if scheduled:
@@ -606,7 +661,7 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     record = spec.advance(model, optimizer, args.epoch_limit, epoch, cold,
                           lambda: dict(fresh_evaluation=cold_report, donor_forward_calls=guard.donor_forward_calls),
                           state_hash(model),
-                          epoch_metrics=metrics, ema=ema)
+                          epoch_metrics=metrics, ema=ema, spaced_replay=replay)
     if record:
         print(json.dumps(dict(completed_epochs=len(record["epochs"]), target_bytes=sum(
             r["telemetry"]["target_bytes"] for r in record["epochs"]), cold_equal=record["cold_equal"],
@@ -673,11 +728,15 @@ def main(argv=None):
     p.add_argument("--cold-init-snapshot-sha256", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
     try:
+        args.spaced_replay = ReplayConfig(args.spaced_replay_ratio, args.spaced_replay_capacity,
+                                          args.spaced_replay_min_gap)
         validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
     except ValueError as exc:
         p.error(str(exc))
     if not 0 <= args.ema_decay < 1:
         p.error("EMA decay must be in [0, 1)")
+    if args.smoke and args.spaced_replay.ratio:
+        p.error("the frozen smoke profile uses disabled spaced replay")
     if args.smoke and args.ema_decay:
         p.error("the frozen smoke profile uses disabled EMA")
     try:

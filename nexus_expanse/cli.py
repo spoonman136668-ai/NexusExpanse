@@ -1210,6 +1210,11 @@ def train_command(args):
                         "--muon-momentum", str(args.muon_momentum)))
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
+    if args.spaced_replay_ratio or args.spaced_replay_capacity != scaling.DEFAULT_CAPACITY or (
+            args.spaced_replay_min_gap != scaling.DEFAULT_MIN_GAP):
+        command.extend(("--spaced-replay-ratio", str(args.spaced_replay_ratio),
+                        "--spaced-replay-capacity", str(args.spaced_replay_capacity),
+                        "--spaced-replay-min-gap", str(args.spaced_replay_min_gap)))
     if args.use_sdpa:
         command.append("--use-sdpa")
     if args.init_skill:

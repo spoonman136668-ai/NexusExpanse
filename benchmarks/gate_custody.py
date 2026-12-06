@@ -166,7 +166,7 @@ class EpochRun:
         return record
 
     def advance(self, model, optimizer, epoch_limit, train_epoch, cold, evaluate, initial_hash,
-                *, epoch_metrics=None, ema=None):
+                *, epoch_metrics=None, ema=None, spaced_replay=None):
         with writer(self.directory, self.name):
             if self.receipt.exists():
                 return self.read()
@@ -183,6 +183,8 @@ class EpochRun:
                 optimizer.load_state_dict(restored["optimizer"])
                 if ema is not None:
                     ema.load_state_dict(restored["ema"], completed * self.steps_per_epoch)
+                if spaced_replay is not None:
+                    spaced_replay.load_state_dict(restored["spaced_replay"], completed * self.steps_per_epoch)
                 torch.set_rng_state(restored["rng"])
                 if self.device.type == "cuda":
                     torch.cuda.set_rng_state(restored["cuda_rng"], self.device)
@@ -211,6 +213,8 @@ class EpochRun:
                     state["cuda_rng"] = torch.cuda.get_rng_state(self.device)
                 if ema is not None:
                     state["ema"] = ema.state_dict()
+                if spaced_replay is not None:
+                    state["spaced_replay"] = spaced_replay.state_dict()
                 save_pt(checkpoint, state)
                 del state
                 data.update(sha256=digest(checkpoint), losses=losses,
