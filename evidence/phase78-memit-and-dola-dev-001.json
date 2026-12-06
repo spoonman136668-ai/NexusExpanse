@@ -1,0 +1,4978 @@
+{
+  "schema": "nexus-phase78-memit-and-dola-dev-v1",
+  "frozen_commit": "b3901bfb8f569ff41e7c54e74c6be08cf449ad8f",
+  "frozen_tree": "e028d1875a3fa727abb1340fe5e617b39f302141",
+  "phase75_commit": "33e12aa9e21a7fa7888f18099ffb52fc1ec83673",
+  "release_commit": "cfd3308d988a2901ef4f95a454d0f6ab42f8439c",
+  "protocol_sha256": "e310a1e6b8d3b4ed33634ad55e182c197addd6bf4b48c15d0224189da9358487",
+  "runner_sha256": "df0ef7ed70946b407b3ae78528260aa51c7a78ec113a833189e649d4da490ec1",
+  "fixtures": {
+    "phase75": {
+      "corpus": {
+        "splits": {
+          "fit": {
+            "prose": {
+              "bytes": 40960,
+              "sha256": "d04cb66e0021c49e9f77929415d81cc1a9c5e0878f231d5d1ed3f795452b1364"
+            },
+            "code": {
+              "bytes": 25600,
+              "sha256": "e170ba7f3eb430a291b25a019bd43ea30fa34df2aab0bfd9390ef722118dde31"
+            },
+            "instruction": {
+              "bytes": 20480,
+              "sha256": "b86f0d7c4b185bf8012e1f9992f8f152d46666a7a332962c8de4267fa45c391c"
+            },
+            "math": {
+              "bytes": 15360,
+              "sha256": "bdfabf3bdd791852eaef3425c22cbd7f2d94c79962524418ddda302becd04be2"
+            }
+          },
+          "check": {
+            "prose": {
+              "bytes": 7680,
+              "sha256": "2248e3b205e35ce7bb0eef7eb2c5fcae0a375644455331951d875041941b0df7"
+            },
+            "code": {
+              "bytes": 4800,
+              "sha256": "02cebe80439c609e4aa78b0005a78cc78bf8eda0e36e8ac6c91db688506c53e8"
+            },
+            "instruction": {
+              "bytes": 3840,
+              "sha256": "6b20ffd6f0a3d13d73344ad43b07124d27e3057ec4e7806df09fba8cff093c71"
+            },
+            "math": {
+              "bytes": 2880,
+              "sha256": "dd24935fdb561f1ecbebb3e6ab0ecb44f164c1dfe3b896a425a36fc4a04fda93"
+            }
+          }
+        },
+        "shared_32_byte_windows": {
+          "prose": 0,
+          "code": 0,
+          "instruction": 0,
+          "math": 0
+        },
+        "pairwise_shared_32_byte_windows": {
+          "fit/prose vs fit/code": 0,
+          "fit/prose vs fit/instruction": 0,
+          "fit/prose vs fit/math": 0,
+          "fit/prose vs check/prose": 0,
+          "fit/prose vs check/code": 0,
+          "fit/prose vs check/instruction": 0,
+          "fit/prose vs check/math": 0,
+          "fit/code vs fit/instruction": 0,
+          "fit/code vs fit/math": 0,
+          "fit/code vs check/prose": 0,
+          "fit/code vs check/code": 0,
+          "fit/code vs check/instruction": 0,
+          "fit/code vs check/math": 0,
+          "fit/instruction vs fit/math": 0,
+          "fit/instruction vs check/prose": 0,
+          "fit/instruction vs check/code": 0,
+          "fit/instruction vs check/instruction": 0,
+          "fit/instruction vs check/math": 0,
+          "fit/math vs check/prose": 0,
+          "fit/math vs check/code": 0,
+          "fit/math vs check/instruction": 0,
+          "fit/math vs check/math": 0,
+          "check/prose vs check/code": 0,
+          "check/prose vs check/instruction": 0,
+          "check/prose vs check/math": 0,
+          "check/code vs check/instruction": 0,
+          "check/code vs check/math": 0,
+          "check/instruction vs check/math": 0
+        }
+      },
+      "edit_jsonl_sha256": "447d5ee225c32e0ad1282242db104926416a0a7b4658d12f2e5821118816030f",
+      "paraphrase_sha256": "a7092694519edd173873618725b3d1e0eda8f2e6da4ada39245b1968493787d8",
+      "projection_anchor": {
+        "bytes": 1600,
+        "sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+        "shared_32_byte_windows": 0
+      },
+      "heldout_anchor": {
+        "prose": {
+          "bytes": 1280,
+          "sha256": "9d6f2e0e63c5c48174bacd3ea4abaf562b0d29796c759fab08a61d45ba1acc13"
+        },
+        "code": {
+          "bytes": 800,
+          "sha256": "04536920943240c1f69813e35e043854f7963b5108376d6858ed0e12904b58d8"
+        },
+        "instruction": {
+          "bytes": 640,
+          "sha256": "77c50f4bb908c5f083c62b61627c1142e6b2aff98b7b00a73aa16e67ef7c5091"
+        },
+        "math": {
+          "bytes": 480,
+          "sha256": "6165254f04662e458fbd9986d125bd39cb2e786f4d7763efa0a7f1680cb639f7"
+        }
+      },
+      "fixture_tasks": 8,
+      "math_tasks": 1,
+      "math_byte_shares": {
+        "direct": 0.0856269113149847,
+        "paraphrase": 0.119533527696793
+      },
+      "shared_edit_paraphrase_prompts": 0,
+      "shared_32_byte_windows": 0
+    },
+    "factual_fixture_sha256": "a06d1f593272d710382628727bf9e9b487401e77832ffe2ea6af3f661d1af885",
+    "latency_prompt_sha256": "e3c0bef9a1a2160ef8ea02cfe0db6e1e407918a2fb61ef6ed363896ec840916f",
+    "latency_suffix_sha256": "e3536a23b96a6a0e36355ec6fd4c982df006d41bfd0da343ab7ad7cb219eec39"
+  },
+  "phase75_fixture_sha256": "19785da2f7c8d6e6842134959efd5477293629f1adc74199b33d02d272de3287",
+  "rows": [
+    {
+      "seed": 9001,
+      "dola": {
+        "fixture_sha256": "a7d62aeabf3012395419c86ceff43d73dff891bfb3c40c202c13f993b50fa021",
+        "facts": [
+          {
+            "prompt_sha256": "96722a2d6fe21b48b5ec036f3cd9c076fb66929a8d7397f347a444d9ea3f9adc",
+            "expected": 65,
+            "baseline": 88,
+            "contrast": 65
+          },
+          {
+            "prompt_sha256": "863f76904eec1e841a709d14b5be66f96093e2162843bb7d33f63e9066181ba2",
+            "expected": 66,
+            "baseline": 89,
+            "contrast": 66
+          }
+        ],
+        "correct": {
+          "baseline": 0,
+          "contrast": 2
+        },
+        "decode_latency_ns": {
+          "baseline": [
+            17487063,
+            15413014,
+            15549946,
+            16903180,
+            19092441,
+            18307144,
+            18300435,
+            15618555
+          ],
+          "contrast": [
+            16748474,
+            18907013,
+            19054723,
+            18916723,
+            21040578,
+            18427947,
+            20233095,
+            18474656
+          ]
+        },
+        "decode_latency_ratio": 1.110713647114476,
+        "replay_exact": true,
+        "kv_unchanged": true,
+        "passed": false
+      },
+      "common_snapshot_sha256": "e546c6e1b30d354e2a1ee7b23f9052eb5f927bd9af7d398fc8f128e8b9e2eb1a",
+      "edit": {
+        "arms": {
+          "base": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 13.50696012027265,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 13.8597980156114,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.45601034294022,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.871307002793881,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 13.082776808619208,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 12.496680236639163,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.768992288936294,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.052479874589326,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 26.182876570031663,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "72202072",
+                  "exact": false,
+                  "nll_sum": 26.697752393469486,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "7220",
+                  "exact": false,
+                  "nll_sum": 25.529898107983833,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 25.777577713242742,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 28.153504369096666,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2072",
+                  "exact": false,
+                  "nll_sum": 28.75152936308431,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 6.134520652291622,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 6.144472476449954,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 8.121035950678143,
+              "bpb": 11.716178292924345,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 8.243439805058683,
+              "bpb": 11.892769726624845,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.2742969000188324,
+              "domains": {
+                "prose": 4.76970873013885,
+                "code": 5.759886359704364,
+                "instruction": 5.517998864014579,
+                "math": 5.486523906270347
+              },
+              "bytes": 3196
+            },
+            "surgery": null,
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "e546c6e1b30d354e2a1ee7b23f9052eb5f927bd9af7d398fc8f128e8b9e2eb1a",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "legacy": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 13.080530983369275,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 13.528467938492692,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 4.037635762964512,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.351905141129171,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "726520",
+                  "exact": false,
+                  "nll_sum": 12.38139232097598,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "207220",
+                  "exact": false,
+                  "nll_sum": 12.346805453406642,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 4.481600809333614,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.8817107524197585,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "72727272",
+                  "exact": false,
+                  "nll_sum": 25.581094148905198,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "72727272",
+                  "exact": false,
+                  "nll_sum": 26.346012844132034,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "7272",
+                  "exact": false,
+                  "nll_sum": 25.13217785753228,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2072",
+                  "exact": false,
+                  "nll_sum": 25.547078504345773,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2072",
+                  "exact": false,
+                  "nll_sum": 27.43095475825957,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2072",
+                  "exact": false,
+                  "nll_sum": 28.40188067520304,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.622190772623531,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.6899931742175776,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 7.849838494264264,
+              "bpb": 11.324923067454343,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 8.072923632223112,
+              "bpb": 11.646766889683603,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.284873064183279,
+              "domains": {
+                "prose": 4.765260397664085,
+                "code": 5.788864607241867,
+                "instruction": 5.498420587273985,
+                "math": 5.546748826854005
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "source_sha256": "e546c6e1b30d354e2a1ee7b23f9052eb5f927bd9af7d398fc8f128e8b9e2eb1a",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "anchor_keys": 461,
+              "edits": 8,
+              "edit_layer": 5,
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "null_reg": 0.1,
+              "target_steps": 24,
+              "model_parameter_backprop": false,
+              "donor_forward_calls": 0,
+              "protected": true,
+              "snapshot_sha256": "1ab898b4126e3e5a57a3b4f7a2dfea6d49da58a6944ab7e0aca1ae95483ce367",
+              "snapshot_bytes": 236935,
+              "patch_l2": 223.5504893715755,
+              "projector_anchor_rms": 2.4681560265653366,
+              "edit_vector_residual_rms": 4.109428459392471,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "1ab898b4126e3e5a57a3b4f7a2dfea6d49da58a6944ab7e0aca1ae95483ce367",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "spread": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 11.879913119465169,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 12.855105618192578,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 3.356767576802931,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.588730420366872,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "656565",
+                  "exact": false,
+                  "nll_sum": 11.415877392466882,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "207272",
+                  "exact": false,
+                  "nll_sum": 13.313284592538707,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 3.8621838548499805,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "69",
+                  "exact": false,
+                  "nll_sum": 4.708214723247339,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "74747474",
+                  "exact": false,
+                  "nll_sum": 24.039545538054917,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "72727272",
+                  "exact": false,
+                  "nll_sum": 26.134521785750717,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "7474",
+                  "exact": false,
+                  "nll_sum": 26.126018818821816,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2072",
+                  "exact": false,
+                  "nll_sum": 27.348409259970758,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2072",
+                  "exact": false,
+                  "nll_sum": 24.732767058015504,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "7272",
+                  "exact": false,
+                  "nll_sum": 27.18617259810026,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "69",
+                  "exact": false,
+                  "nll_sum": 4.132428323079134,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 5.311075515863732,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 7.303033445437089,
+              "bpb": 10.536050135178328,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 8.029700967602064,
+              "bpb": 11.58440976578081,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.67136410744823,
+              "domains": {
+                "prose": 5.0483978750017995,
+                "code": 6.235494915807984,
+                "instruction": 6.049199144556587,
+                "math": 5.889728839613784
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "protected": true,
+              "edit_layer": 5,
+              "edit_layers": [
+                4,
+                5
+              ],
+              "layers": [
+                {
+                  "layer": 4,
+                  "edited_parameter": "layers.4.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 258.4746024706928,
+                  "projector_anchor_rms": 3.4016226871094157,
+                  "edit_vector_residual_rms": 3.7480794007251097
+                },
+                {
+                  "layer": 5,
+                  "edited_parameter": "layers.5.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 481.6959408446911,
+                  "projector_anchor_rms": 9.085625990621885,
+                  "edit_vector_residual_rms": 6.975931668493983
+                }
+              ],
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "target_steps": 40,
+              "target_l2": 0.005,
+              "device": "cpu",
+              "null_reg": 0.1,
+              "source_sha256": "e546c6e1b30d354e2a1ee7b23f9052eb5f927bd9af7d398fc8f128e8b9e2eb1a",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "edits": 8,
+              "model_parameter_backprop": false,
+              "edit_compute_seconds": 3.96581173499726,
+              "export_verify_seconds": 0.6317669050040422,
+              "snapshot_sha256": "a0a76d86d7a46c11f38e1691d243b82155d84d244b9da04ce85a92d5ec26d6c0",
+              "snapshot_bytes": 236935,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true,
+              "donor_forward_calls": 0
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "a0a76d86d7a46c11f38e1691d243b82155d84d244b9da04ce85a92d5ec26d6c0",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "unconstrained": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 11.871688140815008,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 12.848566891244698,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "69",
+                  "exact": false,
+                  "nll_sum": 3.3558570161781986,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.5169598536669247,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "656565",
+                  "exact": false,
+                  "nll_sum": 11.348215336464133,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "207272",
+                  "exact": false,
+                  "nll_sum": 13.407807515001142,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 3.8040321688061645,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "69",
+                  "exact": false,
+                  "nll_sum": 4.657156816753032,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "69696969",
+                  "exact": false,
+                  "nll_sum": 23.96662512459752,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "72727272",
+                  "exact": false,
+                  "nll_sum": 26.173066602391703,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "6969",
+                  "exact": false,
+                  "nll_sum": 26.652926845942044,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2072",
+                  "exact": false,
+                  "nll_sum": 27.97265580511241,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2072",
+                  "exact": false,
+                  "nll_sum": 24.397052342150893,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "7272",
+                  "exact": false,
+                  "nll_sum": 26.8389628755405,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "69",
+                  "exact": false,
+                  "nll_sum": 4.000133905251166,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.1759631289133905,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 7.293102058680343,
+              "bpb": 10.52172217275522,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 8.039409299241587,
+              "bpb": 11.598415927692454,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.801759226688368,
+              "domains": {
+                "prose": 5.136950341865883,
+                "code": 6.403821405792128,
+                "instruction": 6.2191386307614085,
+                "math": 6.015824870490836
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "protected": false,
+              "edit_layer": 5,
+              "edit_layers": [
+                4,
+                5
+              ],
+              "layers": [
+                {
+                  "layer": 4,
+                  "edited_parameter": "layers.4.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 265.74907927467103,
+                  "projector_anchor_rms": 3.702245565544325,
+                  "edit_vector_residual_rms": 3.7335285983213367
+                },
+                {
+                  "layer": 5,
+                  "edited_parameter": "layers.5.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 495.77370760257384,
+                  "projector_anchor_rms": 10.74793550226579,
+                  "edit_vector_residual_rms": 6.918482947103986
+                }
+              ],
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "target_steps": 40,
+              "target_l2": 0.005,
+              "device": "cpu",
+              "null_reg": 0.1,
+              "source_sha256": "e546c6e1b30d354e2a1ee7b23f9052eb5f927bd9af7d398fc8f128e8b9e2eb1a",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "edits": 8,
+              "model_parameter_backprop": false,
+              "edit_compute_seconds": 3.505600458003755,
+              "export_verify_seconds": 0.5657707610007492,
+              "snapshot_sha256": "5f68436b7488f5e42fd1bdbc6c69cd28c6b61b9d40229c337584abef0b9dacac",
+              "snapshot_bytes": 236935,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true,
+              "donor_forward_calls": 0
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "5f68436b7488f5e42fd1bdbc6c69cd28c6b61b9d40229c337584abef0b9dacac",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          }
+        },
+        "criteria": {
+          "direct": false,
+          "paraphrase": true,
+          "preservation": false
+        },
+        "protected_anchor_drift": 0.39706720742939794,
+        "unconstrained_anchor_drift": 0.5274623266695357
+      }
+    },
+    {
+      "seed": 9002,
+      "dola": {
+        "fixture_sha256": "a7d62aeabf3012395419c86ceff43d73dff891bfb3c40c202c13f993b50fa021",
+        "facts": [
+          {
+            "prompt_sha256": "96722a2d6fe21b48b5ec036f3cd9c076fb66929a8d7397f347a444d9ea3f9adc",
+            "expected": 65,
+            "baseline": 88,
+            "contrast": 65
+          },
+          {
+            "prompt_sha256": "863f76904eec1e841a709d14b5be66f96093e2162843bb7d33f63e9066181ba2",
+            "expected": 66,
+            "baseline": 89,
+            "contrast": 66
+          }
+        ],
+        "correct": {
+          "baseline": 0,
+          "contrast": 2
+        },
+        "decode_latency_ns": {
+          "baseline": [
+            16565096,
+            19258321,
+            18228787,
+            17176692,
+            18419472,
+            19185678,
+            16402445,
+            15951338
+          ],
+          "contrast": [
+            21580043,
+            18530422,
+            18351257,
+            19152676,
+            21768699,
+            18185999,
+            21665232,
+            26603040
+          ]
+        },
+        "decode_latency_ratio": 1.1745868547918532,
+        "replay_exact": true,
+        "kv_unchanged": true,
+        "passed": false
+      },
+      "common_snapshot_sha256": "31a5cd4bacc9fbe4ada2c9ce9c1ae52f2099229f1ccec3b63e159ecdd53e2698",
+      "edit": {
+        "arms": {
+          "base": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 10.753614640608276,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 10.856209935271327,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.001660472379353,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.991331012880271,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 12.41910105368244,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 12.488274570131631,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.195661007662343,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.490558997368334,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 22.602636410838002,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 23.34319265909685,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 20.23479113368834,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 20.092215994932474,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 23.37652234646953,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 23.08048702740828,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.357553418206908,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.444388005088633,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 6.8627693655690125,
+              "bpb": 9.900883330471112,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 6.9191105468118534,
+              "bpb": 9.982166473247986,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.690614100160114,
+              "domains": {
+                "prose": 4.928298543624593,
+                "code": 6.279272870131413,
+                "instruction": 5.922401980551422,
+                "math": 6.434978993754722
+              },
+              "bytes": 3196
+            },
+            "surgery": null,
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "31a5cd4bacc9fbe4ada2c9ce9c1ae52f2099229f1ccec3b63e159ecdd53e2698",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "legacy": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 10.513954952528412,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 10.69982558174799,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.9000064773609693,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.918765547856448,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 11.986398550878,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 12.17806389019587,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.096556330629234,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.419568521788481,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 22.312468625609675,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 23.01049546299827,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 20.19422137287323,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 20.072283839736443,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 23.081061653849993,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 22.88705604146766,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.2428945260796205,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.356300654212222,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 6.755170832653943,
+              "bpb": 9.745651460627613,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 6.8361573026668925,
+              "bpb": 9.862490239294399,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.697470758727051,
+              "domains": {
+                "prose": 4.930641264132413,
+                "code": 6.299041464365497,
+                "instruction": 5.914177439679032,
+                "math": 6.452469423973615
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "source_sha256": "31a5cd4bacc9fbe4ada2c9ce9c1ae52f2099229f1ccec3b63e159ecdd53e2698",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "anchor_keys": 461,
+              "edits": 8,
+              "edit_layer": 5,
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "null_reg": 0.1,
+              "target_steps": 24,
+              "model_parameter_backprop": false,
+              "donor_forward_calls": 0,
+              "protected": true,
+              "snapshot_sha256": "63e67239dca17f35ea16e9d13d4b6e4dfcf5e27658d3880d8f8b1c820368a71c",
+              "snapshot_bytes": 236935,
+              "patch_l2": 170.06823484489618,
+              "projector_anchor_rms": 1.5909942280866416,
+              "edit_vector_residual_rms": 3.8662636473243572,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "63e67239dca17f35ea16e9d13d4b6e4dfcf5e27658d3880d8f8b1c820368a71c",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "spread": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 10.068344042598605,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 10.475373781499602,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.687528445551295,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.074214553868637,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 11.08130734577479,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 12.045443873458684,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.752157259396119,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.257343490172111,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 21.605728612269473,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 22.3471402895292,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 20.00058320169305,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 19.768923879011332,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 21.864247334291456,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 21.76732458013698,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.985973432216174,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.277856391501044,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 6.469724644919397,
+              "bpb": 9.333839661142324,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 6.66757472261184,
+              "bpb": 9.619276987068707,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.739002322588837,
+              "domains": {
+                "prose": 4.959068678010491,
+                "code": 6.3641240870544316,
+                "instruction": 5.929550016610209,
+                "math": 6.52460329362858
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "protected": true,
+              "edit_layer": 5,
+              "edit_layers": [
+                4,
+                5
+              ],
+              "layers": [
+                {
+                  "layer": 4,
+                  "edited_parameter": "layers.4.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 316.0467862853091,
+                  "projector_anchor_rms": 1.8212765982438952,
+                  "edit_vector_residual_rms": 3.8073212967484227
+                },
+                {
+                  "layer": 5,
+                  "edited_parameter": "layers.5.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 450.33972662810726,
+                  "projector_anchor_rms": 4.291143496150194,
+                  "edit_vector_residual_rms": 7.619241414767181
+                }
+              ],
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "target_steps": 40,
+              "target_l2": 0.005,
+              "device": "cpu",
+              "null_reg": 0.1,
+              "source_sha256": "31a5cd4bacc9fbe4ada2c9ce9c1ae52f2099229f1ccec3b63e159ecdd53e2698",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "edits": 8,
+              "model_parameter_backprop": false,
+              "edit_compute_seconds": 3.634621874000004,
+              "export_verify_seconds": 0.6060335750007653,
+              "snapshot_sha256": "bbd1cd94f8af62dc9a1bfc4c186a0a1439740cc9c2071a96f3815ea7d0c11dbe",
+              "snapshot_bytes": 236935,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true,
+              "donor_forward_calls": 0
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "bbd1cd94f8af62dc9a1bfc4c186a0a1439740cc9c2071a96f3815ea7d0c11dbe",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "unconstrained": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 10.055506695596282,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 10.465144665270437,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.680991562601985,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.07235197602961,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 11.06465336038413,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 12.038459141472782,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.746756956824925,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.249573866344372,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 21.596607395549068,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 22.3291335281936,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 19.99419171717149,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 19.75870896654931,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 21.884761161029108,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 21.783263511850784,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.96939310962765,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.275152631690224,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 6.466190797252309,
+              "bpb": 9.328741396637758,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 6.664785885826742,
+              "bpb": 9.615253546068997,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.737172788799242,
+              "domains": {
+                "prose": 4.958349779234698,
+                "code": 6.362847260302762,
+                "instruction": 5.927164949365732,
+                "math": 6.51962735226428
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "protected": false,
+              "edit_layer": 5,
+              "edit_layers": [
+                4,
+                5
+              ],
+              "layers": [
+                {
+                  "layer": 4,
+                  "edited_parameter": "layers.4.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 318.38693834025975,
+                  "projector_anchor_rms": 1.8541503891108482,
+                  "edit_vector_residual_rms": 3.805494087811319
+                },
+                {
+                  "layer": 5,
+                  "edited_parameter": "layers.5.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 458.4526226105771,
+                  "projector_anchor_rms": 4.4806776559551595,
+                  "edit_vector_residual_rms": 7.608323937348618
+                }
+              ],
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "target_steps": 40,
+              "target_l2": 0.005,
+              "device": "cpu",
+              "null_reg": 0.1,
+              "source_sha256": "31a5cd4bacc9fbe4ada2c9ce9c1ae52f2099229f1ccec3b63e159ecdd53e2698",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "edits": 8,
+              "model_parameter_backprop": false,
+              "edit_compute_seconds": 3.5523097469995264,
+              "export_verify_seconds": 0.5738279090001015,
+              "snapshot_sha256": "3a5651307ec39841da993fdf6150b3816d382d5b6c160aaf39c199def358f09d",
+              "snapshot_bytes": 236935,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true,
+              "donor_forward_calls": 0
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "3a5651307ec39841da993fdf6150b3816d382d5b6c160aaf39c199def358f09d",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          }
+        },
+        "criteria": {
+          "direct": false,
+          "paraphrase": true,
+          "preservation": false
+        },
+        "protected_anchor_drift": 0.04838822242872265,
+        "unconstrained_anchor_drift": 0.04655868863912804
+      }
+    },
+    {
+      "seed": 9003,
+      "dola": {
+        "fixture_sha256": "a7d62aeabf3012395419c86ceff43d73dff891bfb3c40c202c13f993b50fa021",
+        "facts": [
+          {
+            "prompt_sha256": "96722a2d6fe21b48b5ec036f3cd9c076fb66929a8d7397f347a444d9ea3f9adc",
+            "expected": 65,
+            "baseline": 88,
+            "contrast": 65
+          },
+          {
+            "prompt_sha256": "863f76904eec1e841a709d14b5be66f96093e2162843bb7d33f63e9066181ba2",
+            "expected": 66,
+            "baseline": 89,
+            "contrast": 66
+          }
+        ],
+        "correct": {
+          "baseline": 0,
+          "contrast": 2
+        },
+        "decode_latency_ns": {
+          "baseline": [
+            24077399,
+            20213760,
+            30024699,
+            20707244,
+            20332925,
+            19202676,
+            23121103,
+            20673614
+          ],
+          "contrast": [
+            30684463,
+            32608523,
+            28657644,
+            23013035,
+            22169397,
+            41851894,
+            20368595,
+            20275762
+          ]
+        },
+        "decode_latency_ratio": 1.231427538647703,
+        "replay_exact": true,
+        "kv_unchanged": true,
+        "passed": false
+      },
+      "common_snapshot_sha256": "43166b8052eb1d1d50d0c21570ad6af557e1f17c5b7e76ed59400f4ebb860fdb",
+      "edit": {
+        "arms": {
+          "base": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 18.796868080840788,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 18.717317650213012,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.055693930310459,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.801177989812359,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 11.343473727448831,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 10.852377353569342,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.493382743630123,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.208958100431991,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 24.81876923283104,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 24.737552209359485,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 24.69076903511877,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 24.928088150791833,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 25.328139407811463,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 25.287363219445638,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.915928969824456,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.968902502566644,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 8.029535008521062,
+              "bpb": 11.584170337437657,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 7.966782478412687,
+              "bpb": 11.493637573447069,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.49911978810322,
+              "domains": {
+                "prose": 4.967595222310848,
+                "code": 5.878041738436864,
+                "instruction": 5.922409697431807,
+                "math": 5.721622980735572
+              },
+              "bytes": 3196
+            },
+            "surgery": null,
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "43166b8052eb1d1d50d0c21570ad6af557e1f17c5b7e76ed59400f4ebb860fdb",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "legacy": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 18.19471693823073,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 18.38238924188822,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.872937627468223,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.557091935038462,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 10.883075481964067,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 10.421268901674935,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.193384937410286,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.091653562807137,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 24.819222835780735,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 24.81265618273727,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 24.48007041470958,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 24.913237504276992,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 24.815532662557608,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 25.15855679235238,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.486622256335828,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.762473074309836,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 7.849704210297137,
+              "bpb": 11.324729336640896,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 7.8732884796723495,
+              "bpb": 11.358754245111506,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.483834538347598,
+              "domains": {
+                "prose": 4.976536086936116,
+                "code": 5.843474208863439,
+                "instruction": 5.894757358986315,
+                "math": 5.6903124928882844
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "source_sha256": "43166b8052eb1d1d50d0c21570ad6af557e1f17c5b7e76ed59400f4ebb860fdb",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "anchor_keys": 461,
+              "edits": 8,
+              "edit_layer": 5,
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "null_reg": 0.1,
+              "target_steps": 24,
+              "model_parameter_backprop": false,
+              "donor_forward_calls": 0,
+              "protected": true,
+              "snapshot_sha256": "ee2770cea0a6fbe15ceda789824cbee6cfb512faa2b372aaca35065b50006465",
+              "snapshot_bytes": 236935,
+              "patch_l2": 263.71363029001014,
+              "projector_anchor_rms": 2.2779073180963154,
+              "edit_vector_residual_rms": 3.889108662303221,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "ee2770cea0a6fbe15ceda789824cbee6cfb512faa2b372aaca35065b50006465",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "spread": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 16.21200638553987,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 16.78700999205679,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.4600774330998725,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.832019728417939,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "206565",
+                  "exact": false,
+                  "nll_sum": 9.540722338746464,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "652020",
+                  "exact": false,
+                  "nll_sum": 9.615390416359148,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.042578912719011,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.3940532753566295,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20652020",
+                  "exact": false,
+                  "nll_sum": 24.625808552113714,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 25.020280527527444,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 23.624599730605123,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "6520",
+                  "exact": false,
+                  "nll_sum": 25.352963489009618,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "6520",
+                  "exact": false,
+                  "nll_sum": 22.959620892260705,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 24.454538761228918,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.1373691265842045,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.145780886022107,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 7.240185558111264,
+              "bpb": 10.445379799803012,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 7.706802471731906,
+              "bpb": 11.118565707078426,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.62383219761577,
+              "domains": {
+                "prose": 5.150972516876722,
+                "code": 5.944064217254368,
+                "instruction": 6.0281640310405935,
+                "math": 5.812880436479108
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "protected": true,
+              "edit_layer": 5,
+              "edit_layers": [
+                4,
+                5
+              ],
+              "layers": [
+                {
+                  "layer": 4,
+                  "edited_parameter": "layers.4.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 334.7293489844374,
+                  "projector_anchor_rms": 2.7807933703428587,
+                  "edit_vector_residual_rms": 3.7709151618383157
+                },
+                {
+                  "layer": 5,
+                  "edited_parameter": "layers.5.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 584.1998998462038,
+                  "projector_anchor_rms": 7.082773742128406,
+                  "edit_vector_residual_rms": 6.901491854905633
+                }
+              ],
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "target_steps": 40,
+              "target_l2": 0.005,
+              "device": "cpu",
+              "null_reg": 0.1,
+              "source_sha256": "43166b8052eb1d1d50d0c21570ad6af557e1f17c5b7e76ed59400f4ebb860fdb",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "edits": 8,
+              "model_parameter_backprop": false,
+              "edit_compute_seconds": 7.807828124998196,
+              "export_verify_seconds": 0.8091244389943313,
+              "snapshot_sha256": "913d059a2861329483d113b5e413702bf2206bca2770a6c71270b01a276a49a3",
+              "snapshot_bytes": 236935,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true,
+              "donor_forward_calls": 0
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "913d059a2861329483d113b5e413702bf2206bca2770a6c71270b01a276a49a3",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "unconstrained": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 16.20950315049133,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 16.780764624723883,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.479391200916028,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.88080868644629,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "206565",
+                  "exact": false,
+                  "nll_sum": 9.408429545208232,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "652020",
+                  "exact": false,
+                  "nll_sum": 9.499747086347217,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.029848783729932,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.413913011983217,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20652020",
+                  "exact": false,
+                  "nll_sum": 24.502195585043204,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 24.90417345855282,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 23.679698026971348,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "6520",
+                  "exact": false,
+                  "nll_sum": 25.42021821613034,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "6520",
+                  "exact": false,
+                  "nll_sum": 22.90121304593999,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 24.419956876546145,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.0344815133121092,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.079790781721866,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 7.216317390107478,
+              "bpb": 10.410945312188845,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 7.693291516163452,
+              "bpb": 11.099073518482147,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.654650086959493,
+              "domains": {
+                "prose": 5.17360660627813,
+                "code": 5.979577774529036,
+                "instruction": 6.0569016935915565,
+                "math": 5.860492702378096
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "protected": false,
+              "edit_layer": 5,
+              "edit_layers": [
+                4,
+                5
+              ],
+              "layers": [
+                {
+                  "layer": 4,
+                  "edited_parameter": "layers.4.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 340.49123626528745,
+                  "projector_anchor_rms": 2.857242086246549,
+                  "edit_vector_residual_rms": 3.7641109149162064
+                },
+                {
+                  "layer": 5,
+                  "edited_parameter": "layers.5.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 595.1188605396247,
+                  "projector_anchor_rms": 7.457208554218654,
+                  "edit_vector_residual_rms": 6.863500469943984
+                }
+              ],
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "target_steps": 40,
+              "target_l2": 0.005,
+              "device": "cpu",
+              "null_reg": 0.1,
+              "source_sha256": "43166b8052eb1d1d50d0c21570ad6af557e1f17c5b7e76ed59400f4ebb860fdb",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "edits": 8,
+              "model_parameter_backprop": false,
+              "edit_compute_seconds": 3.1589404999976978,
+              "export_verify_seconds": 0.5847441320001963,
+              "snapshot_sha256": "a547706d4f4e290e6d02ab4ad28a40720ea987f5a1ad88e9cd4704e23dff6a75",
+              "snapshot_bytes": 236935,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true,
+              "donor_forward_calls": 0
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "a547706d4f4e290e6d02ab4ad28a40720ea987f5a1ad88e9cd4704e23dff6a75",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          }
+        },
+        "criteria": {
+          "direct": false,
+          "paraphrase": true,
+          "preservation": false
+        },
+        "protected_anchor_drift": 0.1247124095125498,
+        "unconstrained_anchor_drift": 0.1555302988562728
+      }
+    },
+    {
+      "seed": 9004,
+      "dola": {
+        "fixture_sha256": "a7d62aeabf3012395419c86ceff43d73dff891bfb3c40c202c13f993b50fa021",
+        "facts": [
+          {
+            "prompt_sha256": "96722a2d6fe21b48b5ec036f3cd9c076fb66929a8d7397f347a444d9ea3f9adc",
+            "expected": 65,
+            "baseline": 88,
+            "contrast": 65
+          },
+          {
+            "prompt_sha256": "863f76904eec1e841a709d14b5be66f96093e2162843bb7d33f63e9066181ba2",
+            "expected": 66,
+            "baseline": 89,
+            "contrast": 66
+          }
+        ],
+        "correct": {
+          "baseline": 0,
+          "contrast": 2
+        },
+        "decode_latency_ns": {
+          "baseline": [
+            16816615,
+            17102673,
+            15195278,
+            18735766,
+            17411976,
+            19582250,
+            17112816,
+            16638443
+          ],
+          "contrast": [
+            18618276,
+            35087769,
+            18892850,
+            20808278,
+            16614101,
+            19349737,
+            20595090,
+            19433422
+          ]
+        },
+        "decode_latency_ratio": 1.2222556687984314,
+        "replay_exact": true,
+        "kv_unchanged": true,
+        "passed": false
+      },
+      "common_snapshot_sha256": "adb10379070e115974cd3a12574e32d39003994416393eb4db5cb9ab581e2786",
+      "edit": {
+        "arms": {
+          "base": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 14.330864996551053,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 14.495386909956885,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.778973330595594,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.027178167755394,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 12.679090016887892,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 12.754151847665806,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.235382606327224,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 5.127717646029273,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 21.427582869079835,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 21.70770450779127,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 33.35900707922544,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 33.45002700043522,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 33.77101567349728,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "7220",
+                  "exact": false,
+                  "nll_sum": 33.98550162312103,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.583333590261599,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.616977128400076,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 8.611016677495062,
+              "bpb": 12.423071057634285,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 8.677642988743663,
+              "bpb": 12.519192506465366,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.505160204524814,
+              "domains": {
+                "prose": 4.919439331359801,
+                "code": 6.259285970289861,
+                "instruction": 5.44214468586607,
+                "math": 5.895259215703765
+              },
+              "bytes": 3196
+            },
+            "surgery": null,
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "adb10379070e115974cd3a12574e32d39003994416393eb4db5cb9ab581e2786",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "legacy": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 13.92991093882695,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 14.176828823872349,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.567441361294809,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 3.8466324300099943,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 12.466233185716082,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 12.63712832838117,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.981452668109759,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.992581507182413,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 20.86724550894256,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20207220",
+                  "exact": false,
+                  "nll_sum": 21.31055488274983,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 33.26052752428277,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 33.33799939248284,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 33.294513771993024,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "7220",
+                  "exact": false,
+                  "nll_sum": 33.793456634839444,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.311129435947657,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 4.5591170821475595,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 8.445230293007574,
+              "bpb": 12.183891862887275,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 8.57695327211104,
+              "bpb": 12.373927951610966,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.513210263405683,
+              "domains": {
+                "prose": 4.929996582257627,
+                "code": 6.278064798556551,
+                "instruction": 5.422864611431752,
+                "math": 5.915177687652364
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "source_sha256": "adb10379070e115974cd3a12574e32d39003994416393eb4db5cb9ab581e2786",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "anchor_keys": 461,
+              "edits": 8,
+              "edit_layer": 5,
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "null_reg": 0.1,
+              "target_steps": 24,
+              "model_parameter_backprop": false,
+              "donor_forward_calls": 0,
+              "protected": true,
+              "snapshot_sha256": "802f4108f08d922ea353b9724bed05a2fca78ac2d82d87ad3316be18081992b2",
+              "snapshot_bytes": 236935,
+              "patch_l2": 223.2374883169789,
+              "projector_anchor_rms": 2.136446623422653,
+              "edit_vector_residual_rms": 3.918550134168353,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "802f4108f08d922ea353b9724bed05a2fca78ac2d82d87ad3316be18081992b2",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "spread": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 12.435562298067156,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 14.430305380361165,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 2.9684669922295757,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 3.2424812479311793,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "656565",
+                  "exact": false,
+                  "nll_sum": 11.840702171432286,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "722074",
+                  "exact": false,
+                  "nll_sum": 12.3128421342834,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 4.057987509980292,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 5.352874942804746,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "72656565",
+                  "exact": false,
+                  "nll_sum": 19.40156660649851,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20747474",
+                  "exact": false,
+                  "nll_sum": 20.47879453389439,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "7265",
+                  "exact": false,
+                  "nll_sum": 33.131244844794296,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "7220",
+                  "exact": false,
+                  "nll_sum": 33.70006196385012,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 31.624617093538937,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "7265",
+                  "exact": false,
+                  "nll_sum": 33.75377474055415,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 2.5532796077457456,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 4.960905638984065,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 7.867561808285786,
+              "bpb": 11.35049240470131,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 8.548802705510882,
+              "bpb": 12.333315268778703,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.767255954482648,
+              "domains": {
+                "prose": 5.096539308114988,
+                "code": 6.583378270751736,
+                "instruction": 5.770931193929088,
+                "math": 6.191924810430375
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "protected": true,
+              "edit_layer": 5,
+              "edit_layers": [
+                4,
+                5
+              ],
+              "layers": [
+                {
+                  "layer": 4,
+                  "edited_parameter": "layers.4.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 322.4642119962997,
+                  "projector_anchor_rms": 2.522263116477764,
+                  "edit_vector_residual_rms": 3.684427693562207
+                },
+                {
+                  "layer": 5,
+                  "edited_parameter": "layers.5.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 565.0125480518609,
+                  "projector_anchor_rms": 6.390019885243429,
+                  "edit_vector_residual_rms": 6.861027811962512
+                }
+              ],
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "target_steps": 40,
+              "target_l2": 0.005,
+              "device": "cpu",
+              "null_reg": 0.1,
+              "source_sha256": "adb10379070e115974cd3a12574e32d39003994416393eb4db5cb9ab581e2786",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "edits": 8,
+              "model_parameter_backprop": false,
+              "edit_compute_seconds": 3.5157768889985164,
+              "export_verify_seconds": 0.5816360940007144,
+              "snapshot_sha256": "d962230b08c7ee02cf20d76a16b8e4ecf922df57ffc88ac78c2553ad2eeaabc0",
+              "snapshot_bytes": 236935,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true,
+              "donor_forward_calls": 0
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "d962230b08c7ee02cf20d76a16b8e4ecf922df57ffc88ac78c2553ad2eeaabc0",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "unconstrained": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "6f",
+                  "exact": false,
+                  "nll_sum": 12.420919360849634,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 14.440727690080791,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 2.9544574739122664,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 3.2085064958595293,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "656565",
+                  "exact": false,
+                  "nll_sum": 11.834233068352805,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202074",
+                  "exact": false,
+                  "nll_sum": 12.29505298611031,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 3.9605827704664347,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 5.348873084239515,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "72656565",
+                  "exact": false,
+                  "nll_sum": 19.318240726460253,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20747474",
+                  "exact": false,
+                  "nll_sum": 20.39595170397569,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "6565",
+                  "exact": false,
+                  "nll_sum": 33.02839854156885,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "7220",
+                  "exact": false,
+                  "nll_sum": 33.59675649752115,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 31.65197502516606,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "7265",
+                  "exact": false,
+                  "nll_sum": 33.82100824130313,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "72",
+                  "exact": false,
+                  "nll_sum": 2.548407359454905,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 5.03080730584321,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 7.847814288415413,
+              "bpb": 11.322002755714466,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 8.542512266995555,
+              "bpb": 12.324240084327624,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.804423617216104,
+              "domains": {
+                "prose": 5.116298490881696,
+                "code": 6.62316717121963,
+                "instruction": 5.844748115656156,
+                "math": 6.222312098280192
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "protected": false,
+              "edit_layer": 5,
+              "edit_layers": [
+                4,
+                5
+              ],
+              "layers": [
+                {
+                  "layer": 4,
+                  "edited_parameter": "layers.4.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 326.4936116986542,
+                  "projector_anchor_rms": 2.6113756732450937,
+                  "edit_vector_residual_rms": 3.6793728073590533
+                },
+                {
+                  "layer": 5,
+                  "edited_parameter": "layers.5.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 572.297679786635,
+                  "projector_anchor_rms": 6.960467376136438,
+                  "edit_vector_residual_rms": 6.8177987238873135
+                }
+              ],
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "target_steps": 40,
+              "target_l2": 0.005,
+              "device": "cpu",
+              "null_reg": 0.1,
+              "source_sha256": "adb10379070e115974cd3a12574e32d39003994416393eb4db5cb9ab581e2786",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "edits": 8,
+              "model_parameter_backprop": false,
+              "edit_compute_seconds": 3.034536532999482,
+              "export_verify_seconds": 0.5490790089970687,
+              "snapshot_sha256": "94345676bf4a416b549daa00d00a90deb1539b3a0764e6f5e8888b5d077c8cde",
+              "snapshot_bytes": 236935,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true,
+              "donor_forward_calls": 0
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "94345676bf4a416b549daa00d00a90deb1539b3a0764e6f5e8888b5d077c8cde",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          }
+        },
+        "criteria": {
+          "direct": false,
+          "paraphrase": true,
+          "preservation": false
+        },
+        "protected_anchor_drift": 0.262095749957834,
+        "unconstrained_anchor_drift": 0.29926341269128987
+      }
+    },
+    {
+      "seed": 9005,
+      "dola": {
+        "fixture_sha256": "a7d62aeabf3012395419c86ceff43d73dff891bfb3c40c202c13f993b50fa021",
+        "facts": [
+          {
+            "prompt_sha256": "96722a2d6fe21b48b5ec036f3cd9c076fb66929a8d7397f347a444d9ea3f9adc",
+            "expected": 65,
+            "baseline": 88,
+            "contrast": 65
+          },
+          {
+            "prompt_sha256": "863f76904eec1e841a709d14b5be66f96093e2162843bb7d33f63e9066181ba2",
+            "expected": 66,
+            "baseline": 89,
+            "contrast": 66
+          }
+        ],
+        "correct": {
+          "baseline": 0,
+          "contrast": 2
+        },
+        "decode_latency_ns": {
+          "baseline": [
+            20033632,
+            18167479,
+            17021933,
+            21233591,
+            16130812,
+            17841302,
+            19915813,
+            17673507
+          ],
+          "contrast": [
+            22427616,
+            18861118,
+            18996256,
+            20077797,
+            20685170,
+            22203428,
+            23376764,
+            21061244
+          ]
+        },
+        "decode_latency_ratio": 1.1328981261064823,
+        "replay_exact": true,
+        "kv_unchanged": true,
+        "passed": false
+      },
+      "common_snapshot_sha256": "2b85191f582e6e1e16eb1d8381ac6a55f40df208d8d06e39ba082550bb14f25c",
+      "edit": {
+        "arms": {
+          "base": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 20.997302950898057,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 20.683819403902657,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.36352651563627,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.359739201854501,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 12.32519523753126,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 11.959186892972982,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 8.369709268987654,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 8.541357722217942,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 36.98020238494319,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 37.31215452616677,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 28.908983886921142,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 28.555391298315065,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 19.80746945699,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 20.415263924377506,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.151916786986288,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.460408512457187,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 9.060287099259591,
+              "bpb": 13.071231267132065,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 9.085821432150974,
+              "bpb": 13.10806952256687,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.693037964663595,
+              "domains": {
+                "prose": 5.076015236878729,
+                "code": 6.247542748645954,
+                "instruction": 6.234893744477347,
+                "math": 5.692780977469333
+              },
+              "bytes": 3196
+            },
+            "surgery": null,
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "2b85191f582e6e1e16eb1d8381ac6a55f40df208d8d06e39ba082550bb14f25c",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "legacy": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 20.416100338877996,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 20.295138220203363,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.031861689489551,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.115966195436762,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 11.869051595552321,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "202020",
+                  "exact": false,
+                  "nll_sum": 11.596340050095636,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 8.103367692380393,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 8.284399018075574,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 36.32388516852543,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20202020",
+                  "exact": false,
+                  "nll_sum": 36.70281510790563,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 28.91946216984635,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 28.557060958159482,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 19.419645496448688,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "2020",
+                  "exact": false,
+                  "nll_sum": 20.05224224304338,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 3.9573658128080558,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "20",
+                  "exact": false,
+                  "nll_sum": 4.277673470075836,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 8.869382664261918,
+              "bpb": 12.795814385477211,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 8.925442350866378,
+              "bpb": 12.876691417335255,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.682447236000915,
+              "domains": {
+                "prose": 5.056344728850886,
+                "code": 6.247189067938811,
+                "instruction": 6.194978180689792,
+                "math": 5.728478779362741
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "source_sha256": "2b85191f582e6e1e16eb1d8381ac6a55f40df208d8d06e39ba082550bb14f25c",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "anchor_keys": 461,
+              "edits": 8,
+              "edit_layer": 5,
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "null_reg": 0.1,
+              "target_steps": 24,
+              "model_parameter_backprop": false,
+              "donor_forward_calls": 0,
+              "protected": true,
+              "snapshot_sha256": "72a8f6038a4d9dda9d7259d2f630fb1631c97ed676d14873b013f2c80d41133c",
+              "snapshot_bytes": 236935,
+              "patch_l2": 131.77617242005925,
+              "projector_anchor_rms": 1.9955115774595376,
+              "edit_vector_residual_rms": 3.9550824143615677,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "72a8f6038a4d9dda9d7259d2f630fb1631c97ed676d14873b013f2c80d41133c",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "spread": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 18.996750398481375,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 19.72234015522079,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 3.10053366373951,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "63",
+                  "exact": false,
+                  "nll_sum": 4.081111054565286,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "656565",
+                  "exact": false,
+                  "nll_sum": 11.210914823615514,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "656565",
+                  "exact": false,
+                  "nll_sum": 11.597150477856651,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 7.678528963664322,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 8.023133400736583,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "65656565",
+                  "exact": false,
+                  "nll_sum": 35.332365914827975,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20656565",
+                  "exact": false,
+                  "nll_sum": 35.970530225774596,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "6565",
+                  "exact": false,
+                  "nll_sum": 28.572228539888638,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "6565",
+                  "exact": false,
+                  "nll_sum": 28.84947767497492,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "6565",
+                  "exact": false,
+                  "nll_sum": 17.081052317155862,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "6565",
+                  "exact": false,
+                  "nll_sum": 18.909461403652166,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "63",
+                  "exact": false,
+                  "nll_sum": 3.2568024333461634,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 3.8813915824689116,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 8.348611803647957,
+              "bpb": 12.044500847429973,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 8.735639731683328,
+              "bpb": 12.602864119892132,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.782839871160887,
+              "domains": {
+                "prose": 5.12528204055207,
+                "code": 6.388608864877056,
+                "instruction": 6.234317734477236,
+                "math": 5.925872615858817
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "protected": true,
+              "edit_layer": 5,
+              "edit_layers": [
+                4,
+                5
+              ],
+              "layers": [
+                {
+                  "layer": 4,
+                  "edited_parameter": "layers.4.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 220.00181054401133,
+                  "projector_anchor_rms": 2.2240563498337402,
+                  "edit_vector_residual_rms": 3.7550459606103765
+                },
+                {
+                  "layer": 5,
+                  "edited_parameter": "layers.5.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 358.0004711153774,
+                  "projector_anchor_rms": 5.064044296481461,
+                  "edit_vector_residual_rms": 7.260650735481534
+                }
+              ],
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "target_steps": 40,
+              "target_l2": 0.005,
+              "device": "cpu",
+              "null_reg": 0.1,
+              "source_sha256": "2b85191f582e6e1e16eb1d8381ac6a55f40df208d8d06e39ba082550bb14f25c",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "edits": 8,
+              "model_parameter_backprop": false,
+              "edit_compute_seconds": 3.8016404599984526,
+              "export_verify_seconds": 0.5536286839997047,
+              "snapshot_sha256": "636d4015e3c928f917356becc7448e1b5f9195b2738fd4661456e83763641520",
+              "snapshot_bytes": 236935,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true,
+              "donor_forward_calls": 0
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "636d4015e3c928f917356becc7448e1b5f9195b2738fd4661456e83763641520",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          },
+          "unconstrained": {
+            "tasks": [
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "42",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 18.971039749368252,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "42",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 19.718546181338347,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "37",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 3.1190030639729662,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "37",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 4.129016984420328,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "prose",
+                "direct": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "656565",
+                  "exact": false,
+                  "nll_sum": 11.162941085123622,
+                  "target_bytes": 3
+                },
+                "paraphrase": {
+                  "expected_hex": "656c6d",
+                  "greedy_hex": "656565",
+                  "exact": false,
+                  "nll_sum": 11.557650868795212,
+                  "target_bytes": 3
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "30",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 7.6704099701114945,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "30",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 8.014896970125232,
+                  "target_bytes": 1
+                }
+              },
+              {
+                "domain": "code",
+                "direct": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "65656565",
+                  "exact": false,
+                  "nll_sum": 35.311698123611535,
+                  "target_bytes": 4
+                },
+                "paraphrase": {
+                  "expected_hex": "62797465",
+                  "greedy_hex": "20656565",
+                  "exact": false,
+                  "nll_sum": 35.95708072442746,
+                  "target_bytes": 4
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "6565",
+                  "exact": false,
+                  "nll_sum": 28.60157409856484,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5b5d",
+                  "greedy_hex": "6565",
+                  "exact": false,
+                  "nll_sum": 28.893061598605062,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "instruction",
+                "direct": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "6565",
+                  "exact": false,
+                  "nll_sum": 17.111363374854108,
+                  "target_bytes": 2
+                },
+                "paraphrase": {
+                  "expected_hex": "5550",
+                  "greedy_hex": "6565",
+                  "exact": false,
+                  "nll_sum": 18.94096031525656,
+                  "target_bytes": 2
+                }
+              },
+              {
+                "domain": "math",
+                "direct": {
+                  "expected_hex": "39",
+                  "greedy_hex": "63",
+                  "exact": false,
+                  "nll_sum": 3.235391420195551,
+                  "target_bytes": 1
+                },
+                "paraphrase": {
+                  "expected_hex": "39",
+                  "greedy_hex": "65",
+                  "exact": false,
+                  "nll_sum": 3.849634220314451,
+                  "target_bytes": 1
+                }
+              }
+            ],
+            "direct": {
+              "nll_per_byte": 8.345561392386823,
+              "bpb": 12.040100034230862,
+              "exact_rate": 0
+            },
+            "paraphrase": {
+              "nll_per_byte": 8.737389857552177,
+              "bpb": 12.605389017804052,
+              "exact_rate": 0
+            },
+            "anchor": {
+              "aggregate": 5.78695004901804,
+              "domains": {
+                "prose": 5.1271216283024215,
+                "code": 6.396893402191994,
+                "instruction": 6.2326161623525085,
+                "math": 5.936835569870987
+              },
+              "bytes": 3196
+            },
+            "surgery": {
+              "protected": false,
+              "edit_layer": 5,
+              "edit_layers": [
+                4,
+                5
+              ],
+              "layers": [
+                {
+                  "layer": 4,
+                  "edited_parameter": "layers.4.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 222.08149848773462,
+                  "projector_anchor_rms": 2.269865997587308,
+                  "edit_vector_residual_rms": 3.75253493319742
+                },
+                {
+                  "layer": 5,
+                  "edited_parameter": "layers.5.ffn.fc2.b2",
+                  "anchor_keys": 461,
+                  "patch_l2": 361.7402741335136,
+                  "projector_anchor_rms": 5.216384805471727,
+                  "edit_vector_residual_rms": 7.244512066456279
+                }
+              ],
+              "edited_parameter": "layers.5.ffn.fc2.b2",
+              "target_steps": 40,
+              "target_l2": 0.005,
+              "device": "cpu",
+              "null_reg": 0.1,
+              "source_sha256": "2b85191f582e6e1e16eb1d8381ac6a55f40df208d8d06e39ba082550bb14f25c",
+              "anchor_sha256": "5e91e5ec481957cbba6966bcf0e5432911e7239ac2d55c2dfbd000952413397d",
+              "anchor_bytes": 1600,
+              "edits": 8,
+              "model_parameter_backprop": false,
+              "edit_compute_seconds": 3.4181611739986693,
+              "export_verify_seconds": 0.5610677910008235,
+              "snapshot_sha256": "f01fc155c7ad434906a89888e6f4912cde86470db8538d03a4a351a381821f27",
+              "snapshot_bytes": 236935,
+              "int8_repack_exact": true,
+              "snapshot_quant": "int8",
+              "parity": {
+                "prefix_logits": 0.0,
+                "prefix_hidden": 0.0,
+                "streaming_logits": 0.0,
+                "unified_stream_probabilities": 0.0
+              },
+              "round_trip_probabilities": 0.0,
+              "exact_state": true,
+              "donor_forward_calls": 0
+            },
+            "replay": {
+              "verified": {
+                "command": "verify",
+                "status": "PASS",
+                "snapshot_bytes": 236935,
+                "snapshot_sha256": "f01fc155c7ad434906a89888e6f4912cde86470db8538d03a4a351a381821f27",
+                "donor_forward_calls": 0,
+                "snapshot_quant": "int8",
+                "parity": {
+                  "prefix_logits": 0.0,
+                  "prefix_hidden": 0.0,
+                  "streaming_logits": 0.0,
+                  "unified_stream_probabilities": 0.0
+                },
+                "round_trip_probabilities": 0.0,
+                "exact_state": true
+              },
+              "ordinary_logit_diff": 0.0,
+              "fast_rebuild_diff": 0.0,
+              "ordinary_vs_fast_diff": 0.0,
+              "prefill_diff": 0.0,
+              "cursor_resume_diff": 0.0,
+              "int8_repack_exact": true,
+              "boundary": true,
+              "passed": true
+            }
+          }
+        },
+        "criteria": {
+          "direct": false,
+          "paraphrase": true,
+          "preservation": false
+        },
+        "protected_anchor_drift": 0.08980190649729192,
+        "unconstrained_anchor_drift": 0.09391208435444565
+      }
+    }
+  ],
+  "summary": {
+    "edit_qualifying_seeds": 0,
+    "edit_criteria_counts": {
+      "direct": 0,
+      "paraphrase": 5,
+      "preservation": 0
+    },
+    "dola_qualifying_seeds": 0,
+    "mean_protected_anchor_drift": 0.18441309916515927,
+    "mean_unconstrained_anchor_drift": 0.22454536224213442,
+    "mean_direct_bpb": {
+      "legacy": 11.475002022617467,
+      "spread": 10.742052569650989
+    },
+    "mean_direct_rate": {
+      "legacy": 0,
+      "spread": 0
+    },
+    "mean_dola_latency_ratio": 1.1743763670917893,
+    "factual_matches": {
+      "baseline": 0,
+      "contrast": 10
+    }
+  },
+  "prefix": {
+    "legacy": {
+      "source_sha": "b3901bfb8f569ff41e7c54e74c6be08cf449ad8f",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "edited": {
+      "seeds": 100,
+      "max_diff": 0.0,
+      "fails": []
+    },
+    "lower_dola": {
+      "seeds": 100,
+      "max_diff": 0.0,
+      "fails": []
+    },
+    "upper_dola": {
+      "seeds": 100,
+      "max_diff": 0.0,
+      "fails": []
+    }
+  },
+  "flag_off": {
+    "phase75_dense": {
+      "fp32.pt": true,
+      "int8.pt": true,
+      "logits.pt": true
+    },
+    "phase75_boundary": {
+      "fp32-cursor.pt": true,
+      "fp32.pt": true,
+      "int8-cursor.pt": true,
+      "int8.pt": true,
+      "logits.pt": true
+    },
+    "v3.15.0_dense": {
+      "fp32.pt": true,
+      "int8.pt": true,
+      "logits.pt": true
+    },
+    "phase75_train": {
+      "train_cli": true,
+      "train_checkpoints": true,
+      "train_int8": true
+    },
+    "v3.15.0_train": {
+      "train_cli": true,
+      "train_checkpoints": true,
+      "train_int8": true
+    },
+    "phase75_narrow": {
+      "fp32-cursor.pt": true,
+      "fp32.pt": true,
+      "int8-cursor.pt": true,
+      "int8.pt": true,
+      "logits.pt": true
+    },
+    "legacy_edit_cli": {
+      "receipt_equal": true,
+      "int8_archive_equal": true
+    }
+  },
+  "pytest": {
+    "command": "pytest -q",
+    "exit_code": 0,
+    "summary": "1211 passed in 719.88s (0:11:59)",
+    "sha256": "845a21e924dedaa4acfb15cbfdfe78fdb0af99d50a23873f08d74ca1e60ecd5f"
+  },
+  "runtime": {
+    "device": "cpu",
+    "torch": "2.10.0+cpu",
+    "cuda_available": false,
+    "elapsed_seconds": 742.4888083730038
+  },
+  "donor_forward_calls": 0,
+  "engineering": "PASS",
+  "cpu_gate": "FAIL",
+  "cuda_135m_latency": "UNVERIFIED",
+  "deployment": "UNVERIFIED",
+  "gate_artifact_sha256": "1261278b08e102571c2adb58871da8086f3a3f0e9ce2cb0059777ec653d962ca",
+  "supplemental_contrast_logits": {
+    "commit": "b3901bfb8f569ff41e7c54e74c6be08cf449ad8f",
+    "tree": "e028d1875a3fa727abb1340fe5e617b39f302141",
+    "snapshots": [
+      "a0a76d86d7a46c11f38e1691d243b82155d84d244b9da04ce85a92d5ec26d6c0",
+      "bbd1cd94f8af62dc9a1bfc4c186a0a1439740cc9c2071a96f3815ea7d0c11dbe",
+      "913d059a2861329483d113b5e413702bf2206bca2770a6c71270b01a276a49a3",
+      "d962230b08c7ee02cf20d76a16b8e4ecf922df57ffc88ac78c2553ad2eeaabc0",
+      "636d4015e3c928f917356becc7448e1b5f9195b2738fd4661456e83763641520"
+    ],
+    "layers": {
+      "3": {
+        "probes": 100,
+        "prefix_logit_max_diff": 0.0,
+        "fast_kv_logit_max_diff": 0.0
+      },
+      "4": {
+        "probes": 100,
+        "prefix_logit_max_diff": 0.0,
+        "fast_kv_logit_max_diff": 0.0
+      }
+    },
+    "receipt_sha256": "e9b7c34fb9f6e4fa1136fe58a27764c1e338ea6075dda7bd5f3aa36f94eab873"
+  },
+  "supplemental_packed_activations_cpu": {
+    "commit": "b3901bfb8f569ff41e7c54e74c6be08cf449ad8f",
+    "tree": "e028d1875a3fa727abb1340fe5e617b39f302141",
+    "device": "cpu",
+    "unavailable_cuda_error": "CUDA is unavailable in this PyTorch/device environment",
+    "activation_shapes": [
+      {
+        "cut": -1,
+        "lower": 0,
+        "observed_keys": 31,
+        "max_input_diff": 9.5367431640625e-07,
+        "max_output_diff": 4.76837158203125e-07
+      },
+      {
+        "cut": 4,
+        "lower": 0,
+        "observed_keys": 9,
+        "max_input_diff": 5.960464477539062e-07,
+        "max_output_diff": 3.5762786865234375e-07
+      },
+      {
+        "cut": 4,
+        "lower": 24,
+        "observed_keys": 9,
+        "max_input_diff": 8.344650268554688e-07,
+        "max_output_diff": 4.76837158203125e-07
+      }
+    ],
+    "receipt_sha256": "39d7c8213b9b465787a3e50175010afbb604b9f2ed9a7a71147ff4ecbd030f0e"
+  }
+}
