@@ -85,6 +85,7 @@ def add_lr_arguments(parser):
     parser.add_argument("--wsd-decay-frac", type=float, default=0.20)
     parser.add_argument("--min-lr-ratio", type=float, default=0.1)
     parser.add_argument("--ema-decay", type=float, default=0.0)
+    parser.add_argument("--ema-start-frac", type=float, default=.5)
 
 
 def muon_momentum(text):
@@ -102,6 +103,7 @@ def add_optimizer_arguments(parser):
 
 
 def add_scaling_arguments(parser):
+    parser.add_argument("--resume", action="store_true", help="require an existing training checkpoint in --directory")
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
@@ -493,7 +495,7 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
         identity.update(wsd_warmup_frac=args.wsd_warmup_frac, wsd_decay_frac=args.wsd_decay_frac,
                         min_lr_ratio=args.min_lr_ratio)
     if args.ema_decay:
-        identity["ema_decay"] = args.ema_decay
+        identity.update(ema_decay=args.ema_decay, ema_start_frac=args.ema_start_frac)
     if args.optimizer == "muon":
         identity.update(optimizer="muon", muon_lr=args.muon_lr, muon_momentum=args.muon_momentum)
     if args.focus_domain != "all":
@@ -527,8 +529,9 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
         optimizer_rates = ((optimizer, args.lr),)
     scheduled = args.lr_schedule != "constant"
-    ema = ParameterEMA(model, args.ema_decay) if args.ema_decay else None
     total_steps = geometry.epochs * geometry.steps_per_epoch
+    ema = (ParameterEMA(model, args.ema_decay, start_step=int(total_steps * args.ema_start_frac))
+           if args.ema_decay else None)
     epoch_trace = {}
     cold_report = {}
 
@@ -672,10 +675,15 @@ def main(argv=None):
     action.add_argument("--cold", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--cold-init-snapshot-sha256", help=argparse.SUPPRESS)
     args = p.parse_args(argv)
+    if args.resume and not ((args.directory / "gate17.json").is_file()
+                            or any(args.directory.glob("gate17-epoch-*.pt"))):
+        p.error("--resume requires an existing checkpoint in --directory")
     try:
         validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
     except ValueError as exc:
         p.error(str(exc))
+    if not 0 <= args.ema_start_frac <= 1:
+        p.error("EMA start fraction must be in [0, 1]")
     if not 0 <= args.ema_decay < 1:
         p.error("EMA decay must be in [0, 1)")
     if args.smoke and args.ema_decay:

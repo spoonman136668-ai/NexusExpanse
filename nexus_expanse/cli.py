@@ -1210,6 +1210,10 @@ def train_command(args):
                         "--muon-momentum", str(args.muon_momentum)))
     for name, path in paths.items():
         command.extend(("--" + name.replace("_", "-"), str(path)))
+    if args.resume:
+        command.append("--resume")
+    if args.ema_decay:
+        command.extend(("--ema-start-frac", str(args.ema_start_frac)))
     if args.use_sdpa:
         command.append("--use-sdpa")
     if args.init_skill:
