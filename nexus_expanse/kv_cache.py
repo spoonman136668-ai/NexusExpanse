@@ -53,8 +53,13 @@ class CausalKVCache:
         if model.training or weight.dtype != expected_dtype:
             raise ValueError("cache requires frozen eval weights in the configured decode dtype")
         self.device = weight.device
-        self.batched = batched
-        self.fast_kv_cache = fast_kv_cache
+        # A different GEMM geometry can change the selected top-k expert.
+        # Sparse routing uses one numerical path for both cache options.
+        self.exact_sparse = bool(getattr(model, "upper_moe_experts", 0))
+        open_gates = not (fast_kv_cache or self.exact_sparse) or all(
+            bool(torch.isneginf(layer.ffn.tau_eval)) for layer in model.layers)
+        self.batched = batched and not self.exact_sparse
+        self.fast_kv_cache = open_gates if self.exact_sparse else fast_kv_cache
         self.kv_evict_stride = kv_evict_stride
         self.fast_bf16_decode = fast_bf16_decode
         self.probe = None
@@ -62,7 +67,7 @@ class CausalKVCache:
             not l.ffn.enable_skip or l.attn.num_heads % 2 for l in model.layers
         ):
             raise ValueError('cache requires fixed evaluation geometry and native self-attention')
-        if fast_kv_cache and any(not bool(torch.isneginf(l.ffn.tau_eval)) for l in model.layers):
+        if fast_kv_cache and not open_gates and not self.exact_sparse:
             raise ValueError("fast KV cache requires fully open FFN gates")
         self.model = model
         self.limit = model.max_seq_len
@@ -92,7 +97,7 @@ class CausalKVCache:
             raise ValueError('expected raw byte')
         if len(self.history) == self.limit:
             retained = list(self.history)[self.kv_evict_stride:]
-            if self.batched or self.kv_evict_stride > 1:
+            if self.batched or self.kv_evict_stride > 1 or self.exact_sparse:
                 return self.rebuild([*retained, byte])
             self.reset()
             for previous in retained:
@@ -105,6 +110,12 @@ class CausalKVCache:
         length = len(events)
         if not 1 <= length <= self.limit:
             raise ValueError("expected a nonempty cache window")
+        if self.exact_sparse:
+            self.reset()
+            step = self._fast_step if self.fast_kv_cache else self._step
+            for byte in events:
+                logits = step(byte)
+            return logits
         tokens = torch.tensor([list(events)], device=self.device)
         m = self.model
         x, mask = m._backbone_inputs(tokens)

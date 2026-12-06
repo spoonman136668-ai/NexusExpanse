@@ -578,7 +578,7 @@ class VerifiedByteSearch:
     def _batch(self, prompt, length, stop_bytes, temperature, top_p, generators, allow_think):
         start = time.perf_counter()
         model = self._restore()
-        if not isinstance(model.stream, CausalKVCache):
+        if not isinstance(model.stream, CausalKVCache) or not model.stream.batched:
             return None
         if self.monitor_factory is None:
             return self._batch_decode(model, prompt, length, stop_bytes, temperature, top_p, generators, allow_think, start)
