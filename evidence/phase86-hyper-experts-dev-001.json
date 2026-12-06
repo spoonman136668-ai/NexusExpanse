@@ -1,0 +1,1062 @@
+{
+  "source_sha": "08381c6dff30ae9c7b48a2cf3ab936e12f4cec92",
+  "source_tree": "7fc0e9b76552aee3fa284e8891a2fabd7e43f10e",
+  "corpus": {
+    "fit": {
+      "prose": {
+        "bytes": 81920,
+        "sha256": "49e13e3e8c05b762ec0ab3a76f371f61b808fc9c93ccac1238f84d4920be3690"
+      },
+      "code": {
+        "bytes": 51200,
+        "sha256": "fdb13ae326f182821ae381e0f6c632caf1886ffe70e84031138e3d4d424fea3f"
+      },
+      "instruction": {
+        "bytes": 40960,
+        "sha256": "c263acc24ca7fa92582f20d316dc3a4d9806ba72eec62ae474e9a8de61fecc2b"
+      },
+      "math": {
+        "bytes": 30720,
+        "sha256": "ae1adf0aee4f44bbf071236fe6cd6fd3c21bd127f5e3aaa51cd20e50fcbfd590"
+      }
+    },
+    "check": {
+      "prose": {
+        "bytes": 7680,
+        "sha256": "91702c12fe754c306837b20b795b1ad4a0af786fc7b21596c7a704518e4c6042"
+      },
+      "code": {
+        "bytes": 4800,
+        "sha256": "fe8775efb2b7d55d01f83e3052bd7e6e2322809cc4149d328253048516179270"
+      },
+      "instruction": {
+        "bytes": 3840,
+        "sha256": "209fb1310ad18967195fd1fec42f84a99e9cd8aebcc49d1083370d10d85483e1"
+      },
+      "math": {
+        "bytes": 2880,
+        "sha256": "78562aafb357febdb45d76376e6d3e0d5d8065351ba6c885953e359284eff6a7"
+      }
+    },
+    "held_out_shared_32_byte_windows": {
+      "prose": 0,
+      "code": 0,
+      "instruction": 0,
+      "math": 0
+    },
+    "repository_exclusion_fixture": {
+      "path": "benchmarks/fixtures/phase30_eval_ladder.jsonl",
+      "sha256": "960be1c7a32de318bb5e810ed4dd91e4e093851442769b12b382158a3eec093b",
+      "shared_32_byte_windows": {
+        "fit": {
+          "prose": 0,
+          "code": 0,
+          "instruction": 0,
+          "math": 0
+        },
+        "check": {
+          "prose": 0,
+          "code": 0,
+          "instruction": 0,
+          "math": 0
+        }
+      }
+    }
+  },
+  "geometry": {
+    "dim": 64,
+    "n_layers": 4,
+    "n_heads": 4,
+    "ffn_mult": 2,
+    "ffn_kind": "dense",
+    "dropout": 0.0,
+    "enable_skip": false,
+    "max_seq_len": 48,
+    "use_sdpa": true,
+    "fixed_eval_geometry": true
+  },
+  "seeds": [
+    9801,
+    9802,
+    9803,
+    9804,
+    9805
+  ],
+  "per_seed": [
+    {
+      "seed": 9801,
+      "specialization": {
+        "2": {
+          "patch_norm_by_domain": {
+            "prose": 35.15385818481445,
+            "code": 30.1654109954834,
+            "instruction": 23.74772071838379,
+            "math": 22.046836853027344
+          },
+          "cosine_similarity": {
+            "prose_vs_code": 0.9301496148109436,
+            "prose_vs_math": 0.7999287843704224,
+            "code_vs_math": 0.9621837139129639
+          },
+          "cosine_variance": 0.004923367816305794,
+          "maximum_cosine_distance": 0.20007121562957764
+        },
+        "3": {
+          "patch_norm_by_domain": {
+            "prose": 81.90178680419922,
+            "code": 64.08112335205078,
+            "instruction": 58.245574951171875,
+            "math": 47.249027252197266
+          },
+          "cosine_similarity": {
+            "prose_vs_code": 0.9999661445617676,
+            "prose_vs_math": 0.9997560977935791,
+            "code_vs_math": 0.9998677968978882
+          },
+          "cosine_variance": 7.363177524489907e-09,
+          "maximum_cosine_distance": 0.00024390220642089844
+        }
+      },
+      "execution_order": [
+        "control",
+        "treatment"
+      ],
+      "bpb": {
+        "control": {
+          "prose": 3.7598704959302514,
+          "code": 6.448968202076932,
+          "instruction": 5.008277882690506,
+          "math": 3.8564891261972374,
+          "aggregate": 4.69631919435902
+        },
+        "treatment": {
+          "prose": 3.772915494653296,
+          "code": 6.491599353296885,
+          "instruction": 5.040914227759037,
+          "math": 3.8426919900144196,
+          "aggregate": 4.716652680239511
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": 0.013044998723044543,
+        "code": 0.04263115121995309,
+        "instruction": 0.03263634506853119,
+        "math": -0.013797136182817749,
+        "aggregate": 0.020333485880490443
+      },
+      "quality_win": false,
+      "protected_pass": false,
+      "strict_protected_pass": false,
+      "training": {
+        "control": {
+          "starting_hash": "f5681c80a109628be07b444a084055208691f8f1e5bcbf949eee28f243e592f2",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 21.48305094992793,
+          "hyper_expert_rank": 0
+        },
+        "treatment": {
+          "starting_hash": "621ce34a623df52bc5fd3449e8a000028bed07f6eaa6b32d16865b8d3d8320ab",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 25.857841737411036,
+          "hyper_expert_rank": 8
+        }
+      },
+      "inference": {
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "c46f71e391894c5896f08e9edbb6d15b64e3374ae1595bea806bddfbe0b59087",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "fixed_gist_state_bytes": 0,
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 4.035763974119533e-07,
+          "exact_rolling_repack": true
+        },
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "603dcea0f9202cc888543d019b409af32361be4d4ca948317eba4801606d8514",
+          "bytes": 276333,
+          "parameters": 157076,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "fixed_gist_state_bytes": 512,
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.064142416522088e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 3344,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.2036391757241438,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "control": 1.4386756547537516,
+          "treatment": 2.301551851187036
+        },
+        "treatment_to_control": 1.5997711809344386
+      },
+      "parameter_overhead": 0.021752140087945255,
+      "specialization_pass": true
+    },
+    {
+      "seed": 9802,
+      "specialization": {
+        "2": {
+          "patch_norm_by_domain": {
+            "prose": 45.705177307128906,
+            "code": 44.025291442871094,
+            "instruction": 33.57270050048828,
+            "math": 42.182342529296875
+          },
+          "cosine_similarity": {
+            "prose_vs_code": 0.9782220721244812,
+            "prose_vs_math": 0.9596612453460693,
+            "code_vs_math": 0.99704909324646
+          },
+          "cosine_variance": 0.00023297913173870989,
+          "maximum_cosine_distance": 0.040338754653930664
+        },
+        "3": {
+          "patch_norm_by_domain": {
+            "prose": 39.20053482055664,
+            "code": 29.848962783813477,
+            "instruction": 27.905738830566406,
+            "math": 21.257991790771484
+          },
+          "cosine_similarity": {
+            "prose_vs_code": 0.9944620132446289,
+            "prose_vs_math": 0.9748482704162598,
+            "code_vs_math": 0.9925222396850586
+          },
+          "cosine_variance": 7.787009099047282e-05,
+          "maximum_cosine_distance": 0.025151729583740234
+        }
+      },
+      "execution_order": [
+        "treatment",
+        "control"
+      ],
+      "bpb": {
+        "treatment": {
+          "prose": 3.697006709456274,
+          "code": 5.792461167902384,
+          "instruction": 4.584494286148453,
+          "math": 3.6251698619378137,
+          "aggregate": 4.387592312278469
+        },
+        "control": {
+          "prose": 3.696812713026101,
+          "code": 5.772335070167815,
+          "instruction": 4.5596457741313925,
+          "math": 3.640579813202056,
+          "aggregate": 4.379824979558981
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": 0.00019399643017337098,
+        "code": 0.020126097734569193,
+        "instruction": 0.024848512017060287,
+        "math": -0.015409951264242494,
+        "aggregate": 0.007767332719487818
+      },
+      "quality_win": false,
+      "protected_pass": false,
+      "strict_protected_pass": false,
+      "training": {
+        "treatment": {
+          "starting_hash": "d57f68919adf73792cf483d9757e944157740dbfad143634d1d3d073151fa757",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 26.052982537498792,
+          "hyper_expert_rank": 8
+        },
+        "control": {
+          "starting_hash": "0023ce95414145af8165230d0be854545f7b771dc2bdff00d3000dca6c1386c3",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 21.09855460005292,
+          "hyper_expert_rank": 0
+        }
+      },
+      "inference": {
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "228dd5045b87ccbe271eba685a6ceab73a8ec133c5202c4f3fca850a9896b4b3",
+          "bytes": 276333,
+          "parameters": 157076,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "fixed_gist_state_bytes": 512,
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 6.603145857320136e-07,
+          "exact_rolling_repack": true
+        },
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "0bbc1b4aba73c6af2e4a819365215572906cb3abf62552b99745015894824071",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "fixed_gist_state_bytes": 0,
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.46951305024912e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 3344,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.2348230971913803,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "treatment": 3.6279405476307147,
+          "control": 2.436336130964871
+        },
+        "treatment_to_control": 1.4890968867230683
+      },
+      "parameter_overhead": 0.021752140087945255,
+      "specialization_pass": true
+    },
+    {
+      "seed": 9803,
+      "specialization": {
+        "2": {
+          "patch_norm_by_domain": {
+            "prose": 35.706172943115234,
+            "code": 35.625431060791016,
+            "instruction": 25.900650024414062,
+            "math": 30.260961532592773
+          },
+          "cosine_similarity": {
+            "prose_vs_code": 0.9898991584777832,
+            "prose_vs_math": 0.9691389203071594,
+            "code_vs_math": 0.9922609925270081
+          },
+          "cosine_variance": 0.00010791066363522204,
+          "maximum_cosine_distance": 0.030861079692840576
+        },
+        "3": {
+          "patch_norm_by_domain": {
+            "prose": 80.57720184326172,
+            "code": 68.73429870605469,
+            "instruction": 58.08156967163086,
+            "math": 52.00668716430664
+          },
+          "cosine_similarity": {
+            "prose_vs_code": 0.9983100295066833,
+            "prose_vs_math": 0.9954062700271606,
+            "code_vs_math": 0.9991729259490967
+          },
+          "cosine_variance": 2.5960118021670396e-06,
+          "maximum_cosine_distance": 0.0045937299728393555
+        }
+      },
+      "execution_order": [
+        "control",
+        "treatment"
+      ],
+      "bpb": {
+        "control": {
+          "prose": 3.8878113709397097,
+          "code": 6.109207165303286,
+          "instruction": 4.981878775093266,
+          "math": 3.723865889753755,
+          "aggregate": 4.637381978183422
+        },
+        "treatment": {
+          "prose": 3.8942673703428983,
+          "code": 6.109493711330644,
+          "instruction": 4.970583413204999,
+          "math": 3.7197548164675305,
+          "aggregate": 4.637160281080949
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": 0.006455999403188528,
+        "code": 0.0002865460273575593,
+        "instruction": -0.011295361888267408,
+        "math": -0.00411107328622462,
+        "aggregate": -0.00022169710247244012
+      },
+      "quality_win": true,
+      "protected_pass": true,
+      "strict_protected_pass": false,
+      "training": {
+        "control": {
+          "starting_hash": "0660544ecd05a6ecb6ca0f9943d7bca26a25fd51ea0ebfd6dfb9b7ac635bba9d",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 24.238260887455,
+          "hyper_expert_rank": 0
+        },
+        "treatment": {
+          "starting_hash": "80af821c5db56c2ca954297cb0ce4a843518e7fcf674a72594eef575a02bdc23",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 31.623635699907027,
+          "hyper_expert_rank": 8
+        }
+      },
+      "inference": {
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "21aea520fa497320b6bcb6832e6cadc96a054195da308161a2036a3aef833b27",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "fixed_gist_state_bytes": 0,
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.360947292198937e-07,
+          "exact_rolling_repack": true
+        },
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "0329a005ab7419493de4b2e222d999845622c0e028ba27f06d54335edf44f2f2",
+          "bytes": 276333,
+          "parameters": 157076,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "fixed_gist_state_bytes": 512,
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.421310058650874e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 3344,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.3046990395368867,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "control": 2.2932290833176965,
+          "treatment": 3.2084720833370826
+        },
+        "treatment_to_control": 1.3991066599832545
+      },
+      "parameter_overhead": 0.021752140087945255,
+      "specialization_pass": true
+    },
+    {
+      "seed": 9804,
+      "specialization": {
+        "2": {
+          "patch_norm_by_domain": {
+            "prose": 47.688026428222656,
+            "code": 36.46365737915039,
+            "instruction": 33.49655532836914,
+            "math": 24.333913803100586
+          },
+          "cosine_similarity": {
+            "prose_vs_code": 0.9953480958938599,
+            "prose_vs_math": 0.9840423464775085,
+            "code_vs_math": 0.9961541295051575
+          },
+          "cosine_variance": 3.05738831285238e-05,
+          "maximum_cosine_distance": 0.015957653522491455
+        },
+        "3": {
+          "patch_norm_by_domain": {
+            "prose": 41.64630126953125,
+            "code": 31.469074249267578,
+            "instruction": 27.775075912475586,
+            "math": 23.300609588623047
+          },
+          "cosine_similarity": {
+            "prose_vs_code": 0.9967964887619019,
+            "prose_vs_math": 0.9990798830986023,
+            "code_vs_math": 0.9964656829833984
+          },
+          "cosine_variance": 1.3508182669220837e-06,
+          "maximum_cosine_distance": 0.0035343170166015625
+        }
+      },
+      "execution_order": [
+        "treatment",
+        "control"
+      ],
+      "bpb": {
+        "treatment": {
+          "prose": 3.560016565978817,
+          "code": 6.40814731730894,
+          "instruction": 5.323694064372897,
+          "math": 3.7528519221669066,
+          "aggregate": 4.653710056918377
+        },
+        "control": {
+          "prose": 3.562419278266471,
+          "code": 6.393933753800833,
+          "instruction": 5.348420124742543,
+          "math": 3.7622270404307403,
+          "aggregate": 4.657469230769917
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": -0.002402712287653763,
+        "code": 0.014213563508106652,
+        "instruction": -0.02472606036964642,
+        "math": -0.009375118263833748,
+        "aggregate": -0.0037591738515398987
+      },
+      "quality_win": true,
+      "protected_pass": false,
+      "strict_protected_pass": false,
+      "training": {
+        "treatment": {
+          "starting_hash": "3e596a21e418e6a1fdb1714f53d01dce3d50654822aef9a22e828d3ee7bf8024",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 30.848070812498918,
+          "hyper_expert_rank": 8
+        },
+        "control": {
+          "starting_hash": "031c58df9d8801ddb1f4fdb5e59e184a210625fc7a26c9979dff3a7cfd48f922",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 19.503773656128942,
+          "hyper_expert_rank": 0
+        }
+      },
+      "inference": {
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "156a917429893c66eb809f2ece10cde2c9cd5a042a8b030e6dfaf602382e05a0",
+          "bytes": 276333,
+          "parameters": 157076,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "fixed_gist_state_bytes": 512,
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 7.029508442280008e-07,
+          "exact_rolling_repack": true
+        },
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "d7d9b5e4ae7787e4e146c0b53261a5b8174b3ad428f10e9aadb6ec4b07bc6740",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "fixed_gist_state_bytes": 0,
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 5.823296785889553e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 3344,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.5816462678649421,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "treatment": 2.317915142850238,
+          "control": 1.5401723274061667
+        },
+        "treatment_to_control": 1.504971295487358
+      },
+      "parameter_overhead": 0.021752140087945255,
+      "specialization_pass": true
+    },
+    {
+      "seed": 9805,
+      "specialization": {
+        "2": {
+          "patch_norm_by_domain": {
+            "prose": 39.82257080078125,
+            "code": 37.41696548461914,
+            "instruction": 30.56723976135254,
+            "math": 28.621231079101562
+          },
+          "cosine_similarity": {
+            "prose_vs_code": 0.9996606111526489,
+            "prose_vs_math": 0.9995352029800415,
+            "code_vs_math": 0.9994621872901917
+          },
+          "cosine_variance": 6.714503323716296e-09,
+          "maximum_cosine_distance": 0.0005378127098083496
+        },
+        "3": {
+          "patch_norm_by_domain": {
+            "prose": 45.66212844848633,
+            "code": 36.94131851196289,
+            "instruction": 34.636871337890625,
+            "math": 23.81918716430664
+          },
+          "cosine_similarity": {
+            "prose_vs_code": 0.9997175931930542,
+            "prose_vs_math": 0.993954598903656,
+            "code_vs_math": 0.9961978197097778
+          },
+          "cosine_variance": 5.625883126469944e-06,
+          "maximum_cosine_distance": 0.006045401096343994
+        }
+      },
+      "execution_order": [
+        "control",
+        "treatment"
+      ],
+      "bpb": {
+        "control": {
+          "prose": 3.823852169634837,
+          "code": 6.361407661077015,
+          "instruction": 5.040446893569093,
+          "math": 3.771234345131928,
+          "aggregate": 4.693667313606797
+        },
+        "treatment": {
+          "prose": 3.841717039475862,
+          "code": 6.362756371956101,
+          "instruction": 5.049073084715968,
+          "math": 3.762195242749514,
+          "aggregate": 4.7015198121349915
+        }
+      },
+      "treatment_minus_control_bpb": {
+        "prose": 0.01786486984102531,
+        "code": 0.0013487108790855018,
+        "instruction": 0.008626191146875684,
+        "math": -0.009039102382414121,
+        "aggregate": 0.007852498528194474
+      },
+      "quality_win": false,
+      "protected_pass": false,
+      "strict_protected_pass": false,
+      "training": {
+        "control": {
+          "starting_hash": "05be7f9dcf6c1b01e2f72e0e595e0aa05dbc6d97c98f2206bc43779ef99bc3d4",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 28.293363618695366,
+          "hyper_expert_rank": 0
+        },
+        "treatment": {
+          "starting_hash": "ba61d86d5a8145725bcd98bf44b2ad58944007474c6a5727c0d748d5166c7194",
+          "optimizer_steps": 160,
+          "target_bytes": 153600,
+          "math_target_bytes": 23040,
+          "mean_step_ms": 29.9934533249143,
+          "hyper_expert_rank": 8
+        }
+      },
+      "inference": {
+        "control": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "6df259889c7cb577c04b21e4306aceb2b641c62788870d1b7313a9b3d79ed98f",
+          "bytes": 266078,
+          "parameters": 153732,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "fixed_gist_state_bytes": 0,
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 4.569855916458643e-07,
+          "exact_rolling_repack": true
+        },
+        "treatment": {
+          "snapshot_quant": "int8",
+          "parity": {
+            "prefix_logits": 0.0,
+            "prefix_hidden": 0.0,
+            "streaming_logits": 0.0,
+            "unified_stream_probabilities": 0.0
+          },
+          "round_trip_probabilities": 0.0,
+          "exact_state": true,
+          "sha256": "60e843e473213383f5aa939d66fb9b5e98ff199753f7b8cc4a536f40a7b874ed",
+          "bytes": 276333,
+          "parameters": 157076,
+          "kv_bytes": {
+            "ordinary": 100608,
+            "fast": 100608
+          },
+          "fixed_gist_state_bytes": 512,
+          "same_cache_replay_max_diff": {
+            "ordinary": 0.0,
+            "fast": 0.0
+          },
+          "ordinary_vs_fast_probability_max_diff": 3.6249408688626694e-07,
+          "exact_rolling_repack": true
+        }
+      },
+      "inference_parameter_delta": 3344,
+      "kv_byte_delta": {
+        "ordinary": 0,
+        "fast": 0
+      },
+      "cpu_step_time_ratio": 1.0600879318956467,
+      "cpu_decode": {
+        "median_ms_per_byte": {
+          "control": 1.3922654523715514,
+          "treatment": 2.0775761071317467
+        },
+        "treatment_to_control": 1.4922270056998495
+      },
+      "parameter_overhead": 0.021752140087945255,
+      "specialization_pass": true
+    }
+  ],
+  "prefix_probes": {
+    "control": {
+      "probes": 100,
+      "exact": 100,
+      "max_diff": 0.0,
+      "failures": []
+    },
+    "treatment": {
+      "probes": 100,
+      "exact": 100,
+      "max_diff": 0.0,
+      "failures": []
+    }
+  },
+  "donor_forward_calls": 0,
+  "python": "3.12.14",
+  "torch": "2.10.0+cpu",
+  "cpu": "x86_64",
+  "schema": "nexus.phase86-hyper-experts.dev.v1",
+  "base_sha": "6add32128306c4bfed0f84473e002e57605a5d7b",
+  "implementation_sha": "c0b6e72c728f8d8d23f53a8961d9443104eb5f38",
+  "preregistration_sha": "08381c6dff30ae9c7b48a2cf3ab936e12f4cec92",
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "architecture": {
+    "rank": 8,
+    "decay": 0.05,
+    "upper_layers": [
+      2,
+      3
+    ],
+    "v_zero_initialized": true,
+    "gist_dtype": "float32",
+    "gist_state_per_stream_bytes": 512,
+    "gist_lifetime": "retained context, reset and replayed on context rebasing",
+    "persistent_kv_delta_bytes": 0
+  },
+  "thresholds": {
+    "quality_min_wins": 4,
+    "protected_min_passes": 4,
+    "max_protected_bpb_delta": 0.01,
+    "parameter_overhead_max": 0.03,
+    "added_kv_bytes": 0,
+    "speed_ratio_target": 1.15,
+    "specialization": "nonzero patch norm and nonzero cross-domain cosine variance on every seed"
+  },
+  "aggregate": {
+    "quality_wins": 2,
+    "protected_passes": 1,
+    "joint_passes": 1,
+    "strict_joint_passes": 0,
+    "specialization_passes": 5,
+    "mean_bpb_delta": {
+      "prose": 0.007031430421955598,
+      "code": 0.0157212138738144,
+      "instruction": 0.006017925194910667,
+      "math": -0.010346476275906546,
+      "aggregate": 0.006394489234832079
+    },
+    "mean_training_ratio": 1.2769791024425998,
+    "mean_decode_ratio": 1.4970346057655937,
+    "training_speed_target_met": false,
+    "decode_speed_target_met": false
+  },
+  "qualification": {
+    "pytest": {
+      "passed": 1189,
+      "seconds": 577.77,
+      "warnings": 0,
+      "source_sha": "c0b6e72c728f8d8d23f53a8961d9443104eb5f38",
+      "command": "pytest -q"
+    },
+    "targeted_final": {
+      "passed": 10,
+      "warnings": 0
+    },
+    "standalone_prefix": {
+      "source_sha": "08381c6dff30ae9c7b48a2cf3ab936e12f4cec92",
+      "torch": "2.10.0+cpu",
+      "seeds": 100,
+      "fails": [],
+      "max_diff": 0.0
+    },
+    "zero_shock_ema": {
+      "zero_shock_max_diff": 0.0,
+      "ema_max_diff": 0.0,
+      "incremental_patch_max_diff": 1.30385160446167e-08
+    },
+    "native_cli": {
+      "flag_off": {
+        "base_sha": "6add32128306c4bfed0f84473e002e57605a5d7b",
+        "source_sha": "08381c6dff30ae9c7b48a2cf3ab936e12f4cec92",
+        "byte_equal_fields": [
+          "generation",
+          "repack",
+          "snapshot",
+          "train",
+          "verify"
+        ],
+        "controlled_ledger_fields": [
+          "/identity/source_sha",
+          "/identity/tree",
+          "/epochs/0/identity/source_sha",
+          "/epochs/0/identity/tree",
+          "/epochs/0/wall_seconds",
+          "/epochs/0/cpu_seconds",
+          "/epochs/0/peak_rss_bytes",
+          "/epochs/0/telemetry/bytes_per_second",
+          "/epochs/0/telemetry/worker_pid",
+          "/training_seconds",
+          "/training_cpu_seconds",
+          "/cold_restore_seconds",
+          "/cold_peak_rss_bytes",
+          "/evaluation_peak_rss_bytes",
+          "/fresh_evaluation/restore_seconds",
+          "/fresh_evaluation/peak_rss_bytes",
+          "/fresh_evaluation/worker_pid",
+          "/fresh_evaluation/validation/stream/wall_seconds",
+          "/fresh_evaluation/validation/stream/bytes_per_second"
+        ],
+        "sha256s": {
+          "train": "f799c9b1cd0fbef59da811173df8ca9d955a323d42b81c7a8279f0d72e560e7c",
+          "verify": "11a2094832e0284e5ec386ba851ec66877f9acfc1278727494219a9f8a5efda1",
+          "snapshot": "b7ce92364f06f68fa664dabce694ef35b3ea7da910caad1e33ee47983902b79d",
+          "repack": "b7ce92364f06f68fa664dabce694ef35b3ea7da910caad1e33ee47983902b79d",
+          "generation": "9428d9a8cacb2f9ed55fdc7ec01e265e48fa4e14d2e3a74fcf4a8e5cb7f17c96"
+        }
+      },
+      "resume": {
+        "exact_int8": true,
+        "exact_weights": true,
+        "exact_losses": true,
+        "optimizer_steps": 48,
+        "grad_accum": 2,
+        "grad_checkpoint": true,
+        "donor_forward_calls": 0
+      }
+    },
+    "default_entry": {
+      "command": "train",
+      "saved_snapshot": "/workspace/work/nexus_out/phase86-default-entry/export.int8",
+      "neural_state_sha256": "d004221cb89ecd1df0a3b4caeb40b961778ad17c6863908e754abf34f9cba18d",
+      "snapshot_sha256": "4ab2422a765ead16d6113229a86855ee0c7266690240e281a441c937d3f59906",
+      "donor_forward_calls": 0,
+      "snapshot_quant": "int8",
+      "parity": {
+        "prefix_logits": 0.0,
+        "prefix_hidden": 0.0,
+        "streaming_logits": 0.0,
+        "unified_stream_probabilities": 0.0
+      },
+      "round_trip_probabilities": 0.0,
+      "exact_state": true
+    },
+    "boundary_compatibility": {
+      "boundary_sha": "2f2557f349b0af1aa2c2d57cbcbd0c5e85bac4a8",
+      "compatibility_overlay": true,
+      "kv_byte_delta": 0,
+      "replay": [
+        {
+          "fast": false,
+          "exact_int8": true,
+          "exact_replay": true,
+          "fixed_gist_bytes": 256
+        },
+        {
+          "fast": true,
+          "exact_int8": true,
+          "exact_replay": true,
+          "fixed_gist_bytes": 256
+        }
+      ],
+      "checks": {
+        "snapshot_quant": "int8",
+        "parity": {
+          "prefix_logits": 0.0,
+          "prefix_hidden": 0.0,
+          "streaming_logits": 0.0,
+          "unified_stream_probabilities": 0.0
+        },
+        "round_trip_probabilities": 0.0,
+        "exact_state": true
+      }
+    },
+    "raw_byte_ids": [
+      0,
+      255
+    ],
+    "tokenizer": false,
+    "zero_mind_palace_runtime_dependencies": true
+  },
+  "boundary_overlay": {
+    "base_sha": "2f2557f349b0af1aa2c2d57cbcbd0c5e85bac4a8",
+    "description": "Detached Phase 81 checkout with explicit integration at FFN/cache/cursor hooks; no branch merge.",
+    "integration_patch": "diff --git a/nexus_expanse/boundary_compute.py b/nexus_expanse/boundary_compute.py\nindex 3d7ba2c..70b9c93 100644\n--- a/nexus_expanse/boundary_compute.py\n+++ b/nexus_expanse/boundary_compute.py\n@@ -115,6 +115,8 @@ class BoundaryKVCache:\n         self.reset()\n \n     def reset(self):\n+        self.gists = {i: self.model.emb.weight.new_zeros((1, self.model.dim), dtype=torch.float32)\n+                      for i, layer in enumerate(self.model.layers) if hasattr(layer, \"hyper\")}\n         self.position = 0\n         self.upper_hidden = None\n         self.last_boundary = 0\n@@ -154,8 +156,14 @@ class BoundaryKVCache:\n         hidden = hidden + attention.out_proj(attended)\n         ffn = layer.ffn\n         normalized = layer.ffn_norm(hidden)\n+        delta = torch.zeros_like(hidden)\n         if not ffn.enable_skip or bool((ffn.gate_scores(normalized) >= ffn.tau_eval).item()):\n-            hidden = hidden + ffn.project(normalized)\n+            delta = ffn.project(normalized)\n+        if index in self.gists:\n+            patch, state = layer.hyper.step(normalized, self.gists[index])\n+            self.gists[index].copy_(state)\n+            delta = delta + patch\n+        hidden = hidden + delta\n         return hidden\n \n     def _step(self, byte):\n@@ -205,11 +213,20 @@ class BoundaryKVCache:\n         # Before any eviction the ordinary reader events reconstruct the cache.\n         if self.position <= self.limit:\n             return None\n-        return (self.position, self.last_boundary, tuple(self.boundary_positions), self.upper_hidden.cpu(),\n-                tuple(tuple(t.cpu() for t in pair) for pair in self.kv))\n+        cursor = (self.position, self.last_boundary, tuple(self.boundary_positions), self.upper_hidden.cpu(),\n+                  tuple(tuple(t.cpu() for t in pair) for pair in self.kv))\n+        return (*cursor, {i:state.cpu() for i,state in self.gists.items()}) if self.gists else cursor\n \n     @torch.inference_mode()\n     def restore_cursor(self, cursor, event_count):\n+        if self.gists:\n+            if len(cursor) != 6 or cursor[5].keys() != self.gists.keys():\n+                raise ValueError(\"missing hyper gist cursor\")\n+            for index, state in cursor[5].items():\n+                if state.shape != self.gists[index].shape or not torch.isfinite(state).all():\n+                    raise ValueError(\"invalid hyper gist cursor\")\n+                self.gists[index].copy_(state)\n+            cursor = cursor[:5]\n         position, last_boundary, positions, carried, kv = cursor\n         if (type(position) is not int or position <= self.limit or event_count != self.limit\n                 or type(last_boundary) is not int or not 0 <= last_boundary < position\ndiff --git a/nexus_expanse/core.py b/nexus_expanse/core.py\nindex 6a2357b..68d3174 100644\n--- a/nexus_expanse/core.py\n+++ b/nexus_expanse/core.py\n@@ -101,6 +101,8 @@ class NexusLayer(nn.Module):\n                 ).view_as(targets)\n             aux = F.mse_loss(scores[:, :valid_length], pre_nll)\n \n+        if hasattr(self, \"hyper\"):\n+            delta = delta + self.hyper(h_ffn)[0]\n         mlp = self.ffn_drop(delta)\n         x = x + mlp\n         if probe is not None:\n@@ -134,6 +136,8 @@ class NexusExpanseByteCore(nn.Module):\n         fixed_eval_geometry: bool = False,\n         use_sdpa: bool = False,\n         untied_readout: bool = False,\n+        hyper_expert_rank: int = 0,\n+        hyper_gist_decay: float = .05,\n         boundary_upper_start: int = -1,\n         boundary_mode: str = \"structural\",\n         boundary_stride_cap: int = 16,\n@@ -212,6 +216,8 @@ class NexusExpanseByteCore(nn.Module):\n         # Decoupled memory & test-time Hebbian scratchpad\n         self.episodic = EpisodicByteMemory(max_order=memory_max_order)\n         self.fast_weights = HebbianFastWeightAdapter(dim=byte_dim, vocab_size=256, lr=fast_lr)\n+        from nexus_expanse.hyper_expert import configure_hyper\n+        configure_hyper(self, hyper_expert_rank, hyper_gist_decay)\n \n     def new_kv_cache(self, *, batched=False, **cache_options):\n         \"\"\"Create an independent inference stream for frozen weights.\"\"\"\ndiff --git a/nexus_expanse/unified.py b/nexus_expanse/unified.py\nindex a834acb..3dcfb30 100644\n--- a/nexus_expanse/unified.py\n+++ b/nexus_expanse/unified.py\n@@ -195,6 +195,8 @@ class NexusExpanseUnified:\n         if isinstance(model, NexusExpanseByteCore):\n             if isinstance(fc1, torch.nn.Linear):\n                 shape[\"ffn_kind\"] = \"dense\"\n+            if getattr(model, \"hyper_expert_rank\", 0):\n+                shape.update(hyper_expert_rank=model.hyper_expert_rank, hyper_gist_decay=model.hyper_gist_decay)\n             if model.readout is not None:\n                 shape[\"untied_readout\"] = True\n             if model.boundary_gate is not None:\n",
+    "overlay_builder": "from pathlib import Path\nimport shutil\n\nsource = Path(\"/workspace/work/NexusExpanse-phase86\")\ntarget = Path(\"/workspace/work/NexusExpanse-phase86-boundary\")\nshutil.copyfile(source/\"nexus_expanse/hyper_expert.py\", target/\"nexus_expanse/hyper_expert.py\")\np=target/\"nexus_expanse/core.py\"\ns=p.read_text().replace(\"        untied_readout: bool = False,\", \"\"\"        untied_readout: bool = False,\n        hyper_expert_rank: int = 0,\n        hyper_gist_decay: float = .05,\"\"\")\ns=s.replace('        mlp = self.ffn_drop(delta)', '''        if hasattr(self, \"hyper\"):\n            delta = delta + self.hyper(h_ffn)[0]\n        mlp = self.ffn_drop(delta)''',1)\ns=s.replace('        self.fast_weights = HebbianFastWeightAdapter(dim=byte_dim, vocab_size=256, lr=fast_lr)', '''        self.fast_weights = HebbianFastWeightAdapter(dim=byte_dim, vocab_size=256, lr=fast_lr)\n        from nexus_expanse.hyper_expert import configure_hyper\n        configure_hyper(self, hyper_expert_rank, hyper_gist_decay)''')\np.write_text(s)\np=target/\"nexus_expanse/unified.py\"\ns=p.read_text().replace('            if model.readout is not None:', '''            if getattr(model, \"hyper_expert_rank\", 0):\n                shape.update(hyper_expert_rank=model.hyper_expert_rank, hyper_gist_decay=model.hyper_gist_decay)\n            if model.readout is not None:''')\np.write_text(s)\np=target/\"nexus_expanse/boundary_compute.py\"\ns=p.read_text().replace('        self.position = 0', '''        self.gists = {i: self.model.emb.weight.new_zeros((1, self.model.dim), dtype=torch.float32)\n                      for i, layer in enumerate(self.model.layers) if hasattr(layer, \"hyper\")}\n        self.position = 0''',1)\ns=s.replace('        if not ffn.enable_skip or bool((ffn.gate_scores(normalized) >= ffn.tau_eval).item()):\\n            hidden = hidden + ffn.project(normalized)', '''        delta = torch.zeros_like(hidden)\n        if not ffn.enable_skip or bool((ffn.gate_scores(normalized) >= ffn.tau_eval).item()):\n            delta = ffn.project(normalized)\n        if index in self.gists:\n            patch, state = layer.hyper.step(normalized, self.gists[index])\n            self.gists[index].copy_(state)\n            delta = delta + patch\n        hidden = hidden + delta''')\ns=s.replace('        return (self.position, self.last_boundary, tuple(self.boundary_positions), self.upper_hidden.cpu(),\\n                tuple(tuple(t.cpu() for t in pair) for pair in self.kv))', '''        cursor = (self.position, self.last_boundary, tuple(self.boundary_positions), self.upper_hidden.cpu(),\n                  tuple(tuple(t.cpu() for t in pair) for pair in self.kv))\n        return (*cursor, {i:state.cpu() for i,state in self.gists.items()}) if self.gists else cursor''')\ns=s.replace('        position, last_boundary, positions, carried, kv = cursor', '''        if self.gists:\n            if len(cursor) != 6 or cursor[5].keys() != self.gists.keys():\n                raise ValueError(\"missing hyper gist cursor\")\n            for index, state in cursor[5].items():\n                if state.shape != self.gists[index].shape or not torch.isfinite(state).all():\n                    raise ValueError(\"invalid hyper gist cursor\")\n                self.gists[index].copy_(state)\n            cursor = cursor[:5]\n        position, last_boundary, positions, carried, kv = cursor''')\np.write_text(s)\n"
+  },
+  "verdicts": {
+    "ENGINEERING": "PASS",
+    "SCIENTIFIC/GATE": "FAIL",
+    "DEPLOYMENT": "UNVERIFIED"
+  },
+  "limitations": [
+    "Both CPU speed targets were missed. Training timing shared the CPU environment with regression checks.",
+    "BoundaryKVCache does not exist on main. Its qualification uses the recorded compatibility overlay; applying that integration is required on the separate boundary implementation.",
+    "The final implementation adds standalone CLI backbone selection and unsupported hybrid warm-start rejection after the scored source freeze. The model, cache, corpus and scored training code are unchanged; the standalone entry was verified separately.",
+    "The corpus is synthetic. Authentic fw128/fw192 retention and overlap against unavailable external exclusion packs remain unverified.",
+    "A first full-suite run was interrupted after a CLI source-custody check failed when the configuration fix was committed during its training/export interval. The full suite was restarted on the final stable implementation.",
+    "GPU/122M deployment is unverified."
+  ],
+  "artifact_sha256": {
+    "phase86-frozen/results.json": "88194a404dd3b4124dc986533b2280fb3dd6bcd228934837fcea8dbd3b385065",
+    "phase86-pytest.log": "ab0f13be3fe88d978fbeccb37eeba054d0ce7fb47cb72d6d6c5649b1416f3d61",
+    "phase86-prefix.json": "c6f0f151eddcc9cef70840a01ebfe5c72b75cebe50a60a8a3223fb206e329e05",
+    "phase86-cli.json": "e90a24ae74f44fc404a474249e804f8b809c5b43f14ddc9c4e124de24361003d",
+    "phase86-init-ema.json": "e1df6c90346c52b6e4d4c5871ccf91d57d3cc7bc22163fdb85ed83418d521ee2",
+    "phase86-boundary.json": "9fe8421ae1380375245a4ad8c08d3cdb681ae39e925af512204e62b7368096f3",
+    "phase86-boundary-overlay.py": "80fe5edca9f9211a3c3efec931906a819c6b3b4daec57ca81504068c71c2ab61",
+    "phase86-boundary-overlay.patch": "b40579a82fa6aca3661b10e8c6c276601fac4577e850fb9c47d5fd4c9154eff1",
+    "phase86-boundary-check.py": "92403c61c8d537a3cad6f7762e75f5e769ade5034cececb8f80a3f58d808c2c6",
+    "phase86-default-entry.json": "8340f7a9e06896cf86cd63b626012880aec14705ca2e52f60de8fa1049dc9eac",
+    "phase86-cli-check.py": "ead70f2b02997fa32003e4806487cc21998e4e35414a0fe02bab3c81e84a05ff",
+    "phase86-targeted-final.log": "6bd41e211d8179b7122ff00b550ab1268862b28c1fd9e1cbf00d6da040515706",
+    "phase86-muon-recheck.log": "031d95268d789abecd65f266f1b23839ab74a1cc4b66d5e41f95982796c19cfa",
+    "phase86-pytest-source-change.log": "94b194d28e546e050470f853cceca5c2dc913feb94d9cdd8e5321505d146d8e1"
+  }
+}
