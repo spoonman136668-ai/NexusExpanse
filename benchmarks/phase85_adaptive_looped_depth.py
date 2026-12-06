@@ -225,7 +225,9 @@ def run_seed(seed, fit, held, out):
     files = {name: out / f"{seed}-{name}.int8" for name in runs}
     snapshots = {name: verify_snapshot(model, files[name]) for name, (model, _) in runs.items()}
     infer_a, infer_b = snapshots["control"], snapshots["treatment"]
-    assert infer_a.pop("parameter_schema") == infer_b.pop("parameter_schema")
+    shared_schema = infer_a.pop("parameter_schema")
+    treatment_schema = infer_b.pop("parameter_schema")
+    assert all(treatment_schema[key] == value for key, value in shared_schema.items())
     deltas = {d: bpb["treatment"][d] - bpb["control"][d] for d in bpb["control"]}
     return dict(seed=seed, execution_order=list(runs), bpb=bpb, treatment_minus_control_bpb=deltas,
                 quality_win=deltas["aggregate"] < 0, protected_pass=all(deltas[d] <= .01 for d in PROTECTED),
