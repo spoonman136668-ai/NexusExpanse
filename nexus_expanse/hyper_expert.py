@@ -47,7 +47,8 @@ def configure_hyper(model, rank=0, decay=.05):
     validate_hyper(rank, decay)
     if not rank:
         return
-    if not hasattr(model, "layers") or not hasattr(model.layers[0], "ffn_norm"):
+    from nexus_expanse.core import NexusExpanseByteCore
+    if not isinstance(model, NexusExpanseByteCore):
         raise ValueError("hyper experts require the attention byte backbone")
     for index, layer in enumerate(model.layers):
         if index >= len(model.layers) // 2:
