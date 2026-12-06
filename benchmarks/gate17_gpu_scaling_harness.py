@@ -29,6 +29,7 @@ from nexus_expanse.donor_assimilation import forbid_donor_forward
 from nexus_expanse.hybrid_backbone import HybridDeltaAttentionCore
 from nexus_expanse.jepa import state_hash
 from nexus_expanse.muon import DEFAULT_MUON_LR, DEFAULT_MUON_MOMENTUM, MuonAdamW
+from nexus_expanse.holographic import finish_holographic_step, validate_holographic
 from nexus_expanse.patching import CompactBigram
 from nexus_expanse.unified import NexusExpanseUnified
 from nexus_expanse.vicreg import VICReg, forward_with_pre_norm
@@ -102,6 +103,9 @@ def add_optimizer_arguments(parser):
 
 
 def add_scaling_arguments(parser):
+    parser.add_argument("--holographic-modes", type=int, default=0, help="virtual modes in each shared upper FFN")
+    parser.add_argument("--holographic-top-k", type=int, default=1, help="selected modes per FFN evaluation")
+    parser.add_argument("--holographic-bias-gamma", type=float, default=0.005, help="per-update routing bias step")
     parser.add_argument("--n-heads", type=int, choices=TRAIN_HEADS,
                         help="attention heads (default 4, or the count in the initial snapshot/skill)")
     parser.add_argument("--grad-accum", type=int, default=1, choices=range(1, 33), metavar="[1..32]",
@@ -354,14 +358,37 @@ def training_rows(data, geometry, step, *, focus_domain="all"):
     return rows
 
 
+def capped_training_rows(data, geometry, step, *, focus_domain="all"):
+    if STREAM in data or focus_domain != "all":
+        if focus_domain == "math":
+            raise ValueError("holographic folding does not support math-only training")
+        return training_rows(data, geometry, step, focus_domain=focus_domain)
+    width = len(DOMAINS) * geometry.batch_per_domain
+    first, end = step * width, (step + 1) * width
+    math_first, math_end = first * 15 // 100, end * 15 // 100
+    non_math = tuple(domain for domain in DOMAINS if domain != "math")
+    blocks = [(non_math[i % len(non_math)], i // len(non_math))
+              for i in range(first - math_first, end - math_end)]
+    blocks.extend(("math", i) for i in range(math_first, math_end))
+    rows = []
+    for domain, index in blocks:
+        raw = data[domain]
+        count = (len(raw) - 1) // geometry.context
+        if count < 1:
+            raise ValueError(f"holographic folding requires at least one full training window for {domain}")
+        rows.append((raw, shuffled_index(index, count, geometry.seed + DOMAINS.index(domain))))
+    return rows
+
+
 def loss_for(model, batch, keep, dtype, device, *, reduction="mean", prior=None, alpha=0.0, vicreg=None):
+    options = {"route_rows": keep} if getattr(model, "holographic_modes", 0) and model.training else {}
     regularize = vicreg is not None and vicreg.weight and model.training
     with torch.autocast(device.type, dtype=torch.bfloat16, enabled=dtype == "bf16"):
         if regularize:
-            outputs, hidden = forward_with_pre_norm(model, batch[:, :-1])
+            outputs, hidden = forward_with_pre_norm(model, batch[:, :-1], **options)
             out = outputs[0]
         else:
-            out = model.forward_neural(batch[:, :-1])[0]
+            out = model.forward_neural(batch[:, :-1], **options)[0]
         if alpha:
             log_native = out[keep].float().log_softmax(-1) + math.log1p(-alpha)
             log_prior = prior[batch[:, :-1][keep]] + math.log(alpha)
@@ -485,7 +512,9 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
     if init_skill_sha256 is not None:
         identity["init_skill_sha256"] = init_skill_sha256
     if init_snapshot_sha256 is not None:
-        identity.update(init_snapshot_sha256=init_snapshot_sha256, snapshot_architecture=snapshot_architecture)
+        identity["init_snapshot_sha256"] = init_snapshot_sha256
+    if snapshot_architecture is not None:
+        identity["snapshot_architecture"] = snapshot_architecture
     # The legacy identity already means a constant rate of 0.003.
     if args.lr != DEFAULT_LR or args.lr_schedule != "constant":
         identity.update(lr=args.lr, lr_schedule=args.lr_schedule)
@@ -506,7 +535,7 @@ def experiment_identity(args, geometry, backbone, manifest, device, *, init_skil
 
 
 def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None, initial_snapshot=None, guard):
-    options = {} if initial_snapshot is None else dict(snapshot_architecture=spec.identity["snapshot_architecture"])
+    options = dict(snapshot_architecture=spec.identity.get("snapshot_architecture"))
     model = model_for(geometry, backbone, torch.device("cpu") if skill is not None or initial_snapshot is not None else device,
                       use_sdpa=args.use_sdpa, **options)
     prior = None
@@ -526,6 +555,7 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
     else:
         optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
         optimizer_rates = ((optimizer, args.lr),)
+    row_source = capped_training_rows if getattr(model, "holographic_modes", 0) else training_rows
     scheduled = args.lr_schedule != "constant"
     ema = ParameterEMA(model, args.ema_decay) if args.ema_decay else None
     total_steps = geometry.epochs * geometry.steps_per_epoch
@@ -559,7 +589,7 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             alpha = prior_alpha * remaining / (geometry.steps_per_epoch - 1) if number == 1 and remaining > 0 else 0.0
             alphas.append(alpha)
             first_micro = index * geometry.grad_accum
-            microbatches = [training_rows(train, geometry, micro, focus_domain=args.focus_domain)
+            microbatches = [row_source(train, geometry, micro, focus_domain=args.focus_domain)
                             for micro in range(first_micro, first_micro + geometry.grad_accum)]
             if geometry.grad_accum == 1:
                 batch, keep, valid = make_batch(microbatches[0], geometry.context, device)
@@ -568,6 +598,7 @@ def run_slice(spec, args, geometry, backbone, train, device, argv, *, skill=None
             else:
                 loss, valid = accumulated_update(model, optimizer, microbatches, geometry, args.dtype, device,
                                                  prior=prior, alpha=alpha, vicreg=args.vicreg)
+            finish_holographic_step(model)
             if ema is not None:
                 ema.update()
             losses.append(loss)
@@ -674,6 +705,9 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         validate_wsd(args.wsd_warmup_frac, args.wsd_decay_frac, args.min_lr_ratio)
+        validate_holographic(args.holographic_modes, args.holographic_top_k, args.holographic_bias_gamma)
+        if args.holographic_modes and (args.smoke or args.init_skill):
+            raise ValueError("holographic folding requires scratch training or a matching native snapshot")
     except ValueError as exc:
         p.error(str(exc))
     if not 0 <= args.ema_decay < 1:
@@ -744,8 +778,24 @@ def main(argv=None):
                                    n_heads=architecture["config"]["n_heads"])
                 if architecture["kind"] == "attention" and context > 512:
                     args.use_sdpa = True
+                if args.holographic_modes:
+                    requested = (args.holographic_modes, args.holographic_top_k, args.holographic_bias_gamma)
+                    model = snapshot.backbone
+                    saved = (getattr(model, "holographic_modes", 0), getattr(model, "holographic_top_k", 1),
+                             getattr(model, "holographic_bias_gamma", 0.005))
+                    if requested != saved:
+                        raise ValueError("holographic options must match the initial snapshot")
+            elif args.holographic_modes:
+                backbone = "causal_attention_skill" if args.skill_backbone else "causal_attention_snapshot"
+                architecture = dict(kind="attention", config=dict(
+                    dim=geometry.dim, n_layers=geometry.layers, n_heads=geometry.n_heads,
+                    max_seq_len=geometry.context, ffn_mult=2, ffn_kind="dense", untied_readout=args.skill_backbone,
+                    holographic_modes=args.holographic_modes, holographic_top_k=args.holographic_top_k,
+                    holographic_bias_gamma=args.holographic_bias_gamma, holographic_seed=geometry.seed))
             else:
                 backbone = selected_backbone(use_sdpa=args.use_sdpa, skill_backbone=bool(skill or args.skill_backbone))
+            if architecture and architecture["config"].get("holographic_modes") and args.focus_domain == "math":
+                raise ValueError("holographic folding does not support math-only training")
         except (ValueError, OSError) as exc:
             p.error(str(exc))
 

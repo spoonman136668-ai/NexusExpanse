@@ -11,6 +11,7 @@ import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
 from nexus_expanse.arbitration import ReliabilityArbitrator
+from nexus_expanse.holographic import HolographicFFN, checkpoint_contexts, validate_holographic
 from nexus_expanse.memory import EpisodicByteMemory, HebbianFastWeightAdapter
 from nexus_expanse.substrate import (
     CausalGatedMonarchFFN,
@@ -79,6 +80,7 @@ class NexusLayer(nn.Module):
         *,
         probe=None,
         probe_index=0,
+        route_rows=None,
     ) -> Tuple[torch.Tensor, torch.Tensor, float]:
         before = x
         x = self.attention_residual(x, causal_mask)
@@ -86,7 +88,8 @@ class NexusLayer(nn.Module):
             context = self.sdpa_context(self.attn_norm(before))[0, probe.position]
             x = probe.attention(probe_index, before, x, context, self.attn.out_proj, self.attn.num_heads)
         h_ffn = self.ffn_norm(x)
-        delta, scores, deep = self.ffn(h_ffn, valid_length=valid_length)
+        options = {} if route_rows is None else {"valid_rows": route_rows}
+        delta, scores, deep = self.ffn(h_ffn, valid_length=valid_length, **options)
         skip_rate = float((~deep[:, :valid_length]).float().mean().item())
 
         aux = torch.zeros((), device=x.device)
@@ -131,43 +134,91 @@ class NexusExpanseByteCore(nn.Module):
         fixed_eval_geometry: bool = False,
         use_sdpa: bool = False,
         untied_readout: bool = False,
+        boundary_upper_start: int = -1,
+        boundary_mode: str = "structural",
+        boundary_stride_cap: int = 16,
+        lower_dim: int = 0,
+        lower_heads: int = 0,
+        holographic_modes: int = 0,
+        holographic_top_k: int = 1,
+        holographic_bias_gamma: float = 0.005,
+        holographic_seed: int = 0,
     ) -> None:
         super().__init__()
         self.dim = dim
-        self.fixed_eval_geometry = fixed_eval_geometry
+        self.fixed_eval_geometry = fixed_eval_geometry or bool(holographic_modes)
         self.use_sdpa = use_sdpa
         self.grad_checkpoint = False
         self.max_seq_len = max_seq_len
         self.n_blocks = rank_safe_blocks(dim, dim * ffn_mult)
 
-        self.emb = nn.Embedding(256, dim)
-        self.pos_emb = nn.Embedding(max_seq_len, dim)
+        from nexus_expanse.boundary_compute import BOUNDARY_MODES, lower_geometry
+
+        if boundary_upper_start != -1 and (
+            type(boundary_upper_start) is not int or not 0 <= boundary_upper_start < n_layers
+            or boundary_mode not in BOUNDARY_MODES or type(boundary_stride_cap) is not int
+            or not 1 <= boundary_stride_cap <= 4096
+        ):
+            raise ValueError("invalid boundary compute configuration")
+
+        self.lower_dim = lower_dim
+        self.lower_heads = lower_geometry(dim, n_heads, boundary_upper_start, lower_dim, lower_heads)
+        byte_dim = lower_dim or dim
+        lower_blocks = self.n_blocks
+        if lower_dim and ffn_kind == "monarch":
+            lower_blocks = rank_safe_blocks(lower_dim, lower_dim * ffn_mult)
+
+        self.emb = nn.Embedding(256, byte_dim)
+        self.pos_emb = nn.Embedding(max_seq_len, byte_dim)
         self.drop = nn.Dropout(dropout)
         self.layers = nn.ModuleList(
             [
                 NexusLayer(
-                    dim=dim,
-                    n_heads=n_heads,
+                    dim=byte_dim if index < boundary_upper_start else dim,
+                    n_heads=(self.lower_heads or n_heads) if index < boundary_upper_start else n_heads,
                     ffn_mult=ffn_mult,
-                    n_blocks=self.n_blocks,
+                    n_blocks=lower_blocks if index < boundary_upper_start else self.n_blocks,
                     target_skip_rate=target_skip_rate,
                     enable_skip=enable_skip,
                     dropout=dropout,
                     ffn_kind=ffn_kind,
                     use_sdpa=use_sdpa,
                 )
-                for _ in range(n_layers)
+                for index in range(n_layers)
             ]
         )
-        self.out_norm = nn.LayerNorm(dim)
-        self.readout = nn.Linear(dim, 256, bias=False) if untied_readout else None
+        self.out_norm = nn.LayerNorm(byte_dim)
+        self.readout = nn.Linear(byte_dim, 256, bias=False) if untied_readout else None
+
+        self.boundary_upper_start = boundary_upper_start
+        self.boundary_mode = boundary_mode
+        self.boundary_stride_cap = boundary_stride_cap
+        self.boundary_gate = nn.Parameter(torch.tensor(0.5)) if boundary_upper_start != -1 else None
+
+        self.boundary_up_proj = nn.Linear(byte_dim, dim, bias=False) if lower_dim else None
+        self.boundary_down_proj = nn.Linear(dim, byte_dim, bias=False) if lower_dim else None
+
+        validate_holographic(holographic_modes, holographic_top_k, holographic_bias_gamma)
+        self.holographic_modes = holographic_modes
+        self.holographic_top_k = holographic_top_k
+        self.holographic_bias_gamma = holographic_bias_gamma
+        self.holographic_start = boundary_upper_start if boundary_upper_start >= 0 else n_layers // 2
+        if holographic_modes:
+            rng = torch.Generator(device="cpu").manual_seed(holographic_seed)
+            for layer in self.layers[self.holographic_start:]:
+                layer.ffn = HolographicFFN(layer.ffn, holographic_modes, holographic_top_k,
+                                          holographic_bias_gamma, rng)
 
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
-        self.fast_weights = HebbianFastWeightAdapter(dim=dim, vocab_size=256, lr=fast_lr)
+        self.fast_weights = HebbianFastWeightAdapter(dim=byte_dim, vocab_size=256, lr=fast_lr)
 
     def new_kv_cache(self, *, batched=False, **cache_options):
         """Create an independent inference stream for frozen weights."""
+        if self.boundary_gate is not None:
+            from nexus_expanse.boundary_compute import BoundaryKVCache
+
+            return BoundaryKVCache(self, batched=batched, **cache_options)
         from nexus_expanse.kv_cache import CausalKVCache
         return CausalKVCache(self, batched=batched, **cache_options)
 
@@ -192,9 +243,20 @@ class NexusExpanseByteCore(nn.Module):
         return x, mask
 
     def forward_neural(
-        self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None
+        self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, *, probe=None, probe_length=None,
+        route_rows=None
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, List[float]]:
         """Run the tokenless Monarch neural backbone; returns (logits, hidden, aux_loss, skip_rates)."""
+        if self.boundary_gate is not None:
+            from nexus_expanse.boundary_compute import evaluation_forward, training_forward
+
+            if probe is not None:
+                raise ValueError("boundary compute does not support layer intervention probes")
+            if tokens.ndim != 2 or not tokens.shape[0] or not tokens.shape[1]:
+                raise ValueError("expected a nonempty batch of raw-byte sequences")
+            if self.training:
+                return training_forward(self, tokens, targets, route_rows=route_rows)
+            return evaluation_forward(self, tokens)
         length = tokens.shape[1]
         x, mask = self._backbone_inputs(tokens)
         if probe is not None:
@@ -208,13 +270,17 @@ class NexusExpanseByteCore(nn.Module):
                 # Always-on FFNs also keep the same matrix shapes for a short prefix.
                 valid_length = x.shape[1]
             args = (x, mask, self.out_norm, self.readout_weight, targets, valid_length)
+            folded = isinstance(layer.ffn, HolographicFFN)
+            options = {"route_rows": route_rows} if folded and route_rows is not None else {}
             if probe is not None:
-                x, aux, sk = layer(*args, probe=probe, probe_index=index)
+                x, aux, sk = layer(*args, probe=probe, probe_index=index, **options)
                 x = probe.residual(index, x)
             elif self.training and self.grad_checkpoint:
-                x, aux, sk = checkpoint(layer, *args, use_reentrant=False)
+                if folded:
+                    options["context_fn"] = checkpoint_contexts
+                x, aux, sk = checkpoint(layer, *args, use_reentrant=False, **options)
             else:
-                x, aux, sk = layer(*args)
+                x, aux, sk = layer(*args, **options)
             total_aux = total_aux + aux
             skips.append(sk)
 
@@ -230,6 +296,11 @@ class NexusExpanseByteCore(nn.Module):
         was_training = self.training
         self.eval()
         try:
+            if self.lower_dim or (self.holographic_modes and self.boundary_gate is not None):
+                from nexus_expanse.boundary_compute import calibrate_gates
+
+                calibrate_gates(self, train_batches[:max_batches])
+                return
             for layer_idx, layer in enumerate(self.layers):
                 if not layer.ffn.enable_skip:
                     continue

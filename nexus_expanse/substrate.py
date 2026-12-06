@@ -83,7 +83,11 @@ class CausalGatedMonarchFFN(nn.Module):
     def gate_scores(self, h: torch.Tensor) -> torch.Tensor:
         return self.gate_proj(h.detach()).squeeze(-1)
 
-    def forward(self, h: torch.Tensor, valid_length: Optional[int] = None) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def project(self, hidden):
+        return self.fc2(F.silu(self.fc1(hidden)))
+
+    def forward(self, h: torch.Tensor, valid_length: Optional[int] = None, *,
+                valid_rows=None) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         scores = self.gate_scores(h)
         if not self.enable_skip:
             deep = torch.ones_like(scores, dtype=torch.bool)
@@ -92,6 +96,8 @@ class CausalGatedMonarchFFN(nn.Module):
 
         if valid_length is not None:
             deep[:, valid_length:] = False
+        if valid_rows is not None:
+            deep = deep & valid_rows
         out = torch.zeros_like(h)
         if bool(deep.any().item()):
             selected = h[deep]
@@ -101,10 +107,10 @@ class CausalGatedMonarchFFN(nn.Module):
                 deltas = []
                 for group in selected.split(32):
                     block = F.pad(group, (0, 0, 0, 32 - len(group)))
-                    deltas.append(self.fc2(F.silu(self.fc1(block)))[:len(group)])
+                    deltas.append(self.project(block)[:len(group)])
                 updated = torch.cat(deltas)
             else:
-                updated = self.fc2(F.silu(self.fc1(selected)))
+                updated = self.project(selected)
             out[deep] = updated.to(dtype=out.dtype)
         return out, scores, deep
 

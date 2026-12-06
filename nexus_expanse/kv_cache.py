@@ -53,8 +53,10 @@ class CausalKVCache:
         if model.training or weight.dtype != expected_dtype:
             raise ValueError("cache requires frozen eval weights in the configured decode dtype")
         self.device = weight.device
-        self.batched = batched
-        self.fast_kv_cache = fast_kv_cache
+        # Keep fixed projection geometry across both sparse routing entry points.
+        self.exact_folding = bool(getattr(model, "holographic_modes", 0))
+        self.batched = batched and not self.exact_folding
+        self.fast_kv_cache = fast_kv_cache and not self.exact_folding
         self.kv_evict_stride = kv_evict_stride
         self.fast_bf16_decode = fast_bf16_decode
         self.probe = None
@@ -62,7 +64,7 @@ class CausalKVCache:
             not l.ffn.enable_skip or l.attn.num_heads % 2 for l in model.layers
         ):
             raise ValueError('cache requires fixed evaluation geometry and native self-attention')
-        if fast_kv_cache and any(not bool(torch.isneginf(l.ffn.tau_eval)) for l in model.layers):
+        if self.fast_kv_cache and any(not bool(torch.isneginf(l.ffn.tau_eval)) for l in model.layers):
             raise ValueError("fast KV cache requires fully open FFN gates")
         self.model = model
         self.limit = model.max_seq_len
@@ -92,7 +94,7 @@ class CausalKVCache:
             raise ValueError('expected raw byte')
         if len(self.history) == self.limit:
             retained = list(self.history)[self.kv_evict_stride:]
-            if self.batched or self.kv_evict_stride > 1:
+            if self.batched or self.kv_evict_stride > 1 or self.exact_folding:
                 return self.rebuild([*retained, byte])
             self.reset()
             for previous in retained:
@@ -105,6 +107,11 @@ class CausalKVCache:
         length = len(events)
         if not 1 <= length <= self.limit:
             raise ValueError("expected a nonempty cache window")
+        if self.exact_folding:
+            self.reset()
+            for byte in events:
+                logits = self._step(byte)
+            return logits
         tokens = torch.tensor([list(events)], device=self.device)
         m = self.model
         x, mask = m._backbone_inputs(tokens)
@@ -164,7 +171,7 @@ class CausalKVCache:
             context = _write_attention(q, k, v, keys[None], values[None], pos).reshape(1, -1)
             x = x + attn.out_proj(context)
             h = layer.ffn_norm(x)
-            x = x + layer.ffn.fc2(F.silu(layer.ffn.fc1(h)))
+            x = x + layer.ffn.project(h)
         return F.linear(m.out_norm(x), m.readout_weight)[0]
 
     def _step(self, byte):
@@ -200,7 +207,7 @@ class CausalKVCache:
                 slot = self.active[i] % 32
                 tile = x.new_zeros(32,m.dim)
                 tile[slot] = scratch[pos]
-                x = x + layer.ffn.fc2(F.silu(layer.ffn.fc1(tile)))[slot]
+                x = x + layer.ffn.project(tile)[slot]
                 self.active[i] += 1
         scratch.zero_()
         scratch[pos] = m.out_norm(x)
@@ -253,7 +260,7 @@ class CandidateKVCache:
 
     @staticmethod
     def _feed_forward(layer, x):
-        return x + layer.ffn.fc2(F.silu(layer.ffn.fc1(layer.ffn_norm(x))))
+        return x + layer.ffn.project(layer.ffn_norm(x))
 
     def _rebuild_window(self, tokens, *, refill):
         model = self.model

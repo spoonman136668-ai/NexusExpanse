@@ -1,0 +1,15 @@
+# Phase 81 holographic weight folding CPU development gate
+
+Freeze the source and [exact data hashes](PHASE81_CORPUS_MANIFEST.json) before scoring. Base main/v3.16.0 resolves to `6add32128306c4bfed0f84473e002e57605a5d7b`. Run all five seeds 9301–9305. Keep all observed outcomes and preserve the thresholds.
+
+Both arms train from scratch for 96 AdamW updates (learning rate 0.002, decay 0.01) on identical ordered 48-target-byte windows and the same randomly initialized shared tensors. One update includes 20 windows in the 8 prose / 5 code / 4 instruction / 3 math proportions, so 15% of actual bytes are math. Both arms use 6 layers, width 64, 4 heads, FFN multiplier 2, tied 256-byte readout, no dropout, cut 4 and a width-48 stem. Run dense first on odd seeds and folded first on even seeds. The treatment enables four folded modes at top-1 with a 0.005 post-update bias step. Rademacher keys and router initialization use an independent generator seeded by the run seed. A top-1 straight-through factor gives unit forward weighting and a gradient to the router from cross-entropy. There is no auxiliary routing objective or extra FFN evaluation.
+
+The physical projections are the native up and down matrices. The native SiLU gate reuses the up response. A separate physical gate matrix would alter both the matched control and the parameter budget. Each routed row uses one native up and down evaluation at top-1. Report routing MACs and FWHT operations separately. FP32 normalized FWHT inverse error and Gram error must be at most 1e-5 at widths 64, 768 and 1024.
+
+Evaluate on the first 40 independent held-out windows in four weighted strata (16 prose, 10 code, 8 instruction, 6 math). Audit exact zero shared 32-byte windows against the entire fit split, per domain. Keep domains separate and report target-byte-weighted aggregate BPB. Count the selected mode on every actual upper-boundary row for both upper layers during final held-out evaluation.
+
+- Quality requires strictly lower aggregate BPB and no per-seed code, prose or non-math instruction regression greater than +0.01 BPB in at least 4/5 seeds. Also report the stricter repository zero-protected-regression calculation with the same 4/5 threshold.
+- Every mode in every folded layer must account for 12.5%–37.5% of selections inclusive on all 5 seeds.
+- Total parameter overhead must be at most 3% and added persistent KV tensor allocation must be zero for every seed. Report both per-arm CPU wall times and ratios, including the bias update and excluding data loading, setup and evaluation. There is no speed threshold.
+- CPU engineering qualification requires clean bare offline pytest with no warnings, 100 exact causal prefix probes each with folding enabled and disabled, bit-for-bit native INT8 repack and ordinary/Fast-KV replay, zero donor calls and unchanged flag-off snapshot and generation parity.
+- This development gate uses synthetic raw bytes. GPU and 122M deployment, authentic fw128/fw192 retention and overlap against unavailable external exclusion packs remain unverified. The development gate does not establish release readiness.
