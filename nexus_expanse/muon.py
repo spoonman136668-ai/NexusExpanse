@@ -21,8 +21,10 @@ def newton_schulz5(matrix):
         if tall:
             x = x.T
         # Scaling twice avoids overflow in the norm even for large finite inputs.
-        x = x / x.abs().amax().clamp_min(torch.finfo(torch.float32).tiny)
-        x = x / x.norm().clamp_min(1e-7)
+        scale = x.abs().amax().clamp_min(torch.finfo(torch.float32).tiny)
+        x = x / scale
+        # Equivalent to G / (||G||_F + epsilon), without overflowing ||G||_F.
+        x = x / (x.norm() + 1e-7 / scale)
         a, b, c = 3.4445, -4.7750, 2.0315
         for _ in range(5):
             gram = x @ x.T
