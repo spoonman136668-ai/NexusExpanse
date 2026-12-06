@@ -26,11 +26,16 @@ class DoLa:
             raise ValueError("DoLa requires a layer before the final attention layer")
 
     def contrast(self, deep, shallow):
+        return self.contrast_log_probs(deep, shallow.float().log_softmax(dim=-1))
+
+    def contrast_log_probs(self, deep, shallow):
         deep = deep.float().log_softmax(dim=-1)
-        shallow = shallow.float().log_softmax(dim=-1)
         plausible = deep >= deep.amax(dim=-1, keepdim=True) + math.log(self.plausibility)
         score = deep - self.alpha * shallow
         return torch.where(plausible, score, -torch.inf)
+
+    def shallow_log_probs(self, model, shallow):
+        return F.linear(model.out_norm(shallow), model.readout_weight).float().log_softmax(dim=-1)
 
     def readout(self, model, deep, shallow):
         earlier = F.linear(model.out_norm(shallow), model.readout_weight)

@@ -298,7 +298,7 @@ def _prompt_activations(model, down, edits, *, output=False):
 
 
 @torch.enable_grad()
-def _hidden_targets(model, down, edits, steps, l2):
+def _hidden_targets(model, down, edits, steps, l2, *, statistics=None):
     """Optimize one residual per edit in a jointly evaluated causal suffix."""
     device = model.emb.weight.device
     raw, lengths = _padded([edit.prompt + edit.target[:-1] for edit in edits], device)
@@ -317,17 +317,33 @@ def _hidden_targets(model, down, edits, steps, l2):
     optimizer = torch.optim.Adam([delta], lr=TARGET_LR)
     hook = down.register_forward_hook(lambda _m, _i, value: value.index_add(0, index, delta))
     model.train()
+    best_loss, previous = math.inf, math.inf
+    best_delta, stagnant, completed, stopped = None, 0, 0, False
     try:
         for _ in range(steps):
             optimizer.zero_grad(set_to_none=True)
             logits = model.forward_neural(raw)[0][rows[:, None], positions]
             nll = F.cross_entropy(logits.flatten(0, 1), answers.flatten(), reduction="none").view_as(answers)
             loss = ((nll * ratings).sum(-1) / answer_lengths + l2 * delta.square().mean(-1)).sum()
+            value = float(loss.detach())
+            if not math.isfinite(value):
+                raise ValueError("nonfinite target optimization loss")
+            if value < best_loss:
+                best_loss, best_delta = value, delta.detach().clone()
+            stagnant = stagnant + 1 if previous - value <= 1e-3 else 0
+            previous = value
+            if stagnant >= 3:
+                stopped = True
+                delta = best_delta
+                break
             delta.grad, = torch.autograd.grad(loss, delta)
             optimizer.step()
+            completed += 1
     finally:
         hook.remove()
         model.eval()
+    if statistics is not None:
+        statistics.append(dict(optimizer_steps=completed, early_stopped=stopped, best_loss=best_loss))
     if not bool(torch.isfinite(delta).all()):
         raise ValueError("nonfinite localized target residual")
     return delta.detach()
@@ -385,7 +401,7 @@ def edit_snapshots(raw, edits, anchor, *, edit_layer=None, edit_layers=None, nul
             raise ValueError("expected increasing unique edit layers")
         if list(edit_layers) != sorted(set(edit_layers)):
             raise ValueError("expected increasing unique edit layers")
-    steps = 40 if target_steps is None else target_steps
+    steps = 28 if target_steps is None else target_steps
     l2 = 0.005 if target_l2 is None else target_l2
     if type(steps) is not int or not 1 <= steps <= 256 or not math.isfinite(l2) or l2 < 0:
         raise ValueError("target-steps must be in 1..256 and target-l2 finite and nonnegative")
@@ -393,6 +409,7 @@ def edit_snapshots(raw, edits, anchor, *, edit_layer=None, edit_layers=None, nul
 
     with forbid_donor_forward() as guard:
         results, desired = {}, None
+        target_statistics = []
         for protect in ((True, False) if compare_unconstrained else (True,)):
             runtime = NexusExpanseUnified.restore(raw)
             model = runtime.backbone.to(resolved)
@@ -404,7 +421,7 @@ def edit_snapshots(raw, edits, anchor, *, edit_layer=None, edit_layers=None, nul
             started = time.perf_counter()
             if desired is None:
                 original = _prompt_activations(model, highest, edits, output=True)
-                delta = torch.cat([_hidden_targets(model, highest, edits[i:i + 16], steps, l2)
+                delta = torch.cat([_hidden_targets(model, highest, edits[i:i + 16], steps, l2, statistics=target_statistics)
                                    for i in range(0, len(edits), 16)])
                 desired = original + delta
             layers = []
@@ -428,7 +445,7 @@ def edit_snapshots(raw, edits, anchor, *, edit_layer=None, edit_layers=None, nul
             results["protected" if protect else "unconstrained"] = (encoded, dict(
                 protected=protect, edit_layer=selected[-1][0], edit_layers=[row[0] for row in selected],
                 layers=layers, edited_parameter=layers[-1]["edited_parameter"],
-                target_steps=steps, target_l2=l2, device=str(resolved), null_reg=null_reg,
+                target_steps=steps, target_optimization=list(target_statistics), target_l2=l2, device=str(resolved), null_reg=null_reg,
                 source_sha256=hashlib.sha256(raw).hexdigest(), anchor_sha256=hashlib.sha256(anchor).hexdigest(),
                 anchor_bytes=len(anchor), edits=len(edits), model_parameter_backprop=False,
                 edit_compute_seconds=compute_seconds, export_verify_seconds=time.perf_counter() - started,

@@ -1816,7 +1816,7 @@ def parser():
     edit_layers.add_argument("--edit-layer", type=int, help="zero-based upper layer (default: middle of upper span)")
     edit_layers.add_argument("--edit-layers", help="increasing comma-separated zero-based upper-layer indices")
     surgery.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
-    surgery.add_argument("--target-steps", type=int, help="residual optimizer steps (multi-layer default: 40)")
+    surgery.add_argument("--target-steps", type=int, help="residual optimizer steps (multi-layer default: 28)")
     surgery.add_argument("--target-l2", type=float, help="residual L2 penalty (multi-layer default: 0.005)")
     surgery.add_argument("--null-reg", type=float, default=0.1, help="positive preservation damping")
     surgery.add_argument("--out-snapshot", type=Path, required=True)

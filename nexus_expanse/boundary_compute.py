@@ -91,7 +91,7 @@ class BoundaryKVCache:
     kv_evict_stride = 1
 
     def __init__(self, model, *, batched=False, kv_evict_stride=1, fast_kv_cache=False,
-                 fast_bf16_decode=False, dola_layer=-1, dola_alpha=0.5, dola_plausibility=0.1):
+                 fast_bf16_decode=False, dola_layer=-1, dola_alpha=0.5, dola_plausibility=0.1, cache_dola=True):
         from nexus_expanse.kv_cache import _bf16_model
 
         if type(kv_evict_stride) is not int or kv_evict_stride != 1:
@@ -101,6 +101,7 @@ class BoundaryKVCache:
         if model.training:
             raise ValueError("boundary cache requires an evaluation model")
         self.model = model
+        self.cache_dola = cache_dola
         self.device = model.emb.weight.device
         self.limit = model.max_seq_len
         self.dola = None if dola_layer == -1 else DoLa(dola_layer, dola_alpha, dola_plausibility)
@@ -112,6 +113,7 @@ class BoundaryKVCache:
         self.position = 0
         self.upper_hidden = None
         self.dola_shallow = None
+        self.dola_log_probs = None
         self.last_boundary = 0
         self.boundary_positions = deque()
         self.kv = []
@@ -125,7 +127,7 @@ class BoundaryKVCache:
     @property
     def tensor_bytes(self):
         cache_bytes = sum(t.numel() * t.element_size() for pair in self.kv for t in pair)
-        carried = (self.upper_hidden, self.dola_shallow)
+        carried = (self.upper_hidden, self.dola_shallow, self.dola_log_probs)
         return cache_bytes + sum(value.nbytes for value in carried if value is not None)
 
     @property
@@ -177,6 +179,7 @@ class BoundaryKVCache:
                     shallow = upper if model.boundary_down_proj is None else model.boundary_down_proj(upper)
                     # Non-boundary bytes use the last observed shallow upper residual.
                     self.dola_shallow = shallow[0]
+                    self.dola_log_probs = None
             self.upper_hidden = upper if model.boundary_down_proj is None else model.boundary_down_proj(upper)
             self.last_boundary = pos
             self.boundary_positions.append(pos)
@@ -186,7 +189,14 @@ class BoundaryKVCache:
         if self.dola is not None:
             if tap >= model.boundary_upper_start:
                 shallow = self.dola_shallow
-            deep = self.dola.readout(model, deep, shallow)
+                if self.cache_dola:
+                    if self.dola_log_probs is None:
+                        self.dola_log_probs = self.dola.shallow_log_probs(model, shallow)
+                    deep = self.dola.contrast_log_probs(deep, self.dola_log_probs)
+                else:
+                    deep = self.dola.readout(model, deep, shallow)
+            else:
+                deep = self.dola.readout(model, deep, shallow)
         return deep, hidden[0]
 
     @torch.inference_mode()

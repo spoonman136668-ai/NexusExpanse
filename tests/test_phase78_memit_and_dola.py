@@ -62,7 +62,7 @@ def test_dola_narrow_projection_and_exact_boundary_stream(tap):
         return sum(tensor.nbytes for pair in stream.kv for tensor in pair)
 
     assert kv_bytes(runtime.stream) == kv_bytes(plain.stream)
-    extra = 0 if tap == 3 else 24 * torch.tensor([], dtype=torch.float32).element_size()
+    extra = 0 if tap == 3 else (24 + 256) * torch.tensor([], dtype=torch.float32).element_size()
     assert runtime.stream.tensor_bytes == plain.stream.tensor_bytes + extra
     payload = runtime.snapshot(snapshot_quant="int8")
     if tap == 3:

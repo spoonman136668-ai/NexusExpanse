@@ -46,7 +46,7 @@ class CausalKVCache:
     geometry. Learned absolute positions require a rebuild when the window rolls.
     """
     def __init__(self, model, *, batched=False, fast_kv_cache=False, kv_evict_stride=1,
-                 fast_bf16_decode=False, dola_layer=-1, dola_alpha=0.5, dola_plausibility=0.1):
+                 fast_bf16_decode=False, dola_layer=-1, dola_alpha=0.5, dola_plausibility=0.1, cache_dola=True):
         _check_stride(kv_evict_stride, model.max_seq_len)
         if fast_bf16_decode and model.emb.weight.dtype == torch.float32:
             model = _bf16_model(model, model.emb.weight.device)
