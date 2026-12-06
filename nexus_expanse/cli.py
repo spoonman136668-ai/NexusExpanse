@@ -306,7 +306,8 @@ def generate_command(args):
                                always_wake=args.always_wake, no_episodic=args.no_episodic)
             data = bank.snapshot(route)
             routing = dict(specialist_bank_sha256=bank.sha256, route_mode=mode, routing=route.report())
-        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device)
+        decode_options = kv_decode_options(args)
+        model = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=device, **decode_options)
         model.no_episodic = args.no_episodic
         if args.always_wake:
             model.reader.minimum_probability = 2.0
@@ -339,7 +340,7 @@ def generate_command(args):
             repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
             always_wake=bool(args.always_wake), no_episodic=bool(args.no_episodic),
             donor_forward_calls=guard.donor_forward_calls,
-            **engram_report, **monitor_report, **routing,
+            **engram_report, **monitor_report, **routing, **decode_options,
         ))
 
 
@@ -431,6 +432,12 @@ def add_kv_decode_arguments(parser):
     parser.add_argument("--fast-bf16-decode", action="store_true", help="keep active decode weights in BF16")
 
 
+def add_dola_arguments(parser):
+    parser.add_argument("--dola-layer", type=int, default=-1, help="contrast this zero-based shallow layer")
+    parser.add_argument("--dola-alpha", type=float, default=0.5, help="shallow log-probability subtraction weight")
+    parser.add_argument("--dola-plausibility", type=float, default=0.1, help="minimum relative deep-byte probability")
+
+
 def add_inline_arguments(parser):
     parser.add_argument("--inline-tools", action="store_true")
     parser.add_argument("--max-inline-tools", type=int, default=3)
@@ -466,6 +473,10 @@ def kv_decode_options(args):
                    kv_evict_stride=getattr(args, "kv_evict_stride", 1),
                    fast_bf16_decode=getattr(args, "fast_bf16_decode", False))
     options = options if options["fast_kv_cache"] or options["kv_evict_stride"] != 1 or options["fast_bf16_decode"] else {}
+    from nexus_expanse.dola import options as contrast_options
+
+    options.update(contrast_options(getattr(args, "dola_layer", -1), getattr(args, "dola_alpha", 0.5),
+                                    getattr(args, "dola_plausibility", 0.1)))
     if getattr(args, "inline_tools", False):
         options.update(inline_tools=True, max_inline_tools=args.max_inline_tools)
         if getattr(args, "data_firewall", False):
@@ -1362,14 +1373,17 @@ def weight_edit_command(args):
 
 
 def edit_weights_command(args):
-    from nexus_expanse.weight_surgery import edit_snapshots, load_edits
+    from nexus_expanse.weight_surgery import edit_snapshots, load_edits, parse_layers
 
     if args.out_snapshot.exists():
         raise FileExistsError(args.out_snapshot)
     raw = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
     edits = load_edits(args.edits_jsonl)
-    result = edit_snapshots(raw, edits, args.anchor_bin.read_bytes(),
-                            edit_layer=args.edit_layer, null_reg=args.null_reg)
+    layers = None if args.edit_layers is None else parse_layers(args.edit_layers)
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    result = edit_snapshots(raw, edits, args.anchor_bin.read_bytes(), edit_layer=args.edit_layer,
+                            edit_layers=layers, null_reg=args.null_reg, device=args.device,
+                            target_steps=args.target_steps, target_l2=args.target_l2)
     encoded, receipt = result["protected"]
     atomic_bytes(args.out_snapshot, encoded)
     emit(dict(command="edit-weights", status="PASS", saved_snapshot=str(args.out_snapshot), **receipt))
@@ -1483,7 +1497,7 @@ def parser():
     stream.add_argument("--save-snapshot", type=Path)
     stream.set_defaults(handler=stream_command)
 
-    generate = sub.add_parser("generate", help="generate UTF-8 text and raw bytes from a unified snapshot")
+    generate = sub.add_parser("generate", aliases=["decode"], help="generate UTF-8 text and raw bytes from a unified snapshot")
     add_bank_source_arguments(generate)
     generate.add_argument("--route-domain", help="specialist name to match in explicit routing mode")
     generate.add_argument("--snapshot-sha256")
@@ -1504,6 +1518,8 @@ def parser():
     generate.add_argument("--adapt", action="store_true", help="adapt online memory in the restored session")
     add_engram_arguments(generate)
     add_monitor_arguments(generate)
+    add_kv_decode_arguments(generate)
+    add_dola_arguments(generate)
     generate.set_defaults(handler=generate_command)
 
     specialist_bank = sub.add_parser("pack-specialist-bank", help="verify and pin named native snapshots")
@@ -1526,6 +1542,7 @@ def parser():
     add_process_repair_arguments(search)
     add_code_repair_arguments(search)
     add_kv_decode_arguments(search)
+    add_dola_arguments(search)
     add_entropy_branching_arguments(search)
     add_inline_arguments(search)
     add_abstention_arguments(search)
@@ -1687,6 +1704,7 @@ def parser():
     add_process_repair_arguments(ladder)
     add_code_repair_arguments(ladder)
     add_kv_decode_arguments(ladder)
+    add_dola_arguments(ladder)
     add_entropy_branching_arguments(ladder)
     add_inline_arguments(ladder)
     add_abstention_arguments(ladder)
@@ -1794,7 +1812,12 @@ def parser():
     surgery.add_argument("--snapshot", type=Path, required=True)
     surgery.add_argument("--edits-jsonl", type=Path, required=True)
     surgery.add_argument("--anchor-bin", type=Path, required=True)
-    surgery.add_argument("--edit-layer", type=int, help="zero-based upper layer (default: middle of upper span)")
+    edit_layers = surgery.add_mutually_exclusive_group()
+    edit_layers.add_argument("--edit-layer", type=int, help="zero-based upper layer (default: middle of upper span)")
+    edit_layers.add_argument("--edit-layers", help="increasing comma-separated zero-based upper-layer indices")
+    surgery.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
+    surgery.add_argument("--target-steps", type=int, help="residual optimizer steps (multi-layer default: 40)")
+    surgery.add_argument("--target-l2", type=float, help="residual L2 penalty (multi-layer default: 0.005)")
     surgery.add_argument("--null-reg", type=float, default=0.1, help="positive preservation damping")
     surgery.add_argument("--out-snapshot", type=Path, required=True)
     surgery.set_defaults(handler=edit_weights_command)

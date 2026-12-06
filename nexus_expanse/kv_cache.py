@@ -5,6 +5,8 @@ from copy import deepcopy
 import torch
 import torch.nn.functional as F
 
+from nexus_expanse.dola import DoLa
+
 
 def _check_stride(stride, limit):
     if type(stride) is not int or not 1 <= stride <= limit:
@@ -44,7 +46,7 @@ class CausalKVCache:
     geometry. Learned absolute positions require a rebuild when the window rolls.
     """
     def __init__(self, model, *, batched=False, fast_kv_cache=False, kv_evict_stride=1,
-                 fast_bf16_decode=False):
+                 fast_bf16_decode=False, dola_layer=-1, dola_alpha=0.5, dola_plausibility=0.1):
         _check_stride(kv_evict_stride, model.max_seq_len)
         if fast_bf16_decode and model.emb.weight.dtype == torch.float32:
             model = _bf16_model(model, model.emb.weight.device)
@@ -65,6 +67,9 @@ class CausalKVCache:
         if fast_kv_cache and any(not bool(torch.isneginf(l.ffn.tau_eval)) for l in model.layers):
             raise ValueError("fast KV cache requires fully open FFN gates")
         self.model = model
+        self.dola = None if dola_layer == -1 else DoLa(dola_layer, dola_alpha, dola_plausibility)
+        if self.dola is not None:
+            self.dola.validate(model)
         self.limit = model.max_seq_len
         self.history = deque(maxlen=self.limit)
         self.mask = torch.ones(self.limit,self.limit,dtype=torch.bool,device=self.device).triu(1)
@@ -112,6 +117,7 @@ class CausalKVCache:
             self.probe.begin(x, length)
         self.reset()
         self.history.extend(events)
+        tap = -1 if self.dola is None else self.dola.layer
         for i, layer in enumerate(m.layers):
             weight = layer.attn.in_proj_weight
             packed = F.linear(layer.attn_norm(x), weight)
@@ -137,11 +143,16 @@ class CausalKVCache:
             if self.probe is not None:
                 x = self.probe.addition(i, "mlp", x, mlp)
                 x = self.probe.residual(i, x)
-        return F.linear(m.out_norm(x), m.readout_weight)[0, length - 1].clone()
+            if i == tap:
+                shallow = x[0, length - 1]
+        deep = F.linear(m.out_norm(x), m.readout_weight)[0, length - 1].clone()
+        return deep if self.dola is None else self.dola.readout(m, deep, shallow)
 
     @torch.inference_mode()
     def fork_candidates(self, count, *, max_appends=None):
         """Fork a prefilled, fully open cache into independent, fixed-size lanes."""
+        if self.dola is not None:
+            raise ValueError("DoLa uses independent scalar candidate cursors")
         if type(count) is not int or count < 1 or not self.history:
             raise ValueError("expected a positive candidate count and prefilled cache")
         if max_appends is not None and (type(max_appends) is not int or max_appends < 1):
@@ -158,14 +169,18 @@ class CausalKVCache:
         self.history.append(byte)
         m = self.model
         x = (m.emb.weight[byte] + m.pos_emb.weight[pos])[None]
-        for layer, (keys, values) in zip(m.layers, self.kv, strict=True):
+        tap = -1 if self.dola is None else self.dola.layer
+        for index, (layer, (keys, values)) in enumerate(zip(m.layers, self.kv, strict=True)):
             attn = layer.attn
             q, k, v = _project(F.linear(layer.attn_norm(x), attn.in_proj_weight)[:, None], attn)
             context = _write_attention(q, k, v, keys[None], values[None], pos).reshape(1, -1)
             x = x + attn.out_proj(context)
             h = layer.ffn_norm(x)
             x = x + layer.ffn.fc2(F.silu(layer.ffn.fc1(h)))
-        return F.linear(m.out_norm(x), m.readout_weight)[0]
+            if index == tap:
+                shallow = x[0]
+        deep = F.linear(m.out_norm(x), m.readout_weight)[0]
+        return deep if self.dola is None else self.dola.readout(m, deep, shallow)
 
     def _step(self, byte):
         pos = len(self.history)
@@ -175,6 +190,7 @@ class CausalKVCache:
         # Preserve the reference BLAS geometry at discrete gates. Scratch rows
         # are zeros; historical projected keys and values come only from cache.
         scratch = x.new_zeros(self.limit,m.dim)
+        tap = -1 if self.dola is None else self.dola.layer
         for i,layer in enumerate(m.layers):
             attn = layer.attn
             scratch.zero_()
@@ -202,9 +218,12 @@ class CausalKVCache:
                 tile[slot] = scratch[pos]
                 x = x + layer.ffn.fc2(F.silu(layer.ffn.fc1(tile)))[slot]
                 self.active[i] += 1
+            if i == tap:
+                shallow = x
         scratch.zero_()
         scratch[pos] = m.out_norm(x)
-        return F.linear(scratch,m.readout_weight)[pos].clone()
+        deep = F.linear(scratch,m.readout_weight)[pos].clone()
+        return deep if self.dola is None else self.dola.readout(m, deep, shallow)
 
 
 class CandidateKVCache:

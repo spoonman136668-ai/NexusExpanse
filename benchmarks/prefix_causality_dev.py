@@ -57,7 +57,7 @@ def run_boundary(lower_dim=0, lower_heads=0):
 
 
 @torch.inference_mode()
-def run_snapshots(snapshots):
+def run_snapshots(snapshots, *, dola_layer=-1):
     """Probe strict prefix causality of native exported weights."""
     from nexus_expanse.unified import NexusExpanseUnified
 
@@ -74,10 +74,18 @@ def run_snapshots(snapshots):
         generator = torch.Generator().manual_seed(seed)
         raw = torch.randint(0, 256, (1, length), generator=generator)
         raw[0, 0] = 32
-        full = model.forward_neural(raw)[:2]
+        if dola_layer >= 0:
+            def observe(data):
+                observed = data[0].tolist()
+                stream = model.new_kv_cache(dola_layer=dola_layer)
+                return (torch.stack([stream.append(byte).double().softmax(-1) for byte in observed])[None],)
+        else:
+            def observe(data):
+                return model.forward_neural(data)[:2]
+        full = observe(raw)
         cuts = sorted({1, length // 2, length - 1} - {0, length})
         differences = (float((x - y[:, :cut]).abs().max()) for cut in cuts
-                       for x, y in zip(model.forward_neural(raw[:, :cut])[:2], full, strict=True))
+                       for x, y in zip(observe(raw[:, :cut]), full, strict=True))
         diff = max(differences, default=0.0)
         maximum = max(maximum, diff)
         if diff != 0:
@@ -93,7 +101,10 @@ if __name__ == "__main__":
     parser.add_argument("--lower-dim", type=int, default=0)
     parser.add_argument("--lower-heads", type=int, default=0)
     parser.add_argument("--snapshot", action="append", type=Path, help="probe an exported native snapshot")
+    parser.add_argument("--dola-layer", type=int, default=-1, help="probe DoLa on the supplied snapshots")
     args = parser.parse_args()
+    if args.dola_layer < -1 or (args.dola_layer != -1 and not args.snapshot):
+        parser.error("DoLa probes require snapshots and a nonnegative layer")
     if args.snapshot and (args.boundary or args.lower_dim or args.lower_heads):
         parser.error("snapshot probes use the saved geometry")
     if (args.lower_dim or args.lower_heads) and not args.boundary:
@@ -102,7 +113,8 @@ if __name__ == "__main__":
         from nexus_expanse.snapshot_io import read_snapshot
         from nexus_expanse.unified import NexusExpanseUnified
 
-        result = run_snapshots([read_snapshot(path, NexusExpanseUnified.SNAPSHOT_LIMIT) for path in args.snapshot])
+        result = run_snapshots([read_snapshot(path, NexusExpanseUnified.SNAPSHOT_LIMIT) for path in args.snapshot],
+                               dola_layer=args.dola_layer)
     else:
         result = run_boundary(args.lower_dim, args.lower_heads) if args.boundary else run()
     print(json.dumps(result))

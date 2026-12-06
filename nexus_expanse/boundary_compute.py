@@ -6,6 +6,8 @@ import torch
 from torch.nn import functional as F
 from torch.utils.checkpoint import checkpoint
 
+from nexus_expanse.dola import DoLa
+
 STRUCTURAL = frozenset(b" \n\t\r.,;:()[]{}=+-*/<>")
 BOUNDARY_MODES = ("structural",)
 
@@ -89,7 +91,7 @@ class BoundaryKVCache:
     kv_evict_stride = 1
 
     def __init__(self, model, *, batched=False, kv_evict_stride=1, fast_kv_cache=False,
-                 fast_bf16_decode=False):
+                 fast_bf16_decode=False, dola_layer=-1, dola_alpha=0.5, dola_plausibility=0.1):
         from nexus_expanse.kv_cache import _bf16_model
 
         if type(kv_evict_stride) is not int or kv_evict_stride != 1:
@@ -101,11 +103,15 @@ class BoundaryKVCache:
         self.model = model
         self.device = model.emb.weight.device
         self.limit = model.max_seq_len
+        self.dola = None if dola_layer == -1 else DoLa(dola_layer, dola_alpha, dola_plausibility)
+        if self.dola is not None:
+            self.dola.validate(model)
         self.reset()
 
     def reset(self):
         self.position = 0
         self.upper_hidden = None
+        self.dola_shallow = None
         self.last_boundary = 0
         self.boundary_positions = deque()
         self.kv = []
@@ -119,7 +125,8 @@ class BoundaryKVCache:
     @property
     def tensor_bytes(self):
         cache_bytes = sum(t.numel() * t.element_size() for pair in self.kv for t in pair)
-        return cache_bytes + (0 if self.upper_hidden is None else self.upper_hidden.nbytes)
+        carried = (self.upper_hidden, self.dola_shallow)
+        return cache_bytes + sum(value.nbytes for value in carried if value is not None)
 
     @property
     def upper_slots(self):
@@ -157,18 +164,30 @@ class BoundaryKVCache:
                 keys, values = self.kv[index]
                 self.kv[index] = (keys[:, :, 1:].clone(), values[:, :, 1:].clone())
         lower = (model.emb.weight[byte] + model.pos_emb.weight[slot])[None]
+        tap = -1 if self.dola is None else self.dola.layer
         for index in range(model.boundary_upper_start):
             lower = self._layer(index, model.layers[index], lower, slot)
+            if index == tap:
+                shallow = lower[0]
         if pos == 0 or byte in STRUCTURAL or pos - self.last_boundary == model.boundary_stride_cap:
             upper = lower if model.boundary_up_proj is None else model.boundary_up_proj(lower)
             for index in range(model.boundary_upper_start, len(model.layers)):
                 upper = self._layer(index, model.layers[index], upper, slot)
+                if index == tap:
+                    shallow = upper if model.boundary_down_proj is None else model.boundary_down_proj(upper)
+                    # Non-boundary bytes use the last observed shallow upper residual.
+                    self.dola_shallow = shallow[0]
             self.upper_hidden = upper if model.boundary_down_proj is None else model.boundary_down_proj(upper)
             self.last_boundary = pos
             self.boundary_positions.append(pos)
         hidden = model.out_norm(lower + model.boundary_gate.tanh() * self.upper_hidden)
         self.position += 1
-        return F.linear(hidden, model.readout_weight)[0], hidden[0]
+        deep = F.linear(hidden, model.readout_weight)[0]
+        if self.dola is not None:
+            if tap >= model.boundary_upper_start:
+                shallow = self.dola_shallow
+            deep = self.dola.readout(model, deep, shallow)
+        return deep, hidden[0]
 
     @torch.inference_mode()
     def _observe(self, byte):
@@ -199,6 +218,8 @@ class BoundaryKVCache:
 
     @torch.inference_mode()
     def restore_cursor(self, cursor, event_count):
+        if self.dola is not None and self.dola.layer >= self.model.boundary_upper_start:
+            raise ValueError("upper-layer DoLa needs a fresh or pre-eviction snapshot cursor")
         position, last_boundary, positions, carried, kv = cursor
         if (type(position) is not int or position <= self.limit or event_count != self.limit
                 or type(last_boundary) is not int or not 0 <= last_boundary < position

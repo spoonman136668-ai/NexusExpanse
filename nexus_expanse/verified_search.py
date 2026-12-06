@@ -442,7 +442,8 @@ class VerifiedByteSearch:
                  no_episodic=False, engram=None, engram_alpha=0.35, adapt=False, batch_candidates=True,
                  monitor_factory=None, fast_kv_cache=False, kv_evict_stride=1, fast_bf16_decode=False,
                  inline_tools=False, max_inline_tools=3, data_firewall=False,
-                 entropy_branching=False, branch_entropy_threshold=1.0, branch_boundary_only=True):
+                 entropy_branching=False, branch_entropy_threshold=1.0, branch_boundary_only=True,
+                 dola_layer=-1, dola_alpha=0.5, dola_plausibility=0.1):
         if type(snapshot) is not bytes or not 1 <= len(snapshot) <= NexusExpanseUnified.SNAPSHOT_LIMIT:
             raise ValueError("expected a bounded unified snapshot")
         self.snapshot_sha256 = hashlib.sha256(snapshot).hexdigest()
@@ -455,7 +456,7 @@ class VerifiedByteSearch:
         self.always_wake = always_wake
         self.no_episodic = no_episodic
         self.adapt = adapt
-        self.batch_candidates = batch_candidates
+        self.batch_candidates = batch_candidates and dola_layer == -1
         self.monitor_factory = monitor_factory
         if type(max_inline_tools) is not int or max_inline_tools < 0:
             raise ValueError("max_inline_tools must be a nonnegative integer")
@@ -466,6 +467,9 @@ class VerifiedByteSearch:
         self.decode_options = (dict(fast_kv_cache=fast_kv_cache, kv_evict_stride=kv_evict_stride,
                                     fast_bf16_decode=fast_bf16_decode)
                                if fast_kv_cache or kv_evict_stride != 1 or fast_bf16_decode else {})
+        from nexus_expanse.dola import options as contrast_options
+
+        self.decode_options.update(contrast_options(dola_layer, dola_alpha, dola_plausibility))
         if entropy_branching and (not math.isfinite(branch_entropy_threshold) or not 0 <= branch_entropy_threshold <= 8):
             raise ValueError("branch entropy threshold must be finite and in 0..8 bits")
         self.entropy_branching = entropy_branching

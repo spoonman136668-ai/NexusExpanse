@@ -339,6 +339,8 @@ class NexusExpanseUnified:
                 active = backbone if device.type == "cpu" else deepcopy(backbone).to(device)
             restored.stream = _stream_for(active, fast_decode=fast_decode, **cache_options)
             restored.reader.cache = restored.stream
+            if getattr(restored.stream, "dola", None) is not None:
+                restored.reader.minimum_probability = 2.0
         if getattr(backbone, "boundary_gate", None) is not None and "boundary_cursor" in saved:
             restored.stream.restore_cursor(saved["boundary_cursor"], len(events))
         elif saved["kind"] in ("attention", "hybrid"):
