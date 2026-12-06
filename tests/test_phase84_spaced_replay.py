@@ -70,14 +70,24 @@ def test_named_corpus_math_byte_cap_and_batch_geometry():
 def test_accumulation_reviews_in_place_and_updates_once():
     raw = bytes(range(160))
     replay = SpacedReplay(ReplayConfig(1.0, 64, 1), {"stream": raw}, 8)
-    replay.observe(0, [[(raw, 0)] * 32, [(raw, 2), (raw, 3)]],
-                   [list(range(32)), [20.0, 21.0]])
+    replay.observe(0, [[(raw, 0)] * 32], [list(range(32))])
+    replay.observe(1, [[(raw, 1), (raw, 2), (raw, 3), (raw, 4)]], [[0.0, 21.0, 22.0, 40.0]])
     geometry = scaling.Geometry(42, 32, 8, 1, 1, 1, 1, grad_accum=2)
     device = torch.device("cpu")
     model = scaling.model_for(geometry, "causal_attention_monarch", device)
     optimizer = torch.optim.AdamW(model.parameters())
     loss, targets = scaling.training_update(model, optimizer, [[(raw, 0)], [(raw, 1)]],
-                                             geometry, "fp32", device, step=1, replay=replay)
+                                             geometry, "fp32", device, step=2, replay=replay)
     assert loss > 0 and targets == 2 * geometry.context
     assert replay.metrics()["reviews"] == 2 and replay.metrics()["replay_steps"] == 1
     assert {int(state["step"]) for state in optimizer.state.values()} == {1}
+
+
+def test_mid_band_keeps_admitting_during_rapid_loss_decline():
+    raw = bytes(range(256)) * 4
+    replay = SpacedReplay(ReplayConfig(1.0, 64, 2), {"code": raw}, 2)
+    for step in range(10):
+        rows = [(raw, step * 8 + i) for i in range(8)]
+        replay.observe(step, [rows], [[100.0 - step * 10 + i * .1 for i in range(8)]])
+    assert replay.metrics()["admissions"] >= 8
+    assert replay.select(12, [[(raw, i) for i in range(8)]]) is not None

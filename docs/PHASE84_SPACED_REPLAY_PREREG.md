@@ -45,3 +45,21 @@ same operations. Report the measured median wall-time ratios separately.
 Check the standalone 100-probe script, exact exported prefix probes for each
 arm, offline pytest, flag-off byte parity with the base, and reproducible
 checkpoint resume. GPU and 122M deployment are unverified.
+
+## Frozen admission correction
+
+The first frozen run at `45d77892ae4ecae1d744e853e553ab634b830dcc`
+(record SHA-256 `68c0ef86e8f2af1e9d07c379fee3a356a54e6e3d736e34a0582260b61e5a7f28`)
+admitted 15–26 windows per seed and executed zero reviews on all five.
+The two arms consequently scored identical BPB. Retain those results in the
+receipt as a failed first attempt.
+
+For the same five seeds and acceptance thresholds, replace absolute-loss
+history with per-domain loss residuals relative to the median of the current
+streaming update. A singleton domain subtracts its previous center and then
+updates that center with a half-weighted EMA. Compute the unchanged 50th–85th
+percentile bounds from the prior 512 residuals before admitting any windows
+from the current update, skipping a zero-width band. Checkpoint the
+centers alongside the histories. This addresses the admission lag during
+falling training loss. Freeze this correction before independently re-running
+all five seeds. No quality-based selection occurred in the first run.

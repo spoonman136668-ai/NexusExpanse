@@ -5,6 +5,7 @@ from collections import Counter, defaultdict, deque
 from dataclasses import dataclass
 from fractions import Fraction
 import math
+from statistics import median
 
 
 DEFAULT_CAPACITY = 256
@@ -44,6 +45,7 @@ class SpacedReplay:
         self.entries = {}
         self.histories = {domain: deque() for domain in domains}
         self.sorted_losses = {domain: [] for domain in domains}
+        self.loss_centers = {}
         self.admissions = 0
         self.evictions = 0
         self.replay_steps = 0
@@ -96,35 +98,49 @@ class SpacedReplay:
         return replacement
 
     def observe(self, step, batches, window_losses):
-        """Admit the 50th–85th percentile of recent first-pass losses per domain."""
+        """Admit mid-band difficulty relative to the current training loss scale."""
         self.study_steps += 1
+        observed = defaultdict(list)
         for rows, losses in zip(batches, window_losses, strict=True):
             for row, loss in zip(rows, losses, strict=True):
-                key = self._key(row)
-                domain, _ = key
                 if not math.isfinite(loss):
                     raise ValueError("nonfinite spaced replay window loss")
+                domain, chunk = self._key(row)
+                observed[domain].append((chunk, loss))
+
+        for domain, samples in observed.items():
+            center = median(loss for _, loss in samples)
+            if len(samples) == 1:
+                previous = self.loss_centers.get(domain, center)
+                self.loss_centers[domain] = (center + previous) / 2
+                center = previous
+            else:
+                self.loss_centers[domain] = center
+            history, ordered = self.histories[domain], self.sorted_losses[domain]
+            size = len(ordered)
+            lower = ordered[(size - 1) * 50 // 100] if size >= MIN_HISTORY else math.inf
+            upper = ordered[(size - 1) * 85 // 100] if size >= MIN_HISTORY else -math.inf
+            for chunk, raw_loss in samples:
+                key, loss = (domain, chunk), raw_loss - center
                 if key in self.entries:
                     self.entries[key].last_seen_step = step
-                else:
-                    ordered = self.sorted_losses[domain]
-                    size = len(ordered)
-                    if size >= MIN_HISTORY and ordered[(size - 1) * 50 // 100] <= loss <= ordered[(size - 1) * 85 // 100]:
-                        if len(self.entries) == self.config.capacity:
-                            # Retain windows already progressing through their review schedule.
-                            victim = next((k for k, entry in self.entries.items() if not entry.review_count), None)
-                            if victim is not None:
-                                del self.entries[victim]
-                                self.evictions += 1
-                        if len(self.entries) < self.config.capacity:
-                            self.entries[key] = Window(step)
-                            self.admissions += 1
-                history = self.histories[domain]
-                ordered = self.sorted_losses[domain]
+                elif lower <= loss <= upper and lower < upper:
+                    self._admit(key, step)
                 if len(history) == LOSS_HISTORY:
                     ordered.pop(bisect_left(ordered, history.popleft()))
                 history.append(loss)
                 insort(ordered, loss)
+
+    def _admit(self, key, step):
+        if len(self.entries) == self.config.capacity:
+            # Retain windows already progressing through their review schedule.
+            victim = next((k for k, entry in self.entries.items() if not entry.review_count), None)
+            if victim is None:
+                return
+            del self.entries[victim]
+            self.evictions += 1
+        self.entries[key] = Window(step)
+        self.admissions += 1
 
     def metrics(self):
         reviews = sum(self.review_counts)
@@ -140,6 +156,7 @@ class SpacedReplay:
             entries=[(domain, chunk.hex(), entry.last_seen_step, entry.review_count)
                      for (domain, chunk), entry in self.entries.items()],
             histories={domain: list(history) for domain, history in self.histories.items()},
+            loss_centers=dict(self.loss_centers),
             admissions=self.admissions, evictions=self.evictions, replay_steps=self.replay_steps,
             study_steps=self.study_steps, review_counts=list(self.review_counts),
             spacing_totals=list(self.spacing_totals),
@@ -155,6 +172,7 @@ class SpacedReplay:
                         for domain, chunk, step, count in state["entries"]}
         self.histories = {domain: deque(values) for domain, values in state["histories"].items()}
         self.sorted_losses = {domain: sorted(values) for domain, values in state["histories"].items()}
+        self.loss_centers = dict(state["loss_centers"])
         self.admissions = state["admissions"]
         self.evictions = state["evictions"]
         self.replay_steps = state["replay_steps"]
