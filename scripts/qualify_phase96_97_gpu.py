@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""One-command engineering qualification; scientific promotion requires frozen real data.
+
+RTX 5070 Ti: python scripts/qualify_phase96_97_gpu.py --out ../nexus_out/phase96-97-gpu.json
+CPU evidence: add --device cpu. Existing receipts are never overwritten.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--device', choices=('cpu', 'cuda'), default='cuda')
+    parser.add_argument('--out', type=Path, default=ROOT.parent / 'nexus_out/phase96-97-gpu.json')
+    args = parser.parse_args()
+    if args.out.exists():
+        parser.error('receipt already exists; choose a fresh output')
+    import torch
+    from nexus_expanse.value_critic import ValueCritic
+    torch.set_num_threads(1)
+    receipt = dict(schema='nexus-phase96-97-dev-v1',
+                   source_sha=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+                   base_sha='f2be574d721b4e677d3d2fe2eeaa585c3e0ef032',
+                   device=args.device, python=sys.version, torch=str(torch.__version__),
+                   raw_byte_ids=[0, 255], tokenizer=False, donor_forward_calls=0,
+                   training_corpus=None, math_share=None, math_share_status='NO_LM_TRAINING',
+                   scientific_gate='REVIEW_PENDING', deployment='UNVERIFIED',
+                   scientific_gain_verified=False, commands=[])
+    env = dict(os.environ, OMP_NUM_THREADS='1', MKL_NUM_THREADS='1')
+    failures = []
+    for command in ([sys.executable, '-m', 'pytest', '-q', '-W', 'error'],
+                    [sys.executable, 'benchmarks/prefix_causality_dev.py'],
+                    [sys.executable, 'benchmarks/prefix_causality_dev.py', '--boundary'],
+                    [sys.executable, 'benchmarks/prefix_causality_dev.py', '--boundary', '--lower-dim', '16', '--lower-heads', '2']):
+        result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
+        record = dict(argv=command[1:], returncode=result.returncode, stdout=result.stdout, stderr=result.stderr)
+        if 'prefix_causality_dev.py' in command:
+            try:
+                probe = json.loads(result.stdout)
+                if probe['max_diff'] != 0.0 or probe['seeds'] != 100 or probe['fails']:
+                    failures.append('strict prefix causality')
+            except (ValueError, KeyError):
+                failures.append('missing prefix evidence')
+        if result.returncode:
+            failures.append(command[1:])
+        receipt['commands'].append(record)
+        print(json.dumps(dict(argv=command[1:], returncode=result.returncode)), flush=True)
+    receipt['critic_parameters_1024'] = sum(p.numel() for p in ValueCritic().parameters())
+    receipt['added_base_parameters'] = receipt['added_kv_bytes'] = 0
+    receipt['gpu'] = None
+    if args.device == 'cuda':
+        if not torch.cuda.is_available() or '5070 Ti' not in torch.cuda.get_device_name():
+            failures.append('RTX 5070 Ti required')
+        else:
+            from nexus_expanse.core import NexusExpanseByteCore
+            torch.cuda.reset_peak_memory_stats()
+            with torch.random.fork_rng(devices=[0]):
+                torch.manual_seed(0)
+                model = NexusExpanseByteCore(dim=1024, n_heads=16, n_layers=16, max_seq_len=128,
+                                             dropout=0, enable_skip=False).cuda().eval()
+                critic = ValueCritic(1024).cuda()
+                tokens = torch.arange(128, device='cuda')[None]
+                with torch.autocast('cuda', dtype=torch.bfloat16):
+                    logits, hidden = model.forward_neural(tokens)[:2]
+                    loss = critic.loss(hidden[:, -1], torch.ones(1, device='cuda'))
+                loss.backward()
+                if any(p.grad is not None for p in model.parameters()) or not torch.isfinite(logits).all():
+                    failures.append('GPU critic isolation')
+                peak = torch.cuda.max_memory_allocated()
+                receipt['gpu'] = dict(name=torch.cuda.get_device_name(), peak_bytes=peak, bf16=True)
+                if peak > 12 * 1024**3:
+                    failures.append('12 GiB memory cap')
+    receipt['engineering'] = 'PASS' if not failures else 'FAIL'
+    receipt['failures'] = failures
+    receipt['five_pillar_scores'] = None
+    receipt['limitations'] = ['No frozen scientific corpus/snapshot supplied; no capability claim.',
+                              'GPU deployment remains UNVERIFIED; this runner qualifies engineering only.']
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with args.out.open('x') as target:
+        json.dump(receipt, target, indent=2, allow_nan=False)
+        target.write('\n')
+    print(json.dumps(dict(receipt=str(args.out), engineering=receipt['engineering'])))
+    return bool(failures)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

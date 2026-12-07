@@ -27,3 +27,29 @@ math bytes <=15%; donor_forward_calls=0; exact flag-off logits/INT8/cache replay
 libseccomp, resource caps or filter installation. Wall time <=2s, address space
 <=128MiB, combined output <=2048 bytes. Critic training only updates its own
 parameters; selection and calibration never backpropagate into the base LM.
+
+## Usage and interpretation
+
+Generation: `python -m nexus_expanse.cli generate --snapshot MODEL.pt
+--prompt-text 'check this' --sandbox-verify --sandbox-max-rounds 3`.
+Only one complete `<check>...</check>` block executes; plain output does not.
+Results contain hex-encoded output, preventing protocol injection. Unsupported
+platforms or filter setup failures reject the check; they never fall back to exec.
+AST syntax deliberately excludes imports, attributes, functions, and arbitrary calls.
+
+Head training: `python -m nexus_expanse.cli train-critic --train-critic-only
+--snapshot MODEL.pt --traces TRAIN.jsonl --calibration-traces CAL.jsonl
+--exclude-file HELDOUT.bin --out ../nexus_out/critic.pt`.
+Each row contains `trace_hex`, boolean `passed`, and a five-pillar `domain`.
+Each partition requires both labels; calibration and training windows cannot overlap.
+The head artifact is INT8 and SHA-256-bound to the exact parent snapshot.
+Select using `generate ... --value-critic --critic ../nexus_out/critic.pt --best-of-n 4`.
+The existing snapshot format and all base/cache modules are untouched.
+Temperature defaults to 1; calibration only reads separate detached hidden rows.
+
+Run GPU engineering qualification with
+`python scripts/qualify_phase96_97_gpu.py --out ../nexus_out/phase96-97-gpu.json`.
+The CPU option records development evidence and leaves GPU deployment UNVERIFIED.
+No real held-out BPB, critic accuracy, sandbox security certification, or capability
+improvement is inferred from random/fixture tests. Prefix probes cover baseline,
+boundary, and narrow boundary configurations, each with 100 exact probes.

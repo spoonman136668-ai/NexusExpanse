@@ -278,6 +278,10 @@ def generate_command(args):
             raise ValueError(f"expected between 1 and {MAX_STREAM_CHUNK} prompt bytes")
     else:
         prompt = parsed_hex(args.prompt_hex, MAX_STREAM_CHUNK)
+    if args.best_of_n != 1 and not args.value_critic:
+        raise ValueError('--best-of-n requires --value-critic')
+    if args.value_critic != (args.critic is not None):
+        raise ValueError('--value-critic requires --critic, and vice versa')
     bank = selected_bank(args)
     if args.route_domain is not None and (bank is None or args.route_mode != "explicit"):
         raise ValueError("--route-domain requires --specialist-bank and --route-mode explicit")
@@ -323,7 +327,13 @@ def generate_command(args):
             forecast = model.prefill(prompt, adapt=args.adapt)
             prefill_elapsed = time.perf_counter() - start
             start = time.perf_counter()
-            generated = continuation(model, forecast, args.max_bytes, adapt=args.adapt,
+            advanced = {}
+            if args.sandbox_verify or args.value_critic:
+                if args.self_monitor:
+                    raise ValueError('advanced selection requires a separate monitor run')
+                generated, advanced = advanced_byte_decode(data, prompt, args, forecast_filter)
+            else:
+                generated = continuation(model, forecast, args.max_bytes, adapt=args.adapt,
                                      temperature=args.temperature, top_p=args.top_p, seed=args.seed, prompt=prompt,
                                      repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
                                      forecast_filter=forecast_filter, **options)
@@ -339,8 +349,82 @@ def generate_command(args):
             repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
             always_wake=bool(args.always_wake), no_episodic=bool(args.no_episodic),
             donor_forward_calls=guard.donor_forward_calls,
-            **engram_report, **monitor_report, **routing,
+            **engram_report, **monitor_report, **routing, **advanced,
         ))
+
+
+def advanced_byte_decode(data, prompt, args, forecast_filter=None):
+    from nexus_expanse.safe_python_sandbox import VerificationLoopController
+    from nexus_expanse.value_critic import load_critic, best_of_n_select
+    from nexus_expanse.concept_sae import collect_residuals
+    from nexus_expanse.diagnostic_archive import backbone_of, context_of
+
+    critic = load_critic(args.critic, hashlib.sha256(data).hexdigest()) if args.value_critic else None
+    candidates, hidden, checks = [], [], []
+
+    def sample(context, seed):
+        session = NexusExpanseUnified.restore(data, fast_decode=True, decode_device=scaling.device_for(args.device, 'fp32'))
+        session.no_episodic = args.no_episodic
+        if args.always_wake:
+            session.reader.minimum_probability = 2.0
+        forecast = session.prefill(context, adapt=args.adapt)
+        output = continuation(session, forecast, args.max_bytes, adapt=args.adapt, temperature=args.temperature,
+                              top_p=args.top_p, seed=seed, prompt=context,
+                              repetition_penalty=args.repetition_penalty, repeat_window=args.repeat_window,
+                              forecast_filter=forecast_filter)
+        return output
+
+    for index in range(args.best_of_n if critic is not None else 1):
+        candidate = sample(prompt, args.seed + index)
+        if args.sandbox_verify:
+            controller = VerificationLoopController(max_rounds=args.sandbox_max_rounds)
+            candidate, history = controller.run(candidate, lambda feedback: sample((prompt + feedback)[-4096:], args.seed + index))
+            checks.append([dict(passed=r.passed, output_hex=r.output.hex(), reason=r.reason) for r in history])
+        candidates.append(candidate)
+        if critic is not None:
+            session = NexusExpanseUnified.restore(data, fast_decode=True)
+            layer = len(backbone_of(session).layers) - 1
+            window = context_of(session)
+            hidden.append(collect_residuals(session, (prompt + candidate)[-window:], (layer,), window)[layer][-1].float())
+    selected, index, scores = (candidates[0], 0, None) if critic is None else best_of_n_select(critic, torch.stack(hidden), candidates)
+    return selected, dict(sandbox_verifications=checks, selected_candidate=index,
+                         critic_scores=None if scores is None else scores.tolist(), added_kv_bytes=0)
+
+
+def train_value_critic_command(args):
+    from nexus_expanse.value_critic import train_critic_only
+    from nexus_expanse.diagnostic_archive import restore_diagnostic_snapshot
+    data = read_snapshot(args.snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT, args.snapshot_sha256)
+
+    def rows(path):
+        raw = path.read_bytes()
+        if len(raw) > 4_000_000:
+            raise ValueError('trace file exceeds byte limit')
+        result = []
+        for line in raw.splitlines():
+            row = strict_json(line)
+            if row.get('domain') not in ('prose', 'code', 'instruction', 'math', 'safety'):
+                raise ValueError('critic traces require a known domain')
+            trace = bytes.fromhex(row['trace_hex'])
+            trace.decode('utf-8', errors='strict')
+            result.append((trace, row['passed'], row['domain']))
+        return result
+
+    training, calibration = rows(args.traces), rows(args.calibration_traces)
+    # Exact 32-byte eval firewall before feature extraction or optimization.
+    excluded = set()
+    for path in args.exclude_file:
+        raw = path.read_bytes()
+        excluded.update(raw[i:i+32] for i in range(max(1, len(raw)-31)))
+    if any(excluded.intersection(raw[i:i+32] for i in range(max(1, len(raw)-31)))
+           for raw, _, _ in training + calibration):
+        raise ValueError('critic trace overlaps excluded evaluation bytes')
+    if args.out.exists() or args.out.resolve() in {p.resolve() for p in (args.snapshot, args.traces, args.calibration_traces, *args.exclude_file)}:
+        raise ValueError('critic output must be a fresh artifact')
+    model = restore_diagnostic_snapshot(data)
+    artifact, report = train_critic_only(model, data, training, calibration, steps=args.steps, seed=args.seed)
+    atomic_bytes(args.out, artifact)
+    emit(dict(command='train-critic', status='PASS', critic_sha256=hashlib.sha256(artifact).hexdigest(), **report))
 
 
 def read_verifier_json(value):
@@ -1489,7 +1573,24 @@ def parser():
     generate.add_argument("--adapt", action="store_true", help="adapt online memory in the restored session")
     add_engram_arguments(generate)
     add_monitor_arguments(generate)
+    generate.add_argument('--sandbox-verify', action='store_true')
+    generate.add_argument('--sandbox-max-rounds', type=int, choices=(1, 2, 3), default=3)
+    generate.add_argument('--value-critic', action='store_true')
+    generate.add_argument('--critic', type=Path)
+    generate.add_argument('--best-of-n', type=int, choices=range(1, 65), default=1)
     generate.set_defaults(handler=generate_command)
+
+    critic_train = sub.add_parser('train-critic', help='train a detached value head on labeled byte traces')
+    critic_train.add_argument('--train-critic-only', action='store_true', required=True)
+    critic_train.add_argument('--snapshot', type=Path, required=True)
+    critic_train.add_argument('--snapshot-sha256')
+    critic_train.add_argument('--traces', type=Path, required=True)
+    critic_train.add_argument('--calibration-traces', type=Path, required=True)
+    critic_train.add_argument('--exclude-file', type=Path, action='append', default=[])
+    critic_train.add_argument('--out', type=Path, required=True)
+    critic_train.add_argument('--steps', type=int, default=100)
+    critic_train.add_argument('--seed', type=int, default=0)
+    critic_train.set_defaults(handler=train_value_critic_command)
 
     specialist_bank = sub.add_parser("pack-specialist-bank", help="verify and pin named native snapshots")
     specialist_bank.add_argument("--out", required=True, type=Path)
