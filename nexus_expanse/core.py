@@ -136,6 +136,7 @@ class NexusExpanseByteCore(nn.Module):
         boundary_stride_cap: int = 16,
         lower_dim: int = 0,
         lower_heads: int = 0,
+        stem_draft_head: bool = False,
     ) -> None:
         super().__init__()
         self.dim = dim
@@ -194,6 +195,10 @@ class NexusExpanseByteCore(nn.Module):
         # Decoupled memory & test-time Hebbian scratchpad
         self.episodic = EpisodicByteMemory(max_order=memory_max_order)
         self.fast_weights = HebbianFastWeightAdapter(dim=byte_dim, vocab_size=256, lr=fast_lr)
+        if stem_draft_head:
+            from nexus_expanse.stem_spec_brake import attach_head
+
+            attach_head(self)
 
     def new_kv_cache(self, *, batched=False, **cache_options):
         """Create an independent inference stream for frozen weights."""
