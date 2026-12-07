@@ -1,0 +1,124 @@
+{
+  "schema": "nexus-phase98-dev-v1",
+  "source_sha": "95b4624face0da75ed65aa38078ef6e4a93fba40",
+  "base_sha": "f2be574d721b4e677d3d2fe2eeaa585c3e0ef032",
+  "device": "cpu",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "torch": "2.10.0+cpu",
+  "raw_byte_ids": [
+    0,
+    255
+  ],
+  "tokenizer": false,
+  "donor_forward_calls": 0,
+  "training_corpus": null,
+  "math_share": null,
+  "math_share_status": "NO_LM_TRAINING",
+  "scientific_gate": "REVIEW_PENDING",
+  "deployment": "UNVERIFIED",
+  "scientific_gain_verified": false,
+  "commands": [
+    {
+      "argv": [
+        "-m",
+        "pytest",
+        "-q",
+        "-W",
+        "error"
+      ],
+      "returncode": 0,
+      "stdout": "........................................................................ [  5%]\n........................................................................ [ 11%]\n........................................................................ [ 17%]\n........................................................................ [ 23%]\n........................................................................ [ 29%]\n........................................................................ [ 35%]\n........................................................................ [ 41%]\n........................................................................ [ 47%]\n........................................................................ [ 53%]\n........................................................................ [ 59%]\n........................................................................ [ 65%]\n........................................................................ [ 71%]\n........................................................................ [ 77%]\n........................................................................ [ 83%]\n........................................................................ [ 89%]\n........................................................................ [ 95%]\n..........................................................               [100%]\n1210 passed in 739.41s (0:12:19)\n",
+      "stderr": "",
+      "output_sha256": "ae1958196c99b7dc4facf9dfff8f0b36313ea68a2a74beadfec602d81e4de6d3"
+    },
+    {
+      "argv": [
+        "benchmarks/prefix_causality_dev.py"
+      ],
+      "returncode": 0,
+      "stdout": "{\"source_sha\": \"95b4624face0da75ed65aa38078ef6e4a93fba40\", \"torch\": \"2.10.0+cpu\", \"seeds\": 100, \"fails\": [], \"max_diff\": 0.0}\n",
+      "stderr": "",
+      "output_sha256": "582eeb1bc3f53cfafe2b2b9a6945ed5de9ef7460a2d35b3b0e42bf37928c2958"
+    },
+    {
+      "argv": [
+        "benchmarks/prefix_causality_dev.py",
+        "--boundary"
+      ],
+      "returncode": 0,
+      "stdout": "{\"source_sha\": \"95b4624face0da75ed65aa38078ef6e4a93fba40\", \"torch\": \"2.10.0+cpu\", \"seeds\": 100, \"fails\": [], \"max_diff\": 0.0}\n",
+      "stderr": "",
+      "output_sha256": "582eeb1bc3f53cfafe2b2b9a6945ed5de9ef7460a2d35b3b0e42bf37928c2958"
+    },
+    {
+      "argv": [
+        "benchmarks/prefix_causality_dev.py",
+        "--boundary",
+        "--lower-dim",
+        "16",
+        "--lower-heads",
+        "2"
+      ],
+      "returncode": 0,
+      "stdout": "{\"source_sha\": \"95b4624face0da75ed65aa38078ef6e4a93fba40\", \"torch\": \"2.10.0+cpu\", \"seeds\": 100, \"fails\": [], \"max_diff\": 0.0}\n",
+      "stderr": "",
+      "output_sha256": "582eeb1bc3f53cfafe2b2b9a6945ed5de9ef7460a2d35b3b0e42bf37928c2958"
+    }
+  ],
+  "reference_models": 0,
+  "simpo_defaults": {
+    "beta": 2.0,
+    "gamma": 0.5,
+    "sft_weight": 1.0
+  },
+  "added_base_parameters": 0,
+  "added_kv_bytes": 0,
+  "gpu": null,
+  "engineering": "PASS",
+  "failures": [],
+  "five_pillar_scores": null,
+  "limitations": [
+    "No frozen scientific corpus/snapshot supplied; no capability claim.",
+    "GPU deployment remains UNVERIFIED; this runner qualifies engineering only."
+  ],
+  "status": "FEEDBACK_RECORDED_UNVERIFIED",
+  "review_status": "REVIEW_PENDING",
+  "pytest_summary": "1210 passed; zero warnings (-W error)",
+  "prefix_probes": {
+    "baseline": 100,
+    "boundary": 100,
+    "narrow_boundary": 100,
+    "max_diff": 0.0
+  },
+  "source_tree": "f6309427d85402131a57e1e63144a3dc25c3d413",
+  "source_sha256_manifest": {
+    "docs/phase98-preregistration.md": "17ad5d33aabb49b3874c690b44ece1f8612c58f0574bb621527ecbe7de78b505",
+    "nexus_expanse/cli.py": "0b4d443ff24e291a3a266c56aab0a8810949ca1b9e65f90278dc5664aeaeed36",
+    "nexus_expanse/simpo_selfplay.py": "a2750885a9ae13d755284bede5378ddd353133b8f634ed1a142af04ddc44478a",
+    "scripts/qualify_phase98_gpu.py": "e8df9bc28e8a919297b74a55fe131d7f6e8ada628354d887f6790d9e010e5b03",
+    "tests/test_phase98_simpo_selfplay.py": "d0d2f3d914ad89a74e1eaa30ece619c370dd6c2b8cf03c369dc8d69481c1b30b"
+  },
+  "feature_checks": {
+    "new_tests": 13,
+    "response_only_fp32_scores": "PASS",
+    "utf8_byte_length_normalization": "PASS",
+    "stable_softplus_and_sft_anchor": "PASS",
+    "flag_off_original_dispatch_parity": "PASS",
+    "fw128_cumulative_guard": "PASS",
+    "atomic_model_optimizer_gradient_rng_rollback": "PASS",
+    "math_share_guard": "PASS (byte-based, before forward)",
+    "heldout_32byte_firewall": "PASS",
+    "inference_parameters_added": 0,
+    "kv_bytes_added": 0,
+    "reference_models": 0,
+    "donor_forward_calls": 0,
+    "int8_fast_kv_boundary_legacy_replay": "PASS (full suite)",
+    "cli_accepted_update_and_int8_export": "PASS"
+  },
+  "development_notes": [
+    "Initial CLI smoke detected frozen restored parameters. Active SimPO now explicitly enables gradients; a regression test confirms an accepted update.",
+    "Training invalidates the inherited quantization provenance; export verification now checks the delivered quantized weights.",
+    "Real-data efficacy, post-quantization five-pillar quality, and GPU deployment are UNVERIFIED."
+  ],
+  "fixture_math_share": 0.0
+}
