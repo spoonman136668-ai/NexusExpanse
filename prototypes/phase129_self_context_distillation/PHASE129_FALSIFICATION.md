@@ -1,0 +1,28 @@
+# Phase 129 — self-context distillation
+
+Status: standalone CPU development fixture only; no Nexus training, promotion or release. The repository contract requires a committed preregistration before scored qualification. This document fixes the proposed gates; local pytest results are descriptive, not that qualification.
+
+## Method
+Open pass uses the same warm-start model under no_grad/eval, with document + query + preceding gold answer bytes. Closed pass omits the document, retaining only query and preceding gold answer bytes. Align each answer byte with the preceding logit; KL is teacher-to-student, averaged per answer byte, with T=2, alpha=.5 and T² scaling. Cache detached open targets once before adaptation (no moving teacher). Hard control uses alpha=0, computes the same unused open target once and gets identical labeled examples, optimizer, attempts and distractor steps. Flag-off bypasses the open pass entirely. Teacher may be wrong; CE is not removed. No external model. No inference changes.
+
+## Fixed development protocol
+Seeds 11,23,37,51,79. ByteProbe is a causal prefix-count MLP, not Nexus. Each seed: 160 warm-start steps, AdamW .01, 24 generic open lookup examples/step plus old anchor examples; then two identical warm-start copies, AdamW .003, 40 adaptation attempts on eight random fixed key/value facts, 10 distractor steps. The hard and distill arms share seed, ordering, labels and attempted steps. Unseen query templates for the same acquired facts (not unseen facts). Generic open pretraining includes these templates and all possible key/value combinations, not a fixed mapping; hence this is surface-form recall after adaptation, not novel-language generalization. Single-byte answers mean exact greedy accuracy equals answer-byte accuracy. Immediate recall and delayed recall/paraphrase after interference are reported separately. The guard uses fixed baseline anchor BPB and rejects steps >+.01 or nonfinite; independent audit prompts are also scored but not used for adaptation guard. Old anchor facts were part of warm-start training, not adaptation. All synthetic examples are non-math (0 actual math bytes / nonzero total UTF-8 bytes); no external data. No claims of real fw128, native INT8, actual Nexus speed, cache or broad knowledge internalization.
+
+## Proposed decision rule (before local smoke execution)
+Both arms must preserve guard and independent audit BPB <= +.01 on every seed. Require open accuracy >=.90 on every seed; hard baseline mean delayed recall >=.50 (otherwise fixture inconclusive); distill mean delayed recall and paraphrase accuracy each exceed hard by >=.05 absolute, with positive paired recall differences on at least 4/5 seeds. Require no seed recall regression >.05, and report accepted updates and initial/instant/delayed accuracy. No post-result tuning; any failed threshold means no promotion. Pytest checks structural invariants, not a forced scientific win. Real qualification must use committed frozen source/corpus/checkpoint hashes, real fw128/fw192 and independent five-pillar heldouts, zero shared 32-byte windows, 100 native prefix probes, native INT8 verify/repack/generate/Fast-KV/specialist parity, full regression, matched compute accounting, and independently reproduced gains. Add document-only shuffled/irrelevant and hard-label + equal compute controls; test multi-byte autoregressive generation, unseen manual/code/rule queries, longer interference and cold reload; report time, VRAM, accepted updates, BPB and exact match. No deployment or merge authority.
+
+Run from this directory: `python -m pytest -q -s test_self_context_distillation.py`. Python stdlib + PyTorch; pytest test-only. The fixture codec tests integer payload and scale equality, not lossless float quantization. Transaction copies model and optimizer state; production memory cost and rollback strategy require qualification. No persistent inference state is added by the trainer.
+
+## Observed standalone development result
+
+PyTorch 2.10.0+cpu / pytest 9.0.2: 10 passed in 6.63s. All five seeds had 100% open accuracy, 12.5% initial recall, and 0% math. The table is descriptive, not a committed-preregistration qualification receipt. Values are fractions except BPB drift.
+
+| Seed | Hard immediate / delayed / paraphrase | Distill immediate / delayed / paraphrase | Hard guard / audit drift | Distill guard / audit drift | Hard / distill accepted |
+|---|---|---|---|---|---|
+| 11 | .625/.500/.750 | .125/.625/.875 | .007226/.004604 | .009247/.004383 | 40/23 |
+| 23 | .750/.375/.625 | .250/.375/.625 | .003015/.003218 | .005376/.003778 | 40/25 |
+| 37 | .750/.875/.875 | .750/.750/.875 | .002745/.002399 | .004181/.003076 | 40/40 |
+| 51 | .125/.125/.750 | .250/.125/.750 | .004377/.003410 | .007498/.004285 | 40/22 |
+| 79 | .750/.625/.750 | .750/.500/.750 | .002793/.001243 | .003106/.001733 | 40/40 |
+
+Hard vs distill means: immediate .600/.425, delayed .500/.475, paraphrase .750/.775. Positive delayed recall on 1/5 seeds; two regressions of .125. Accepted updates 200/150 of 200 attempts each. Both guard and audit caps passed. Development scientific gate FAIL (no superiority); engineering fixture PASS; native scientific qualification UNVERIFIED; deployment NOT RUN. Do not tune this consumed seed set to force a pass. Anchor drift could be one mechanism limiting distillation, not a demonstrated causal diagnosis. Audit prompts were seen during warm-start, not adaptation; this is retention of old training knowledge, not an independent unseen generalist anchor. No actual Nexus runner, native export, or full repository regression used.
