@@ -1,0 +1,29 @@
+# Phase 96–97 development preregistration
+
+Custody: fresh isolated branch from f2be574d721b4e677d3d2fe2eeaa585c3e0ef032.
+No release, protected ref, existing phase branch, or old evidence may be changed.
+Mind-Palace is external review tracking only.
+
+Pre-phase checklist (CPU development, no scientific compute dispatched):
+- Generalist: no LM training corpus is introduced. Critic trace ingestion measures
+  actual UTF-8 byte counts, fails above 15% math, and firewalls held-out windows.
+  Scientific promotion requires independent five-pillar held-out measurements.
+- Hardware/bloat: raw byte IDs 0..255, no donor execution; detached 1024->128->1
+  critic has 131329 parameters, no LM parameters or KV entries are added.
+  RTX 5070 Ti BF16/INT8 and memory qualification remain UNVERIFIED on CPU.
+- Regression: run full pytest with warnings as errors, both 100-seed prefix
+  probes, snapshot INT8/Fast-KV/BoundaryKV tests, and feature-off parity checks.
+  Required maximum prefix discrepancy is exactly 0.0, not a tolerance.
+- Arms: baseline, sandbox only, critic only, combined. Five seeds (0..4).
+  Scientific gate requires frozen train/calibration/eval and fw128/fw192 snapshot
+  SHA-256 manifests before scored compute. No corpus/snapshot is supplied, so
+  scientific gates are REVIEW_PENDING; random fixtures are engineering only.
+- Provenance: record source SHA and command/output digests, separate ENGINEERING,
+  SCIENTIFIC/GATE and DEPLOYMENT. No capability or deployment claim from CPU tests.
+
+Thresholds: <=+0.01 fw128 BPB drift; no prose, instruction or code regression;
+math bytes <=15%; donor_forward_calls=0; exact flag-off logits/INT8/cache replay;
+100/100 exact causal probes. Sandbox must fail closed without Linux x86-64,
+libseccomp, resource caps or filter installation. Wall time <=2s, address space
+<=128MiB, combined output <=2048 bytes. Critic training only updates its own
+parameters; selection and calibration never backpropagate into the base LM.
