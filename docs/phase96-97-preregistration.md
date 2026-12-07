@@ -53,3 +53,10 @@ The CPU option records development evidence and leaves GPU deployment UNVERIFIED
 No real held-out BPB, critic accuracy, sandbox security certification, or capability
 improvement is inferred from random/fixture tests. Prefix probes cover baseline,
 boundary, and narrow boundary configurations, each with 100 exact probes.
+
+The Phase 71 receipt used PyTorch 2.10.0+cpu / Python 3.12. The first run on
+PyTorch 2.15.0 passed 1220 tests but failed two legacy fixture loads because
+that version routes `.safetensors` filenames to a different deserializer.
+Qualification uses the recorded 2.10 runtime. The negative run is preserved
+in the receipt; existing assimilation fixtures and runtime loaders are unchanged.
+The qualification runner writes live command logs outside the checkout.

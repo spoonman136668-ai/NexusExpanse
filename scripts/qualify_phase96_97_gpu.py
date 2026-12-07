@@ -36,15 +36,22 @@ def main():
                    scientific_gain_verified=False, commands=[])
     env = dict(os.environ, OMP_NUM_THREADS='1', MKL_NUM_THREADS='1')
     failures = []
+    log_dir = ROOT.parent / 'nexus_out' / ('phase96-97-' + str(os.getpid()))
+    log_dir.mkdir(parents=True, exist_ok=False)
+    print(json.dumps(dict(log_directory=str(log_dir))), flush=True)
     for command in ([sys.executable, '-m', 'pytest', '-q', '-W', 'error'],
                     [sys.executable, 'benchmarks/prefix_causality_dev.py'],
                     [sys.executable, 'benchmarks/prefix_causality_dev.py', '--boundary'],
                     [sys.executable, 'benchmarks/prefix_causality_dev.py', '--boundary', '--lower-dim', '16', '--lower-heads', '2']):
-        result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
-        record = dict(argv=command[1:], returncode=result.returncode, stdout=result.stdout, stderr=result.stderr)
+        log_path = log_dir / ('command-' + str(len(receipt['commands'])) + '.log')
+        with log_path.open('x') as log:
+            result = subprocess.run(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, text=True)
+        output = log_path.read_text()
+        record = dict(argv=command[1:], returncode=result.returncode, stdout=output, stderr='',
+                      output_sha256=hashlib.sha256(output.encode()).hexdigest())
         if 'prefix_causality_dev.py' in command:
             try:
-                probe = json.loads(result.stdout)
+                probe = json.loads(output)
                 if probe['max_diff'] != 0.0 or probe['seeds'] != 100 or probe['fails']:
                     failures.append('strict prefix causality')
             except (ValueError, KeyError):
