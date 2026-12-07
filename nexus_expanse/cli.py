@@ -278,7 +278,8 @@ def generate_command(args):
             raise ValueError(f"expected between 1 and {MAX_STREAM_CHUNK} prompt bytes")
     else:
         prompt = parsed_hex(args.prompt_hex, MAX_STREAM_CHUNK)
-    if args.stem_draft_head or args.speculative_draft_k or args.epistemic_brake or args.stem_parallel_verify:
+    if any(getattr(args, name, False) for name in ("stem_draft_head", "speculative_draft_k",
+                                                     "epistemic_brake", "stem_parallel_verify")):
         from nexus_expanse.stem_qualification import generate_stem_command
         return generate_stem_command(args, prompt)
     bank = selected_bank(args)
@@ -1172,7 +1173,7 @@ def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", 
 
 
 def train_command(args):
-    if args.stem_draft_head or args.train_stem_head_only:
+    if getattr(args, "stem_draft_head", False) or getattr(args, "train_stem_head_only", False):
         from nexus_expanse.stem_qualification import train_stem_command
         return train_stem_command(args)
     if args.snapshot_quant != "fp32" and not args.save_snapshot:
@@ -1466,6 +1467,7 @@ def parser():
     train.add_argument("--stem-draft-head", action="store_true")
     train.add_argument("--train-stem-head-only", action="store_true")
     train.add_argument("--stem-calibration-file", type=Path)
+    train.add_argument("--stem-corpus-manifest", type=Path)
     train.add_argument("--stem-seconds", type=float, default=300.)
     train.add_argument("--stem-calibration", choices=("platt", "isotonic", "temperature"), default="platt")
     train.set_defaults(handler=train_command)

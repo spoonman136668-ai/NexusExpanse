@@ -244,7 +244,9 @@ def distribution(logits, temperature, top_p):
         p = torch.zeros_like(logits, dtype=torch.float64)
         p[logits.argmax()] = 1.
         return p.cpu()
-    p = (logits.detach().double().cpu() / temperature).softmax(-1)
+    # Match the native reader (device-side FP64 softmax) and nucleus_byte.
+    logs = logits.detach().double().softmax(0).cpu().log()
+    p = ((logs - logs.max()) / temperature).softmax(0)
     ordered, ids = p.sort(descending=True, stable=True)
     keep = ordered.cumsum(0) - ordered < top_p
     result = torch.zeros_like(p)

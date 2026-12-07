@@ -26,8 +26,12 @@ python benchmarks/prefix_causality_dev.py
 
 ## Local RTX runner, preliminary single-seed measurement
 ```sh
-python scripts/qualify_phase93_94_gpu.py --snapshot ../nexus_out/base.pt --snapshot-sha256 YOUR_SHA256 --train-file ../nexus_out/train.bin --calibration-file ../nexus_out/cal.bin --eval-file ../nexus_out/eval.bin --fw128 ../nexus_out/fw128.bin --export ../nexus_out/stem-int8.pt --out ../nexus_out/phase93-94-local.json
+python scripts/qualify_phase93_94_gpu.py --snapshot ../nexus_out/base.pt --snapshot-sha256 YOUR_SHA256 --train-file ../nexus_out/train.bin --calibration-file ../nexus_out/cal.bin --eval-file ../nexus_out/eval.bin --fw128 ../nexus_out/fw128.bin --corpus-manifest ../nexus_out/stem-manifest.json --excluded-pack ../nexus_out/eval_ladder_pack.jsonl --excluded-pack ../nexus_out/livebench_official.jsonl --export ../nexus_out/stem-int8.pt --out ../nexus_out/phase93-94-local.json
 ```
+The manifest must contain training_sha256 (selected prefix), source_sha256
+(full training file), and domain_bytes with integer keys prose, code,
+instruction, math, safety summing to the selected training byte count.
+These are caller-supplied accounting, not independent domain classification.
 Use separate SHA-pinned streams; no shared 32-byte windows between
 selected prefixes. The script measures selected-prefix anchor drift,
 not canonical full fw128 qualification unless the full anchor is

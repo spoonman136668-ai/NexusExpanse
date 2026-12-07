@@ -66,6 +66,24 @@ def collect(model, data, deadline=None):
             torch.tensor(labels, device=model.emb.weight.device))
 
 
+def check_training_manifest(path, training, source_sha256):
+    """Fail closed on missing byte accounting; manifest remains caller-supplied evidence."""
+    manifest = json.loads(Path(path).read_text(encoding="utf-8"))
+    counts = manifest.get("domain_bytes")
+    required = {"prose", "code", "instruction", "math", "safety"}
+    if (not isinstance(counts, dict) or set(counts) != required
+            or any(type(v) is not int or v < 0 for v in counts.values())
+            or sum(counts.values()) != len(training)
+            or counts["math"] * 100 > 15 * len(training)
+            or manifest.get("training_sha256") != sha(training)
+            or manifest.get("source_sha256") != source_sha256
+            or any(counts[k] <= 0 for k in ("prose", "code", "instruction", "safety"))):
+        raise ValueError("missing or invalid five-domain selected raw-byte accounting / math cap")
+    return {"manifest_sha256": sha(Path(path).read_bytes()), "domain_bytes": counts,
+            "math_share": counts["math"] / len(training),
+            "accounting": "caller_supplied_not_independently_verified"}
+
+
 def fit_head(model, data, seconds, seed=93):
     if not math.isfinite(seconds) or seconds <= 0:
         raise ValueError("positive finite training duration required")
@@ -190,7 +208,7 @@ def generate_stem_command(args, prompt):
             or args.route_mode is not None or args.monitor is not None
             or args.monitor_sha256 is not None or args.engram_index_sha256 is not None):
         raise ValueError("stem decode requires --stem-draft-head --no-episodic and a plain snapshot; no mixed/adaptive filters")
-    from nexus_expanse import scaling
+    from benchmarks import gate17_gpu_scaling_harness as scaling
     device = scaling.device_for(args.device, "fp32")
     with forbid_donor_forward() as guard:
         raw, runtime = load_runtime(args.snapshot, device, args.snapshot_sha256)
@@ -208,13 +226,14 @@ def generate_stem_command(args, prompt):
 
 def train_stem_command(args):
     if (not args.stem_draft_head or not args.train_stem_head_only or not args.init_snapshot
-            or not args.train_file or not args.stem_calibration_file or not args.save_snapshot
+            or not args.train_file or not args.stem_calibration_file or not args.stem_corpus_manifest or not args.save_snapshot
             or args.snapshot_quant != "int8" or args.dtype != "fp32"):
         raise ValueError("head-only train requires both flags, --init-snapshot, --train-file, "
                          "--stem-calibration-file, --save-snapshot and --snapshot-quant int8 (FP32 compute)")
-    from nexus_expanse import scaling
+    from benchmarks import gate17_gpu_scaling_harness as scaling
     device = scaling.device_for(args.device, "fp32")
     splits = read_splits([args.train_file, args.stem_calibration_file])
+    check_training_manifest(args.stem_corpus_manifest, splits[0][0], splits[0][1]["source_sha256"])
     with forbid_donor_forward() as guard:
         _, runtime = load_runtime(args.init_snapshot, device)
         _, _, result = train_and_export(runtime, splits[0][0], splits[1][0], args.stem_seconds,
@@ -228,6 +247,9 @@ def main(argv=None):
                  "out", "export"):
         p.add_argument("--" + flag, type=Path, required=True)
     p.add_argument("--snapshot-sha256", required=True)
+    p.add_argument("--corpus-manifest", required=True, type=Path)
+    p.add_argument("--excluded-pack", required=True, type=Path, action="append",
+                   help="repeat for each excluded benchmark byte stream")
     p.add_argument("--seconds", type=float, default=300.)
     p.add_argument("--max-split-bytes", type=int, default=8192)
     p.add_argument("--draft-k", type=int, choices=(4, 5, 6), default=4)
@@ -250,12 +272,20 @@ def main(argv=None):
         model = runtime.stream.model
         if (len(model.layers), model.boundary_upper_start, model.lower_dim, model.lower_heads) != (16, 4, 768, 12):
             raise ValueError("not the specified Phase 71 geometry")
-        base_params = sum(p.numel() for p in model.parameters() if not getattr(model, "stem_head", None))
         if getattr(model, "stem_head", None) is not None:
             raise ValueError("qualification requires a frozen headless base")
+        base_params = sum(p.numel() for p in model.parameters())
         splits = read_splits([args.train_file, args.calibration_file, args.eval_file, args.fw128],
                              args.max_split_bytes)
         (train, cal, held, anchor) = [row[0] for row in splits]
+        selected_windows = {s[i:i+32] for s in (train, cal, held, anchor) for i in range(len(s)-31)}
+        exclusions = []
+        for path in args.excluded_pack:
+            content = path.read_bytes()
+            if any(content[i:i+32] in selected_windows for i in range(len(content)-31)):
+                raise ValueError("selected stream overlaps excluded benchmark pack")
+            exclusions.append({"sha256": sha(content), "bytes": len(content)})
+        accounting = check_training_manifest(args.corpus_manifest, train, splits[0][1]["source_sha256"])
         before = anchor_bpb(model, anchor)
         trained, entropy_head, fit = train_and_export(runtime, train, cal, args.seconds,
                                                       args.calibration, args.export)
@@ -295,7 +325,7 @@ def main(argv=None):
                        source_commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                        source_snapshot_sha256=sha(raw), device=torch.cuda.get_device_name(),
                        torch_version=str(torch.__version__), split_manifests=[row[1] for row in splits],
-                       fit=fit, params=count, param_overhead_pct=100 * count / base_params,
+                       fit=fit, accounting=accounting, exclusions=exclusions, params=count, param_overhead_pct=100 * count / base_params,
                        fw128_selected_bpb_before=before, fw128_selected_bpb_after=after,
                        fw128_selected_bpb_drift=after-before, exact_greedy=output == baseline,
                        resident_kv_delta=kv-base_kv, speedup=elapsed_base/elapsed,
