@@ -1169,6 +1169,11 @@ def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", 
 
 
 def train_command(args):
+    weight = getattr(args, 'simpo_weight', 0.0)
+    if not math.isfinite(weight) or weight < 0:
+        raise ValueError('--simpo-weight must be finite and nonnegative')
+    if weight != 0.0:
+        return simpo_train_command(args)
     if args.snapshot_quant != "fp32" and not args.save_snapshot:
         raise ValueError("--snapshot-quant requires --save-snapshot")
     if args.train_file:
@@ -1221,6 +1226,59 @@ def train_command(args):
         options = {} if args.init_snapshot is None else dict(init_snapshot=args.init_snapshot)
         export_trained_snapshot(args.directory.resolve(), paths, args.save_snapshot,
                                 snapshot_quant=args.snapshot_quant, focus_domain=args.focus_domain, **options)
+
+
+def simpo_train_command(args):
+    from nexus_expanse.simpo_selfplay import BytePreference, SimPOSelfPlayTrainer
+    if args.init_snapshot is None or args.simpo_pairs is None or args.simpo_fw128_file is None or args.save_snapshot is None:
+        raise ValueError('SimPO requires --init-snapshot, --simpo-pairs, --simpo-fw128-file and --save-snapshot')
+    if args.save_snapshot.exists():
+        raise FileExistsError(args.save_snapshot)
+    if args.dtype != 'fp32':
+        raise ValueError('SimPO currently requires --dtype fp32; loss is always FP32')
+    if args.ema_decay or args.vicreg_weight or args.optimizer != 'adamw':
+        raise ValueError('SimPO qualification uses AdamW without EMA or VICReg')
+    if scaling.git('status', '--porcelain', '--untracked-files=no'):
+        raise ValueError('SimPO training requires committed clean source')
+    raw = read_snapshot(args.init_snapshot, NexusExpanseUnified.SNAPSHOT_LIMIT)
+    pairs_raw = args.simpo_pairs.read_bytes()
+    anchor = args.simpo_fw128_file.read_bytes()
+    if not 1 <= len(pairs_raw) <= 16*1024**2 or not 2 <= len(anchor) <= 16*1024**2:
+        raise ValueError('invalid preference or fw128 file size')
+    rows = []
+    for line in pairs_raw.splitlines():
+        row = strict_json(line)
+        rows.append(BytePreference(*(bytes.fromhex(row[key]) for key in ('prompt_hex', 'chosen_hex', 'rejected_hex')), row['domain']))
+    excluded = [path.read_bytes() for path in args.simpo_exclude_file]
+    if args.eval_file is not None:
+        excluded.append(args.eval_file.read_bytes())
+    if args.save_snapshot.resolve() in {p.resolve() for p in (args.init_snapshot, args.simpo_pairs, args.simpo_fw128_file, *args.simpo_exclude_file)}:
+        raise ValueError('snapshot output overlaps an input')
+    # Validation happens before model restoration, optimizer creation or GPU transfer.
+    from nexus_expanse.simpo_selfplay import validate_preferences
+    corpus = validate_preferences(rows, blocked=(anchor, *excluded))
+    device = scaling.device_for(args.device or 'cpu', 'fp32')
+    with forbid_donor_forward() as guard, torch.random.fork_rng(devices=[] if device.type == 'cpu' else [device.index or 0]):
+        torch.manual_seed(args.seed if args.seed is not None else 0)
+        model = NexusExpanseUnified.restore(raw)
+        core = model.backbone.to(device).float().eval()
+        optimizer = torch.optim.AdamW(core.parameters(), lr=args.lr if args.lr is not None else 1e-5, foreach=False)
+        trainer = SimPOSelfPlayTrainer(core, optimizer, rows, anchor, weight=args.simpo_weight,
+                                       beta=args.simpo_beta, gamma=args.simpo_gamma, sft_weight=args.simpo_sft_weight,
+                                       blocked=excluded)
+        for index in range(args.simpo_steps):
+            if not trainer.step(index)['accepted']:
+                break
+        core.cpu().eval()
+        model.reset_context()
+        exported, verification = snapshot_checks(model, snapshot_quant=args.snapshot_quant)
+        atomic_bytes(args.save_snapshot, exported)
+        emit(dict(command='train', objective='simpo', status='PASS', snapshot_sha256=hashlib.sha256(exported).hexdigest(),
+                  base_sha256=hashlib.sha256(raw).hexdigest(), pairs_sha256=hashlib.sha256(pairs_raw).hexdigest(),
+                  fw128_sha256=hashlib.sha256(anchor).hexdigest(), fw128_baseline=trainer.baseline,
+                  ledger=trainer.ledger, rollback_guard_stopped=trainer.stopped,
+                  donor_forward_calls=guard.donor_forward_calls, reference_models=0,
+                  added_inference_parameters=0, added_kv_bytes=0, **corpus, **verification))
 
 
 def solve_command(args):
@@ -1435,6 +1493,7 @@ def parser():
     source = train.add_mutually_exclusive_group(required=True)
     source.add_argument("--corpus-dir", type=Path)
     source.add_argument("--train-file", type=Path)
+    source.add_argument("--simpo-pairs", type=Path, help="raw-byte preference JSONL for opt-in SimPO")
     train.add_argument("--eval-file", type=Path)
     train.add_argument("--focus-domain", choices=scaling.FOCUS_DOMAINS, default="all")
     train.add_argument("--directory", type=Path, required=True)
@@ -1457,6 +1516,13 @@ def parser():
     train.add_argument("--save-snapshot", type=Path, help="export an exact checked unified snapshot on completion")
     train.add_argument("--snapshot-quant", choices=SNAPSHOT_QUANTS, default="fp32",
                        help="storage precision for the exported neural weights")
+    train.add_argument('--simpo-weight', type=float, default=0.0)
+    train.add_argument('--simpo-beta', type=float, default=2.0)
+    train.add_argument('--simpo-gamma', type=float, default=0.5)
+    train.add_argument('--simpo-sft-weight', type=float, default=1.0)
+    train.add_argument('--simpo-fw128-file', type=Path)
+    train.add_argument('--simpo-exclude-file', type=Path, action='append', default=[])
+    train.add_argument('--simpo-steps', type=int, choices=range(1, 2001), default=10)
     train.set_defaults(handler=train_command)
 
     stream = sub.add_parser("stream", help="forecast after observing raw hex byte chunks")
