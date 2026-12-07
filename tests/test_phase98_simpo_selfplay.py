@@ -142,3 +142,22 @@ def test_cli_zero_weight_dispatch_matches_original(tmp_path, monkeypatch):
     cli.main(command)
     cli.main(command+['--simpo-weight','0.0','--simpo-beta','2.0','--simpo-gamma','0.5','--simpo-sft-weight','1.0'])
     assert calls[0] == calls[1]
+
+
+def test_cli_restored_int8_model_is_trainable_and_exports_exactly(tmp_path, monkeypatch, capsys):
+    import json
+    from nexus_expanse import cli
+    monkeypatch.setattr(cli.scaling, 'git', lambda *_: b'')
+    snapshot=tmp_path/'base.pt';snapshot.write_bytes(cli.default_model().snapshot(snapshot_quant='int8'))
+    pair=tmp_path/'pairs.jsonl'
+    pair.write_text(json.dumps(dict(prompt_hex=b'Q:'.hex(),chosen_hex=b'clear'.hex(),rejected_hex=b'wrong'.hex(),domain='instruction'))+'\n')
+    anchor=tmp_path/'fw128';anchor.write_bytes(b'Independent held prose.')
+    output=tmp_path/'out.pt'
+    cli.main(['train','--simpo-pairs',str(pair),'--simpo-weight','1','--simpo-fw128-file',str(anchor),
+              '--init-snapshot',str(snapshot),'--save-snapshot',str(output),'--snapshot-quant','int8',
+              '--directory',str(tmp_path/'unused_run'),'--simpo-steps','1','--lr','0.0000001','--device','cpu'])
+    report=json.loads(capsys.readouterr().out)
+    assert report['status'] == 'PASS' and report['ledger'][0]['accepted']
+    assert report['ledger'][0]['anchor_drift'] <= .01
+    assert report['exact_state'] and report['round_trip_probabilities'] == 0.0
+    assert report['reference_models'] == report['donor_forward_calls'] == 0

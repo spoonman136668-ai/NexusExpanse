@@ -1261,7 +1261,7 @@ def simpo_train_command(args):
     with forbid_donor_forward() as guard, torch.random.fork_rng(devices=[] if device.type == 'cpu' else [device.index or 0]):
         torch.manual_seed(args.seed if args.seed is not None else 0)
         model = NexusExpanseUnified.restore(raw)
-        core = model.backbone.to(device).float().eval()
+        core = model.backbone.to(device).float().eval().requires_grad_(True)
         optimizer = torch.optim.AdamW(core.parameters(), lr=args.lr if args.lr is not None else 1e-5, foreach=False)
         trainer = SimPOSelfPlayTrainer(core, optimizer, rows, anchor, weight=args.simpo_weight,
                                        beta=args.simpo_beta, gamma=args.simpo_gamma, sft_weight=args.simpo_sft_weight,
@@ -1271,9 +1271,10 @@ def simpo_train_command(args):
                 break
         core.cpu().eval()
         model.reset_context()
+        model.snapshot_quant = 'fp32'  # Training invalidates the original packed-weight provenance.
         exported, verification = snapshot_checks(model, snapshot_quant=args.snapshot_quant)
         atomic_bytes(args.save_snapshot, exported)
-        emit(dict(command='train', objective='simpo', status='PASS', snapshot_sha256=hashlib.sha256(exported).hexdigest(),
+        emit(dict(command='train', objective='simpo', status='ROLLED_BACK' if trainer.stopped else 'PASS', snapshot_sha256=hashlib.sha256(exported).hexdigest(),
                   base_sha256=hashlib.sha256(raw).hexdigest(), pairs_sha256=hashlib.sha256(pairs_raw).hexdigest(),
                   fw128_sha256=hashlib.sha256(anchor).hexdigest(), fw128_baseline=trainer.baseline,
                   ledger=trainer.ledger, rollback_guard_stopped=trainer.stopped,
