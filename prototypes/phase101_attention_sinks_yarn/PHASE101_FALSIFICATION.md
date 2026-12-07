@@ -105,3 +105,22 @@ sanity check only, not the prospective scientific experiment above.
 Reference: Peng et al., YaRN: Efficient Context Window Extension of Large
 Language Models (ICLR 2024), https://arxiv.org/abs/2309.00071 ; formula convention
 also documented at https://huggingface.co/docs/transformers/internal/rope_utils .
+
+## Standalone engineering verification — 2026-12-07
+
+- Source commit: `40c61ca532df0afda097952cbe11a18021ea3b75`.
+- Source tree: `0b5feaf3dd6f10e5cabe6717d2fb31ce0e258981`.
+- Tested implementation Git blob: `2c2219776bf6a7078f75cc657411bc3a77f2b65d`.
+- Tested suite Git blob: `afa6139125312251aa495358767e7c32d9d4883d`.
+- Both local files independently matched these Git blob hashes before execution.
+- Environment: isolated Linux CPU container, PyTorch 2.10.0+cpu, pytest 9.0.2.
+- Command (from the Phase 101 directory): `python -m pytest -q --disable-warnings`.
+- Observed output: `39 passed in 7.39s` (exit 0).
+- ENGINEERING: PASS, standalone CPU suite only; not a native integration or CI result.
+- SCIENTIFIC: UNVERIFIED; no trained-model evaluation, extrapolation gain,
+  fw128 result, or GPU throughput established.
+- DEPLOYMENT: NOT EXECUTED. Full native regression/build and GPU qualification remain outstanding.
+
+This receipt records a newly executed standalone run. The earlier publication
+did not have an independently observed pytest execution in the conversation;
+do not treat its reported pass as a separate run or independent reproduction.
