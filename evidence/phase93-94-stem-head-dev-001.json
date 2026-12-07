@@ -1,0 +1,49 @@
+{
+  "schema": "nexus-phase93-94-stem-head-dev-v1",
+  "source_commit": "0d99f5e399b4621794fc1b69510b060d922d3979",
+  "base_commit": "f2be574d721b4e677d3d2fe2eeaa585c3e0ef032",
+  "status": "UNVERIFIED",
+  "test_counts": {
+    "executed": 0,
+    "passed": null,
+    "failed": null,
+    "warnings": null,
+    "greedy_cases_planned": 60,
+    "greedy_cases_passed": null
+  },
+  "base_isolation": {
+    "logit_delta": null,
+    "bpb_delta": null,
+    "gradient_delta": null
+  },
+  "prefix": {
+    "probes_planned": 100,
+    "max_diff": null
+  },
+  "kv": {
+    "resident_delta_bytes": null,
+    "transient_rollback_workspace": "nonzero"
+  },
+  "parameter_overhead": {
+    "draft_params_calculated": 196864,
+    "brake_params_calculated": 97,
+    "total_calculated": 196961,
+    "pct_of_122080000_calculated": 0.16133764744429882
+  },
+  "int8_replay": null,
+  "gpu": {
+    "speedup": "UNVERIFIED",
+    "auroc": "UNVERIFIED",
+    "ece": "UNVERIFIED",
+    "fw128_drift": "UNVERIFIED"
+  },
+  "ENGINEERING": "CANDIDATE_UNVERIFIED",
+  "SCIENTIFIC_GATE": "HOLD_UNVERIFIED",
+  "DEPLOYMENT": "NOT_APPROVED",
+  "limitations": [
+    "Repository clone blocked by container DNS; remote source inspected and authored via GitHub API; no repo tests executed.",
+    "Parallel verification experimental, greedy only before rolling eviction; exact scalar reference fallback otherwise. Stochastic distribution not independently qualified.",
+    "No live GPU, trained snapshot, or independent corpus evidence. No scientific gain verified.",
+    "No main, tag or other audit-branch changes authorized or made."
+  ]
+}
