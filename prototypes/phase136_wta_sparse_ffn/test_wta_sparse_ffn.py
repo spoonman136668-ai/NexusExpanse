@@ -55,7 +55,8 @@ def test_flag_off_and_budget():
     dense = nn.Sequential(up, nn.GELU(), down)
     m = WTAFFN(up, down, 1., gathered=True)
     x = torch.randn(2, 7, 8)
-    assert m(x).detach().numpy().tobytes() == dense(x).detach().numpy().tobytes()
+    assert torch.equal(m(x).detach().contiguous().view(torch.uint8),
+                       dense(x).detach().contiguous().view(torch.uint8))
     assert {id(p) for p in m.parameters()} == {id(p) for p in dense.parameters()}
     assert not list(m.buffers())
     sparse = WTAFFN(up, down, .1, homeostasis=True)
