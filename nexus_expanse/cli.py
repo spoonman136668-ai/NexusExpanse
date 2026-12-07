@@ -278,6 +278,9 @@ def generate_command(args):
             raise ValueError(f"expected between 1 and {MAX_STREAM_CHUNK} prompt bytes")
     else:
         prompt = parsed_hex(args.prompt_hex, MAX_STREAM_CHUNK)
+    if args.stem_draft_head or args.speculative_draft_k or args.epistemic_brake or args.stem_parallel_verify:
+        from nexus_expanse.stem_qualification import generate_stem_command
+        return generate_stem_command(args, prompt)
     bank = selected_bank(args)
     if args.route_domain is not None and (bank is None or args.route_mode != "explicit"):
         raise ValueError("--route-domain requires --specialist-bank and --route-mode explicit")
@@ -1169,6 +1172,9 @@ def export_trained_snapshot(directory, paths, target, *, snapshot_quant="fp32", 
 
 
 def train_command(args):
+    if args.stem_draft_head or args.train_stem_head_only:
+        from nexus_expanse.stem_qualification import train_stem_command
+        return train_stem_command(args)
     if args.snapshot_quant != "fp32" and not args.save_snapshot:
         raise ValueError("--snapshot-quant requires --save-snapshot")
     if args.train_file:
@@ -1457,6 +1463,11 @@ def parser():
     train.add_argument("--save-snapshot", type=Path, help="export an exact checked unified snapshot on completion")
     train.add_argument("--snapshot-quant", choices=SNAPSHOT_QUANTS, default="fp32",
                        help="storage precision for the exported neural weights")
+    train.add_argument("--stem-draft-head", action="store_true")
+    train.add_argument("--train-stem-head-only", action="store_true")
+    train.add_argument("--stem-calibration-file", type=Path)
+    train.add_argument("--stem-seconds", type=float, default=300.)
+    train.add_argument("--stem-calibration", choices=("platt", "isotonic", "temperature"), default="platt")
     train.set_defaults(handler=train_command)
 
     stream = sub.add_parser("stream", help="forecast after observing raw hex byte chunks")
@@ -1489,6 +1500,12 @@ def parser():
     generate.add_argument("--adapt", action="store_true", help="adapt online memory in the restored session")
     add_engram_arguments(generate)
     add_monitor_arguments(generate)
+    generate.add_argument("--stem-draft-head", action="store_true")
+    generate.add_argument("--speculative-draft-k", type=int, choices=(0, 4, 5, 6), default=0)
+    generate.add_argument("--stem-parallel-verify", action="store_true",
+                          help="experimental parallel boundary verification; not qualified for exact parity")
+    generate.add_argument("--epistemic-brake", action="store_true")
+    generate.add_argument("--brake-threshold", type=float, default=.5)
     generate.set_defaults(handler=generate_command)
 
     specialist_bank = sub.add_parser("pack-specialist-bank", help="verify and pin named native snapshots")

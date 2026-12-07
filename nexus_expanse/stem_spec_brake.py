@@ -272,23 +272,30 @@ def decode(cache, prompt, length, *, k=0, temperature=0., top_p=1., seed=42,
     head = getattr(cache.model, "stem_head", None)
     if (k or brake) and head is None:
         raise ValueError("load a trained stem-head snapshot")
-    if brake and k:
-        raise ValueError("brake hook requires reference single-byte decoding")
+    if brake and parallel:
+        raise ValueError("brake requires exact reference verification")
     cache.reset()
     for byte in prompt:
         current = observe(cache, byte)
     rng = torch.Generator().manual_seed(seed)
     output, decisions = bytearray(), []
     proposed = accepted = parallel_blocks = 0
+    def should_stop(row):
+        if not brake:
+            return False
+        lower, final, rms = row
+        decision = head.decision(head(lower), final, rms, threshold)
+        decisions.append(decision)
+        if decision["action"] != "ABSTAIN_OR_RETRIEVE":
+            return False
+        if on_brake is not None:
+            on_brake(decision, bytes(prompt) + bytes(output))
+        return True
+
     while len(output) < length:
         lower, final, rms = current
-        if brake:
-            decision = head.decision(head(lower), final, rms, threshold)
-            decisions.append(decision)
-            if decision["action"] == "ABSTAIN_OR_RETRIEVE":
-                if on_brake is not None:
-                    on_brake(decision, bytes(prompt) + bytes(output))
-                break
+        if should_stop(current):
+            break
         p = distribution(final, temperature, top_p)
         n = min(k, cache.limit, length - len(output))
         if not n:
@@ -324,7 +331,11 @@ def decode(cache, prompt, length, *, k=0, temperature=0., top_p=1., seed=42,
                 states.append(_upper_state(cache))
         keep = 0
         replacement = None
+        stopped = False
         for j, byte in enumerate(drafts):
+            if j and should_stop(rows[j - 1]):
+                stopped = True
+                break
             target = distribution((current if j == 0 else rows[j - 1])[1], temperature, top_p)
             q = qs[j]
             if temperature == 0:
@@ -354,8 +365,16 @@ def decode(cache, prompt, length, *, k=0, temperature=0., top_p=1., seed=42,
         cache.position = start + keep
         if keep:
             current = rows[keep - 1]
+        if parallel:
+            cut = cache.model.boundary_upper_start
+            cache.kv[cut:] = [(key.clone(), value.clone()) for key, value in cache.kv[cut:]]
+            cache.upper_hidden = cache.upper_hidden.clone()
+        if stopped:
+            break
         if len(output) < length:
             if replacement is None:
+                if should_stop(current):
+                    break
                 target = distribution(current[1], temperature, top_p)
                 replacement = int(target.argmax()) if temperature == 0 else _sample(target, rng)
             output.append(replacement)
