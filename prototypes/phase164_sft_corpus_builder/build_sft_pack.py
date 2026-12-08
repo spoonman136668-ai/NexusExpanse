@@ -27,6 +27,28 @@ NATIVE_REF = 'f2be574d721b4e677d3d2fe2eeaa585c3e0ef032'
 MAX_RECORD = 256 * 1024
 MAX_LINE = 2 * 1024 * 1024
 STUBS = {'pass', 'todo', 'tbd', '...', 'none', 'n/a', 'not implemented', 'placeholder', 'i don\'t know'}
+CODE_PLACEHOLDER_MARKERS = (
+    'your implementation here',
+    'your code here',
+    'write your code',
+    'implement this',
+    'todo:',
+    '# todo',
+    '// todo',
+    '/* todo',
+    'notimplementederror',
+)
+_PY_SINGLELINE_STUB_RE = re.compile(
+    r'(?m)^[ \t]*(?:async[ \t]+)?def[ \t]+\w+\b[^\n]*:[ \t]*(?:pass|\.\.\.)[ \t]*(?:#[^\n]*)?$'
+)
+_PY_MULTILINE_STUB_RE = re.compile(
+    r'(?m)^([ \t]*)(?:async[ \t]+)?def[ \t]+\w+\b[^\n]*:[ \t]*(?:#[^\n]*)?\n'
+    r'(?:[ \t]*(?:#[^\n]*)?\n)*'
+    r'(?:[ \t]+(?:"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\')[ \t]*\n(?:[ \t]*(?:#[^\n]*)?\n)*)?'
+    r'\1[ \t]+(?:pass|\.\.\.)[ \t]*(?:#[^\n]*)?(?:\n|$)'
+    r'(?!(?:\1[ \t]+\S))'
+)
+_FENCED_CODE_RE = re.compile(r'```[^\n`]*\n([\s\S]*?)```')
 
 
 def sha(raw: bytes) -> str:
@@ -274,6 +296,32 @@ def check_python(code: str):
     return tree
 
 
+def _has_python_stub_ast(snippet: str) -> bool:
+    try:
+        tree = ast.parse(snippet)
+    except (SyntaxError, ValueError, RecursionError, OverflowError):
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if not node.body or all(stub_stmt(s) for s in node.body):
+                return True
+    return False
+
+
+def check_code_stubs(code: str) -> None:
+    """Reject placeholder markers and pass/...-only function bodies across ALL code languages."""
+    lowered = code.casefold()
+    if any(marker in lowered for marker in CODE_PLACEHOLDER_MARKERS):
+        raise Reject('code_stub')
+    if _PY_SINGLELINE_STUB_RE.search(code) or _PY_MULTILINE_STUB_RE.search(code):
+        raise Reject('code_stub')
+    if _has_python_stub_ast(code):
+        raise Reject('code_stub')
+    for match in _FENCED_CODE_RE.finditer(code):
+        if _has_python_stub_ast(match.group(1)):
+            raise Reject('code_stub')
+
+
 # Contract: only an owner-provided, genuinely OS-isolated verifier may be wired here.
 # The builder never calls exec/eval, launches a shell, or claims subprocess isolation.
 Verifier = Callable[[str, object], bool]
@@ -447,6 +495,7 @@ def normalize(row, verifier: Verifier | None = None, verification: Counter | Non
             code = p+a if mode == 'continuation' else a
             # Preserve original bytes; no invented fences or wrapper stripping.
             tree = check_python(code)
+            check_code_stubs(a)
             if 'tests' in row and 'assertions' in row and row['tests'] != row['assertions']:
                 raise Reject('invalid_schema')
             tests = row.get('tests', row.get('assertions'))
@@ -462,10 +511,12 @@ def normalize(row, verifier: Verifier | None = None, verification: Counter | Non
                     if verification is not None: verification['passed' if passed else 'failed'] += 1
                     if not passed:
                         raise Reject('verification_failed')
-        elif a.rstrip().endswith('...'):
-            raise Reject('truncated')
-        elif verification is not None:
-            verification['non_python_unverified'] += 1
+        else:
+            check_code_stubs(a)
+            if a.rstrip().endswith('...'):
+                raise Reject('truncated')
+            if verification is not None:
+                verification['non_python_unverified'] += 1
     # Native source: scratchpad(steps, answer) then prompt + answer + DELIMITER.
     completion = f'<think>{reasoning}</think>\n{a}' if domain in CAPPED else a
     raw = (p+completion).encode('utf-8') + DELIMITER

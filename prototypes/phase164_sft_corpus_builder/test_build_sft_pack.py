@@ -241,6 +241,32 @@ class Tests(unittest.TestCase):
         for text in ('def f():\n    pass\n','def f():\n    """doc"""\n    pass\n','def f():\n    ...\n','def f():\n    raise NotImplementedError()\n'):
             with self.subTest(text=text): self.rejects(code(text),'python_stub')
 
+    def test_all_language_code_placeholder_and_stub_rejection(self):
+        # Mixed/non-Python placeholder markers (case-insensitive) and pass/... bodies must be rejected.
+        cases = [
+            ('mixed_code', '```rust\nfn solve() {\n    // Your implementation here\n}\n```\n'),
+            ('mixed_code', '```python\ndef solve(x):\n    # YOUR CODE HERE\n    return x\n```\n'),
+            ('javascript', 'function solve(x) {\n  // Write your code below\n  return x;\n}\n'),
+            ('csharp', 'public int Solve() { /* Implement this */ return 0; }\n'),
+            ('go', 'func Solve() int {\n    // TODO: fill in\n    return 0\n}\n'),
+            ('python', 'def solve(x):\n    # todo finish later\n    return x\n'),
+            ('cpp', 'int solve() {\n    // todo add logic\n    return 0;\n}\n'),
+            ('c', 'int solve(void) {\n    /* TODO implement */\n    return 0;\n}\n'),
+            ('mixed_code', '```python\ndef solve():\n    raise NotImplementedError("stub")\n```\n'),
+            ('mixed_code', 'Here is the outline:\n```python\ndef solve(x):\n    pass\n```\n'),
+            ('mixed_code', '```python\ndef solve(x):\n    """Docstring."""\n    ...\n```\n'),
+            ('mixed_code', 'def solve(x): pass\n'),
+            ('mixed_code', 'def solve(x): ...\n'),
+        ]
+        for lang, text in cases:
+            with self.subTest(lang=lang, text=text):
+                self.rejects(code(text, language=lang), 'code_stub')
+        # Valid non-Python and mixed_code implementations must still be accepted.
+        good_rust = code('```rust\nfn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n```\n', language='mixed_code')
+        self.assertIn(b'a + b', b.normalize(good_rust).raw)
+        good_py_fenced = code('```python\ndef add(a, b):\n    return a + b\n```\n', language='mixed_code')
+        self.assertIn(b'return a + b', b.normalize(good_py_fenced).raw)
+
     def test_static_mode_never_executes(self):
         marker=self.root/'unexpected.txt'
         row=code(f'open({str(marker)!r}, "w").write("bad")\nassert True\n')
