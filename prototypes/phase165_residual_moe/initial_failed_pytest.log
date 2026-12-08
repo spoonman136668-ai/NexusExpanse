@@ -1,0 +1,494 @@
+FFFFFFF.F                                                                [100%]
+=================================== FAILURES ===================================
+_______________ test_exact_zero_shock_wrap_and_custody[True-0.0] _______________
+
+jitter = 0.0, untied = True
+
+    @pytest.mark.parametrize('jitter',[0.,1e-3])
+    @pytest.mark.parametrize('untied',[True,False])
+    def test_exact_zero_shock_wrap_and_custody(jitter,untied):
+        torch.manual_seed(165);p=Parent(untied_readout=untied).eval();p.layers[4].ffn.tau_eval.fill_(100.)
+        before={k:v.clone() for k,v in p.state_dict().items()};m=ResidualCore(p,full=False,router_jitter=jitter).eval()
+        assert all(torch.equal(v,m.base.state_dict()[k]) for k,v in before.items())
+>       assert verify_zero_shock(p,m,[b'abc\x00.\xff',b'.'*35,b'abcdefgh'*5])==0.
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_residual_upcycler.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+residual_upcycler.py:287: in verify_zero_shock
+    a=ref.append(b);y=dst.step(b)
+                      ^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/utils/_contextlib.py:124: in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:257: in step
+    for i in range(CUT,LAYERS): upper=self._layer(i,upper)
+                                      ^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:241: in _layer
+    if i>=CUT: dense=dense+self.model.moe[i-CUT](n)[0]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1776: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1787: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ResidualMoE(
+  (router): Linear(in_features=16, out_features=8, bias=False)
+  (experts): ModuleList(
+    (0-7): 8 x Re...features=16, out_features=16, bias=False)
+      (down): Linear(in_features=16, out_features=16, bias=False)
+    )
+  )
+)
+rows = tensor([[-0.1012, -1.8781, -1.0679, -0.4217,  0.4434,  0.1821, -1.4166,  0.3079,
+         -1.2781,  1.6825, -0.0476,  1.4305,  0.1743,  0.0489,  1.4081,  0.5335]])
+
+    def forward(self, rows):
+        if rows.ndim != 2:
+            raise ValueError('routing requires a [rows,width] tensor')
+        if not rows.shape[0]:
+            zero = rows.new_zeros((), dtype=torch.float32)
+            return rows, zero, zero, rows.new_zeros((EXPERTS,), dtype=torch.long)
+        logits = self.router(rows).float()
+>       selected = logits.argsort(-1, descending=True, stable=True)[:, :TOP_K]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+
+residual_upcycler.py:62: TypeError
+______________ test_exact_zero_shock_wrap_and_custody[True-0.001] ______________
+
+jitter = 0.001, untied = True
+
+    @pytest.mark.parametrize('jitter',[0.,1e-3])
+    @pytest.mark.parametrize('untied',[True,False])
+    def test_exact_zero_shock_wrap_and_custody(jitter,untied):
+        torch.manual_seed(165);p=Parent(untied_readout=untied).eval();p.layers[4].ffn.tau_eval.fill_(100.)
+        before={k:v.clone() for k,v in p.state_dict().items()};m=ResidualCore(p,full=False,router_jitter=jitter).eval()
+        assert all(torch.equal(v,m.base.state_dict()[k]) for k,v in before.items())
+>       assert verify_zero_shock(p,m,[b'abc\x00.\xff',b'.'*35,b'abcdefgh'*5])==0.
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_residual_upcycler.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+residual_upcycler.py:287: in verify_zero_shock
+    a=ref.append(b);y=dst.step(b)
+                      ^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/utils/_contextlib.py:124: in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:257: in step
+    for i in range(CUT,LAYERS): upper=self._layer(i,upper)
+                                      ^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:241: in _layer
+    if i>=CUT: dense=dense+self.model.moe[i-CUT](n)[0]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1776: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1787: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ResidualMoE(
+  (router): Linear(in_features=16, out_features=8, bias=False)
+  (experts): ModuleList(
+    (0-7): 8 x Re...features=16, out_features=16, bias=False)
+      (down): Linear(in_features=16, out_features=16, bias=False)
+    )
+  )
+)
+rows = tensor([[-0.1012, -1.8781, -1.0679, -0.4217,  0.4434,  0.1821, -1.4166,  0.3079,
+         -1.2781,  1.6825, -0.0476,  1.4305,  0.1743,  0.0489,  1.4081,  0.5335]])
+
+    def forward(self, rows):
+        if rows.ndim != 2:
+            raise ValueError('routing requires a [rows,width] tensor')
+        if not rows.shape[0]:
+            zero = rows.new_zeros((), dtype=torch.float32)
+            return rows, zero, zero, rows.new_zeros((EXPERTS,), dtype=torch.long)
+        logits = self.router(rows).float()
+>       selected = logits.argsort(-1, descending=True, stable=True)[:, :TOP_K]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+
+residual_upcycler.py:62: TypeError
+______________ test_exact_zero_shock_wrap_and_custody[False-0.0] _______________
+
+jitter = 0.0, untied = False
+
+    @pytest.mark.parametrize('jitter',[0.,1e-3])
+    @pytest.mark.parametrize('untied',[True,False])
+    def test_exact_zero_shock_wrap_and_custody(jitter,untied):
+        torch.manual_seed(165);p=Parent(untied_readout=untied).eval();p.layers[4].ffn.tau_eval.fill_(100.)
+        before={k:v.clone() for k,v in p.state_dict().items()};m=ResidualCore(p,full=False,router_jitter=jitter).eval()
+        assert all(torch.equal(v,m.base.state_dict()[k]) for k,v in before.items())
+>       assert verify_zero_shock(p,m,[b'abc\x00.\xff',b'.'*35,b'abcdefgh'*5])==0.
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_residual_upcycler.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+residual_upcycler.py:287: in verify_zero_shock
+    a=ref.append(b);y=dst.step(b)
+                      ^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/utils/_contextlib.py:124: in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:257: in step
+    for i in range(CUT,LAYERS): upper=self._layer(i,upper)
+                                      ^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:241: in _layer
+    if i>=CUT: dense=dense+self.model.moe[i-CUT](n)[0]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1776: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1787: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ResidualMoE(
+  (router): Linear(in_features=16, out_features=8, bias=False)
+  (experts): ModuleList(
+    (0-7): 8 x Re...features=16, out_features=16, bias=False)
+      (down): Linear(in_features=16, out_features=16, bias=False)
+    )
+  )
+)
+rows = tensor([[-0.1012, -1.8781, -1.0679, -0.4217,  0.4434,  0.1821, -1.4166,  0.3079,
+         -1.2781,  1.6825, -0.0476,  1.4305,  0.1743,  0.0489,  1.4081,  0.5335]])
+
+    def forward(self, rows):
+        if rows.ndim != 2:
+            raise ValueError('routing requires a [rows,width] tensor')
+        if not rows.shape[0]:
+            zero = rows.new_zeros((), dtype=torch.float32)
+            return rows, zero, zero, rows.new_zeros((EXPERTS,), dtype=torch.long)
+        logits = self.router(rows).float()
+>       selected = logits.argsort(-1, descending=True, stable=True)[:, :TOP_K]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+
+residual_upcycler.py:62: TypeError
+_____________ test_exact_zero_shock_wrap_and_custody[False-0.001] ______________
+
+jitter = 0.001, untied = False
+
+    @pytest.mark.parametrize('jitter',[0.,1e-3])
+    @pytest.mark.parametrize('untied',[True,False])
+    def test_exact_zero_shock_wrap_and_custody(jitter,untied):
+        torch.manual_seed(165);p=Parent(untied_readout=untied).eval();p.layers[4].ffn.tau_eval.fill_(100.)
+        before={k:v.clone() for k,v in p.state_dict().items()};m=ResidualCore(p,full=False,router_jitter=jitter).eval()
+        assert all(torch.equal(v,m.base.state_dict()[k]) for k,v in before.items())
+>       assert verify_zero_shock(p,m,[b'abc\x00.\xff',b'.'*35,b'abcdefgh'*5])==0.
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_residual_upcycler.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+residual_upcycler.py:287: in verify_zero_shock
+    a=ref.append(b);y=dst.step(b)
+                      ^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/utils/_contextlib.py:124: in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:257: in step
+    for i in range(CUT,LAYERS): upper=self._layer(i,upper)
+                                      ^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:241: in _layer
+    if i>=CUT: dense=dense+self.model.moe[i-CUT](n)[0]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1776: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1787: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ResidualMoE(
+  (router): Linear(in_features=16, out_features=8, bias=False)
+  (experts): ModuleList(
+    (0-7): 8 x Re...features=16, out_features=16, bias=False)
+      (down): Linear(in_features=16, out_features=16, bias=False)
+    )
+  )
+)
+rows = tensor([[-0.1012, -1.8781, -1.0679, -0.4217,  0.4434,  0.1821, -1.4166,  0.3079,
+         -1.2781,  1.6825, -0.0476,  1.4305,  0.1743,  0.0489,  1.4081,  0.5335]])
+
+    def forward(self, rows):
+        if rows.ndim != 2:
+            raise ValueError('routing requires a [rows,width] tensor')
+        if not rows.shape[0]:
+            zero = rows.new_zeros((), dtype=torch.float32)
+            return rows, zero, zero, rows.new_zeros((EXPERTS,), dtype=torch.long)
+        logits = self.router(rows).float()
+>       selected = logits.argsort(-1, descending=True, stable=True)[:, :TOP_K]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+
+residual_upcycler.py:62: TypeError
+____________________________ test_prefix100[dtype0] ____________________________
+
+dtype = torch.float32
+
+    @pytest.mark.parametrize('dtype',[torch.float32,torch.bfloat16])
+    def test_prefix100(dtype):
+        torch.manual_seed(166);m=ResidualCore(Parent(),full=False).eval()
+        # Nonzero motif and expert output exercise the real causal path.
+        with torch.no_grad():
+            m.motif.kernel.normal_(std=.01)
+            for r in m.moe:
+                for e in r.experts:e.down.weight.normal_(std=.01)
+        rng=random.Random(166)
+        for i in range(100):
+            p=bytes(rng.randrange(256) for _ in range(1+i%5));s=bytes(rng.randrange(256) for _ in range(3))
+>           assert torch.equal(Session(m,kv_dtype=dtype).prefill(p),Session(m,kv_dtype=dtype).prefill(p+s)[:len(p)])
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_residual_upcycler.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+residual_upcycler.py:264: in prefill
+    return torch.stack([self.step(b) for b in raw])
+                        ^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/utils/_contextlib.py:124: in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:257: in step
+    for i in range(CUT,LAYERS): upper=self._layer(i,upper)
+                                      ^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:241: in _layer
+    if i>=CUT: dense=dense+self.model.moe[i-CUT](n)[0]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1776: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1787: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ResidualMoE(
+  (router): Linear(in_features=16, out_features=8, bias=False)
+  (experts): ModuleList(
+    (0-7): 8 x Re...features=16, out_features=16, bias=False)
+      (down): Linear(in_features=16, out_features=16, bias=False)
+    )
+  )
+)
+rows = tensor([[-1.3507, -0.0146, -0.6259, -0.9144, -0.1066, -0.3817,  0.2199, -0.6768,
+          0.8293, -0.7485,  0.6393,  1.6484, -0.9553,  0.1055,  2.6267, -0.2946]])
+
+    def forward(self, rows):
+        if rows.ndim != 2:
+            raise ValueError('routing requires a [rows,width] tensor')
+        if not rows.shape[0]:
+            zero = rows.new_zeros((), dtype=torch.float32)
+            return rows, zero, zero, rows.new_zeros((EXPERTS,), dtype=torch.long)
+        logits = self.router(rows).float()
+>       selected = logits.argsort(-1, descending=True, stable=True)[:, :TOP_K]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+
+residual_upcycler.py:62: TypeError
+____________________________ test_prefix100[dtype1] ____________________________
+
+dtype = torch.bfloat16
+
+    @pytest.mark.parametrize('dtype',[torch.float32,torch.bfloat16])
+    def test_prefix100(dtype):
+        torch.manual_seed(166);m=ResidualCore(Parent(),full=False).eval()
+        # Nonzero motif and expert output exercise the real causal path.
+        with torch.no_grad():
+            m.motif.kernel.normal_(std=.01)
+            for r in m.moe:
+                for e in r.experts:e.down.weight.normal_(std=.01)
+        rng=random.Random(166)
+        for i in range(100):
+            p=bytes(rng.randrange(256) for _ in range(1+i%5));s=bytes(rng.randrange(256) for _ in range(3))
+>           assert torch.equal(Session(m,kv_dtype=dtype).prefill(p),Session(m,kv_dtype=dtype).prefill(p+s)[:len(p)])
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_residual_upcycler.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+residual_upcycler.py:264: in prefill
+    return torch.stack([self.step(b) for b in raw])
+                        ^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/utils/_contextlib.py:124: in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:257: in step
+    for i in range(CUT,LAYERS): upper=self._layer(i,upper)
+                                      ^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:241: in _layer
+    if i>=CUT: dense=dense+self.model.moe[i-CUT](n)[0]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1776: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1787: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ResidualMoE(
+  (router): Linear(in_features=16, out_features=8, bias=False)
+  (experts): ModuleList(
+    (0-7): 8 x Re...features=16, out_features=16, bias=False)
+      (down): Linear(in_features=16, out_features=16, bias=False)
+    )
+  )
+)
+rows = tensor([[-1.3511, -0.0156, -0.6264, -0.9148, -0.1063, -0.3802,  0.2178, -0.6757,
+          0.8285, -0.7473,  0.6391,  1.6475, -0.9568,  0.1069,  2.6276, -0.2930]])
+
+    def forward(self, rows):
+        if rows.ndim != 2:
+            raise ValueError('routing requires a [rows,width] tensor')
+        if not rows.shape[0]:
+            zero = rows.new_zeros((), dtype=torch.float32)
+            return rows, zero, zero, rows.new_zeros((EXPERTS,), dtype=torch.long)
+        logits = self.router(rows).float()
+>       selected = logits.argsort(-1, descending=True, stable=True)[:, :TOP_K]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+
+residual_upcycler.py:62: TypeError
+_____________________ test_checkpoint_gradient_equivalence _____________________
+
+    def test_checkpoint_gradient_equivalence():
+        torch.manual_seed(165);a=ResidualCore(Parent(),full=False,router_jitter=.001).train();b=deepcopy(a);b.grad_checkpoint=True
+        ids=torch.tensor([list(b'a.b.c.d.'),list(b'abcdefgh')]);labels=(ids+1)%256
+>       x,counts=a.loss(ids,labels);y,other=b.loss(ids,labels);assert torch.equal(x,y) and torch.equal(counts,other)
+                 ^^^^^^^^^^^^^^^^^^
+
+test_residual_upcycler.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+residual_upcycler.py:185: in loss
+    logits,b,z,counts,native_aux = self(ids,targets,return_native_aux=True)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1776: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1787: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:171: in forward
+    upper,b,z,c = checkpoint(fn,upper,upper_mask,valid,use_reentrant=False) if self.grad_checkpoint else fn(upper,upper_mask,valid)
+                                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:133: in _upper
+    delta, balance, z, counts = router(normalized[select])
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1776: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1787: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ResidualMoE(
+  (router): Linear(in_features=16, out_features=8, bias=False)
+  (experts): ModuleList(
+    (0-7): 8 x Re...features=16, out_features=16, bias=False)
+      (down): Linear(in_features=16, out_features=16, bias=False)
+    )
+  )
+)
+rows = tensor([[-0.6250, -1.2777, -0.4965, -1.0279, -0.0750, -0.2545, -1.4934,  0.1379,
+         -1.3964,  1.6045,  0.7247,  ...22,
+         -0.4317, -1.6310,  1.4186,  1.5233, -1.3805, -1.0033,  0.7509, -0.2347]],
+       grad_fn=<IndexBackward0>)
+
+    def forward(self, rows):
+        if rows.ndim != 2:
+            raise ValueError('routing requires a [rows,width] tensor')
+        if not rows.shape[0]:
+            zero = rows.new_zeros((), dtype=torch.float32)
+            return rows, zero, zero, rows.new_zeros((EXPERTS,), dtype=torch.long)
+        logits = self.router(rows).float()
+>       selected = logits.argsort(-1, descending=True, stable=True)[:, :TOP_K]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+
+residual_upcycler.py:62: TypeError
+_____________________ test_optimizer_hook_and_router_stats _____________________
+
+    def test_optimizer_hook_and_router_stats():
+        m=ResidualCore(Parent(),full=False,router_jitter=.001).train();m.grad_checkpoint=True
+        ids=torch.full((2,8),ord('.'),dtype=torch.long);opt=m.optimizer(lr=.001,factory=partial_sgd)
+>       loss,counts=m.loss(ids,(ids+1)%256);assert counts.shape==(12,8) and (counts.sum(1)==32).all()
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+test_residual_upcycler.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+residual_upcycler.py:185: in loss
+    logits,b,z,counts,native_aux = self(ids,targets,return_native_aux=True)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1776: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1787: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:171: in forward
+    upper,b,z,c = checkpoint(fn,upper,upper_mask,valid,use_reentrant=False) if self.grad_checkpoint else fn(upper,upper_mask,valid)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/_compile.py:54: in inner
+    return disable_fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/_dynamo/eval_frame.py:1181: in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/utils/checkpoint.py:512: in checkpoint
+    ret = function(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+residual_upcycler.py:133: in _upper
+    delta, balance, z, counts = router(normalized[select])
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1776: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/pyvenv/lib/python3.13/site-packages/torch/nn/modules/module.py:1787: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ResidualMoE(
+  (router): Linear(in_features=16, out_features=8, bias=False)
+  (experts): ModuleList(
+    (0-7): 8 x Re...features=16, out_features=16, bias=False)
+      (down): Linear(in_features=16, out_features=16, bias=False)
+    )
+  )
+)
+rows = tensor([[ 2.3890e-01, -6.9242e-01,  5.8580e-01,  3.2186e-01, -9.0306e-01,
+         -9.9975e-01, -1.5849e+00,  2.8598e-...      9.4670e-01, -1.0510e+00, -7.1216e-01,  6.1200e-01,  2.4762e+00,
+         -5.4943e-01]], grad_fn=<IndexBackward0>)
+
+    def forward(self, rows):
+        if rows.ndim != 2:
+            raise ValueError('routing requires a [rows,width] tensor')
+        if not rows.shape[0]:
+            zero = rows.new_zeros((), dtype=torch.float32)
+            return rows, zero, zero, rows.new_zeros((EXPERTS,), dtype=torch.long)
+        logits = self.router(rows).float()
+>       selected = logits.argsort(-1, descending=True, stable=True)[:, :TOP_K]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+
+residual_upcycler.py:62: TypeError
+=========================== short test summary info ============================
+FAILED test_residual_upcycler.py::test_exact_zero_shock_wrap_and_custody[True-0.0] - TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+FAILED test_residual_upcycler.py::test_exact_zero_shock_wrap_and_custody[True-0.001] - TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+FAILED test_residual_upcycler.py::test_exact_zero_shock_wrap_and_custody[False-0.0] - TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+FAILED test_residual_upcycler.py::test_exact_zero_shock_wrap_and_custody[False-0.001] - TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+FAILED test_residual_upcycler.py::test_prefix100[dtype0] - TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+FAILED test_residual_upcycler.py::test_prefix100[dtype1] - TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+FAILED test_residual_upcycler.py::test_checkpoint_gradient_equivalence - TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+FAILED test_residual_upcycler.py::test_optimizer_hook_and_router_stats - TypeError: argsort() takes from 1 to 0 positional arguments but 1 were given
+8 failed, 1 passed in 3.17s

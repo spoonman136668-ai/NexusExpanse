@@ -1,0 +1,96 @@
+{
+  "fixture": "random full-width native-interface model, not native checkpoint",
+  "parameters": {
+    "base": 123262481,
+    "total": 324702737
+  },
+  "fp32_step0_max_abs_logit_diff": 0.0,
+  "probe_bytes": 3,
+  "context": 2048,
+  "analytical_vram": {
+    "384": {
+      "adamw": {
+        "parameters": 1298810948,
+        "gradients": 1298810948,
+        "optimizer_moments": 2597621896,
+        "bf16_casts": 649405474,
+        "lower_activations": 452984832,
+        "upper_checkpoint_inputs": 18874368,
+        "upper_recompute": 251658240,
+        "attention": 37748736,
+        "reserve": 1073741824,
+        "total_bytes": 7679657266,
+        "total_mib": 7323.891893386841
+      },
+      "ideal_8bit": {
+        "parameters": 1298810948,
+        "gradients": 1298810948,
+        "optimizer_moments": 649405474,
+        "bf16_casts": 649405474,
+        "lower_activations": 452984832,
+        "upper_checkpoint_inputs": 18874368,
+        "upper_recompute": 251658240,
+        "attention": 37748736,
+        "reserve": 1073741824,
+        "total_bytes": 5731440844,
+        "total_mib": 5465.927928924561
+      }
+    },
+    "512": {
+      "adamw": {
+        "parameters": 1298810948,
+        "gradients": 1298810948,
+        "optimizer_moments": 2597621896,
+        "bf16_casts": 649405474,
+        "lower_activations": 603979776,
+        "upper_checkpoint_inputs": 25165824,
+        "upper_recompute": 335544320,
+        "attention": 67108864,
+        "reserve": 1073741824,
+        "total_bytes": 7950189874,
+        "total_mib": 7581.891893386841
+      },
+      "ideal_8bit": {
+        "parameters": 1298810948,
+        "gradients": 1298810948,
+        "optimizer_moments": 649405474,
+        "bf16_casts": 649405474,
+        "lower_activations": 603979776,
+        "upper_checkpoint_inputs": 25165824,
+        "upper_recompute": 335544320,
+        "attention": 67108864,
+        "reserve": 1073741824,
+        "total_bytes": 6001973452,
+        "total_mib": 5723.927928924561
+      }
+    },
+    "1024": {
+      "adamw": {
+        "parameters": 1298810948,
+        "gradients": 1298810948,
+        "optimizer_moments": 2597621896,
+        "bf16_casts": 649405474,
+        "lower_activations": 1207959552,
+        "upper_checkpoint_inputs": 50331648,
+        "upper_recompute": 671088640,
+        "attention": 268435456,
+        "reserve": 1073741824,
+        "total_bytes": 9116206386,
+        "total_mib": 8693.89189338684
+      },
+      "ideal_8bit": {
+        "parameters": 1298810948,
+        "gradients": 1298810948,
+        "optimizer_moments": 649405474,
+        "bf16_casts": 649405474,
+        "lower_activations": 1207959552,
+        "upper_checkpoint_inputs": 50331648,
+        "upper_recompute": 671088640,
+        "attention": 268435456,
+        "reserve": 1073741824,
+        "total_bytes": 7167989964,
+        "total_mib": 6835.927928924561
+      }
+    }
+  }
+}

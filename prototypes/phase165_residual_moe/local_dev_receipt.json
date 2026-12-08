@@ -1,0 +1,56 @@
+{
+  "schema": "nexus.phase165.residual.local-dev.v1",
+  "source_commit": "f2be574d721b4e677d3d2fe2eeaa585c3e0ef032",
+  "source_tree": "53fd3de56a1a3ec968eeaa9b1a1210b7f8f5c0dc",
+  "prototype_commit": "86712dc20e22fd0ca21007e8245ec713696e0b2b",
+  "prototype_head_readback": "b8a01b008ad9886378961431275e35b4d1661a08",
+  "candidate_commit": null,
+  "branch_created": false,
+  "python": "3.13.5",
+  "torch": "2.10.0+cpu",
+  "pytest": "9.0.2",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cuda_available": false,
+  "fixture_pytest": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 10.42,
+    "warnings_as_errors": true
+  },
+  "router": {
+    "seeds_passed": 5,
+    "seeds_total": 5,
+    "steps_per_seed": 50,
+    "min_share": 0.05118110403418541,
+    "max_share": 0.24015748500823975
+  },
+  "full_width_fixture": {
+    "parameters": 324702737,
+    "probe_bytes": 3,
+    "fp32_max_abs_logit_diff": 0.0
+  },
+  "native_checkpoint": "UNVERIFIED",
+  "native_donor_guard": "UNVERIFIED",
+  "repo_full_regression": "NOT_RUN",
+  "target_gpu": "NOT_RUN",
+  "engineering": "PASS_LOCAL_FIXTURES_ONLY",
+  "scientific": "UNVERIFIED",
+  "deployment": "NOT_PERFORMED",
+  "sha256": {
+    "residual_upcycler.py": "e81124240acf3d539c3ac51af91e55346ca85360cc643ab730d2518cfd95545d",
+    "residual_snapshot.py": "6e8cb122c124169a41a91476cfdd5bf69d49ea9e4de06e329b1476424b65a252",
+    "upcycle_cli.py": "11ed322f3c8ae38708f527659d1196d8c59d46a0a8e0f7168001ce7e34c59ce5",
+    "native_integration_gate.py": "e21b45ee5cd3135993456bb7570bda6a4366e94ec50467a6796315ba2f542e14",
+    "gpu_memory_gate.py": "e23618b776a57f9c4f4675aadff8d5a81bbe0021abb53561e228fad289b208cf",
+    "test_residual_upcycler.py": "05d67a2ee8b22c38a213badc9580719ce51216abb1d13211b12c44fa8cadacb3",
+    "test_residual_snapshot_dev.py": "337f786490ecc26fa6701fcc74ce05086bfe30d6d1c71c26675fc0449464008d",
+    "router_health_dev.py": "04f59b0ca2cf1839cec023d526a8aa46bbb911387225fd7bdd79b6de8c737337",
+    "full_width_fixture_dev.py": "9f53295a3e9a46befcc45b1e03419207bcff670c9ff313845362a2770a9fbbc2",
+    "dev_fixtures/snapshot_quant.py": "d701166a135a1b0abcf139de04cd302920df30cae725a37beb5dbb1307515ebb",
+    "RESIDUAL_DEV_PROTOCOL.md": "9092da523573794add17f204c48f577f4353f29ec861c465ac2c942097b7971b",
+    "final_fixture_pytest.log": "7e08ab41d14cd286bf7b1c878d301f3dc86633d5f54ac2947b0ebdd330e380d7",
+    "router_health_dev.log": "c6f904921d04fa7ec8ff0dbf22e5006563137520356fc13067076490f57d673f",
+    "full_width_fixture.json": "f7d98a767ba48d3ce6e688a95c0669c8b84fc3e36295076005c90eab4b40b8e2"
+  }
+}
