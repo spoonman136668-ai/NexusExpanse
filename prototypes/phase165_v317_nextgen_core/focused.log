@@ -1,0 +1,8 @@
+..................                                                       [100%]
+============================= slowest 5 durations ==============================
+7.75s call     test_nextgen_core.py::test_prefix100
+1.87s call     test_nextgen_core.py::test_snapshot
+1.48s call     test_nextgen_core.py::test_native_radix[128]
+1.15s setup    test_nextgen_core.py::test_prefix100
+1.10s call     test_nextgen_core.py::test_native_radix[64]
+18 passed, 1 deselected in 16.89s

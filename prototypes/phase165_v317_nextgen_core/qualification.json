@@ -1,0 +1,99 @@
+{
+  "schema": "nexus.phase165.standalone.cpu.v1",
+  "repo": "spoonman136668-ai/NexusExpanse",
+  "delivery": "standalone ZIP; no git writes",
+  "source_pins": {
+    "main": {
+      "commit": "6add32128306c4bfed0f84473e002e57605a5d7b",
+      "tree": "24f996959a4ca092b942113bae9116fdc3ada3ff"
+    },
+    "phase71": {
+      "commit": "f2be574d721b4e677d3d2fe2eeaa585c3e0ef032",
+      "tree": "53fd3de56a1a3ec968eeaa9b1a1210b7f8f5c0dc"
+    },
+    "phase78b": {
+      "commit": "25e2ad46d1c22985653cb4abca13ed84c1da2baf",
+      "tree": "280b8ddb077d8bc7d663be240e306aac70c96711",
+      "observed_branch_head": "f7b36ff6477617cfcc55d7f78de40ad18ebf6eca"
+    },
+    "prototypes": {
+      "commit": "48ed435dbe43eec86935ffbe778b95c970f231ef",
+      "tree": "842df52b0460ca0cfcee325c90fa66b8c31d3464",
+      "combined_status": "pending; no statuses"
+    },
+    "phase161": {
+      "commit": "3815e3ad37a5d543023d613de1a7cab5a9a15776",
+      "tree": "ace814a3455527aef5abcd38d737aab669e7de16",
+      "path": "prototypes/phase161_radix_kv_prefix_cache/radix_kv_prefix_cache.py",
+      "git_blob_sha": "bec898d58ea1d20bae73e7dbb3406f198976ad7b"
+    }
+  },
+  "environment": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+    "torch": "2.10.0+cpu",
+    "pytest": "9.0.2",
+    "cpu": "AMD EPYC 9V74",
+    "threads": 1,
+    "max_process_rss_kib": 3389436
+  },
+  "tests": {
+    "command": "pytest -q --durations=10",
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "pytest_seconds": 63.75,
+    "wall_seconds": 67.89,
+    "focused_passed": 18,
+    "focused_seconds": 16.89,
+    "full_size_test_seconds": 41.84,
+    "full_width_wrap_seconds": 4.93
+  },
+  "gates": {
+    "prefix100_reduced_width_max_diff": 0.0,
+    "prefix100_full_width_one_byte_prefix_max_diff": 0.0,
+    "static_dynamic_wrap_reduced_and_full_width_context8_max_diff": 0.0,
+    "radix_restore_full_width64_reduced64_128_max_diff": 0.0,
+    "motif_zero_init_shock_full_and_reduced_max_diff": 0.0,
+    "int8_quantized_reference_restore_max_diff": 0.0,
+    "int8_repack_full_and_reduced_exact": true,
+    "donor_forward_calls": 0,
+    "donor_calls_basis": "standalone implementation has no donor execution interface or dependencies; native runtime guard not exercised",
+    "budget": {
+      "total_params": 324383233,
+      "active_params_boundary": 135639553,
+      "shared_params": 72724993,
+      "expert_params_per_route_index": 31457280,
+      "static_bf16_kv_bytes": 251658240,
+      "logical_bf16_kv_bytes": 125829120,
+      "radix_aligned_bytes_per_byte": 67584,
+      "batch": 1,
+      "seq": 384,
+      "persistent_bytes": 6163281427,
+      "activation_bytes": 2566914048,
+      "attention_score_bytes": 141557760,
+      "reserve_bytes": 1073741824,
+      "estimated_training_mib": 9484.763201713562,
+      "training_budget_mib": 10240
+    }
+  },
+  "full_size_snapshot": {
+    "bytes": 324436149,
+    "sha256": "8b50fde75e8b5222b7a4ef0e8706b800242c29a0aebfc60ac8fadd2dde09804b",
+    "repacked_sha256": "8b50fde75e8b5222b7a4ef0e8706b800242c29a0aebfc60ac8fadd2dde09804b",
+    "included_in_zip": false
+  },
+  "engineering": "PASS_STANDALONE_CPU_ONLY",
+  "scientific": "UNVERIFIED",
+  "deployment": "NOT_PERFORMED",
+  "feedback": "https://github.com/spoonman136668-ai/Mind-Palace/issues/415#issuecomment-7513642410",
+  "source_sha256": {
+    "nextgen_core.py": "b50f20bcdbd46affc43a7ceba319bc0d50251ca6aabd72757e34ca664e951302",
+    "radix_adapter.py": "d407480c6f10a80ddd1fdd20f4f42b7554f76f74e8b45ef1d1515af378333b7a",
+    "radix_kv_prefix_cache.py": "6b1f1d60adff49ac40540226ecbe7158d6f96e96fb7700af7fb899e722c872ca",
+    "snapshot.py": "425da2ee714a102beccdf662db42bf32d1aa93ef402f570e074e14d094ef18aa",
+    "test_nextgen_core.py": "93c58b32c0d330f29dc1f664f86534f136351fad0c080146d1ab01609ad22b59"
+  },
+  "log_sha256": "54ca1887680ddbd894b09c9a386882cae6498b4f9e2cfe28e897e75b6b1a00da"
+}

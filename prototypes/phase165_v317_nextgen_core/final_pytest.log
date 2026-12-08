@@ -1,0 +1,36 @@
+....................                                                     [100%]
+============================= slowest 10 durations =============================
+41.84s call     test_nextgen_core.py::test_full_size_snapshot_and_replay
+7.89s call     test_nextgen_core.py::test_prefix100
+4.93s call     test_nextgen_core.py::test_full_width_ring_wrap
+1.93s call     test_nextgen_core.py::test_snapshot
+1.69s call     test_nextgen_core.py::test_native_radix[128]
+0.99s call     test_nextgen_core.py::test_native_radix[64]
+0.70s setup    test_nextgen_core.py::test_prefix100
+0.65s call     test_nextgen_core.py::test_ring_wrap[                                             ]
+0.48s call     test_nextgen_core.py::test_ring_wrap[\x00\xff \n\x00\xff \n\x00\xff \n\x00\xff \n\x00\xff \n\x00\xff \n\x00\xff \n\x00\xff \n\x00\xff \n\x00\xff \n\x00\xff \n\x00\xff \n\x00\xff \n\x00\xff \n\x00\xff \n]
+0.35s call     test_nextgen_core.py::test_ring_wrap[\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f !"#$%&'()*+,-./01]
+20 passed in 63.75s (0:01:03)
+	Command being timed: "pytest -q --durations=10"
+	User time (seconds): 50.92
+	System time (seconds): 17.75
+	Percent of CPU this job got: 101%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:07.89
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3389436
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 14197441
+	Voluntary context switches: 7378
+	Involuntary context switches: 1136
+	Swaps: 0
+	File system inputs: 1276976
+	File system outputs: 1269336
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
