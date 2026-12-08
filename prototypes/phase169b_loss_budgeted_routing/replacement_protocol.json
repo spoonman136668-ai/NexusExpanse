@@ -1,0 +1,123 @@
+{
+  "phase": "169B",
+  "original_protocol_sha256": "e26bd40519caa518013dd0673d5a4f869e91b9b4adb46f790faa201dcc90250c",
+  "original_partial_results_sha256": "a54ae9a037f762998c93d2ae8839f06ffe2b2ef2c23232ac09fc02bcbe5ef7b8",
+  "interrupted_receipt_sha256": "be53eb71b5b4f3d989013bf9a385dbe245a4eb458ffae5e653dcd593028822f0",
+  "original_archive_sha256": "b212a9ed6577253fdf5007beaa0e2d5e315d8121c3b9899072544725909bfe83",
+  "replacement_seed": 16916,
+  "replaces_interrupted_seed": 16912,
+  "effective_seeds": [
+    16911,
+    16913,
+    16914,
+    16915,
+    16916
+  ],
+  "change": "seed substitution only; no changes to experiment source, metrics, budgets, or gate thresholds",
+  "corpus": {
+    "train/Code": {
+      "sha256": "93ee22063893b31aa8b656a887d4479e6a8fc28fb0d1c6102f54f2cf66ae7c5f",
+      "records": 320,
+      "bytes": 20480
+    },
+    "train/Math": {
+      "sha256": "2bf268f3aa541c2daa754b6d6cc6ec0342e190637a19e359746263d298c9ad44",
+      "records": 160,
+      "bytes": 10240
+    },
+    "train/Prose": {
+      "sha256": "4009d8af69892c5a9b08e1fe14212fa452cab0e47b01449ebd5c6a2d85b4d01c",
+      "records": 320,
+      "bytes": 20480
+    },
+    "train/Structured/JSON": {
+      "sha256": "fae796a44f4693ba3955fe9bf88b253911a6a9fa7c21a4edbfc46850b81f1265",
+      "records": 320,
+      "bytes": 20480
+    },
+    "train/CSV-unseen": {
+      "sha256": "dd99bf6d77d729117f98e52ddab30616e3359b3a2b485dbdf6cb3d994aad38f8",
+      "records": 320,
+      "bytes": 20480
+    },
+    "train/Anchor": {
+      "sha256": "3f35a77d73c5fc64a4cfec9fbd445d5875ab14cc6e83e6b14a57f7b1543b1393",
+      "records": 480,
+      "bytes": 30720
+    },
+    "cal/Code": {
+      "sha256": "0fe8876e320f0c6593b1c6fd5b30feb13af39a85407b7b722d40f805d0587535",
+      "records": 64,
+      "bytes": 4096
+    },
+    "cal/Math": {
+      "sha256": "aef8fc37c05270385b23edd2956ffd29fd09f7eeff4478cf785c2864f09b5fa9",
+      "records": 64,
+      "bytes": 4096
+    },
+    "cal/Prose": {
+      "sha256": "bd829284fbfe275729569d930bb8af7242af88b5d1ee3c62990186116fab35d5",
+      "records": 64,
+      "bytes": 4096
+    },
+    "cal/Structured/JSON": {
+      "sha256": "5e220d1f0effa4703c8ef8cef3416f48c3cc254997d0f36ada4e31e70efe86e5",
+      "records": 64,
+      "bytes": 4096
+    },
+    "cal/CSV-unseen": {
+      "sha256": "4ef193c6598b3bd265adf766880ce5f887954dc56993f2b5ff5012ca95e226e1",
+      "records": 64,
+      "bytes": 4096
+    },
+    "cal/Anchor": {
+      "sha256": "691125fce2f5b08f05744c97e58c4371c1d0484f6ecd8fcd4dc3753133c1b135",
+      "records": 64,
+      "bytes": 4096
+    },
+    "test/Code": {
+      "sha256": "769ca27ba55032db32c5c9ed48c0a60beedc5ffd25095f6c7eb32d65f1decb1b",
+      "records": 96,
+      "bytes": 6144
+    },
+    "test/Math": {
+      "sha256": "bc398d4baa9f9ee8a3b7ac8700522cfd3d7bc6b1adad4069685d2794a6f7d066",
+      "records": 96,
+      "bytes": 6144
+    },
+    "test/Prose": {
+      "sha256": "61832e9fc80845ab4278b3606971c261136c0313c6f450b2ed13bf58923bd6d8",
+      "records": 96,
+      "bytes": 6144
+    },
+    "test/Structured/JSON": {
+      "sha256": "36870efca47469d5ffc5c9d8099932cd0a394cdba877b758821a65695fff0489",
+      "records": 96,
+      "bytes": 6144
+    },
+    "test/CSV-unseen": {
+      "sha256": "9e14741e160b8f10bb5b14cac15babf0d29cbddadd2a8e5f4915fed491e6ee4f",
+      "records": 96,
+      "bytes": 6144
+    },
+    "test/Anchor": {
+      "sha256": "d29362940d92688bd511320e38899e1dff09d43c2be93b2d4fd5e84abbbe2aa9",
+      "records": 96,
+      "bytes": 6144
+    },
+    "risk_cal/Anchor": {
+      "sha256": "431dabb0ce1e805cdb4efb0c1ae73245a49111f09fe5c33ed6809ff4102b0384",
+      "records": 1024,
+      "bytes": 65536
+    }
+  },
+  "source_sha256": {
+    "loss_budgeted_router.py": "d5e0397104370205a7f0888a8e952c328472bb31757f8b2d584e35076b74860e",
+    "phase169_reference.py": "237f891753e5a42c607dabd4bd5eb011efd69ee1a1771e83fa6204a01fd5bb0c",
+    "test_loss_budgeted_router.py": "749c955d6e6a2ebcd111cdf3049901306bc100992612d82a18e193690009c4db",
+    "test_phase169_reference.py": "e02f5b81f7031529386047baa0740b103cf3bce6a0f8854896866e0057628b3c"
+  },
+  "torch_version": "2.10.0+cpu",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "wrapper_sha256": "e6dfa6d2c8944309743f42b4eeb1becdf3490282c9b9c6c993339b4a3e0bbd5c"
+}

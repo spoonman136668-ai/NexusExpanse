@@ -1,0 +1,296 @@
+{
+  "seed": 16913,
+  "domains": {
+    "Code": {
+      "base": 1.75788019602883,
+      "mean_merge": 2.0011533359819484,
+      "oracle": 1.6798400318658413,
+      "modular": 1.6798400318658413,
+      "routing_accuracy": 1.0,
+      "after_fifth": 1.6798400318658413,
+      "routing_accuracy_after_fifth": 1.0,
+      "swap_drift": 0.0,
+      "oracle_gain": 0.07804016416298865,
+      "retention": 1.0,
+      "interference": 0.0
+    },
+    "Math": {
+      "base": 2.5574448307973796,
+      "mean_merge": 2.638711117094253,
+      "oracle": 2.3432018525460707,
+      "modular": 2.3432018525460707,
+      "routing_accuracy": 1.0,
+      "after_fifth": 2.3432018525460707,
+      "routing_accuracy_after_fifth": 1.0,
+      "swap_drift": 0.0,
+      "oracle_gain": 0.2142429782513089,
+      "retention": 1.0,
+      "interference": 0.0
+    },
+    "Prose": {
+      "base": 0.7934938967669241,
+      "mean_merge": 0.8617597844940719,
+      "oracle": 0.7705689807986805,
+      "modular": 0.771233468929321,
+      "routing_accuracy": 0.9895833134651184,
+      "after_fifth": 0.771233468929321,
+      "routing_accuracy_after_fifth": 0.9895833134651184,
+      "swap_drift": 0.0,
+      "oracle_gain": 0.02292491596824353,
+      "retention": 0.971014588164208,
+      "interference": 0.0006644881306404615
+    },
+    "Structured/JSON": {
+      "base": 1.6104979645140998,
+      "mean_merge": 1.9667153524177579,
+      "oracle": 1.5618621603080158,
+      "modular": 1.5618621603080158,
+      "routing_accuracy": 1.0,
+      "after_fifth": 1.5618621603080158,
+      "routing_accuracy_after_fifth": 1.0,
+      "swap_drift": 0.0,
+      "oracle_gain": 0.04863580420608393,
+      "retention": 1.0,
+      "interference": 0.0
+    },
+    "Anchor": {
+      "base": 0.8707886388964091,
+      "mean_merge": 1.0476129084227603,
+      "oracle": 0.8707886388964091,
+      "modular": 0.8708377577975204,
+      "routing_accuracy": 0.96875,
+      "after_fifth": 0.8708377577975204,
+      "routing_accuracy_after_fifth": 0.96875,
+      "swap_drift": 0.0
+    }
+  },
+  "fifth": {
+    "base": 5.838398471285744,
+    "oracle": 4.066889206956857,
+    "modular": 4.066889206956857,
+    "routing_accuracy": 1.0
+  },
+  "admissions": [
+    {
+      "threshold": 0.526573121547699,
+      "ramp": 0.05,
+      "individual_positive_damage": 0.0,
+      "estimated_positive_damage": 0.0,
+      "estimated_incremental_positive_damage": 0.0,
+      "cal_specialist_gain": 0.08309040700232331,
+      "candidates": 36,
+      "admitted": true,
+      "actual_incremental_positive_damage": 0.0,
+      "actual_positive_damage": 0.0
+    },
+    {
+      "threshold": 0.5456181764602661,
+      "ramp": 0.05,
+      "individual_positive_damage": 0.0,
+      "estimated_positive_damage": 0.0,
+      "estimated_incremental_positive_damage": 0.0,
+      "cal_specialist_gain": 0.18636339947172187,
+      "candidates": 36,
+      "admitted": true,
+      "actual_incremental_positive_damage": 0.0,
+      "actual_positive_damage": 0.0
+    },
+    {
+      "threshold": 0.5123867988586426,
+      "ramp": 0.025,
+      "individual_positive_damage": 0.00012996994404009682,
+      "estimated_positive_damage": 0.00012996994404009682,
+      "estimated_incremental_positive_damage": 0.00012996994404009682,
+      "cal_specialist_gain": 0.010904571404684607,
+      "candidates": 36,
+      "admitted": true,
+      "actual_incremental_positive_damage": 0.00012996994404009682,
+      "actual_positive_damage": 0.00012996994404009682
+    },
+    {
+      "threshold": 0.26065874099731445,
+      "ramp": 0.05,
+      "individual_positive_damage": 0.0,
+      "estimated_positive_damage": 0.00012996994404009682,
+      "estimated_incremental_positive_damage": 0.0,
+      "cal_specialist_gain": 0.04979762535790645,
+      "candidates": 36,
+      "admitted": true,
+      "actual_incremental_positive_damage": 0.0,
+      "actual_positive_damage": 0.00012996994404009682
+    },
+    {
+      "threshold": 0.3110220432281494,
+      "ramp": 0.05,
+      "individual_positive_damage": 0.0,
+      "estimated_positive_damage": 0.00012996994404009682,
+      "estimated_incremental_positive_damage": 0.0,
+      "cal_specialist_gain": 1.8932463332687095,
+      "candidates": 36,
+      "admitted": true,
+      "actual_incremental_positive_damage": 0.0,
+      "actual_positive_damage": 0.00012996994404009682
+    }
+  ],
+  "hard_router_before": {
+    "Code": 1.6798400318658413,
+    "Math": 2.3432018525460707,
+    "Prose": 0.771233468929321,
+    "Structured/JSON": 1.5618621603080158,
+    "Anchor": 0.882907993877785
+  },
+  "hard_router_after": {
+    "Code": 1.6798400318658413,
+    "Math": 2.3432018525460707,
+    "Prose": 0.771233468929321,
+    "Structured/JSON": 1.5618621603080158,
+    "CSV-unseen": 4.066889206956857,
+    "Anchor": 0.92040784994045
+  },
+  "gates": {
+    "base_immutable": true,
+    "bank_immutable": true,
+    "int8_replay": true,
+    "prefix100": true,
+    "remove_replay": true,
+    "keys_immutable": true,
+    "math_exposure_cap": true,
+    "oracle_gain_positive": true,
+    "retention": true,
+    "beats_mean": true,
+    "interference": true,
+    "anchor_before": true,
+    "anchor_after": true,
+    "anchor": true,
+    "swap_drift": true,
+    "admission": true,
+    "retention_after_fifth": true,
+    "fifth_retention": true
+  },
+  "prefix100": 0.0,
+  "prefix_pairs": 400,
+  "base_mutation": 0.0,
+  "cross_bank_mutation": 0.0,
+  "int8_logit_diff": 0.0,
+  "remove_logit_diff": 0.0,
+  "donor_forward_calls": 0,
+  "base_sha256": "83d210edbf0afe93422b0159ff02506d6cafe3e311e76380512ea6288782ca4f",
+  "bank_sha256": [
+    "49494502fc8d4e22980b4fe38ed39d28c0f17bdc680d205a2574d70342b9def0",
+    "35b283364b9d65d12cbc2cd97513650c41bda1d36b476b762adbaf7866b86635",
+    "e7713af77b345884bb5801540db2cbaa224d9f2c436869d4b68cfb2704064139",
+    "946230d13f3dd85449c3123ef515d2ce6c90a4e52657b51526b659008fe13356",
+    "2f97ef4ce63d84d32b05ac536d4199ac123d107deeefda2d359a869d35cab6bd"
+  ],
+  "cartridge_bytes": 12364,
+  "math_training_byte_share": 0.12244897959183673,
+  "math_training_byte_share_before_fifth": 0.13636363636363635,
+  "training_byte_exposure": [
+    307200,
+    184320,
+    307200,
+    307200,
+    153600,
+    245760
+  ],
+  "base_parameters": 24496,
+  "bank_parameters": 12288,
+  "corpus": {
+    "train/Code": {
+      "sha256": "7e8b517c6ad83d0c0743050ca207bc892a792f75f767fb093e235aa90b04bd6f",
+      "records": 320,
+      "bytes": 20480
+    },
+    "train/Math": {
+      "sha256": "ec17863e4318aaf6008c9d054c6dac069877ee3c27e2a12ba519a4cf95232086",
+      "records": 160,
+      "bytes": 10240
+    },
+    "train/Prose": {
+      "sha256": "a98d1309dbe7b55318dd94c10799bc5c457d7d0ba6e943fbc7c08ec8a3c5b0a1",
+      "records": 320,
+      "bytes": 20480
+    },
+    "train/Structured/JSON": {
+      "sha256": "59ee400ffb699aa9134a2cb000dbfe41fe84354e8eb2b338d068dfa8b7134269",
+      "records": 320,
+      "bytes": 20480
+    },
+    "train/CSV-unseen": {
+      "sha256": "bffe2fd9996ddb872652e48b61f245a3a5f581b4554c927250e658dd4623b867",
+      "records": 320,
+      "bytes": 20480
+    },
+    "train/Anchor": {
+      "sha256": "ceaaa9228c0a3e01820e516f5e3b56027eddfa9cfa4e81d302fb837333645646",
+      "records": 480,
+      "bytes": 30720
+    },
+    "cal/Code": {
+      "sha256": "3edae90f00f3f3e5a5efd033deba3e2bfd293619b5af614a46f295ca0f296308",
+      "records": 64,
+      "bytes": 4096
+    },
+    "cal/Math": {
+      "sha256": "6bbb20b69dec3813c457908528557f251fb051b0a2d8c4acfc9ac6093ccb1d5a",
+      "records": 64,
+      "bytes": 4096
+    },
+    "cal/Prose": {
+      "sha256": "23e4a4a73e70f84820e5e7ef3166d0e5814d0d938a3130ae2d1b5a040bbe8e51",
+      "records": 64,
+      "bytes": 4096
+    },
+    "cal/Structured/JSON": {
+      "sha256": "5e1a87af2f0e3c770870a0cb094a0393f878bc24fa1b9364535a231e2b6862e6",
+      "records": 64,
+      "bytes": 4096
+    },
+    "cal/CSV-unseen": {
+      "sha256": "43699ccdd9b156318228bd976760e00c49bea36626f494c6c95b0c3fa004073c",
+      "records": 64,
+      "bytes": 4096
+    },
+    "cal/Anchor": {
+      "sha256": "d40cf9d58168a6e1e773440c2d539d6756934e4991b69a8f0eff24a86f6afe64",
+      "records": 64,
+      "bytes": 4096
+    },
+    "test/Code": {
+      "sha256": "44660553a25d9173dac848eb6249fbb1715e34cbc6d759db859ab8f96d43e2a9",
+      "records": 96,
+      "bytes": 6144
+    },
+    "test/Math": {
+      "sha256": "b1ffe0c8f900d748bf7684d81ab04dcb9f8d4b2c4f9a9f6854f6e28bc90ed36e",
+      "records": 96,
+      "bytes": 6144
+    },
+    "test/Prose": {
+      "sha256": "38243eb9113c9d7a2cdd2e98633fab69d4ffbe1f3a9c89f04f2870ff7409d721",
+      "records": 96,
+      "bytes": 6144
+    },
+    "test/Structured/JSON": {
+      "sha256": "0e8db44d0b494036c75ee2e5e69459a59c6d0c1da60a0591bbddfb32c55b8ead",
+      "records": 96,
+      "bytes": 6144
+    },
+    "test/CSV-unseen": {
+      "sha256": "001ced099df3e311d06037acd6b1b2d02244b3dc33bb78f397ecab3ca0559a40",
+      "records": 96,
+      "bytes": 6144
+    },
+    "test/Anchor": {
+      "sha256": "44b8cebd7937834132f8b7d910e585feea215b8f766875535c1d82c36cb67bb4",
+      "records": 96,
+      "bytes": 6144
+    },
+    "risk_cal/Anchor": {
+      "sha256": "609deef618429d70a2d9f5cd1e33dec50d1aebd5c8a4b0e15933ee5265bdae5c",
+      "records": 1024,
+      "bytes": 65536
+    }
+  },
+  "elapsed_seconds": 20.57410204300004
+}
