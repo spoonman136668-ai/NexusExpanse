@@ -95,6 +95,25 @@ class Core(nn.Module):
         self.layers=nn.ModuleList([Layer(c.lower_dim,c.lower_heads,FFN(c.lower_dim,c.lower_hidden)) for _ in range(CUT)]+[Layer(c.upper_dim,c.upper_heads,MoE(c)) for _ in range(LAYERS-CUT)])
         self.up=nn.Linear(c.lower_dim,c.upper_dim,bias=False); self.down=nn.Linear(c.upper_dim,c.lower_dim,bias=False)
         self.gate=nn.Parameter(torch.tensor(.5)); self.norm=nn.LayerNorm(c.lower_dim)
+        self._init_weights()
+    def _init_weights(self):
+        import math
+        res_std = 0.02 / math.sqrt(2 * LAYERS)
+        nn.init.normal_(self.emb.weight, mean=0.0, std=0.02)
+        nn.init.normal_(self.pos.weight, mean=0.0, std=0.02)
+        nn.init.normal_(self.up.weight, mean=0.0, std=0.02)
+        nn.init.normal_(self.down.weight, mean=0.0, std=res_std)
+        for layer in self.layers:
+            nn.init.normal_(layer.qkv.weight, mean=0.0, std=0.02)
+            nn.init.normal_(layer.proj.weight, mean=0.0, std=res_std)
+            if isinstance(layer.ffn, MoE):
+                nn.init.normal_(layer.ffn.router.weight, mean=0.0, std=0.01)
+                for exp in layer.ffn.experts:
+                    nn.init.normal_(exp.up.weight, mean=0.0, std=0.02)
+                    nn.init.normal_(exp.down.weight, mean=0.0, std=res_std)
+            else:
+                nn.init.normal_(layer.ffn.up.weight, mean=0.0, std=0.02)
+                nn.init.normal_(layer.ffn.down.weight, mean=0.0, std=res_std)
     def readout(self,lower,carried): return F.linear(self.norm(lower+self.gate.tanh()*carried),self.emb.weight)
     def boundaries(self,raw):
         last=0; positions=[]

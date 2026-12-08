@@ -151,3 +151,12 @@ def test_full_width_ring_wrap():
     for byte in b' '*19+b'abcdefghi':
         x,y=a.step(byte),b.step(byte);exact(x,y);assert x.argmax()==y.argmax();exact_session(a,b)
     assert all(x.start!=0 for x in a.kv[4:]);assert ptr==[(x.k.data_ptr(),x.v.data_ptr()) for x in a.kv]
+
+
+def test_gpt_init_scale_and_balanced_router():
+    m=model(small(),learned_motif=False).train()
+    ids=torch.randint(0,256,(2,64),dtype=torch.long)
+    targets=torch.randint(0,256,(2,64),dtype=torch.long)
+    loss=m.loss(ids,targets,balance_coeff=0.05,z_coeff=0.001)
+    assert 4.5<loss.item()<6.8,f'unexpected initial CE+aux loss {loss.item()}'
+    assert m.motif.kernel.abs().max().item()==0.0
