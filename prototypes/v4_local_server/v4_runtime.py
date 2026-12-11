@@ -1,11 +1,17 @@
-"""Unified NexusExpanse v4.0 Runtime — Dense Gated DeltaNet + Span-Paged-ReMem + Exact O(1) Session Persistence + Hot-Swap Cartridges.
+"""Unified NexusExpanse v4.1 / v4.0 Runtime — Top-2 ResMoE & Dense Gated DeltaNet +
+Span-Paged-ReMem + Phase 326Q Context Stack (326D + 326G + 8B LUT) + Exact O(1) Session Persistence + Hot-Swap Cartridges.
 
 100% raw UTF-8 bytes (0..255), zero tokenizer, donor_forward_calls == 0.
+Supports loading BOTH:
+  - v4.1 322.80M Top-2 ResMoE (`nexus-v41-resmoe-deltanet-int8-v1`, default)
+  - v4.0 124.54M Dense Fast Mode (`nexus-v4-deltanet-int8-v1`)
+Both share an identical flat 2.625 MiB O(1) FP32 GPU recurrent state at any context length.
 """
 from __future__ import annotations
 
 import codecs
 from collections import OrderedDict
+import gc
 import hashlib
 import math
 from pathlib import Path
@@ -13,6 +19,19 @@ import time
 import torch
 from torch import nn
 from torch.nn import functional as F
+
+# Phase 326D: O(1) 256-entry delimiter/whitespace/punctuation separator bitmask (4-bit rolling shift register)
+_SEP_BYTES = set(b" \t\r\n.,;:()[]{}=+-*/<>\"'\\|?!@#$%^&~`_")
+IS_SEP_BIT = tuple(1 if i in _SEP_BYTES else 0 for i in range(256))
+
+# Phase 326Q: Disjoint-calibrated 8-byte Counterfactual Reliability LUT (uint8[8] -> scale in [0.0, 1.25])
+# Partition: {0.25, 0.50, 0.875} neural-to-copy ratio x agreement (bins 0..3 disagree, 4..7 agree).
+DEFAULT_326Q_LUT_U8 = (195, 218, 255, 255, 62, 255, 212, 255)
+LUT_326Q_MAX_SCALE = 1.25
+
+
+def lut_u8_to_scales(lut_u8: tuple[int, ...] | list[int] = DEFAULT_326Q_LUT_U8) -> tuple[float, ...]:
+    return tuple(round(int(v) * LUT_326Q_MAX_SCALE / 255.0, 4) for v in lut_u8)
 
 
 class RMSNorm(nn.Module):
@@ -34,6 +53,35 @@ class SwiGLU(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         a, b = self.w12(x).chunk(2, dim=-1)
         return self.w3(F.silu(a) * b)
+
+
+class ResMoESwiGLU(nn.Module):
+    """Phase 308 ResMoE-ZeroOut + AuxFree Top-2 Sparse SwiGLU residual branch (E=8, k=2, h_e=768)."""
+
+    def __init__(self, d: int = 768, h_e: int = 768, n_experts: int = 8, top_k: int = 2):
+        super().__init__()
+        self.d = d
+        self.h_e = h_e
+        self.n_experts = n_experts
+        self.top_k = top_k
+        self.router = nn.Linear(d, n_experts, bias=False)
+        self.w12 = nn.Parameter(torch.empty(n_experts, 2 * h_e, d))
+        self.w3 = nn.Parameter(torch.zeros(n_experts, d, h_e))
+        self.register_buffer("router_bias", torch.zeros(n_experts, dtype=torch.float32))
+
+    @torch.inference_mode()
+    def step_single(self, x1: torch.Tensor) -> torch.Tensor:
+        """Fast single-byte decode [1, 1, D] — executes only the 2 active experts."""
+        flat = x1.view(1, self.d)
+        raw_logits = self.router(flat).float()
+        sel_idx = (raw_logits + self.router_bias.unsqueeze(0)).topk(self.top_k, dim=-1).indices[0]
+        w = raw_logits[0, sel_idx].softmax(dim=-1)
+        e0, e1 = int(sel_idx[0].item()), int(sel_idx[1].item())
+        a0, b0 = F.linear(flat, self.w12[e0]).chunk(2, dim=-1)
+        y0 = F.linear(F.silu(a0) * b0, self.w3[e0])
+        a1, b1 = F.linear(flat, self.w12[e1]).chunk(2, dim=-1)
+        y1 = F.linear(F.silu(a1) * b1, self.w3[e1])
+        return (w[0] * y0.float() + w[1] * y1.float()).to(x1.dtype).view(1, 1, self.d)
 
 
 class GatedDeltaNetMix(nn.Module):
@@ -87,8 +135,34 @@ class DeltaNetBlock(nn.Module):
         return x1 + self.ff(self.n2(x1)), S
 
 
+class ResMoEDeltaNetBlock(nn.Module):
+    def __init__(
+        self,
+        d: int = 768,
+        h: int = 12,
+        f_swiglu: int = 2816,
+        h_e: int = 768,
+        n_experts: int = 8,
+        top_k: int = 2,
+        chunk_sz: int = 64,
+    ):
+        super().__init__()
+        self.n1 = RMSNorm(d)
+        self.n2 = RMSNorm(d)
+        self.mix = GatedDeltaNetMix(d, h, chunk_sz=chunk_sz)
+        self.ff = SwiGLU(d, f_swiglu)
+        self.moe = ResMoESwiGLU(d=d, h_e=h_e, n_experts=n_experts, top_k=top_k)
+
+    @torch.inference_mode()
+    def step(self, x1: torch.Tensor, S: torch.Tensor):
+        m_out, S = self.mix.step(self.n1(x1), S)
+        x1 = x1 + m_out
+        n = self.n2(x1)
+        return x1 + self.ff(n) + self.moe.step_single(n), S
+
+
 class ReMemProbGate53(nn.Module):
-    """53-parameter confidence-aware probability-space blend gate (Keeper #13)."""
+    """53-parameter confidence-aware probability-space blend gate (Keeper #13) + optional Phase 326G/326Q 8B LUT."""
 
     def __init__(self):
         super().__init__()
@@ -96,22 +170,41 @@ class ReMemProbGate53(nn.Module):
         self.fc2 = nn.Linear(7, 1)
         self.temp = nn.Parameter(torch.tensor([1.0, 0.0, 0.5]))
 
-    def blend_probs(self, logits: torch.Tensor, prop_b: int, conf: float, recency: float) -> torch.Tensor:
+    def blend_probs(
+        self,
+        logits: torch.Tensor,
+        prop_b: int,
+        conf: float,
+        recency: float,
+        *,
+        lut_scales: tuple[float, ...] | None = None,
+    ) -> torch.Tensor:
         probs = F.softmax(logits.float(), dim=-1)
         if prop_b < 0:
             return probs
         p_prop = float(probs[prop_b].item())
-        p_max = float(probs.max().item())
+        p_max_t, argmax_t = probs.max(dim=-1)
+        p_max = float(p_max_t.item())
         ent = float(-(probs * probs.clamp_min(1e-9).log()).sum().item() / math.log(256.0))
         feats = torch.tensor([conf, recency, p_prop, p_max, ent], dtype=torch.float32, device=logits.device)
         lam = float(torch.sigmoid(self.fc2(F.silu(self.fc1(feats))).squeeze() * self.temp[0] + self.temp[1]).item())
         lam = max(0.0, min(0.98, lam))
+        if lut_scales is not None:
+            agree = (int(argmax_t.item()) == prop_b)
+            ratio = p_max if agree else (p_prop / max(p_max, 1e-8))
+            bucket = (1 if ratio >= 0.25 else 0) + (1 if ratio >= 0.50 else 0) + (1 if ratio >= 0.875 else 0) + (4 if agree else 0)
+            lam = max(0.0, min(0.98, lam * lut_scales[bucket]))
         out = probs * (1.0 - lam)
         out[prop_b] = out[prop_b] + lam
         return out.clamp_min(1e-9)
 
 
 class V4DeltaNetModel(nn.Module):
+    """NexusExpanse v4.0 124.54M Dense Gated DeltaNet Fast Mode."""
+
+    arch_name = "v4.0-dense-deltanet"
+    model_id = "nexus-v4-125m"
+
     def __init__(
         self,
         *,
@@ -139,8 +232,49 @@ class V4DeltaNetModel(nn.Module):
         self.remem_gate = ReMemProbGate53()
 
 
+class V41ResMoEDeltaNetModel(nn.Module):
+    """NexusExpanse v4.1 322.80M Top-2 ResMoE Gated DeltaNet (174.10M active/byte, flat 2.625 MiB O(1) state)."""
+
+    arch_name = "v4.1-resmoe-deltanet"
+    model_id = "nexus-v4.1-324m-resmoe"
+
+    def __init__(
+        self,
+        *,
+        d: int = 768,
+        n_layers: int = 14,
+        n_heads: int = 12,
+        f_swiglu: int = 2816,
+        h_e: int = 768,
+        n_experts: int = 8,
+        top_k: int = 2,
+        chunk_sz: int = 64,
+    ):
+        super().__init__()
+        self.cfg = dict(
+            d=d, n_layers=n_layers, n_heads=n_heads, f_swiglu=f_swiglu,
+            h_e=h_e, n_experts=n_experts, top_k=top_k, chunk_sz=chunk_sz,
+        )
+        self.d = d
+        self.n_layers = n_layers
+        self.n_heads = n_heads
+        self.dh = d // n_heads
+        self.h_e = h_e
+        self.n_experts = n_experts
+        self.top_k = top_k
+        self.emb = nn.Embedding(256, d)
+        self.blocks = nn.ModuleList([
+            ResMoEDeltaNetBlock(d=d, h=n_heads, f_swiglu=f_swiglu, h_e=h_e, n_experts=n_experts, top_k=top_k, chunk_sz=chunk_sz)
+            for _ in range(n_layers)
+        ])
+        self.norm = RMSNorm(d)
+        self.head = nn.Linear(d, 256, bias=False)
+        self.remem_gate = ReMemProbGate53()
+
+
 class SpanPagedReMemArchive:
-    """Keeper #13 Hot LRU (64K slots) + Keeper #15 Span-Paged Cold Archive (64B pages, <=1,024B resident cold RAM, 0 MiB VRAM)."""
+    """Keeper #13 Hot LRU (64K slots) + Keeper #15 Span-Paged Cold Archive (64B pages, <=1,024B resident cold RAM, 0 MiB VRAM)
+    + Phase 326D O(1) 4-bit rolling packed-separator bitmask."""
 
     def __init__(
         self,
@@ -162,9 +296,11 @@ class SpanPagedReMemArchive:
         self.cold_index: dict[bytes, tuple[int, int, int, float]] = {}
         self.resident_pages: OrderedDict[int, bytes] = OrderedDict()
         self._tail = bytearray()
+        self.sep_mask: int = 0  # Phase 326D rolling 4-bit separator shift register
         self.t = 0
         self.indexed_bytes = 0
         self.indexed_files = 0
+        self.sep_suppressed_queries = 0
 
     def reset(self) -> None:
         self.hot.clear()
@@ -173,9 +309,11 @@ class SpanPagedReMemArchive:
         self.cold_index.clear()
         self.resident_pages.clear()
         self._tail.clear()
+        self.sep_mask = 0
         self.t = 0
         self.indexed_bytes = 0
         self.indexed_files = 0
+        self.sep_suppressed_queries = 0
 
     def _append_cold_byte(self, b: int) -> tuple[int, int]:
         page_id = len(self.cold_store)
@@ -199,36 +337,42 @@ class SpanPagedReMemArchive:
             self.resident_pages.move_to_end(page_id)
         return pg[off]
 
-    def observe_byte(self, b: int) -> tuple[int, float, float]:
+    def observe_byte(self, b: int, *, use_sep_guard: bool = True) -> tuple[int, float, float]:
         """Strictly causal single-byte update + query for NEXT byte."""
         pg_id, pg_off = self._append_cold_byte(b)
         kl = self.key_len
+        prev_sep_mask = self.sep_mask
         if len(self._tail) >= kl:
-            prev_key = bytes(self._tail[-kl:])
-            if prev_key in self.hot:
-                old_v, old_c, _ = self.hot[prev_key]
-                nc = min(1.0, old_c * (1.0 - self.decay) + self.decay) if old_v == b else self.decay
-                self.hot[prev_key] = (b, nc, self.t)
-                self.hot.move_to_end(prev_key)
-            else:
-                old_c = self.cold_index.get(prev_key)
-                if old_c is not None:
-                    old_v = self._read_cold_byte(old_c[0], old_c[1])
-                    nc = min(1.0, old_c[3] * (1.0 - self.decay) + self.decay) if old_v == b else self.decay
+            if (not use_sep_guard) or (prev_sep_mask != 0xF):
+                prev_key = bytes(self._tail[-kl:])
+                if prev_key in self.hot:
+                    old_v, old_c, _ = self.hot[prev_key]
+                    nc = min(1.0, old_c * (1.0 - self.decay) + self.decay) if old_v == b else self.decay
+                    self.hot[prev_key] = (b, nc, self.t)
+                    self.hot.move_to_end(prev_key)
                 else:
-                    nc = 0.5
-                self.hot[prev_key] = (b, nc, self.t)
-                if len(self.hot) > self.hot_max_slots:
-                    self.hot.popitem(last=False)
-            self.cold_index[prev_key] = (pg_id, pg_off, self.t, nc)
+                    old_c = self.cold_index.get(prev_key)
+                    if old_c is not None:
+                        old_v = self._read_cold_byte(old_c[0], old_c[1])
+                        nc = min(1.0, old_c[3] * (1.0 - self.decay) + self.decay) if old_v == b else self.decay
+                    else:
+                        nc = 0.5
+                    self.hot[prev_key] = (b, nc, self.t)
+                    if len(self.hot) > self.hot_max_slots:
+                        self.hot.popitem(last=False)
+                self.cold_index[prev_key] = (pg_id, pg_off, self.t, nc)
 
         self._tail.append(b)
         if len(self._tail) > kl:
             del self._tail[:-kl]
+        self.sep_mask = ((self.sep_mask << 1) | IS_SEP_BIT[b]) & 0xF
         cur_t = self.t
         self.t += 1
 
         if len(self._tail) < kl:
+            return -1, 0.0, 0.0
+        if use_sep_guard and self.sep_mask == 0xF:
+            self.sep_suppressed_queries += 1
             return -1, 0.0, 0.0
         qkey = bytes(self._tail)
         hit = self.hot.get(qkey)
@@ -242,10 +386,10 @@ class SpanPagedReMemArchive:
             return vb, ccf, 1.0 / (1.0 + math.log1p(max(0, cur_t - clt)))
         return -1, 0.0, 0.0
 
-    def observe_bytes(self, data: bytes) -> tuple[int, float, float]:
+    def observe_bytes(self, data: bytes, *, use_sep_guard: bool = True) -> tuple[int, float, float]:
         res = (-1, 0.0, 0.0)
         for b in data:
-            res = self.observe_byte(b)
+            res = self.observe_byte(b, use_sep_guard=use_sep_guard)
         return res
 
     def state_dict(self) -> dict:
@@ -256,9 +400,11 @@ class SpanPagedReMemArchive:
             "cold_index": dict(self.cold_index),
             "resident_pages": list(self.resident_pages.items()),
             "tail": bytes(self._tail),
+            "sep_mask": self.sep_mask,
             "t": self.t,
             "indexed_bytes": self.indexed_bytes,
             "indexed_files": self.indexed_files,
+            "sep_suppressed_queries": self.sep_suppressed_queries,
         }
 
     def load_state_dict(self, sd: dict) -> None:
@@ -268,9 +414,11 @@ class SpanPagedReMemArchive:
         self.cold_index = dict(sd["cold_index"])
         self.resident_pages = OrderedDict(sd["resident_pages"])
         self._tail = bytearray(sd["tail"])
+        self.sep_mask = int(sd.get("sep_mask", 0))
         self.t = int(sd["t"])
         self.indexed_bytes = int(sd.get("indexed_bytes", 0))
         self.indexed_files = int(sd.get("indexed_files", 0))
+        self.sep_suppressed_queries = int(sd.get("sep_suppressed_queries", 0))
 
 
 def sha256_file(path: Path) -> str:
@@ -281,10 +429,19 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def load_v4_int8_snapshot(path: Path, device: torch.device) -> tuple[V4DeltaNetModel, dict, str]:
+def load_v4_or_v41_int8_snapshot(
+    path: Path, device: torch.device
+) -> tuple[V4DeltaNetModel | V41ResMoEDeltaNetModel, dict, str]:
+    """Auto-detects and loads BOTH v4.1 322.80M Top-2 ResMoE and v4.0 124.54M Dense INT8 snapshots."""
     sha = sha256_file(path)
     ck = torch.load(path, map_location="cpu", weights_only=False)
-    model = V4DeltaNetModel(**ck["cfg"])
+    schema = str(ck.get("schema", ""))
+    cfg = dict(ck["cfg"])
+    is_v41 = ("v41" in schema) or ("resmoe" in schema) or ("n_experts" in cfg)
+    if is_v41:
+        model: V4DeltaNetModel | V41ResMoEDeltaNetModel = V41ResMoEDeltaNetModel(**cfg)
+    else:
+        model = V4DeltaNetModel(**cfg)
     sd = {}
     for k, q in ck["int8_weights"].items():
         sd[k] = q.float() * ck["int8_scales"][k].unsqueeze(-1)
@@ -292,10 +449,17 @@ def load_v4_int8_snapshot(path: Path, device: torch.device) -> tuple[V4DeltaNetM
         sd[k] = v.float()
     model.load_state_dict(sd, strict=True)
     model = model.to(device=device, dtype=torch.bfloat16)
-    # Keep 53-param ReMem gate in FP32 for exact probability-space blend
+    # Keep 53-param ReMem gate and AuxFree router_bias in FP32 for exact arithmetic
     model.remem_gate = model.remem_gate.float()
+    if is_v41:
+        for blk in model.blocks:
+            blk.moe.router_bias = blk.moe.router_bias.float()
     model.eval()
     return model, ck.get("meta", {}), sha
+
+
+# Backward-compatible alias
+load_v4_int8_snapshot = load_v4_or_v41_int8_snapshot
 
 
 class UTF8StreamChunker:
@@ -339,9 +503,10 @@ def _apply_norep16(logits: torch.Tensor, gen_bytes: bytearray, n: int = 16) -> t
 
 
 class V4BitExactFastSession:
-    """Bit-exact O(1)-state streaming session for v4.0 125M DeltaNet + Span-Paged-ReMem + Hot-Swap Cartridges.
+    """Bit-exact O(1)-state streaming session for v4.1 322.80M Top-2 ResMoE & v4.0 124.54M Dense +
+    Span-Paged-ReMem + Phase 326Q Context Stack (326D + 326G + 8B LUT) + Hot-Swap Cartridges.
 
-    - Flat 2.625 MiB FP32 recurrent GPU state regardless of context length.
+    - Flat 2.625 MiB FP32 recurrent GPU state regardless of context length or architecture (v4.1 or v4.0).
     - Exact 0.0 continuation diff across Save -> Reset -> Load -> Continue.
     - Exact 0.0 unmount drift across Hot-Swap Cartridge Mount -> Unmount.
     - 0 donor forward calls, 100% raw UTF-8 bytes (0..255).
@@ -349,10 +514,20 @@ class V4BitExactFastSession:
 
     donor_forward_calls = 0
 
-    def __init__(self, snapshot_path: str | Path, *, device: str = "cuda"):
+    def __init__(
+        self,
+        snapshot_path: str | Path,
+        *,
+        device: str = "cuda",
+        use_326q_default: bool = True,
+        lut_326q_u8: tuple[int, ...] = DEFAULT_326Q_LUT_U8,
+    ):
         self.snapshot_path = Path(snapshot_path)
         self.device = torch.device(device if torch.cuda.is_available() else "cpu")
-        self.model, self.meta, self.snapshot_sha256 = load_v4_int8_snapshot(self.snapshot_path, self.device)
+        self.use_326q_default = bool(use_326q_default)
+        self.lut_326q_u8 = tuple(int(v) for v in lut_326q_u8)
+        self.lut_326q_scales = lut_u8_to_scales(self.lut_326q_u8)
+        self.model, self.meta, self.snapshot_sha256 = load_v4_or_v41_int8_snapshot(self.snapshot_path, self.device)
         self.remem = SpanPagedReMemArchive(hot_max_slots=65536, decay=0.25, page_bytes=64, max_resident_cold_bytes=1024)
         self.states: list[torch.Tensor] = []
         self.position = 0
@@ -363,6 +538,41 @@ class V4BitExactFastSession:
         self._cartridge_backups: dict[str, torch.Tensor] = {}
         self.last_decode_bps = 0.0
         self.reset_state(clear_index=True)
+
+    def switch_checkpoint(self, new_snapshot_path: str | Path) -> dict:
+        """Cleanly switch between v4.1 322.80M ResMoE and v4.0 124.54M Dense checkpoints with zero leaked VRAM."""
+        p = Path(new_snapshot_path)
+        if not p.is_file():
+            raise FileNotFoundError(f"Checkpoint not found: {p}")
+        if self.active_cartridge is not None:
+            self.unmount_cartridge()
+        self.states.clear()
+        self.last_logits = None
+        del self.model
+        gc.collect()
+        if self.device.type == "cuda":
+            torch.cuda.empty_cache()
+        self.snapshot_path = p
+        self.model, self.meta, self.snapshot_sha256 = load_v4_or_v41_int8_snapshot(self.snapshot_path, self.device)
+        self.reset_state(clear_index=False)
+        return self.status_dict()
+
+    def close(self) -> None:
+        """Release all GPU tensors cleanly so VRAM returns to 0 MiB on shutdown."""
+        if self.active_cartridge is not None:
+            try:
+                self.unmount_cartridge()
+            except Exception:
+                pass
+        self.states.clear()
+        self.last_logits = None
+        if hasattr(self, "model") and self.model is not None:
+            del self.model
+            self.model = None  # type: ignore[assignment]
+        gc.collect()
+        if self.device.type == "cuda":
+            torch.cuda.synchronize()
+            torch.cuda.empty_cache()
 
     @property
     def state_o1_mib(self) -> float:
@@ -381,8 +591,9 @@ class V4BitExactFastSession:
             self.remem.reset()
 
     @torch.inference_mode()
-    def step(self, b: int, *, update_remem: bool = True) -> torch.Tensor:
+    def step(self, b: int, *, update_remem: bool = True, use_326q: bool | None = None) -> torch.Tensor:
         m = self.model
+        sep_g = self.use_326q_default if use_326q is None else bool(use_326q)
         x1 = m.emb.weight[b].view(1, 1, m.d)
         for li, blk in enumerate(m.blocks):
             x1, self.states[li] = blk.step(x1, self.states[li])
@@ -390,23 +601,33 @@ class V4BitExactFastSession:
         self.position += 1
         self.last_logits = lg
         if update_remem:
-            self.last_remem_hint = self.remem.observe_byte(b)
+            self.last_remem_hint = self.remem.observe_byte(b, use_sep_guard=sep_g)
         return lg
 
     @torch.inference_mode()
-    def prefill(self, raw: bytes, *, update_remem: bool = True) -> torch.Tensor:
+    def prefill(self, raw: bytes, *, update_remem: bool = True, use_326q: bool | None = None) -> torch.Tensor:
         lg = None
         for b in raw:
-            lg = self.step(b, update_remem=update_remem)
+            lg = self.step(b, update_remem=update_remem, use_326q=use_326q)
         assert lg is not None, "Empty prompt"
         return lg
 
     @torch.inference_mode()
-    def next_probs(self, logits: torch.Tensor, *, use_remem: bool = True, gen_bytes: bytearray | None = None, no_repeat_ngram: int = 0) -> torch.Tensor:
+    def next_probs(
+        self,
+        logits: torch.Tensor,
+        *,
+        use_remem: bool = True,
+        use_326q: bool | None = None,
+        gen_bytes: bytearray | None = None,
+        no_repeat_ngram: int = 0,
+    ) -> torch.Tensor:
         lg = _apply_norep16(logits, gen_bytes, n=no_repeat_ngram) if (gen_bytes is not None and no_repeat_ngram >= 2) else logits
         if use_remem:
             pb, cf, rc = self.last_remem_hint
-            return self.model.remem_gate.blend_probs(lg, pb, cf, rc)
+            flag_q = self.use_326q_default if use_326q is None else bool(use_326q)
+            scales = self.lut_326q_scales if flag_q else None
+            return self.model.remem_gate.blend_probs(lg, pb, cf, rc, lut_scales=scales)
         return F.softmax(lg.float(), dim=-1)
 
     @torch.inference_mode()
@@ -419,14 +640,16 @@ class V4BitExactFastSession:
         top_p: float = 0.9,
         no_repeat_ngram: int = 0,
         use_remem: bool = True,
+        use_326q: bool | None = None,
         reset_before: bool = True,
         stop_bytes: list[bytes] | None = None,
         seed: int | None = None,
     ):
         """Yields raw bytes one at a time, recording live Blackwell decode B/s."""
+        flag_q = self.use_326q_default if use_326q is None else bool(use_326q)
         if reset_before:
             self.reset_state(clear_index=False)
-        lg = self.prefill(prompt_bytes, update_remem=True)
+        lg = self.prefill(prompt_bytes, update_remem=True, use_326q=flag_q)
         gen = torch.Generator(device=self.device).manual_seed(seed) if (seed is not None and temperature > 0.0) else None
         out_buf = bytearray()
         if torch.cuda.is_available():
@@ -435,7 +658,13 @@ class V4BitExactFastSession:
         emitted = 0
 
         for _ in range(max_bytes):
-            probs = self.next_probs(lg, use_remem=use_remem, gen_bytes=out_buf, no_repeat_ngram=no_repeat_ngram)
+            probs = self.next_probs(
+                lg,
+                use_remem=use_remem,
+                use_326q=flag_q,
+                gen_bytes=out_buf,
+                no_repeat_ngram=no_repeat_ngram,
+            )
             if temperature <= 0.0:
                 nxt = int(probs.argmax().item())
             else:
@@ -458,7 +687,7 @@ class V4BitExactFastSession:
                 raw_o = bytes(out_buf)
                 if any(raw_o.endswith(sb) for sb in stop_bytes if sb):
                     break
-            lg = self.step(nxt, update_remem=True)
+            lg = self.step(nxt, update_remem=True, use_326q=flag_q)
 
         if torch.cuda.is_available():
             torch.cuda.synchronize()
@@ -469,8 +698,9 @@ class V4BitExactFastSession:
         p = Path(path)
         p.parent.mkdir(parents=True, exist_ok=True)
         payload = {
-            "schema": "nexus-v4-session-v1",
+            "schema": "nexus-v4-session-v2",
             "name": name,
+            "arch": self.model.arch_name,
             "snapshot_sha256": self.snapshot_sha256,
             "position": self.position,
             "states": [s.detach().cpu() for s in self.states],
@@ -523,10 +753,10 @@ class V4BitExactFastSession:
             except OSError:
                 continue
             if b"\x00" in raw[:4096]:
-                continue  # skip binary files cleanly
+                continue
             header = f"\n# FILE: {fp.name}\n".encode("utf-8")
             chunk = (header + raw)[: max(0, max_total_bytes - added_bytes)]
-            self.remem.observe_bytes(chunk)
+            self.remem.observe_bytes(chunk, use_sep_guard=self.use_326q_default)
             added_bytes += len(chunk)
             added_files += 1
         self.remem.indexed_bytes += added_bytes
@@ -586,19 +816,34 @@ class V4BitExactFastSession:
         return {"status": "UNMOUNTED", "previous_cartridge": prev, "tensors_restored": restored}
 
     def status_dict(self) -> dict:
-        vram_alloc = round(torch.cuda.memory_allocated(self.device) / (1024**2), 1) if self.device.type == "cuda" else 0.0
-        vram_res = round(torch.cuda.memory_reserved(self.device) / (1024**2), 1) if self.device.type == "cuda" else 0.0
+        if self.device.type == "cuda":
+            vram_alloc = round(torch.cuda.memory_allocated(self.device) / (1024**2), 1)
+            vram_res = round(torch.cuda.memory_reserved(self.device) / (1024**2), 1)
+            vram_peak = round(torch.cuda.max_memory_reserved(self.device) / (1024**2), 1)
+        else:
+            vram_alloc = vram_res = vram_peak = 0.0
+        is_v41 = isinstance(self.model, V41ResMoEDeltaNetModel)
         return {
             "status": "OK",
-            "engine": "NexusExpanse v4.0 Dense DeltaNet + Span-Paged-ReMem",
+            "engine": (
+                "NexusExpanse v4.1 322.80M Top-2 ResMoE + Span-Paged-ReMem + Phase 326Q"
+                if is_v41
+                else "NexusExpanse v4.0 124.54M Dense DeltaNet + Span-Paged-ReMem + Phase 326Q"
+            ),
+            "arch": self.model.arch_name,
+            "model_id": self.model.model_id,
             "snapshot_path": str(self.snapshot_path),
             "snapshot_sha256": self.snapshot_sha256,
             "snapshot_sha12": self.snapshot_sha256[:12],
             "device": str(self.device),
             "vram_allocated_mib": vram_alloc,
             "vram_reserved_mib": vram_res,
+            "vram_peak_reserved_mib": vram_peak,
             "state_o1_mib": self.state_o1_mib,
             "position": self.position,
+            "use_326q_default": self.use_326q_default,
+            "lut_326q_u8": list(self.lut_326q_u8),
+            "sep_suppressed_queries": self.remem.sep_suppressed_queries,
             "active_session": self.active_session_name,
             "active_cartridge": self.active_cartridge,
             "indexed_bytes": self.remem.indexed_bytes,

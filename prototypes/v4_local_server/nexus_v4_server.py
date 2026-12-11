@@ -1,15 +1,20 @@
-"""Unified NexusExpanse v4.0 Local Server + Zero-Dependency Built-In Browser UI.
+"""Unified NexusExpanse v4.1 / v4.0 Local Server + Zero-Dependency Built-In Browser UI.
+
+Supports BOTH v4.1 322.80M Top-2 ResMoE (default: v41_324m_resmoe_sft_p164v2_int8.pt) and
+v4.0 124.54M Dense Fast Mode (2abd2914ac27), plus the Phase 326Q runtime context stack
+(326D packed-separator bitmask + 326G soft consensus attenuation + 326Q 8-byte LUT) enabled by default.
 
 Endpoints:
   GET  /                         -> Built-in zero-dependency Browser UI (vanilla HTML/CSS/JS)
-  GET  /v1/models                -> OpenAI-compatible model list
-  POST /v1/chat/completions      -> OpenAI-compatible chat completions (UTF-8-safe incremental SSE & JSON)
+  GET  /v1/models                -> OpenAI-compatible model list (v4.1 ResMoE + v4.0 Dense presets)
+  POST /v1/chat/completions      -> OpenAI-compatible chat completions (UTF-8-safe incremental SSE & JSON, use_326q toggle)
+  POST /v1/nexus/model           -> Live switch between v4.1 ResMoE and v4.0 Dense checkpoints (or custom path)
   POST /v1/nexus/session/save    -> Persist exact 2.625 MiB O(1) state + Span-Paged-ReMem snapshot
   POST /v1/nexus/session/load    -> Resume exact O(1) state + Span-Paged-ReMem snapshot (0.0 diff)
   POST /v1/nexus/session/reset   -> Reset recurrent state (optional clear_index)
   POST /v1/nexus/index           -> Read-only local file/repo pre-indexing into Span-Paged-ReMem
   POST /v1/nexus/cartridge       -> Hot-swap mount / unmount cartridge (0.0 unmount drift)
-  GET  /v1/nexus/status          -> Live model SHA, VRAM MiB, O(1) state MiB, session, cartridge, B/s
+  GET  /v1/nexus/status          -> Live model SHA, arch, 326Q state, VRAM MiB, O(1) state MiB, session, cartridge, B/s
 """
 from __future__ import annotations
 
@@ -17,22 +22,32 @@ import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import signal
 import threading
 import time
 import uuid
 
 from v4_runtime import UTF8StreamChunker, V4BitExactFastSession
 
-DEFAULT_SFT_SNAP = Path("/mnt/c/Users/camar/nexus_out/v4_125m_1013mb_sft_p164v2_int8.pt")
-DEFAULT_BASE_SNAP = Path("/mnt/c/Users/camar/nexus_out/v4_125m_base_1250mb_int8.pt")
+DEFAULT_V41_SFT_SNAP = Path("/mnt/c/Users/camar/nexus_out/v41_324m_resmoe_sft_p164v2_int8.pt")
+DEFAULT_V41_BASE_SNAP = Path("/mnt/c/Users/camar/nexus_out/v41_324m_resmoe_base_overnight_int8.pt")
+DEFAULT_V40_SFT_SNAP = Path("/mnt/c/Users/camar/nexus_out/v4_125m_1013mb_sft_p164v2_int8.pt")
+DEFAULT_V40_BASE_SNAP = Path("/mnt/c/Users/camar/nexus_out/v4_125m_base_1250mb_int8.pt")
 DEFAULT_SESSION_DIR = Path("/mnt/c/Users/camar/nexus_out/v4_sessions")
+
+MODEL_PRESETS = {
+    "nexus-v4.1-324m-resmoe": DEFAULT_V41_SFT_SNAP,
+    "nexus-v4.1-324m-base": DEFAULT_V41_BASE_SNAP,
+    "nexus-v4-125m": DEFAULT_V40_SFT_SNAP,
+    "nexus-v4-125m-base": DEFAULT_V40_BASE_SNAP,
+}
 
 BROWSER_UI_HTML = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>NexusExpanse v4.0 Local Console</title>
+<title>NexusExpanse v4.1 Local Console</title>
 <style>
   :root {
     --bg:#0b0f17; --panel:#121826; --panel2:#182032; --border:#25314a;
@@ -46,7 +61,7 @@ BROWSER_UI_HTML = r"""<!DOCTYPE html>
   .pills { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; }
   .pill { background:var(--panel2); border:1px solid var(--border); padding:4px 10px; border-radius:999px; color:var(--muted); }
   .pill b { color:var(--text); font-weight:600; }
-  main { display:grid; grid-template-columns:1fr 330px; flex:1; min-height:0; }
+  main { display:grid; grid-template-columns:1fr 340px; flex:1; min-height:0; }
   @media (max-width:900px) { main { grid-template-columns:1fr; } aside { border-left:none; border-top:1px solid var(--border); } }
   .chat-col { display:flex; flex-direction:column; min-height:0; }
   #messages { flex:1; overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:12px; }
@@ -70,11 +85,13 @@ BROWSER_UI_HTML = r"""<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <div class="brand"><span class="dot"></span>NexusExpanse v4.0 Local Console <span style="font-size:11px;color:var(--muted);font-weight:400;">Raw UTF-8 · Zero Tokenizer</span></div>
+  <div class="brand"><span class="dot"></span>NexusExpanse v4.1 Local Console <span style="font-size:11px;color:var(--muted);font-weight:400;">Raw UTF-8 · Zero Tokenizer</span></div>
   <div class="pills" id="statusPills">
+    <span class="pill">Model <b id="pArch">...</b></span>
     <span class="pill">SHA <b id="pSha">...</b></span>
     <span class="pill">VRAM <b id="pVram">...</b> MiB</span>
     <span class="pill">O(1) State <b id="pState">2.625</b> MiB</span>
+    <span class="pill">326Q <b id="p326q">ON</b></span>
     <span class="pill">Speed <b id="pBps">0</b> B/s</span>
     <span class="pill">Session <b id="pSess">default</b></span>
     <span class="pill">Cartridge <b id="pCart">none</b></span>
@@ -83,7 +100,7 @@ BROWSER_UI_HTML = r"""<!DOCTYPE html>
 <main>
   <section class="chat-col">
     <div id="messages">
-      <div class="msg assistant">NexusExpanse v4.0 ready. 100% raw UTF-8 byte stream, 2.625 MiB O(1) DeltaNet state + Span-Paged-ReMem active.</div>
+      <div class="msg assistant">NexusExpanse v4.1 ready. 100% raw UTF-8 byte stream, 2.625 MiB O(1) DeltaNet state + Span-Paged-ReMem + Phase 326Q stack active.</div>
     </div>
     <div class="composer">
       <textarea id="promptBox" placeholder="Type a prompt (Shift+Enter for newline, Enter to send)..."></textarea>
@@ -93,12 +110,24 @@ BROWSER_UI_HTML = r"""<!DOCTYPE html>
   </section>
   <aside>
     <div class="card">
-      <h3>Generation</h3>
+      <h3>Model Selector</h3>
+      <select id="modelSel">
+        <option value="nexus-v4.1-324m-resmoe">v4.1 322.8M Top-2 ResMoE SFT (Default)</option>
+        <option value="nexus-v4-125m">v4.0 124.5M Dense SFT (Fast Mode)</option>
+        <option value="nexus-v4.1-324m-base">v4.1 322.8M Top-2 ResMoE Base</option>
+        <option value="nexus-v4-125m-base">v4.0 124.5M Dense Base</option>
+      </select>
+      <button class="sec" onclick="switchModel()">Load Selected Checkpoint</button>
+      <div class="note" id="modelNote"></div>
+    </div>
+    <div class="card">
+      <h3>Generation &amp; Context Stack</h3>
       <div class="row">
         <label style="flex:1">Temp <input id="tempIn" type="number" step="0.1" min="0" max="2" value="0.0"></label>
         <label style="flex:1">Max B <input id="maxBIn" type="number" step="32" min="16" max="2048" value="256"></label>
       </div>
       <label><input id="rememChk" type="checkbox" checked> Span-Paged-ReMem Blend</label>
+      <label><input id="q326Chk" type="checkbox" checked> Phase 326Q Stack (326D+326G+8B LUT)</label>
       <label><input id="norepChk" type="checkbox" checked> 16B Anti-Loop Guard</label>
     </div>
     <div class="card">
@@ -134,14 +163,24 @@ async function refreshStatus() {
   try {
     const r = await fetch('/v1/nexus/status');
     const s = await r.json();
+    document.getElementById('pArch').textContent = s.model_id || s.arch || 'n/a';
     document.getElementById('pSha').textContent = s.snapshot_sha12 || 'n/a';
     document.getElementById('pVram').textContent = s.vram_reserved_mib;
     document.getElementById('pState').textContent = s.state_o1_mib;
+    document.getElementById('p326q').textContent = document.getElementById('q326Chk').checked ? 'ON' : 'Fixed-4B';
     document.getElementById('pBps').textContent = s.last_decode_bps;
     document.getElementById('pSess').textContent = s.active_session;
     document.getElementById('pCart').textContent = s.active_cartridge || 'none';
     document.getElementById('indexNote').textContent = `Indexed: ${s.indexed_bytes} B (${s.indexed_files} files)`;
   } catch (e) {}
+}
+async function switchModel() {
+  const model = document.getElementById('modelSel').value;
+  document.getElementById('modelNote').textContent = 'Switching checkpoint...';
+  const r = await fetch('/v1/nexus/model', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({model})});
+  const d = await r.json();
+  document.getElementById('modelNote').textContent = d.error ? d.error : `Active: ${d.model_id} (${d.snapshot_sha12})`;
+  refreshStatus();
 }
 function addMsg(role, text) {
   const el = document.createElement('div');
@@ -169,11 +208,12 @@ async function sendChat() {
       headers: {'Content-Type': 'application/json'},
       signal: abortCtrl.signal,
       body: JSON.stringify({
-        model: 'nexus-v4-125m',
+        model: document.getElementById('modelSel').value,
         stream: true,
         temperature: parseFloat(document.getElementById('tempIn').value || '0'),
         max_tokens: parseInt(document.getElementById('maxBIn').value || '256', 10),
         use_remem: document.getElementById('rememChk').checked,
+        use_326q: document.getElementById('q326Chk').checked,
         no_repeat_ngram: document.getElementById('norepChk').checked ? 16 : 0,
         messages: [{role: 'user', content: txt}]
       })
@@ -289,7 +329,7 @@ class NexusV4Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *args):
-        return  # Keep console crisp
+        return
 
     def _send_json(self, code: int, obj: dict) -> None:
         raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -331,20 +371,26 @@ class NexusV4Handler(BaseHTTPRequestHandler):
         if self.path == "/v1/models":
             with srv.gpu_lock:
                 st = srv.session.status_dict()
-            self._send_json(
-                200,
+            models_list = [
                 {
-                    "object": "list",
-                    "data": [
-                        {
-                            "id": "nexus-v4-125m",
-                            "object": "model",
-                            "owned_by": "nexus-expanse",
-                            "snapshot_sha12": st["snapshot_sha12"],
-                        }
-                    ],
-                },
-            )
+                    "id": st["model_id"],
+                    "object": "model",
+                    "owned_by": "nexus-expanse",
+                    "arch": st["arch"],
+                    "snapshot_sha12": st["snapshot_sha12"],
+                    "active": True,
+                }
+            ]
+            for mid, mp in MODEL_PRESETS.items():
+                if mid != st["model_id"] and mp.is_file():
+                    models_list.append({
+                        "id": mid,
+                        "object": "model",
+                        "owned_by": "nexus-expanse",
+                        "snapshot_path": str(mp),
+                        "active": False,
+                    })
+            self._send_json(200, {"object": "list", "data": models_list})
             return
         self._send_json(404, {"error": f"Unknown endpoint: {self.path}"})
 
@@ -354,6 +400,22 @@ class NexusV4Handler(BaseHTTPRequestHandler):
             body = self._read_json()
         except Exception as exc:
             self._send_json(400, {"error": f"Invalid JSON: {exc}"})
+            return
+
+        if self.path == "/v1/nexus/model":
+            target_path = body.get("path") or body.get("checkpoint")
+            preset = body.get("model")
+            if not target_path and preset in MODEL_PRESETS:
+                target_path = str(MODEL_PRESETS[preset])
+            if not target_path:
+                self._send_json(400, {"error": "Provide 'model' preset or 'checkpoint'/'path'"})
+                return
+            try:
+                with srv.gpu_lock:
+                    res = srv.session.switch_checkpoint(target_path)
+                self._send_json(200, res)
+            except Exception as exc:
+                self._send_json(400, {"error": str(exc)})
             return
 
         if self.path == "/v1/nexus/session/save":
@@ -427,6 +489,9 @@ class NexusV4Handler(BaseHTTPRequestHandler):
             top_p = float(body.get("top_p", 0.9))
             no_repeat = int(body.get("no_repeat_ngram", 0))
             use_remem = bool(body.get("use_remem", True))
+            use_326q = body.get("use_326q", None)
+            if use_326q is not None:
+                use_326q = bool(use_326q)
             reset_before = bool(body.get("reset_before", True))
             stream = bool(body.get("stream", False))
             seed = body.get("seed")
@@ -434,6 +499,7 @@ class NexusV4Handler(BaseHTTPRequestHandler):
             stop_bytes = [s.encode("utf-8") for s in ([stop_raw] if isinstance(stop_raw, str) else (stop_raw or []))]
             req_id = f"chatcmpl-{uuid.uuid4().hex[:12]}"
             created = int(time.time())
+            active_model_id = srv.session.model.model_id
 
             if not stream:
                 with srv.gpu_lock:
@@ -445,6 +511,7 @@ class NexusV4Handler(BaseHTTPRequestHandler):
                         top_p=top_p,
                         no_repeat_ngram=no_repeat,
                         use_remem=use_remem,
+                        use_326q=use_326q,
                         reset_before=reset_before,
                         stop_bytes=stop_bytes,
                         seed=seed,
@@ -458,14 +525,13 @@ class NexusV4Handler(BaseHTTPRequestHandler):
                         "id": req_id,
                         "object": "chat.completion",
                         "created": created,
-                        "model": "nexus-v4-125m",
+                        "model": active_model_id,
                         "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
                         "usage": {"prompt_bytes": len(prompt_bytes), "completion_bytes": len(out_b), "bytes_per_sec": bps},
                     },
                 )
                 return
 
-            # UTF-8-safe incremental SSE streaming (never splits multi-byte codepoints across chunks!)
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
             self.send_header("Cache-Control", "no-cache")
@@ -474,7 +540,6 @@ class NexusV4Handler(BaseHTTPRequestHandler):
             self.end_headers()
             chunker = UTF8StreamChunker()
             with srv.gpu_lock:
-                # Allow up to +3 grace bytes ONLY if max_bytes lands mid-UTF-8 codepoint!
                 emitted_n = 0
                 for b in srv.session.generate_bytes_stream(
                     prompt_bytes,
@@ -483,6 +548,7 @@ class NexusV4Handler(BaseHTTPRequestHandler):
                     top_p=top_p,
                     no_repeat_ngram=no_repeat,
                     use_remem=use_remem,
+                    use_326q=use_326q,
                     reset_before=reset_before,
                     stop_bytes=stop_bytes,
                     seed=seed,
@@ -494,7 +560,7 @@ class NexusV4Handler(BaseHTTPRequestHandler):
                             "id": req_id,
                             "object": "chat.completion.chunk",
                             "created": created,
-                            "model": "nexus-v4-125m",
+                            "model": active_model_id,
                             "choices": [{"index": 0, "delta": {"content": piece}, "finish_reason": None}],
                         }
                         self.wfile.write(f"data: {json.dumps(ev, ensure_ascii=False)}\n\n".encode("utf-8"))
@@ -507,7 +573,7 @@ class NexusV4Handler(BaseHTTPRequestHandler):
                         "id": req_id,
                         "object": "chat.completion.chunk",
                         "created": created,
-                        "model": "nexus-v4-125m",
+                        "model": active_model_id,
                         "choices": [{"index": 0, "delta": {"content": tail}, "finish_reason": None}],
                     }
                     self.wfile.write(f"data: {json.dumps(ev, ensure_ascii=False)}\n\n".encode("utf-8"))
@@ -515,7 +581,7 @@ class NexusV4Handler(BaseHTTPRequestHandler):
                     "id": req_id,
                     "object": "chat.completion.chunk",
                     "created": created,
-                    "model": "nexus-v4-125m",
+                    "model": active_model_id,
                     "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
                 }
                 self.wfile.write(f"data: {json.dumps(done_ev)}\n\n".encode("utf-8"))
@@ -529,33 +595,56 @@ class NexusV4Handler(BaseHTTPRequestHandler):
 
 def resolve_default_snapshot(override: str | None = None) -> Path:
     if override:
+        if override in MODEL_PRESETS:
+            return MODEL_PRESETS[override]
         return Path(override)
-    if DEFAULT_SFT_SNAP.is_file():
-        return DEFAULT_SFT_SNAP
-    return DEFAULT_BASE_SNAP
+    for cand in (DEFAULT_V41_SFT_SNAP, DEFAULT_V41_BASE_SNAP, DEFAULT_V40_SFT_SNAP, DEFAULT_V40_BASE_SNAP):
+        if cand.is_file():
+            return cand
+    return DEFAULT_V41_SFT_SNAP
 
 
-def run_server(snapshot: str | None = None, host: str = "127.0.0.1", port: int = 8765, device: str = "cuda") -> None:
-    snap = resolve_default_snapshot(snapshot)
-    sess = V4BitExactFastSession(snap, device=device)
+def run_server(
+    checkpoint: str | None = None,
+    host: str = "127.0.0.1",
+    port: int = 8765,
+    device: str = "cuda",
+    use_326q: bool = True,
+) -> None:
+    snap = resolve_default_snapshot(checkpoint)
+    sess = V4BitExactFastSession(snap, device=device, use_326q_default=use_326q)
     srv = NexusV4HTTPServer((host, port), sess)
-    print(f"NexusExpanse v4.0 Local Server listening at http://{host}:{port}/ | snap={snap.name} ({sess.snapshot_sha256[:12]}) | O(1)={sess.state_o1_mib} MiB", flush=True)
+
+    def _handle_sigterm(signum, frame):
+        threading.Thread(target=srv.shutdown, daemon=True).start()
+
+    try:
+        signal.signal(signal.SIGTERM, _handle_sigterm)
+    except Exception:
+        pass
+    print(
+        f"NexusExpanse Local Server listening at http://{host}:{port}/ | model={sess.model.model_id} | "
+        f"snap={snap.name} ({sess.snapshot_sha256[:12]}) | 326Q={'ON' if use_326q else 'OFF(Fixed-4B)'} | O(1)={sess.state_o1_mib} MiB",
+        flush=True,
+    )
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
         srv.server_close()
+        sess.close()
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="NexusExpanse v4.0 Unified Local Server + Browser UI")
-    ap.add_argument("--snapshot", default=None, help="Path to v4 INT8 snapshot (defaults to v4_125m_1013mb_sft_p164v2_int8.pt)")
+    ap = argparse.ArgumentParser(description="NexusExpanse v4.1 / v4.0 Unified Local Server + Browser UI")
+    ap.add_argument("--checkpoint", "--snapshot", dest="checkpoint", default=None, help="Path or preset (nexus-v4.1-324m-resmoe | nexus-v4-125m)")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--no-326q", action="store_true", help="Disable Phase 326Q stack (use baseline Fixed-4B ReMem)")
     args = ap.parse_args()
-    run_server(args.snapshot, args.host, args.port, args.device)
+    run_server(args.checkpoint, args.host, args.port, args.device, use_326q=not args.no_326q)
     return 0
 
 
