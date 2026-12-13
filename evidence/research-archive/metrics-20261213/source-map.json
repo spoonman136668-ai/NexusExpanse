@@ -1,0 +1,214 @@
+{
+  "ledger": [
+    {
+      "source": "phase342b_scorecard.csv",
+      "destination": "evidence/research-archive/metrics-20261213/phase342b_scorecard.metrics.csv",
+      "rows": 5,
+      "columns": 11,
+      "source_columns": 12,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "phase342a_scorecard.csv",
+      "destination": "evidence/research-archive/metrics-20261213/phase342a_scorecard.metrics.csv",
+      "rows": 5,
+      "columns": 16,
+      "source_columns": 16,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "F1_03_final_scorecard.csv",
+      "destination": "evidence/research-archive/metrics-20261213/F1_03_final_scorecard.metrics.csv",
+      "rows": 6,
+      "columns": 44,
+      "source_columns": 55,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "F1_03_final_scorecard(1).csv",
+      "kind": "duplicate parsed projection",
+      "destination": "evidence/research-archive/metrics-20261213/F1_03_final_scorecard.metrics.csv"
+    },
+    {
+      "source": "scorecard(20261213-172853).csv",
+      "kind": "duplicate parsed projection",
+      "destination": "evidence/research-archive/metrics-20261213/phase342a_scorecard.metrics.csv"
+    },
+    {
+      "source": "scorecard(20261213-172700).csv",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261213-172700).metrics.csv",
+      "rows": 7,
+      "columns": 12,
+      "source_columns": 13,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "scorecards.csv",
+      "destination": "evidence/research-archive/metrics-20261213/scorecards.metrics.csv",
+      "rows": 7,
+      "columns": 24,
+      "source_columns": 39,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "scorecard(20261213-171556).csv",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261213-171556).metrics.csv",
+      "rows": 5,
+      "columns": 11,
+      "source_columns": 12,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "scorecard(20261213-171016).csv",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261213-171016).metrics.csv",
+      "rows": 7,
+      "columns": 9,
+      "source_columns": 10,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "F1_02_scorecard(1).csv",
+      "destination": "evidence/research-archive/metrics-20261213/F1_02_scorecard(1).metrics.csv",
+      "rows": 6,
+      "columns": 23,
+      "source_columns": 27,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "F1_02_scorecard.csv",
+      "kind": "duplicate parsed projection",
+      "destination": "evidence/research-archive/metrics-20261213/F1_02_scorecard(1).metrics.csv"
+    },
+    {
+      "source": "u15_late_scorecard.csv",
+      "destination": "evidence/research-archive/metrics-20261213/u15_late_scorecard.metrics.csv",
+      "rows": 64,
+      "columns": 4,
+      "source_columns": 12,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "M1-R_A_pair_scorecard.csv",
+      "destination": "evidence/research-archive/metrics-20261213/M1-R_A_pair_scorecard.metrics.csv",
+      "rows": 21,
+      "columns": 2,
+      "source_columns": 7,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "dev_scorecard(4).csv",
+      "destination": "evidence/research-archive/metrics-20261213/dev_scorecard(4).metrics.csv",
+      "rows": 6,
+      "columns": 6,
+      "source_columns": 11,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "scorecard(20261213-111723).csv",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261213-111723).metrics.csv",
+      "rows": 5,
+      "columns": 18,
+      "source_columns": 22,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "phase341c_scorecard.csv",
+      "destination": "evidence/research-archive/metrics-20261213/phase341c_scorecard.metrics.csv",
+      "rows": 5,
+      "columns": 19,
+      "source_columns": 20,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "phase341b_scorecard.csv",
+      "destination": "evidence/research-archive/metrics-20261213/phase341b_scorecard.metrics.csv",
+      "rows": 7,
+      "columns": 19,
+      "source_columns": 24,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "scorecard(20261213-011029).csv",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261213-011029).metrics.csv",
+      "rows": 12,
+      "columns": 10,
+      "source_columns": 16,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "phase341a_scorecard.csv",
+      "destination": "evidence/research-archive/metrics-20261213/phase341a_scorecard.metrics.csv",
+      "rows": 5,
+      "columns": 19,
+      "source_columns": 24,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "scorecard(20261213-005639).csv",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261213-005639).metrics.csv",
+      "rows": 40,
+      "columns": 15,
+      "source_columns": 20,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "scorecard(20261213-005630).csv",
+      "kind": "duplicate parsed projection",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261213-005639).metrics.csv"
+    },
+    {
+      "source": "scorecard(20261213-004038).csv",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261213-004038).metrics.csv",
+      "rows": 8,
+      "columns": 10,
+      "source_columns": 15,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "scorecard(20261213-004033).csv",
+      "kind": "duplicate parsed projection",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261213-004038).metrics.csv"
+    },
+    {
+      "source": "phase339b_scorecard.csv",
+      "destination": "evidence/research-archive/metrics-20261213/phase339b_scorecard.metrics.csv",
+      "rows": 3,
+      "columns": 20,
+      "source_columns": 20,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "scorecard(20261213-001549).csv",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261213-001549).metrics.csv",
+      "rows": 12,
+      "columns": 14,
+      "source_columns": 23,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "scorecard(20261212-233318).csv",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261212-233318).metrics.csv",
+      "rows": 8,
+      "columns": 11,
+      "source_columns": 17,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "scorecard(20261212-232359).csv",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261212-232359).metrics.csv",
+      "rows": 8,
+      "columns": 8,
+      "source_columns": 14,
+      "kind": "parsed metrics projection; not raw byte copy"
+    },
+    {
+      "source": "scorecard(20261212-231716).csv",
+      "destination": "evidence/research-archive/metrics-20261213/scorecard(20261212-231716).metrics.csv",
+      "rows": 10,
+      "columns": 8,
+      "source_columns": 14,
+      "kind": "parsed metrics projection; not raw byte copy"
+    }
+  ],
+  "skipped": []
+}
