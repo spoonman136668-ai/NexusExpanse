@@ -1,0 +1,69 @@
+{
+  "schema": "nexus-v5-upsilon-protocol-v1",
+  "sealed_at_est": "2026-12-17 06:11:10 EST",
+  "incumbent_v5_tau_c": {
+    "state_bytes": 2168,
+    "int8_agg_anchor": 1.47022,
+    "s4_agg_anchor": 1.47905,
+    "libv5_tau_sha256": "c0d02e70ab014ab1c35cabaffc983082226e26642ab3203e9c2c188acca37781"
+  },
+  "arms": {
+    "arm_a": {
+      "name": "v5-Upsilon-A",
+      "state_bytes": 2208,
+      "sham": "sham_a"
+    },
+    "arm_b": {
+      "name": "v5-Upsilon-B",
+      "state_bytes": 2240,
+      "sham": "sham_b"
+    }
+  },
+  "admission_gates": {
+    "int8_agg_lt": 1.47022,
+    "s4_agg_lt": 1.47905,
+    "beat_sham": true,
+    "improve_non_latin_and_tail_16_45k": true,
+    "max_domain_reg": 0.0002,
+    "resume_80k_diff": 0.0,
+    "max_host_c_ov_pct": 0.15
+  },
+  "c_kernel": {
+    "source_sha256": "7fa0db78878ad3cf171f969148a9d9bfdb22ace7ebb3bf667a7e5260c17fb341",
+    "so_sha256": "4aefc7b2cc4b5012b2aa56c2895fe52f5b9093a1bba3755cf0982813386bf693",
+    "patch_py_sha256": "2359163ac03b60da26e2e8a53367e1f855014fe21e63bdbb8f13dff003749cd9",
+    "heap_trap": "kernel_heap=0 positive_trap_heap=1",
+    "nm_heap_syms": [],
+    "fp16_vmovw_ops": [],
+    "unit_audit": {
+      "canon_state_0_feedback_diff": {
+        "arm_a": 0.0,
+        "arm_b": 0.0
+      },
+      "c_vs_py": {
+        "arm_a": {
+          "logit": 4.76837158203125e-07,
+          "canon_state": 8.940696716308594e-08
+        },
+        "arm_b": {
+          "logit": 7.152557373046875e-07,
+          "canon_state": 8.940696716308594e-08
+        }
+      },
+      "g3_causality": {
+        "arm_a": 0.0,
+        "sham_a": 0.0,
+        "arm_b": 0.0,
+        "sham_b": 0.0
+      },
+      "g4_80k_resume": {
+        "arm_a": 0.0,
+        "arm_b": 0.0
+      },
+      "invariance": {
+        "pure_ascii_nonascii_logit_diff_a_vs_tau": 0.0,
+        "pure_ascii_nonascii_logit_diff_b_vs_tau": 0.0
+      }
+    }
+  }
+}

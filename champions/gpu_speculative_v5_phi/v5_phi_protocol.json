@@ -1,0 +1,24 @@
+{
+  "schema": "nexus-v5-phi-protocol-v1",
+  "sealed_at_est": "2026-12-17 06:49:59 EST",
+  "target_champion": "arm_a",
+  "k_sweep": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "gen_len_per_prompt": 64,
+  "domains": [
+    "code",
+    "english",
+    "math",
+    "non_latin"
+  ],
+  "mandatory_gates": {
+    "token_mismatches_zero": true,
+    "bpb_drift_zero": true,
+    "forced_rejection_exact": true,
+    "vram_le_12gb": true
+  }
+}

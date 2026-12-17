@@ -1,0 +1,392 @@
+{
+  "stage": "Stage 1: Bare-Metal 400N-FAST",
+  "timestamp_est": "2026-12-17 13:17:52",
+  "cpu": "AMD Ryzen 9 9955HX (Zen 5 AVX-512, WSL2 Ubuntu taskset -c 0)",
+  "parent_archive_sha256": "b7115dec2e894eb8f7576f3a43a4e7974e34f862ae199e3c30006ee68f30965e",
+  "parent_400nb_sha256": "979a280040b2047bc0b19341b8464af968a1b552d712b859873bc9e3bb3eae8a",
+  "compiled_binaries": {
+    "arm_fast_A.so": {
+      "sha256": "56b22732bf3aba64cc3f8b4c5fea1004c9b90ed1eae5e16452695f06bfeda105",
+      "bytes": 167760,
+      "max_single_su_frame": 22944,
+      "est_worst_stack_chain": 43488,
+      "isa_bad_insns": 0
+    },
+    "arm_fast_B.so": {
+      "sha256": "a47109876148f5ed07fc1b6a244df79e1dabca396f6c5d22bfa29c60ec6c8b6d",
+      "bytes": 167760,
+      "max_single_su_frame": 22944,
+      "est_worst_stack_chain": 43504,
+      "isa_bad_insns": 0
+    }
+  },
+  "parity_and_gates": {
+    "greedy_parity_all_6_arms": "61440/61440 exact per pass (368640/368640 cumulative across 6 ABBA passes)",
+    "max_bpb_drift": 0.0,
+    "terminal_state_diff_6720B": 0,
+    "heap_allocs_frees": "0/0 (+ positive trap PASS)",
+    "admission_gate_vs_400nb_frozen": "PASS (FAST-A 1.8487x, FAST-B 1.9278x)",
+    "stretch_gate_vs_399h_r1b_seq": "PASS (FAST-A 1.4773x, FAST-B 1.5405x)",
+    "winner": "400N-FAST-B (85,835.19 B/s, 0.011650 ms/byte, 1.9278x vs frozen 400N-B, 2.2252x vs 400N-B K=1, 1.5405x vs 399H-R1-B_seq)"
+  },
+  "abba_results": {
+    "cycles": 3,
+    "total_passes_per_arm": 6,
+    "arms": {
+      "399H-R1-B_seq": {
+        "parity_bytes_verified": 368640,
+        "total_ns": 6615886553,
+        "bytes_per_sec": 55720.42,
+        "ms_per_byte": 0.017947,
+        "speedup_vs_399h_r1b": 1.0,
+        "speedup_vs_400nb_k1": 1.4445,
+        "speedup_vs_400nb_frozen": 1.2514,
+        "by_domain": {
+          "Code": {
+            "total_ns": 1038616429,
+            "bytes_per_sec": 59155.62,
+            "ms_per_byte": 0.016905,
+            "speedup_vs_399h_r1b": 1.0,
+            "speedup_vs_400nb_k1": 1.3652,
+            "speedup_vs_400nb_frozen": 1.1418
+          },
+          "Prose": {
+            "total_ns": 1030255501,
+            "bytes_per_sec": 59635.69,
+            "ms_per_byte": 0.016768,
+            "speedup_vs_399h_r1b": 1.0,
+            "speedup_vs_400nb_k1": 1.3586,
+            "speedup_vs_400nb_frozen": 1.1869
+          },
+          "UTF-8": {
+            "total_ns": 1085955277,
+            "bytes_per_sec": 56576.92,
+            "ms_per_byte": 0.017675,
+            "speedup_vs_399h_r1b": 1.0,
+            "speedup_vs_400nb_k1": 1.4365,
+            "speedup_vs_400nb_frozen": 1.2401
+          },
+          "Armenian": {
+            "total_ns": 1124122620,
+            "bytes_per_sec": 54655.96,
+            "ms_per_byte": 0.018296,
+            "speedup_vs_399h_r1b": 1.0,
+            "speedup_vs_400nb_k1": 1.476,
+            "speedup_vs_400nb_frozen": 1.2984
+          },
+          "Cyrillic": {
+            "total_ns": 1155806607,
+            "bytes_per_sec": 53157.68,
+            "ms_per_byte": 0.018812,
+            "speedup_vs_399h_r1b": 1.0,
+            "speedup_vs_400nb_k1": 1.492,
+            "speedup_vs_400nb_frozen": 1.3101
+          },
+          "ThaiBengali": {
+            "total_ns": 1181130119,
+            "bytes_per_sec": 52017.98,
+            "ms_per_byte": 0.019224,
+            "speedup_vs_399h_r1b": 1.0,
+            "speedup_vs_400nb_k1": 1.5201,
+            "speedup_vs_400nb_frozen": 1.3124
+          }
+        }
+      },
+      "400N-B_K1_seq": {
+        "parity_bytes_verified": 368640,
+        "total_ns": 9556781081,
+        "bytes_per_sec": 38573.66,
+        "ms_per_byte": 0.025924,
+        "speedup_vs_399h_r1b": 0.6923,
+        "speedup_vs_400nb_k1": 1.0,
+        "speedup_vs_400nb_frozen": 0.8663,
+        "by_domain": {
+          "Code": {
+            "total_ns": 1417890472,
+            "bytes_per_sec": 43331.98,
+            "ms_per_byte": 0.023078,
+            "speedup_vs_399h_r1b": 0.7325,
+            "speedup_vs_400nb_k1": 1.0,
+            "speedup_vs_400nb_frozen": 0.8364
+          },
+          "Prose": {
+            "total_ns": 1399732640,
+            "bytes_per_sec": 43894.1,
+            "ms_per_byte": 0.022782,
+            "speedup_vs_399h_r1b": 0.736,
+            "speedup_vs_400nb_k1": 1.0,
+            "speedup_vs_400nb_frozen": 0.8736
+          },
+          "UTF-8": {
+            "total_ns": 1559997209,
+            "bytes_per_sec": 39384.69,
+            "ms_per_byte": 0.025391,
+            "speedup_vs_399h_r1b": 0.6961,
+            "speedup_vs_400nb_k1": 1.0,
+            "speedup_vs_400nb_frozen": 0.8633
+          },
+          "Armenian": {
+            "total_ns": 1659228743,
+            "bytes_per_sec": 37029.25,
+            "ms_per_byte": 0.027006,
+            "speedup_vs_399h_r1b": 0.6775,
+            "speedup_vs_400nb_k1": 1.0,
+            "speedup_vs_400nb_frozen": 0.8797
+          },
+          "Cyrillic": {
+            "total_ns": 1724499891,
+            "bytes_per_sec": 35627.72,
+            "ms_per_byte": 0.028068,
+            "speedup_vs_399h_r1b": 0.6702,
+            "speedup_vs_400nb_k1": 1.0,
+            "speedup_vs_400nb_frozen": 0.8781
+          },
+          "ThaiBengali": {
+            "total_ns": 1795432126,
+            "bytes_per_sec": 34220.17,
+            "ms_per_byte": 0.029223,
+            "speedup_vs_399h_r1b": 0.6579,
+            "speedup_vs_400nb_k1": 1.0,
+            "speedup_vs_400nb_frozen": 0.8634
+          }
+        }
+      },
+      "400N-B_frozen_K32": {
+        "parity_bytes_verified": 368640,
+        "total_ns": 8279327352,
+        "bytes_per_sec": 44525.36,
+        "ms_per_byte": 0.022459,
+        "speedup_vs_399h_r1b": 0.7991,
+        "speedup_vs_400nb_k1": 1.1543,
+        "speedup_vs_400nb_frozen": 1.0,
+        "by_domain": {
+          "Code": {
+            "total_ns": 1185866333,
+            "bytes_per_sec": 51810.22,
+            "ms_per_byte": 0.019301,
+            "speedup_vs_399h_r1b": 0.8758,
+            "speedup_vs_400nb_k1": 1.1957,
+            "speedup_vs_400nb_frozen": 1.0
+          },
+          "Prose": {
+            "total_ns": 1222760480,
+            "bytes_per_sec": 50246.96,
+            "ms_per_byte": 0.019902,
+            "speedup_vs_399h_r1b": 0.8426,
+            "speedup_vs_400nb_k1": 1.1447,
+            "speedup_vs_400nb_frozen": 1.0
+          },
+          "UTF-8": {
+            "total_ns": 1346745439,
+            "bytes_per_sec": 45621.09,
+            "ms_per_byte": 0.02192,
+            "speedup_vs_399h_r1b": 0.8064,
+            "speedup_vs_400nb_k1": 1.1583,
+            "speedup_vs_400nb_frozen": 1.0
+          },
+          "Armenian": {
+            "total_ns": 1459604426,
+            "bytes_per_sec": 42093.6,
+            "ms_per_byte": 0.023757,
+            "speedup_vs_399h_r1b": 0.7702,
+            "speedup_vs_400nb_k1": 1.1368,
+            "speedup_vs_400nb_frozen": 1.0
+          },
+          "Cyrillic": {
+            "total_ns": 1514224763,
+            "bytes_per_sec": 40575.22,
+            "ms_per_byte": 0.024646,
+            "speedup_vs_399h_r1b": 0.7633,
+            "speedup_vs_400nb_k1": 1.1389,
+            "speedup_vs_400nb_frozen": 1.0
+          },
+          "ThaiBengali": {
+            "total_ns": 1550125911,
+            "bytes_per_sec": 39635.49,
+            "ms_per_byte": 0.02523,
+            "speedup_vs_399h_r1b": 0.762,
+            "speedup_vs_400nb_k1": 1.1582,
+            "speedup_vs_400nb_frozen": 1.0
+          }
+        }
+      },
+      "400N-FAST-A_K32": {
+        "parity_bytes_verified": 368640,
+        "total_ns": 4478366073,
+        "bytes_per_sec": 82315.74,
+        "ms_per_byte": 0.012148,
+        "speedup_vs_399h_r1b": 1.4773,
+        "speedup_vs_400nb_k1": 2.134,
+        "speedup_vs_400nb_frozen": 1.8487,
+        "by_domain": {
+          "Code": {
+            "total_ns": 693966308,
+            "bytes_per_sec": 88534.56,
+            "ms_per_byte": 0.011295,
+            "speedup_vs_399h_r1b": 1.4966,
+            "speedup_vs_400nb_k1": 2.0432,
+            "speedup_vs_400nb_frozen": 1.7088
+          },
+          "Prose": {
+            "total_ns": 752425087,
+            "bytes_per_sec": 81655.97,
+            "ms_per_byte": 0.012247,
+            "speedup_vs_399h_r1b": 1.3692,
+            "speedup_vs_400nb_k1": 1.8603,
+            "speedup_vs_400nb_frozen": 1.6251
+          },
+          "UTF-8": {
+            "total_ns": 742184392,
+            "bytes_per_sec": 82782.66,
+            "ms_per_byte": 0.01208,
+            "speedup_vs_399h_r1b": 1.4632,
+            "speedup_vs_400nb_k1": 2.1019,
+            "speedup_vs_400nb_frozen": 1.8146
+          },
+          "Armenian": {
+            "total_ns": 794250654,
+            "bytes_per_sec": 77355.93,
+            "ms_per_byte": 0.012927,
+            "speedup_vs_399h_r1b": 1.4153,
+            "speedup_vs_400nb_k1": 2.089,
+            "speedup_vs_400nb_frozen": 1.8377
+          },
+          "Cyrillic": {
+            "total_ns": 762803178,
+            "bytes_per_sec": 80545.02,
+            "ms_per_byte": 0.012415,
+            "speedup_vs_399h_r1b": 1.5152,
+            "speedup_vs_400nb_k1": 2.2607,
+            "speedup_vs_400nb_frozen": 1.9851
+          },
+          "ThaiBengali": {
+            "total_ns": 732736454,
+            "bytes_per_sec": 83850.07,
+            "ms_per_byte": 0.011926,
+            "speedup_vs_399h_r1b": 1.6119,
+            "speedup_vs_400nb_k1": 2.4503,
+            "speedup_vs_400nb_frozen": 2.1155
+          }
+        }
+      },
+      "400N-FAST-B_K32": {
+        "parity_bytes_verified": 368640,
+        "total_ns": 4294742033,
+        "bytes_per_sec": 85835.19,
+        "ms_per_byte": 0.01165,
+        "speedup_vs_399h_r1b": 1.5405,
+        "speedup_vs_400nb_k1": 2.2252,
+        "speedup_vs_400nb_frozen": 1.9278,
+        "by_domain": {
+          "Code": {
+            "total_ns": 670417963,
+            "bytes_per_sec": 91644.32,
+            "ms_per_byte": 0.010912,
+            "speedup_vs_399h_r1b": 1.5492,
+            "speedup_vs_400nb_k1": 2.1149,
+            "speedup_vs_400nb_frozen": 1.7688
+          },
+          "Prose": {
+            "total_ns": 724931995,
+            "bytes_per_sec": 84752.78,
+            "ms_per_byte": 0.011799,
+            "speedup_vs_399h_r1b": 1.4212,
+            "speedup_vs_400nb_k1": 1.9308,
+            "speedup_vs_400nb_frozen": 1.6867
+          },
+          "UTF-8": {
+            "total_ns": 714054676,
+            "bytes_per_sec": 86043.83,
+            "ms_per_byte": 0.011622,
+            "speedup_vs_399h_r1b": 1.5208,
+            "speedup_vs_400nb_k1": 2.1847,
+            "speedup_vs_400nb_frozen": 1.8861
+          },
+          "Armenian": {
+            "total_ns": 765773572,
+            "bytes_per_sec": 80232.59,
+            "ms_per_byte": 0.012464,
+            "speedup_vs_399h_r1b": 1.468,
+            "speedup_vs_400nb_k1": 2.1667,
+            "speedup_vs_400nb_frozen": 1.9061
+          },
+          "Cyrillic": {
+            "total_ns": 728270453,
+            "bytes_per_sec": 84364.26,
+            "ms_per_byte": 0.011853,
+            "speedup_vs_399h_r1b": 1.5871,
+            "speedup_vs_400nb_k1": 2.3679,
+            "speedup_vs_400nb_frozen": 2.0792
+          },
+          "ThaiBengali": {
+            "total_ns": 691293374,
+            "bytes_per_sec": 88876.88,
+            "ms_per_byte": 0.011252,
+            "speedup_vs_399h_r1b": 1.7086,
+            "speedup_vs_400nb_k1": 2.5972,
+            "speedup_vs_400nb_frozen": 2.2424
+          }
+        }
+      },
+      "400N-FAST-B_K16_null": {
+        "parity_bytes_verified": 368640,
+        "total_ns": 4366162252,
+        "bytes_per_sec": 84431.13,
+        "ms_per_byte": 0.011844,
+        "speedup_vs_399h_r1b": 1.5153,
+        "speedup_vs_400nb_k1": 2.1888,
+        "speedup_vs_400nb_frozen": 1.8962,
+        "by_domain": {
+          "Code": {
+            "total_ns": 692721895,
+            "bytes_per_sec": 88693.6,
+            "ms_per_byte": 0.011275,
+            "speedup_vs_399h_r1b": 1.4993,
+            "speedup_vs_400nb_k1": 2.0468,
+            "speedup_vs_400nb_frozen": 1.7119
+          },
+          "Prose": {
+            "total_ns": 725164904,
+            "bytes_per_sec": 84725.56,
+            "ms_per_byte": 0.011803,
+            "speedup_vs_399h_r1b": 1.4207,
+            "speedup_vs_400nb_k1": 1.9302,
+            "speedup_vs_400nb_frozen": 1.6862
+          },
+          "UTF-8": {
+            "total_ns": 720272226,
+            "bytes_per_sec": 85301.08,
+            "ms_per_byte": 0.011723,
+            "speedup_vs_399h_r1b": 1.5077,
+            "speedup_vs_400nb_k1": 2.1658,
+            "speedup_vs_400nb_frozen": 1.8698
+          },
+          "Armenian": {
+            "total_ns": 765789319,
+            "bytes_per_sec": 80230.94,
+            "ms_per_byte": 0.012464,
+            "speedup_vs_399h_r1b": 1.4679,
+            "speedup_vs_400nb_k1": 2.1667,
+            "speedup_vs_400nb_frozen": 1.906
+          },
+          "Cyrillic": {
+            "total_ns": 746388863,
+            "bytes_per_sec": 82316.34,
+            "ms_per_byte": 0.012148,
+            "speedup_vs_399h_r1b": 1.5485,
+            "speedup_vs_400nb_k1": 2.3105,
+            "speedup_vs_400nb_frozen": 2.0287
+          },
+          "ThaiBengali": {
+            "total_ns": 715825045,
+            "bytes_per_sec": 85831.03,
+            "ms_per_byte": 0.011651,
+            "speedup_vs_399h_r1b": 1.65,
+            "speedup_vs_400nb_k1": 2.5082,
+            "speedup_vs_400nb_frozen": 2.1655
+          }
+        }
+      }
+    }
+  }
+}

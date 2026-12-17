@@ -1,0 +1,170 @@
+{
+  "schema": "nexus_expanse.champion_ledger.v1",
+  "branch": "release/20261217-champions",
+  "base_commit": "6add32128306c4bfed0f84473e002e57605a5d7b",
+  "backup_tag": "backup/pre-400n-upsilon-20261217",
+  "invariants": {
+    "raw_utf8_bytes_only": true,
+    "zero_tokenizer": true,
+    "donor_forward_calls": 0,
+    "paid_api_spend_usd": 0.0
+  },
+  "active_champions": {
+    "gpu_597m_v5": {
+      "champion": "v5-Upsilon Arm A (retained over Stage 2 v5-Psi NO_GO)",
+      "source_dir": "champions/gpu_597m_v5_upsilon",
+      "evidence_zip": "phase_v5_upsilon_evidence.zip",
+      "metrics": {
+        "int8_agg_bpb": 1.47014,
+        "s4_agg_bpb": 1.47857,
+        "resume_80k_diff": 0.0,
+        "v5_psi_comparison": "v5-Psi Arm B achieved INT8 1.46969 / S4 1.47806 (-27.4% gap), missed <= 1.4765 S4 GO gate"
+      }
+    },
+    "gpu_speculative_engine": {
+      "champion": "v5-Phi Exact Draft-Verify (retained over Stage 3 v5-Omega NO_GO on combined triage)",
+      "source_dir": "champions/gpu_speculative_v5_phi",
+      "evidence_zip": "phase_v5_phi_evidence.zip",
+      "metrics": {
+        "int8_k12_speedup_x": 1.246,
+        "s4_k4_speedup_x": 1.259,
+        "greedy_mismatches": 0,
+        "v5_omega_comparison": "v5-Omega S4 adaptive hit 1.758x (min_dom 1.159x, PASS), INT8 adaptive hit 1.088x (min_dom 0.738x, FAIL combined gate)"
+      }
+    },
+    "cpu_int8_182kb_baremetal": {
+      "champion": "400N-FAST-B K=32 (backed by 400N-B and 399H-R1-B)",
+      "source_dir": "champions/cpu_int8_182kb",
+      "evidence_zip": "phase_400n_fast_baremetal_evidence.zip",
+      "metrics": {
+        "fast_B_K32_bytes_per_sec": 85835.19,
+        "fast_B_K32_ms_per_byte": 0.01165,
+        "speedup_vs_400N_B_frozen_x": 1.9278,
+        "speedup_vs_399H_R1_B_seq_x": 1.5405,
+        "speedup_vs_400N_B_K1_seq_x": 2.2252,
+        "parity_exact_bytes": "61440/61440",
+        "max_bpb_drift": 0.0,
+        "kernel_heap_allocs": 0
+      }
+    }
+  },
+  "excluded_unqualified_tracks": [
+    "BDH-11",
+    "PCN-02",
+    "EC-03",
+    "U33Q"
+  ],
+  "evidence_archives_sha256": {
+    "phase_v5_upsilon_evidence.zip": {
+      "size_bytes": 32840,
+      "sha256": "8df7c230a6080aea3c4cf8791d1072eedd4423e6027fc9ca39d88879e9ce5f66"
+    },
+    "phase_v5_chi_evidence.zip": {
+      "size_bytes": 4750,
+      "sha256": "2c350e573b9fa835827504e10052f2c76e5f6dac269a9a813ad728718215567f"
+    },
+    "phase_v5_phi_evidence.zip": {
+      "size_bytes": 2133,
+      "sha256": "8573e0cd195def9bcecd76a525a437fcb9de75a440f8d89716cf6421c4711d1e"
+    },
+    "baremetal_400n_timing_evidence.zip": {
+      "size_bytes": 16331,
+      "sha256": "09a4139dad9b5ce364d3c78801b67c05a95fa39456158ce6bd517413daad3fce"
+    },
+    "phase_400n_fast_baremetal_evidence.zip": {
+      "size_bytes": 166237,
+      "sha256": "9440b487ac6ab7eb948c07a218677f05fea99ddd9c1eb54bfa42aa0a8e0ae376"
+    },
+    "phase_v5_psi_evidence.zip": {
+      "size_bytes": 37410,
+      "sha256": "dd86bfc579068ca1d5b4a036cc97b7cf7d883ccf997bae641001ac6c86275d24"
+    },
+    "phase_v5_omega_evidence.zip": {
+      "size_bytes": 9356,
+      "sha256": "0e44740cbd31fe59bd417eaa41fe74a633f1c0b98ceef88018e277e1274a774e"
+    }
+  },
+  "staged_files": [
+    {
+      "repo_path": "champions/gpu_597m_v5_upsilon/v5_upsilon_online.c",
+      "size_bytes": 20922,
+      "sha256": "7fa0db78878ad3cf171f969148a9d9bfdb22ace7ebb3bf667a7e5260c17fb341"
+    },
+    {
+      "repo_path": "champions/gpu_597m_v5_upsilon/v5_upsilon_inference_patch.py",
+      "size_bytes": 9407,
+      "sha256": "2359163ac03b60da26e2e8a53367e1f855014fe21e63bdbb8f13dff003749cd9"
+    },
+    {
+      "repo_path": "champions/gpu_597m_v5_upsilon/v5_upsilon_protocol.json",
+      "size_bytes": 1873,
+      "sha256": "1559d7eb9fdcc45e0747434c38877ce6df71a0aaf45eb120d83f48bfd22428ba"
+    },
+    {
+      "repo_path": "champions/gpu_597m_v5_upsilon/v5_upsilon_protocol.json.sha256",
+      "size_bytes": 91,
+      "sha256": "d76bdb5533a4a6dec525550cd8341c762cda38be6195da4addb4acb38874e212"
+    },
+    {
+      "repo_path": "champions/gpu_597m_v5_upsilon/v5_upsilon_results.json",
+      "size_bytes": 23482,
+      "sha256": "2be834c3b0102d3f57560bd8eb3b0c74b3d3cfaeaeba15870e855c2d1a7c67e6"
+    },
+    {
+      "repo_path": "champions/gpu_speculative_v5_phi/run_v5_phi.py",
+      "size_bytes": 24690,
+      "sha256": "0cd070d0a38e58a0aa34c22bde2a9b7c44e13ac37ead187b1a9426234589e4f1"
+    },
+    {
+      "repo_path": "champions/gpu_speculative_v5_phi/v5_phi_protocol.json",
+      "size_bytes": 422,
+      "sha256": "b8e994ba03621be972ad50b929725094f5c6eb5994181e93a2f97d9c0f74f425"
+    },
+    {
+      "repo_path": "champions/gpu_speculative_v5_phi/v5_phi_protocol.json.sha256",
+      "size_bytes": 87,
+      "sha256": "f7ee55fb7cd3501e0de49f00f0055951b4a535c4c84191570b3bea98a2a26dee"
+    },
+    {
+      "repo_path": "champions/gpu_speculative_v5_phi/v5_phi_results.json",
+      "size_bytes": 10824,
+      "sha256": "6581cbf20d7d08a29c2d3fba67d369a33aaf71944ab1de5f81e5af32152ccc05"
+    },
+    {
+      "repo_path": "champions/cpu_int8_182kb/q/R1_B.c",
+      "size_bytes": 60607,
+      "sha256": "a2ced453b9b92841e43916bd0e9fda0b7e747a0bcc2f9f7f33c8e542748fe531"
+    },
+    {
+      "repo_path": "champions/cpu_int8_182kb/continuation/arm_B.c",
+      "size_bytes": 16049,
+      "sha256": "edbfb227d06745ad5178537d83cbc5b221c07d7eaa7f35ececaefba2aacbb894"
+    },
+    {
+      "repo_path": "champions/cpu_int8_182kb/fast/arm_fast_B.c",
+      "size_bytes": 21097,
+      "sha256": "2937bcb6e670849913eb8025d3539f7be3a351cd1ee93be698f03b1475476add",
+      "note": "Hermeticized #include path from absolute staging path to ../q/R1_B.c"
+    },
+    {
+      "repo_path": "champions/cpu_int8_182kb/fast/phase_400n_fast_report.json",
+      "size_bytes": 13843,
+      "sha256": "f45d9d9b385b75bd337c6d7b4e727b82a5f81c4cb9cc02f2ae3242889c7394cf"
+    },
+    {
+      "repo_path": "champions/cpu_int8_182kb/fast/abba_fast_3cyc.json",
+      "size_bytes": 8874,
+      "sha256": "ae0a09fbec518765f70234eb3b0e4f44c0afa076b3b91973c1369ce0081eb114"
+    },
+    {
+      "repo_path": "champions/stage_eval_records/v5_psi_results.json",
+      "size_bytes": 72790,
+      "sha256": "dc87ab5b63e1973272258aaf5bf94ae2b6dd532e3ff3f253da41c3cdd12a7cdd"
+    },
+    {
+      "repo_path": "champions/stage_eval_records/v5_omega_results.json",
+      "size_bytes": 12762,
+      "sha256": "936cbab33c55e042dc529c9fc3c0704a5e0168b697675515e9b677a2cb298144"
+    }
+  ]
+}
